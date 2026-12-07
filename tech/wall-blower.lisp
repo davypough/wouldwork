@@ -57,6 +57,7 @@
 ;;;   driver    : the master propagate-consequences! must call
 ;;;               update-wall-blower-status! after update-blower-status! and any
 ;;;               recording-side gears derivation
+;;;   optional  : stationary-mine -- skipped by the sweep; stationary-mine.lisp moves it
 ;;; PROVIDES:
 ;;;   updates   : update-wall-blower-status!, sweep-occupants-away!
 
@@ -66,6 +67,9 @@
 (include-tech -stream-passability)
 
 (in-package :ww)
+
+
+(define-optional-types stationary-mine)
 
 
 (define-update update-wall-blower-status! ()
@@ -93,7 +97,8 @@
   ;; own floor elevation (a plate, or a floor-mounted fan) -- a box's raised top never
   ;; matches, so it is never landed on here -- or leaves it on bare ground if none is
   ;; flush; two flush matches of the same kind are an error.  A fan is zero-thickness, so no fan (loose or mounted) is ever struck;
-  ;; occupants standing below or above the stream stay put.  An armed gun (or other
+  ;; occupants standing below or above the stream stay put.  A stationary mine is skipped:
+  ;; stationary-mine.lisp moves it, owning its ride and return.  An armed gun (or other
   ;; threat) at the destination is not this file's concern: -threat's
   ;; enforce-threat-safety! backstop drops the whole resulting state if the sweep lands
   ;; the agent somewhere unsafe, so the physics here stay unconditional.
@@ -102,6 +107,7 @@
       (assign $stream (blower-elevation ?drive))
       (doall (?x support-occupant)
         (if (and (not (fan ?x))  ;a fan is zero-thickness: no stream ever strikes it
+                 (not (stationary-mine ?x))  ;a mine's ride is stationary-mine.lisp's
                  (bind (has-location ?x $x-location))
                  (eql $x-location $swept)
                  (blower-active-for-object ?x ?drive))

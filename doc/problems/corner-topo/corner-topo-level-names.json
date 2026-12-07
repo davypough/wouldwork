@@ -1,0 +1,51 @@
+{
+ "title": "corner-topo (Around the Corner, Purgatory World 2)",
+ "frame_yaw": 186.3,
+ "86": "gate1",
+ "59": "receiver1",
+ "63": "receiver2",
+ "62": "receiver3",
+ "68": "transmitter1",
+ "69": "transmitter2",
+ "1187": "window1",
+ "70": "connector1",
+ "71": "connector2",
+ "72": "connector3",
+ "60": "gate2",
+ "65": "gate3",
+ "67": "receiver4",
+ "64": "receiver5",
+ "52": "window2",
+ "1603": "ladder1",
+ "1599": "ladder2",
+ "unknown": [],
+ "walls": [
+  [
+   11599,
+   4580,
+   11599,
+   4680,
+   "pillar"
+  ],
+  [
+   9999,
+   3182,
+   9999,
+   3312,
+   "gatehouse"
+  ],
+  [
+   9999,
+   3812,
+   9999,
+   3982,
+   "gatehouse"
+  ]
+ ],
+ "open": [],
+ "settled": {
+  "69": "transmitter2 faces north (into the SE room); the flag came from a wall-piece joint 0.7 m away (D, 2026-12-05)",
+  "1052": "Light 16: a light source 35 m up, not part of the puzzle (D, 2026-12-05)",
+  "1756": "Checkpoint 26: respawn point inside the entrance, not part of the puzzle (D, 2026-12-05)"
+ }
+}

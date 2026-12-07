@@ -1,0 +1,40 @@
+{
+ "title": "intersect (Helios Crossroads: Intersections)",
+ "797": "transmitter1",
+ "799": "transmitter2",
+ "801": "receiver1",
+ "803": "receiver2",
+ "804": "receiver3",
+ "807": "receiver4",
+ "796": "gate1",
+ "802": "gate2",
+ "805": "gate3",
+ "808": "gate4",
+ "887": "plate1",
+ "811": "ladder1",
+ "836": "window1",
+ "850": "window2",
+ "899": "window3",
+ "864": "window4",
+ "798": "connector 798",
+ "800": "connector 800",
+ "752": "connector 752",
+ "walls": [
+  [
+   -2002,
+   -3300,
+   -2002,
+   -2900,
+   "altar wall"
+  ]
+ ],
+ "open": [
+  [
+   -1200,
+   -5300,
+   -1200,
+   -4900,
+   "walkway into the strip between window4 and window3"
+  ]
+ ]
+}

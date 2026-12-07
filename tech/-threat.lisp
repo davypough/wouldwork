@@ -21,30 +21,42 @@
 ;;; guarantees the invariant actually holds.  A problem with no threats pays nothing: the
 ;;; THREAT type is empty, SAFE reduces to T, and the backstop's doall is vacuous.
 ;;;
+;;; A stationary mine (stationary-mine.lisp) is a threat whose danger follows its current
+;;; position and the agent's level instead of authored THREATENS facts, so SAFE-FOR-AGENT
+;;; also asks MINE-ENDANGERS of every lethal mine.  SAFE is SAFE-FOR-AGENT with no agent,
+;;; testing an agent standing on the location's own floor -- the level every walking,
+;;; stairs, ladder, and jump move arrives at -- while the backstop passes the agent itself,
+;;; so its real base decides (an agent on a box is above a mine's reach).
+;;;
 ;;; REQUIRES:
 ;;;   types     : agent, location
 ;;;   functions : inconsistent-state  --  supplied by the planner (ww-planner.lisp), not
 ;;;               by another technology
 ;;; PROVIDES:
-;;;   types     : threat (either gun)  --  extensible; a future hazard technology adds its
-;;;               own leaf type to this either form.  gun is declared optional here.
+;;;   types     : threat (either gun stationary-mine)  --  extensible; a future hazard
+;;;               technology adds its own leaf type to this either form.  gun and
+;;;               stationary-mine are declared optional here.
 ;;;   relations : (threatens threat location)  --  static; one fact per location a threat
 ;;;               instance endangers while lethal
 ;;;               (lethal threat)  --  dynamic; asserted only by each threat technology's
 ;;;               own status update
-;;;   query     : safe
+;;;   queries   : safe, safe-for-agent
 ;;;   update    : enforce-threat-safety!  --  the general inconsistent-state backstop
+;;;   conditional queries:
+;;;               mine-endangers (stationary-mine), guarded by an exists over
+;;;               stationary-mine -- stationary-mine.lisp is required only when the problem
+;;;               declares any mines
 
 (include-tech -propagation)
 
 (in-package :ww)
 
 
-(define-optional-types gun)
+(define-optional-types gun stationary-mine)
 
 
 (define-types
-  threat (either gun))
+  threat (either gun stationary-mine))
 
 
 (define-static-relations
@@ -56,10 +68,19 @@
 
 
 (define-query safe (?location location)
-  ;; True unless some currently-lethal threat has a THREATENS fact for ?location.
-  (not (exists (?t threat)
-         (and (lethal ?t)
-              (threatens ?t ?location)))))
+  ;; Safe for an agent arriving on ?location's own floor.
+  (safe-for-agent nil ?location))
+
+
+(define-query safe-for-agent (?agent ?location location)
+  ;; True unless some currently-lethal threat has a THREATENS fact for ?location, or some
+  ;; lethal mine reaches ?agent there (?agent NIL: an agent on ?location's floor).
+  (not (or (exists (?t threat)
+             (and (lethal ?t)
+                  (threatens ?t ?location)))
+           (exists (?m stationary-mine)
+             (and (lethal ?m)
+                  (mine-endangers ?m ?location ?agent))))))
 
 
 (define-update enforce-threat-safety! ()
@@ -72,5 +93,5 @@
   ;; single fixpoint is fatal: nothing here retracts the marker once set.
   (doall (?agent agent)
     (if (and (bind (has-location ?agent $location))
-             (not (safe $location)))
+             (not (safe-for-agent ?agent $location)))
       (inconsistent-state))))

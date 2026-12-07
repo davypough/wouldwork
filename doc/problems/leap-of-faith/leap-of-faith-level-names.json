@@ -1,0 +1,53 @@
+{
+ "title": "leap-of-faith (Leap of Faith, Escape from the Pit Reawakened World 5)",
+ "frame_yaw": 45,
+ "1733": "gate1",
+ "1736": "gate2",
+ "1771": "gate3",
+ "1772": "gate4",
+ "1734": "transmitter1",
+ "1735": "receiver1",
+ "1732": "pressure-plate1",
+ "1748": "wall-blower1",
+ "1743": "stationary-mine1",
+ "1757": "jammer1",
+ "1763": "recorder1",
+ "1762": "pedestal1",
+ "1760": "sigil1",
+ "1759": "lowering-fence1",
+ "1764": "screen1",
+ "1765": "screen2",
+ "1758": "screen3",
+ "1744": "screen4",
+ "unknown": [],
+ "walls": [],
+ "open": [
+  [
+   7817,
+   1090,
+   7817,
+   1290,
+   "plate corridor mouth: open, pressure-plate1 lies in it (A, photo mode, 2026-12-06)"
+  ]
+ ],
+ "settled": {
+  "1755": "Path Marker 4: stationary-mine1's patrol path; both markers stand at stationary-mine1 itself, so stationary-mine1 does not travel (A, file, 2026-12-06)",
+  "1756": "Path Marker 5: stationary-mine1's patrol path (see Path Marker 4) (A, file, 2026-12-06)",
+  "1766": "Invisible Wall 107: a horizontal bar 0.6 m thick lying along the south outer wall at 3.5 m; adds nothing to the wall line (A, file, 2026-12-06)",
+  "1770": "Invisible Wall 111: as 107, south outer wall (A, file, 2026-12-06)",
+  "1768": "Invisible Wall 109: as 107, west outer wall, 47 m (A, file, 2026-12-06)",
+  "2840": "Invisible Wall 108: as 107, east outer wall, 47 m (A, file, 2026-12-06)",
+  "1767": "Invisible Wall 202: as 107, east outer wall at 6.5 m (A, file, 2026-12-06)",
+  "1769": "Invisible Wall 110: as 107, north outer wall, 36 m (A, file, 2026-12-06)",
+  "1748": "wall-blower1 faces south, grille on the north wall, stream down x 19 (A, photo mode, 2026-12-06)",
+  "1762": "pedestal1: a rectangular pedestal about 0.8 m high with tray1 resting on it (D, 2026-12-06)"
+ },
+ "extra": [
+  {
+   "name": "tray1",
+   "kind": "tray",
+   "on": 1762,
+   "note": "no actor in the file (D, 2026-12-06)"
+  }
+ ]
+}

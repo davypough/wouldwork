@@ -1,0 +1,3 @@
+corner-topo (Around the Corner, Purgatory World 2): unsettled items in frame rectangle x 9899..13199, y 882..5082 cm (diagram metres from the origin there).
+
+No unsettled items.

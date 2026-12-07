@@ -1,0 +1,84 @@
+corner-topo (Around the Corner, Purgatory World 2): candidate locations from corner-topo-level.drawio.  Diagram metres, up (north) = the direction of entry.
+
+Walkable areas (every gate closed):
+  outside x 0-42, y 0-33 (south of the entrance): ignored
+  area x 1-13, y 1-17, about 182 m2: receiver3, receiver2, ladder1
+  area x 1-27, y 17-32, about 368 m2: receiver5, receiver4, ladder2
+  area x 13-41, y 1-17, about 426 m2: receiver1, transmitter1, transmitter2, connector1, connector2, connector3
+  area x 27-41, y 17-32, about 203 m2: tetromino 586
+
+Joins between areas:
+  lowering fence 73 (lowering): x 13-41, y 1-17 <-> x 27-41, y 17-32
+  entrance (screen): outside <-> x 13-41, y 1-17
+  gate2 (gate): x 1-13, y 1-17 <-> x 1-27, y 17-32
+  gate3 (gate): x 1-27, y 17-32 <-> x 27-41, y 17-32
+  gate1 (gate): x 1-13, y 1-17 <-> x 13-41, y 1-17
+  ladder2 (ladder, one-way up): x 1-27, y 17-32 -> x 1-13, y 1-17
+  ladder1 (ladder, one-way up): x 1-13, y 1-17 -> x 13-41, y 1-17
+
+Gaps of 0.1 to 1 m closed as posts: (14,17.1)-(14,17) gap 0.1 m; (40.8,17)-(41,17) gap 0.2 m
+
+Candidate locations (* = sightline passes within 0.3 m of a barrier end, to confirm in game):
+  location1 (27, 2)  area x 13-41, y 1-17; anchor: side of entrance
+      sees: receiver1; receiver2 through window1; receiver3 via gate1; transmitter1; transmitter2
+      sees locations: location3 through window1; location5; location6; location7; location8; location10 through window1; location11 via gate1; location13
+  location2 (11.5, 18)  area x 1-27, y 17-32; anchor: foot of ladder2
+      sees: no fixture
+      sees locations: none
+  location3 (11.5, 16)  area x 1-13, y 1-17; anchor: landing of ladder2 (one-way, empty-handed)
+      sees: receiver2; receiver3; receiver4 through window2 through window1; transmitter1 through window1; transmitter2 via gate1
+      sees locations: location1 through window1; location4; location5 via gate1; location6 through window1; location7 through window1; location8 through window1; location9 through window2 through window1 via gate3 *near (14,17.1), (13.3,17), (14,17); location10; location11; location13 through window1
+  location4 (12, 3)  area x 1-13, y 1-17; anchor: foot of ladder1
+      sees: receiver2; receiver3
+      sees locations: location3; location10; location11; location12 through window2 via gate1; location13 via gate1 *near (13,11.4)
+  location5 (14, 3)  area x 13-41, y 1-17; anchor: landing of ladder1 (one-way, empty-handed)
+      sees: receiver1; receiver2 via gate1; transmitter1; transmitter2
+      sees locations: location1; location3 via gate1; location6; location7; location8; location10 via gate1 *near (13,11.5), (13,11.4); location12 through window2; location13
+  location6 (16, 7.5)  area x 13-41, y 1-17; anchor: starting place of connector1
+      sees: receiver1; receiver2 through window1; receiver3 via gate1; transmitter1; transmitter2
+      sees locations: location1; location3 through window1; location5; location7; location8; location10 through window1; location11 via gate1; location12 through window2; location13
+  location7 (15, 8)  area x 13-41, y 1-17; anchor: starting place of connector2
+      sees: receiver1; receiver2 through window1; receiver3 via gate1; transmitter1; transmitter2
+      sees locations: location1; location3 through window1; location5; location6; location8; location10 through window1; location11 via gate1; location12 through window2; location13
+  location8 (16, 9.5)  area x 13-41, y 1-17; anchor: starting place of connector3
+      sees: receiver1; receiver2 through window1; receiver3 via gate1 *near (13,11.5), (13,11.4); transmitter1; transmitter2
+      sees locations: location1; location3 through window1; location5; location6; location7; location10 through window1; location11 via gate1; location12 through window2; location13
+  location9 (35, 25)  area x 27-41, y 17-32; anchor: tetromino 586
+      sees: no fixture
+      sees locations: location3 through window2 through window1 via gate3 *near (14,17.1), (13.3,17), (14,17); location12 via gate3; location13 through window2 via gate3
+  location10 (12.5, 14)  area x 1-13, y 1-17; sees receiver5, transmitter2
+      sees: receiver2; receiver3; receiver5 through window2 through window1; transmitter1 through window1; transmitter2 through window1 *near (13,11.5), (13,11.4)
+      sees locations: location1 through window1; location3; location4; location5 via gate1 *near (13,11.5), (13,11.4); location6 through window1; location7 through window1; location8 through window1; location11; location13 through window1
+  location11 (8, 11)  area x 1-13, y 1-17; sees transmitter1 via gate1
+      sees: receiver2; receiver3; transmitter1 via gate1
+      sees locations: location1 via gate1; location3; location4; location6 via gate1; location7 via gate1; location8 via gate1; location10; location13 through window1
+  location12 (16, 25)  area x 1-27, y 17-32; sees receiver1, receiver4, receiver5, transmitter1, transmitter2
+      sees: receiver1 through window2; receiver4; receiver5; transmitter1 through window2; transmitter2 through window2
+      sees locations: location4 through window2 via gate1; location5 through window2; location6 through window2; location7 through window2; location8 through window2; location9 via gate3; location13 through window2 *near (14,17.1), (14,17)
+  location13 (14, 16)  area x 13-41, y 1-17; sees receiver3, receiver4, receiver5
+      sees: receiver1 *near (13,5); receiver2 through window1; receiver3 through window1 *near (5,17); receiver4 through window2; receiver5 through window2; transmitter1; transmitter2
+      sees locations: location1; location3 through window1; location4 via gate1 *near (13,11.4); location5; location6; location7; location8; location9 through window2 via gate3; location10 through window1; location11 through window1; location12 through window2 *near (14,17.1), (14,17)
+
+Fixtures not seen from any candidate location: none
+
+Spec lines (diagram metres):
+  (location-coords> location1 27 2)
+  (location-coords> location2 23/2 18)
+  (location-coords> location3 23/2 16)
+  (location-coords> location4 12 3)
+  (location-coords> location5 14 3)
+  (location-coords> location6 16 15/2)
+  (location-coords> location7 15 8)
+  (location-coords> location8 16 19/2)
+  (location-coords> location9 35 25)
+  (location-coords> location10 25/2 14)
+  (location-coords> location11 8 11)
+  (location-coords> location12 16 25)
+  (location-coords> location13 14 16)
+  (apparatus-coords> receiver1 131/10 3)   ;faces east
+  (apparatus-coords> receiver3 3 169/10)   ;faces south
+  (apparatus-coords> receiver2 113/10 169/10)   ;faces south
+  (apparatus-coords> receiver5 259/10 152/5)   ;faces west
+  (apparatus-coords> receiver4 259/10 19)   ;faces west
+  (apparatus-coords> transmitter1 88/5 11/10)   ;faces north
+  (apparatus-coords> transmitter2 153/10 11/10)   ;faces north

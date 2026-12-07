@@ -243,3 +243,95 @@ it was the target's own hard precondition (the location4 connector in place with
 searched from the start.  Forward subgoals stated only from general reasoning either left too
 much open (first SG1) or were satisfied by useless arrangements (SG2, three forms).
 No claim about minimal length.
+
+## Level file (opened 2026-12-05)
+Source: Workshop episode *Purgatory* (3461471728; files in its `DemoEpisode_0` subfolder),
+`2.level` (World 2), entrance barrier Puzzle Name "Around the Corner".  Diagram:
+`corner-topo-level.drawio` with `corner-topo-level-names.json`; frame_yaw 186.3 (built 6.3
+degrees off the game axes, then turned 180 so up = the direction of entry), rectangle
+9899 13199 882 5082 in that frame.  Diagram metres below.  All facts are *file* unless marked.
+- Enclosure 40 x 31 m (cols 1-41, rows 1-32), walls 3 m.  Four rooms, named by this frame:
+  SE room (entrance on its south wall, cols 24.3-29.3), SW room (through gate1), NW room
+  (through gate2), NE room (through gate3).
+- Spec part: SE room cols 13-19 = spec east side (spec x = 8 + (col-13)/1.5); SW room = spec
+  west side; spec y = (row-1)/1.45, so row 17 = spec y 11.  D's hand diagram has the same
+  orientation as this diagram.  Apparatus and wiring match the spec: gate1 <- receiver1;
+  transmitter1 red, transmitter2 blue on the south wall; receiver2 red and receiver3 blue on
+  the SW room's north wall, both facing south; gate2 between them opens on receiver2 AND
+  receiver3.
+- Differences from the spec: gate1 is 6.4 m (rows 5-11.4) with no wall between it and
+  window1 (spec wall1 is a modelling split); window1 is 6 m (rows 11.5-17.5); the SE room
+  runs east to col 41; the connectors start together in the SE room near gate1
+  (cols 14.9-15.9, rows 7.3-9.4), not at the spec's locations.
+- Beyond the spec: window2 (row 17, cols 13.3-19.3) from the SE room into the NW room;
+  gate2 (SW -> NW room); gate3 (NW -> NE room, col 26.6, rows 21.1-28.9) opens on receiver4
+  red AND receiver5 blue, both facing west into the NW room; the sigil (tetromino 586) in the
+  NE room; a lowering fence (row 17, cols 33-37) from the NE room back to the SE room,
+  lowered by the sigil.
+- Ladders: ladder1 on wall2's SW-room face (top 3 m); ladder2 on the row-17 wall's NW-room
+  face beside receiver2 (top 3 m).  Checked in game 2026-12-05: one-way crossings, empty
+  hands only, no standing place on top (section "Ladders checked in game").
+- Check list settled by D (2026-12-05): transmitter2 faces north; Light 16 and Checkpoint 26
+  are not part of the puzzle; the 0.7 m gap at the lowering fence's east end is a pillar
+  (closed).  Recorded in corner-topo-level-names.json (`settled`, `walls`).
+- Entrance gaps settled by A in game (2026-12-05), *seen*: the entrance is a stone gatehouse
+  (`Medieval Entrance`) straddling the south wall, about 8 m along it (cols 23-31); the
+  palisade butts into both of its ends (photo mode, from above), and the passage through it
+  is walled in stone on both sides (agent view through the barrier; side-stepping at row 2.4
+  stopped on a raised step at col 28.7 to the east and was pushed out north along the
+  building's inner face to the west).  So both gaps (cols 23-24.3 and 29.3-31) are wall;
+  recorded as `walls` in the names file.  The check list is now empty.
+
+## Candidate locations from the level file (2026-12-05)
+`talos-level-locations.py` on corner-topo-level.drawio: `corner-topo-level-locations.txt`
+with the markers added to corner-topo-level.drawio (one diagram since 2026-12-05), 13 candidates (12 before the gated-transmitter rule, 2026-12-05).  Spec locations in diagram metres (col = 13 + 1.5
+(x - 8), row = 1 + 1.45 y): location1 (14.5,2.45), location2 (14.5,12.6), location3
+(16,14.05), location4 (10,12.6).
+- Spec locations tested in the file geometry: every recorded sightline is reproduced except
+  two that the spec's wall1 blocks: location1 -> receiver2 (file: through gate1 while open)
+  and location2 <-> location4 (file: through window1, which starts at row 11.5, not 12.6).
+  Every beam of the 18- and 19-action plans exists, and the two crossings the plans rely on
+  lie east of gate1 as in the spec: transmitter1->location4 x transmitter2->location2 at
+  (15.0,5.0), and x location2->receiver1 at (13.7,7.0).
+- Per area: SE room 6 candidates (spec 3): entrance anchor (27,2), ladder1 landing (14,3)
+  = spec location1 to 0.7 m with the same fixture sightlines, the three connector starting
+  places, and (14,16), which sees all seven fixtures (receiver3 through window1 flagged near
+  gate2's end).  SW room 4 (spec 1): ladder1 foot (12,3), ladder2 landing (11.5,16),
+  (12.5,14), which sees transmitter1 through window1 (transmitter2 flagged at the gate1/window1
+  joint), and (8,11), which sees transmitter1 through gate1.  NW room 2 (ladder2 foot, (16,25)), NE room 1 (interior point).
+- Relay routes used by the plans: location2 -> receiver3 and location3 -> receiver2 through
+  window1 are matched by candidates.  The cutter location4 -> transmitter1 through gate1 was
+  not, until the gated-transmitter rule (2026-12-05) added (8,11): its beam to transmitter1
+  cuts transmitter2->location2 at (15.1,3.7) and location2->receiver1 at (13.5,5.4), the same
+  two cuts as location4's, and it sees receiver2 and receiver3 as location4 does.
+- New in the file: from the SW room's north part a connector sees transmitter1 through
+  window1, with gate1 closed; the spec's location4 does not.
+- Ladders: the script's reading is confirmed in game (next section).  Gate1 is not the only
+  way back east (spec S3): an empty-handed agent can climb from the SW room into the SE room.
+
+## Ladders checked in game (2026-12-05)
+A drove the agent (ShowDebug positions, converted to diagram metres with frame_yaw 186.3 and
+rectangle 9899 13199 882 5082).  Gate1 opened by A: a connector taken from the starting group,
+transmitter1 and receiver1 selected, connector put down near the starting place (*seen*: receiver1
+lit, gate1 open).
+1. ladder1 (12.69,2.95), *seen*.  Reached on foot in the SW room through the open gate1.  Facing
+   it from (12.3,3.0), the game offers "Climb ladder" (E).  One E press carries the agent up,
+   over wall2's pointed palisade top, and down the far side in about 2 s, with no control and no
+   pause on top; it ends standing at (14.1,2.95) in the SE room, the script's landing (14,3).
+   Repeated twice, same result.  Frames taken during the climb show the top only in passing.
+2. ladder1 while holding a connector, *seen*: the game shows "Drop the tool first" and offers no
+   climb.
+3. ladder1 from the SE room, *seen*: no ladder and no climb prompt on wall2's SE face, so it is
+   one-way, SW room -> SE room.
+4. ladder2 (11.44,17.28): works the same as ladder1 (*told*, D): one-way, NW room -> SW room,
+   empty hands only, no stop on top.  From the SW room nothing of ladder2 shows above receiver2
+   (*seen*; ladder1 likewise shows nothing on its SE side).
+5. Wall tops are not standing places: the climb never stops there and the palisade top is
+   pointed logs.  So the diagram and the locations script need no elevated places for this
+   level; a ladder is a one-way join between the two floor areas, as the script already has it.
+6. Spec decision (D): no ladder in probs/problem-corner-topo.lisp; the puzzle is solvable
+   without ladder1, so the original problem file stays as it is.
+State left in game: gate1 open (connector near the starting place paired with transmitter1 and
+receiver1), one connector put down in the SW room's south-east corner by ladder1, one connector
+untouched at its starting place, the agent in the SW room's north part.
+

@@ -15,7 +15,7 @@
 ;;; PROVIDES:
 ;;;   types    : repeater (either floor-repeater wall-repeater);
 ;;;              heighted-object (either box gate agent screen wall edge jammer connector
-;;;              floor-repeater wall-repeater) -- what can have a declared height;
+;;;              floor-repeater wall-repeater stationary-mine) -- what can have a declared height;
 ;;;              optional subtypes absent from the problem resolve to nil, a no-op
 ;;;   relation : (has-height heighted-object $rational)
 ;;;   query    : none.  Heights are read through -vertical's OBJECT-HEIGHT.
@@ -29,7 +29,8 @@
 (define-types
   repeater (either floor-repeater wall-repeater)
   heighted-object
-    (either box gate agent screen wall edge jammer connector floor-repeater wall-repeater))
+    (either box gate agent screen wall edge jammer connector floor-repeater wall-repeater
+            stationary-mine))
 
 
 (define-static-relations

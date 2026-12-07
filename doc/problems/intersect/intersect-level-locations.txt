@@ -1,0 +1,103 @@
+intersect (Helios Crossroads: Intersections): candidate locations from intersect-level.drawio.  Diagram metres, up (north) = the direction of entry.
+
+Walkable areas (every gate closed):
+  area x 0-8, y 0-8, about 56 m2: tetromino 810
+  area x 0-22, y 8-30, about 266 m2: receiver3, receiver4, plate1
+  area x 8-20, y 0-14, about 107 m2: transmitter1, receiver1, connector 798
+  area x 8-28, y 0-22, about 299 m2: transmitter2, receiver2, connector 800
+  area x 22-36, y 0-30, about 266 m2: connector 752, ladder1
+
+Joins between areas:
+  lowering fence 809 (lowering): x 8-20, y 0-14 <-> x 0-8, y 0-8
+  gate1 (gate): x 8-28, y 0-22 <-> x 8-20, y 0-14
+  gate2 (gate): x 22-36, y 0-30 <-> x 8-28, y 0-22
+  gate3 (gate): x 0-22, y 8-30 <-> x 22-36, y 0-30
+  entrance (screen): x 8-20, y 0-14 <-> outside
+  gate4 (gate): x 0-22, y 8-30 <-> x 0-8, y 0-8
+  ladder1 (ladder, one-way up): x 22-36, y 0-30 -> x 8-28, y 0-22
+
+Gaps of 0.1 to 1 m closed as posts: (0,24.1)-(0,24) gap 0.1 m
+
+Candidate locations (* = sightline passes within 0.3 m of a barrier end, to confirm in game):
+  location1 (14, 1)  area x 8-20, y 0-14; anchor: side of entrance
+      sees: receiver1; transmitter1
+      sees locations: location6; location10 through window4; location12; location13; location14 via gate1; location17 through window4 *near (8,14)
+  location2 (2, 9.5)  area x 0-22, y 8-30; anchor: plate1
+      sees: receiver4
+      sees locations: location6 through window4; location10; location13 through window4 *near (8,8), (7.6,8); location14 through window4 through window3; location15 through window1 through window4 through window3; location17; location18 through window4 through window3
+  location3 (29, 6)  area x 22-36, y 0-30; anchor: foot of ladder1
+      sees: no fixture
+      sees locations: location5; location15; location16
+  location4 (27, 6)  area x 8-28, y 0-22; anchor: landing of ladder1 (one-way, empty-handed)
+      sees: receiver2; transmitter2
+      sees locations: location5 through window1; location6 through window3; location7; location9 through window2 *near (16,22); location11 through window2; location14; location15 through window1; location18
+  location5 (32, 26)  area x 22-36, y 0-30; anchor: starting place of connector 752
+      sees: no fixture
+      sees locations: location3; location4 through window1; location7 through window2 via gate3; location15; location16; location17 via gate3
+  location6 (10, 12)  area x 8-20, y 0-14; anchor: starting place of connector 798
+      sees: receiver2 through window3; receiver4 through window4
+      sees locations: location1; location2 through window4; location4 through window3; location8 through window4 via gate4; location10 through window4; location12; location14 through window3; location15 through window1 through window3; location18 through window3
+  location7 (10, 20)  area x 8-28, y 0-22; anchor: starting place of connector 800
+      sees: receiver2; transmitter2
+      sees locations: location4; location5 through window2 via gate3; location13 via gate1; location14; location15 through window1; location16 via gate2; location18
+  location8 (2, 2)  area x 0-8, y 0-8; anchor: tetromino 810
+      sees: no fixture
+      sees locations: location6 through window4 via gate4
+  location9 (13, 27)  area x 0-22, y 8-30; sees receiver2, receiver3
+      sees: receiver2 through window2; receiver3
+      sees locations: location4 through window2 *near (16,22); location11; location15 through window1 through window2 *near (28,14); location16 through window2 via gate2 *near (16,22), (28,3.6); location17
+  location10 (3, 17)  area x 0-22, y 8-30; sees transmitter1
+      sees: receiver4; transmitter1 through window4
+      sees locations: location1 through window4; location2; location6 through window4; location12 through window4; location17
+  location11 (16, 26)  area x 0-22, y 8-30; sees transmitter1 via gate1
+      sees: receiver2 through window2; receiver3; transmitter1 through window2 via gate1
+      sees locations: location4 through window2; location9; location13 through window2 via gate1; location14 through window2; location17; location18 through window2
+  location12 (11, 7)  area x 8-20, y 0-14; sees receiver3
+      sees: receiver1; receiver3 through window2 through window3; receiver4 through window4 *near (8,8), (7.6,8); transmitter1
+      sees locations: location1; location6; location10 through window4; location13; location17 through window4 *near (8,14); location18 through window3 *near (12,8)
+  location13 (18, 6)  area x 8-20, y 0-14; sees transmitter2 via gate1
+      sees: receiver1; receiver3 through window2 via gate1; receiver4 through window4; transmitter1; transmitter2 via gate1
+      sees locations: location1; location2 through window4 *near (8,8), (7.6,8); location7 via gate1; location11 through window2 via gate1; location12; location14 via gate1; location18 via gate1
+  location14 (20, 13)  area x 8-28, y 0-22; sees receiver3, receiver4
+      sees: receiver2; receiver3 through window2; receiver4 through window4 through window3; transmitter1 via gate1 *near (19.6,8); transmitter2
+      sees locations: location1 via gate1; location2 through window4 through window3; location4; location6 through window3; location7; location11 through window2; location13 via gate1; location15 through window1; location16 via gate2 *near (28,3.6); location18
+  location15 (29, 13)  area x 22-36, y 0-30; sees receiver4, transmitter2
+      sees: receiver4 through window1 through window4 through window3; transmitter2 through window1
+      sees locations: location2 through window1 through window4 through window3; location3; location4 through window1; location5; location6 through window1 through window3; location7 through window1; location9 through window1 through window2 *near (28,14); location14 through window1; location16; location18 through window1
+  location16 (29, 2)  area x 22-36, y 0-30; sees transmitter2 via gate2
+      sees: transmitter2 via gate2
+      sees locations: location3; location5; location7 via gate2; location9 through window2 via gate2 *near (16,22), (28,3.6); location14 via gate2 *near (28,3.6); location15; location18 via gate2 *near (28,3.6)
+  location17 (4, 22)  area x 0-22, y 8-30; fed receiver3 (by location12)
+      sees: receiver3; receiver4
+      sees locations: location1 through window4 *near (8,14); location2; location5 via gate3; location9; location10; location11; location12 through window4 *near (8,14)
+  location18 (18, 15)  area x 8-28, y 0-22; fed receiver3 (by location12)
+      sees: receiver2; receiver3 through window2; receiver4 through window4 through window3; transmitter1 via gate1; transmitter2
+      sees locations: location2 through window4 through window3; location4; location6 through window3; location7; location11 through window2; location12 through window3 *near (12,8); location13 via gate1; location14; location15 through window1; location16 via gate2 *near (28,3.6)
+
+Fixtures not seen from any candidate location: none
+
+Spec lines (diagram metres):
+  (location-coords> location1 14 1)
+  (location-coords> location2 2 19/2)
+  (location-coords> location3 29 6)
+  (location-coords> location4 27 6)
+  (location-coords> location5 32 26)
+  (location-coords> location6 10 12)
+  (location-coords> location7 10 20)
+  (location-coords> location8 2 2)
+  (location-coords> location9 13 27)
+  (location-coords> location10 3 17)
+  (location-coords> location11 16 26)
+  (location-coords> location12 11 7)
+  (location-coords> location13 18 6)
+  (location-coords> location14 20 13)
+  (location-coords> location15 29 13)
+  (location-coords> location16 29 2)
+  (location-coords> location17 4 22)
+  (location-coords> location18 18 15)
+  (apparatus-coords> transmitter1 37/2 1/10)   ;faces north
+  (apparatus-coords> transmitter2 10 219/10)   ;faces south
+  (apparatus-coords> receiver1 14 79/10)   ;faces south
+  (apparatus-coords> receiver2 279/10 6)   ;faces west
+  (apparatus-coords> receiver3 20 299/10)   ;faces south
+  (apparatus-coords> receiver4 1/10 11)   ;faces east

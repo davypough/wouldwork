@@ -4,6 +4,19 @@ side counted) -- 18 actions, validated 2026-11-16 (next section; Actions.lisp, V
 Not shown minimal.  At cap 3 it was proven UNSOLVABLE 2026-11-07, under the beam-crossing rule
 before eea88ff (proof section below).
 
+## Level file and candidate locations (2026-12-05)
+The level file of the game puzzle (*Around the Corner*, Workshop episode Purgatory, World 2) is
+drawn as corner-topo-level.drawio (all four rooms; up = direction of entry), with its check list
+settled (empty) and candidate locations in corner-topo-level-locations.txt.  Briefing.md,
+sections "Level file" and "Candidate locations", has the comparison with the spec.
+Ladders checked in game 2026-12-05 (Briefing, "Ladders checked in game"): each is a one-way
+crossing of its wall for an empty-handed agent (ladder1 SW room -> SE room, ladder2 NW room ->
+SW room), with no standing place on top.  So gate1 is not the only way back east (spec S3).
+Spec unchanged (D, 2026-12-05): the puzzle is solvable without ladder1, so the original problem
+file keeps gate1 as the only modelled way east and has no ladder.
+Candidates: 13 since the gated-transmitter rule (2026-12-05); the new (8,11) in the SW room
+gives the cutting beam to transmitter1 through gate1.  No open items for the level file.
+
 ## Subgoal route (2026-11-16): SOLVED in 19 actions
 A second, independent route by subgoals (Briefing.md, Subgoal route and what follows it).  The
 18-action plan below stays the accepted solution; Actions.lisp and Validation.txt are unchanged.

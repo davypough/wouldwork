@@ -1,0 +1,3 @@
+intersect (Helios Crossroads: Intersections): unsettled items in game rectangle x -2002..998, y -6100..-2500 cm (diagram metres from the origin there).
+
+No unsettled items.

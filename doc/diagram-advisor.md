@@ -1,0 +1,624 @@
+# Wouldwork Diagram Advisor
+
+> **Purpose:** Map a Talos puzzle's layout, objects and wiring into one accurate draw.io
+> diagram, with a list of candidate standing locations, as the supplied problem for the
+> [problem advisor](problem-advisor.md).  The diagram is built from the puzzle's Workshop
+> level file where one exists, and settled by a few targeted checks in the game.
+>
+> **Entry:** Invoke this standalone procedure directly, for a new Talos puzzle or to resume
+> one whose mapping is unfinished.  It covers mapping only: problem definition, spec writing
+> and solving belong to the other advisors and need their own authorization.
+
+> **Status:** Written 2026-12-06 from the method used on corner-topo, intersect and
+> leap-of-faith, previously spread over `doc/simulation/operations.md`, `mapping-design.md`
+> and the problem Briefings.  Not yet followed from start to finish on a new puzzle.
+
+**Companion documents.**  `doc/simulation/talos-objects.md`, the object catalog: how each
+kind of object looks, how the level file gives its place and size, and how it treats walking,
+reach and beams.  The script docstrings in `doc/simulation/`: the exact rules (grid,
+tolerances, tie-breaks).  `doc/simulation/mapping-design.md`: why the method has its shape,
+and its open questions.  `doc/simulation/operations.md`: setting up computer use, and the
+in-game solving session that follows.  `tech/`: how an item operates in a puzzle.
+
+
+## 1. Purpose and entry
+
+When starting after reading this advisor, make the first response exactly the following
+greeting unless the opening prompt already names the puzzle:
+
+> Welcome to the Wouldwork Diagram Advisor. Please give the Talos puzzle's name, its episode, and the problem name to use.
+
+If the opening prompt names the puzzle or points to an existing problem directory, skip the
+greeting and begin.  For a resumed problem, read its `Handoff.md` and continue from its next
+step.  Do not precede the greeting with a summary of this document.
+
+**Place among the advisors.**  This advisor comes first, and only for Talos puzzles.  It
+establishes the facts of a level: where every wall, opening and object stands, what controls
+each gate, and from where each fixture can be seen.  The problem advisor then turns those
+facts into an agreed problem description, and chooses which candidate locations the model
+keeps (Section 11).  The later advisors build the spec, search it, and solve by subgoals.
+
+**What it produces.**  All in `doc/problems/<problem-name>/` (Section 10):
+- `<problem-name>-level.drawio`: the one diagram of the level, with the candidate locations
+  drawn on it;
+- `<problem-name>-level-names.json`: D's names and every settled item;
+- `<problem-name>-level-checks.txt`: what the level file leaves unsettled, empty when done;
+- `<problem-name>-level-locations.txt`: the candidate locations, each with its reason and
+  sightlines;
+- the Briefing's mapping sections and a current `Handoff.md`.
+
+**Stages.**  A Workshop puzzle goes through five stages, each ending at something D can
+check: the level file read (Section 3), the frame and diagram (Section 4), the check list
+settled in game (Section 5), candidate locations proposed (Section 6), and their sightlines
+reviewed with D (Section 7).  A campaign puzzle has no level file, so a visual survey
+replaces the first three stages (Section 8).
+
+**Roles.**  A reads the level file, runs the scripts, and drives the photo-mode camera and
+the agent for the in-game checks; it says so before taking control and releases control at
+the end of every turn.  D confirms or renames A's proposed names, tells the game rules A
+cannot see (what a jammer passes, what a gate needs), and checks the sightlines against the
+game.  Each fact is marked *file* (level file), *seen* (screenshot), *told* (D) or
+*assumed*.  A asks D only about what the file and the screen cannot settle.
+
+
+## 2. Inputs and setup
+
+**What D supplies.**  The puzzle's name as the game shows it, its episode, and the problem
+name: an existing one under `doc/problems/`, or the name to use for a new problem.  D also
+says whether it is a Workshop puzzle or a campaign puzzle.  A Workshop puzzle has a level file
+(Section 3); a campaign puzzle does not, and is surveyed visually (Section 8).  If D is
+unsure, the game's pause menu settles it: a Workshop puzzle shows *View in Workshop*.
+
+**Reading first.**  A reads the project memory preferences, this advisor, and any existing
+records in `doc/problems/<problem-name>/`.  A approaches the puzzle as new even when records
+exist.  For a new problem, A creates `doc/problems/<problem-name>/` with a `Briefing.md` and
+a `Handoff.md` once D has given the name.
+
+**Finding the level file.**  Subscribed Workshop episodes are on disk at
+`E:\SteamLibrary\steamapps\workshop\content\2806640\<workshop-id>\`.  Each holds a
+`.episode` file, which gives the episode and level names, and one `<n>.level` file per
+level, sometimes one folder down (Purgatory: `3461471728\DemoEpisode_0\`).  Names may be
+stored as UTF-16 text, so search with both `strings` and `strings -el`.  One level file can
+hold several puzzles: intersect is one puzzle in `0.level` of episode 3825368258, which holds
+that episode's whole world.  So A first finds the level file containing the puzzle's name
+(the Puzzle Name on its entrance barrier), and Section 3 then finds the puzzle inside it.
+The Workshop folder lies outside the wouldwork folder, so A asks D to connect it for the
+session.
+
+**Where A works.**  The scripts are Python 3 programs in `doc/simulation/` and run in the
+Linux VM on D's computer, where the connected folders are mounted.  Their intermediate files
+(the actor list and the traits file, Section 3) are kept in a working folder in the VM's home,
+such as `~/lof` for leap-of-faith, not in the wouldwork folder; they are rebuilt from the
+level file when lost.  Only the four `-level` files go in the problem directory.
+
+**Computer use.**  Only the in-game checks (Section 5) and a campaign survey (Section 8) need
+the game.  Set it up as in `operations.md`, *Setup*: D starts the game in the puzzle, and A
+loads the computer-use skill, asks for access to both the game and its running program, takes
+one screenshot to confirm, and releases the lock at the end of every turn.  Section 5 gives
+the game settings the checks need.
+
+
+## 3. Stage 1: Level file
+
+A Workshop level file uses Unreal's tagged-property serialization.  Two scripts read it, run
+in the working folder in the VM (Section 2):
+
+```
+python3 talos-level-actors.py <n>.level actors.json
+python3 talos-level-traits.py <n>.level actors.json full.json
+```
+
+The first lists every placed actor: its class, display name, ActorID, translation, rotation
+(a quaternion) and scale.  The second adds each actor's device properties, such as
+`Activators` (the ActorIDs of its controllers), `Boolean Operator` and `Puzzle Name`.  The
+later scripts read `full.json`.
+
+**Finding the puzzle.**  A level file can hold many puzzles.  The one wanted is found by the
+`Puzzle Name` on its entrance screen (an `EditorPlasmaBarrier`, the purple field at the
+entrance).  Record the screen's display name and ActorID (leap-of-faith: Plasma Barrier 16,
+ActorID 1761).  The puzzle's objects are the actors around it, out to its enclosing walls;
+Section 4 fixes the exact rectangle.
+
+**Units and classes.**  Positions are in centimetres on the editor's 100 cm grid, with X and
+Y the ground plane and Z the height.  Display names are partly French and unreliable, even
+for colour, so an object is identified by its class (`BP_EnergyReceiver_Red_C` is a red
+receiver).  How each class gives its place and size, and how it treats walking, reach and
+beams, is in `talos-objects.md`.
+
+**What the file settles.**  The file is exact.  It gives the size and place of walls,
+fences, windows, gates and screens; the positions of transmitters, receivers, plates and
+ladders, and the starting places of movable objects; and the wiring, through each device's
+`Activators` and `Boolean Operator` (intersect: gate4 opens on its red receiver AND its
+plate).  Where a spec or hand diagram of the puzzle already exists, the file wins:
+intersect's hand diagram was stretched about 1.25 times along one axis, and its spec's
+apparatus was off by up to 1.9 spec units.
+
+**What it cannot settle.**  Three kinds of fact are left for the check list (Section 5):
+- the facing of transmitters and receivers, which the file's rotations do not give;
+- decor standing in a wall line (intersect's altar), which has no size in the file;
+- the look and behaviour of a class not met before.
+
+A class with no entry in `talos-objects.md` is new.  The diagram script draws it as an orange
+diamond at its translation, and the check list reports it.  Its look and behaviour are settled
+in game or told by D; then it goes into the catalog, and onto the Briefing's list of new
+objects when tech/ has no type for it (Sections 10 and 12).
+
+**Record.**  The Briefing's *Level file* section opens with the source: the episode name and
+Workshop id, the level file, and the entrance screen's Puzzle Name and ActorID.  Every fact
+in it is *file* unless marked otherwise.  The areas and apparatus are described once the
+frame is fixed, in diagram metres (Section 4).
+
+
+## 4. Stage 2: Frame and diagram
+
+**The frame.**  Every diagram is a true top view, never mirrored, with 1 grid cell = 1 m.
+It is turned so that up (north) is the direction the agent walks when it first enters the
+puzzle through its entrance screen.  The turn is `frame_yaw` in the names file, in degrees
+(omitted = 0, which puts up along game +X).  The script first turns the level by
+`-frame_yaw`, so the rectangle and the spans in the names file are given in the turned frame,
+while the check list still prints true game centimetres.  A puzzle built off the game axes
+needs its build angle in `frame_yaw`.  Corner-topo's walls are all 6.3 degrees off the axes
+and the agent enters walking game -X, so its `frame_yaw` is 186.3; leap-of-faith was built at
+45 degrees and entered walking game yaw 45, so its `frame_yaw` is 45.  The check list reports
+a frame that breaks the rule, and the in-game checks confirm it from the agent's yaw at the
+entrance (Section 5).  Intersect's diagram predates the rule and uses up = game +X.
+
+**The rectangle.**  `gx0 gx1 gy0 gy1` bound the puzzle in the turned frame, in centimetres,
+just outside its enclosing walls; the diagram's metres count from (`gx0`, `gy0`).  Turning a
+frame by 180 degrees negates the rectangle (corner-topo: 9899 13199 882 5082).  A quick PNG
+plan of a region helps choose it:
+`python3 talos-level-plan.py full.json out.png x0 x1 y0 y1`.  The plan is a working aid
+only, not a record.
+
+**The diagram.**  From the working folder:
+
+```
+python3 talos-level-drawio.py full.json <problem-name>-level.drawio gx0 gx1 gy0 gy1 <problem-name>-level-names.json
+```
+
+with the output and names file in the problem directory.  It writes the diagram and, beside
+it, the check list `<problem-name>-level-checks.txt` (Section 5).  The script:
+- treats iron fences as walls (they differ only in look; a low fence with a fence hung above
+  it is a window), merges walls into straight runs of one height, a stack such as a wall with
+  a fence on top counting as one run of the stack's height, names each run (wall1, wall2,
+  ...) in a fixed order, and marks each point where the height changes along a line, so
+  segments of different heights can carry different capabilities;
+- derives each fixture's facing from its nearest wall;
+- extends a gate or screen over a gap under 1 m at either end, out to the wall it spans, so
+  no separate post is drawn (a post acts as a wall, and the gate or screen now covers it; the
+  post lengths go with it, so the locations script still treats the posts as walls).  Windows
+  and lowering fences keep separate posts, since extended they would pass beams or open where
+  the posts stand;
+- places the labels so they overlap nothing where possible, and lists any overlap left at
+  the end of the check list.
+
+Its docstring gives the details; what the diagram must look like is in Section 9.  The script is run again whenever
+the names file changes, and the candidate locations are added again after each run
+(Section 6).
+
+**The names file.**  `<problem-name>-level-names.json` holds what A and D settle, so a
+re-run keeps it:
+- `title`, and `frame_yaw` (above);
+- ActorID to name, for every object of the puzzle;
+- `unknown`: spans not yet settled, which block walking and sight until they are;
+- `walls`: spans settled as walls by inspection, drawn as walls;
+- `open`: spans settled as open, not drawn;
+- `settled`: ActorID to a note, for a facing or identity that is settled, so it leaves the
+  check list;
+- `extra`: objects with no actor in the file, each with its name, kind, host ActorID and a
+  note (leap-of-faith: tray1, on pedestal1).
+
+A span is `[x1, y1, x2, y2, "note"]` in frame centimetres.  Every note says what was settled,
+by whom (A or D), how, and when, for example
+`"plate corridor mouth: open, plate1 lies in it (A, photo mode, 2026-12-06)"`.
+
+**Names.**  An object is named by its base type in `tech/Talos Technology  Summary.txt`
+followed by a number, in full: gate1, transmitter2, screen3, pressure-plate1, toggle-plate1,
+wall-blower1, recorder1.  Wall runs are wall1, wall2, ... (an iron fence is a wall), and windows made of fences are numbered
+in the same order after any window the names file names.
+These are the names the spec and the later advisors use, so no renaming is needed downstream.
+A proposes the names, and the Briefing marks them as proposals until D confirms or renames
+them.  An object with no tech type gets a plain descriptive name in the same pattern (stationary-mine1,
+pedestal1) and goes on the Briefing's list of new objects (Section 10).
+
+**Record.**  Once the diagram exists, the Briefing's *Level file* section describes the puzzle
+in diagram metres: the frame and rectangle, the enclosure, each area and what joins it, the
+openings and what controls each, and every object with its place.  Leap-of-faith's Briefing
+is the model.
+
+
+## 5. Stage 3: Check list and in-game checks
+
+**The check list.**  `<problem-name>-level-checks.txt` lists what the file leaves unsettled,
+each item with its place and a check method: a fixture whose facing is in doubt (more than
+50 cm from a wall, or a second wall within 1 m), a gap in a wall line, an object of a class
+not met before, a span in the names file's `unknown`, and a frame that breaks the rule of
+Section 4.  The in-game work is limited to this list, plus one confirmation of the frame.
+A groups the items by place and settles as many as possible in one pass.  Intersect's first
+list had four items, all settled in one pass.
+
+**Game settings.**  The developer console must be on (Options -> Gameplay -> Enable
+Developer Console), and the game runs in borderless windowed mode so A can take screenshots.
+A clicks the game once to give it focus before pressing keys.
+
+**Position readout.**  The grave key (`` ` ``) opens a one-line console at the bottom left.
+A's typed text does not reach it, but single key presses do, so A types a command one letter
+at a time; the console lists matching commands as letters are typed.  `ShowDebug` and Return
+turn on a readout at the top left that stays on during play.  The line under the
+`BP_LevelEditorPawn` instigator gives `Location: V(X=..., Y=..., Z=...)` in game centimetres
+(Z is probably the body's centre, not the feet) and `Rotation: R(Y=...)`, the facing in
+degrees.  The console closes by itself after Return, so a following Esc opens the pause
+menu.  `ShowDebug` again, or `ShowDebug Reset`, turns the readout off.
+
+**Game to diagram.**  To place a game point (x, y) on the diagram, turn it by `-frame_yaw`:
+fx = x cos(frame_yaw) + y sin(frame_yaw), fy = -x sin(frame_yaw) + y cos(frame_yaw).  Then
+diagram x = (fy - gy0) / 100 and diagram y = (fx - gx0) / 100, in metres.  Leap-of-faith: the
+agent at the entrance read game (3204, 4946) and yaw 46.8, which is diagram (19.4, 2.5)
+facing north.  This reading is the frame confirmation: at the entrance, facing in, the yaw
+should equal `frame_yaw` within a few degrees.
+
+**Moving on the ground.**  The up arrow (or W) walks forward at about 3.4 m/s, S steps back,
+and A and D step sideways.  The left and right arrows turn by unpredictable amounts, so turn
+with short holds and read the yaw after each: on 2026-12-05 a tap gave 4.5 degrees, 0.05 s
+gave 14, 0.09 s 30 and 0.12 s 45.  The view tilts only when the mouse pointer moves (moving it
+up tilts up); a still pointer does nothing.  So A aims by arrow holds for direction and
+pointer moves for height.
+
+**Handling objects.**  The action prompt just below the screen centre names what the
+crosshair is on.  A left click takes a connector; while one is held, a left click selects a
+transmitter or receiver and a right click deselects; with selections made, a left click puts
+the connector down paired with them ("Connect"), and with none, puts it down ("Drop").  E
+climbs a ladder.  A may move objects during the checks, and records in the Handoff what it
+leaves changed in the game.
+
+**Photo-mode camera.**  F3 opens the camera at the agent with the agent's facing, H hides its
+panel, and Esc closes it.  Set its field of view to the minimum, 60 degrees, for the least
+distortion.  The camera moves relative to its facing: W and S along it, A and D sideways, E
+and Q up and down, so when it looks straight down W and S lower and raise it.  About 1.5 s of
+A slides it about 6 m; it moves faster on screen as it descends, so use holds of about 1 s
+when low.  Slow vertical drags with the mouse button held tilt it (roughly 300 px per 30
+degrees), but horizontal drags rarely turn it, so A first turns the agent to face the target
+and then opens the camera.  Typical route: face the target, F3, H, E to rise above the walls,
+A or D to slide, W to come down and in.
+
+**What each check method settles.**
+- From above (photo mode): what a structure spans, and whether a gap in a wall line is open
+  or solid.  Measure wall lines, not the edges of roads and paths outside them.  Trees hide
+  whole rooms from above, so drop below the canopy, just above wall-top height, and follow
+  the wall.  Upright columns look like flat beams from just above, so check them from the
+  side.
+- Level, at head height (photo mode): openings under a roof, such as an entrance.
+- On the ground: the ends of a side opening.  Face it, then side-step into each side and read
+  the position where the agent stops (corner-topo's entrance gaps).
+- From a screenshot: a point's position from its offset on screen.  With the default field of
+  view, a point dy to the side at distance dx appears about 688 * dy/dx pixels from the
+  centre of the 1456-pixel-wide frame, which gives positions to about 15 cm.
+- From D: how an object works, and anything not visible (what a jammer passes, what opens a
+  gate with no controller).  These facts are *told*.
+
+**Recording.**  Each settled item goes into the names file (`settled`, `walls`, `open`, a name,
+or removal from `unknown`) with a note saying how and by whom, and into the Briefing's
+*In-game checks* section as a numbered item marked *seen* or *told*.  A rule that D tells
+about a kind of object also goes into `talos-objects.md`.  A re-runs the diagram script after
+each round, until the check list reads "No unsettled items".
+
+
+## 6. Stage 4: Candidate locations
+
+**Purpose.**  A -topo spec lets the agent stand and place objects only at named locations, so
+search sees only the locations the spec names: a missing location looks like an impossible
+problem.  This stage proposes candidate locations from the diagram by fixed rules, erring on
+the side of extra candidates.  The problem advisor later decides which ones the model keeps
+(Section 11).
+
+**Running it.**  From the problem directory's diagram:
+
+```
+python3 talos-level-locations.py <problem-name>-level.drawio <problem-name>-level-names.json
+```
+
+It writes `<problem-name>-level-locations.txt` beside the diagram and adds the locations to
+the diagram itself, replacing those of an earlier run.  It reads a diagram D has opened and
+saved in draw.io (uncompressed) as well as one written by the diagram script, and keeps any
+location label D has moved, as long as the location keeps its name and point.  Run it again after every
+run of the diagram script.  Location numbers can change on a re-run, which is why the
+Briefing refers to the report for the current list (Section 10).
+
+**Areas and sightlines.**  The walkable areas are found with every gate closed: walls,
+fences, windows, gates, raised lowering fences, screens and unsettled spans block walking.
+An area south of the entrance lies outside the puzzle and gets no locations.  The report
+lists each area, what it contains, and what joins it to others.  A sightline is blocked by
+walls, fences, raised lowering fences and unsettled spans, and passes windows and screens; a
+sightline through a gate is tagged, since it exists only while the gate is open.  A fixture is
+seen only from the side it faces.  A sightline passing within 0.3 m of a barrier end is
+flagged for D to confirm.
+
+**Anchors.**  Some places must be locations whatever the coverage rules say, because an
+object starts or acts there.  The anchors are each side of every screen (the entrance
+included), each plate, each ladder's foot and landing, the starting place of each movable
+object (connectors, jammers, mines), each time recorder (the agent starts and stops a recording
+standing there), the sigil and platforms (pedestals).
+
+**Connector mode** (the level has connectors).  After the anchors, locations are added area
+by area until three rules hold:
+1. Every fixture an area sees directly is seen from one of its locations.
+2. Every transmitter an area sees through exactly one gate is seen through that gate from one
+   of its locations.  A beam through an open gate can cut beams on the far side: corner-topo's
+   plan needed location4 -> transmitter1 through gate1 only to cut two other beams.
+3. Every receiver an area sees is seen *fed* from one of its locations, where possible.  A
+   receiver is fed at a location that sees a transmitter of its colour, or sees another
+   location that does.  Fixture coverage alone missed intersect's blue relay through window4
+   until this rule was added.
+
+**Jammer mode** (the level has jammers and no connectors, so every beam is fixed).  The
+targets are gates and mines.  A jamming signal runs along a sightline with no range limit:
+windows and screens pass it, and walls, fences and closed gates stop it.  A gate is jammed if
+the signal reaches any point of its span.  After the anchors, two rules hold:
+1. Each fixed beam gets a location on it in every area it crosses, since a body standing
+   there blocks it (leap-of-faith: transmitter1 -> receiver1, in front of gate2 and behind
+   it).  On the beam, the point chosen jams the most targets with the fewest flagged lines.
+2. Locations are added area by area until every gate and mine the area can jam directly is
+   jammed from one of its locations.
+
+**What the report gives.**  For each location: its point, its area, the reason it exists (an
+anchor and which, or the target it was added for), and what it sees or jams, with every
+sightline's route (direct, through a window or screen, or through a gate) and its flags.  The
+points lie on a half-metre grid, whole metres preferred.  A fixture's spec coordinates are its
+wall line plus 1/10 on the side it faces.  The ordering and tie-breaking rules are in the
+script's docstring.
+
+**What the rules do not model.**  The rules know walls, openings, fixtures, plates, ladders,
+movable objects, beams and jamming.  They do not know streams, blast radii, or where an object
+can actually be carried.  For each puzzle A lists what the rules leave out (leap-of-faith:
+wall-blower1's stream, stationary-mine1's 5 m radius, and that a jammer cannot pass screens), so the
+problem advisor knows where a candidate may be missing or useless.
+
+**Record.**  The Briefing's *Candidate locations* section gives the mode, the number of
+candidates, a short account by area, and the list of what the rules leave out.  The locations
+themselves, with their numbers, are in the report.
+
+
+## 7. Stage 5: Sightline review
+
+**Purpose.**  The candidate rules work from the diagram, so a sightline that the game has and
+the diagram lacks, or the reverse, shows up as a missing or useless location.  A miss found
+here costs a re-run; found later, it costs a spec revision or a search that looks impossible.
+This stage checks the sightlines that matter against the game, with D.
+
+**A's list.**  A gives D a numbered list, naming each location by its name and point
+(location19 (16,28)), since numbers can change on a re-run:
+- in connector mode, the relays (a transmitter seen from a location that sees a receiver of
+  the same colour, directly or through other locations), the lines through windows, and the
+  lines to transmitters through a gate;
+- in jammer mode, the jam lines to each gate and mine, especially the long ones and those
+  through windows and screens, and each fixed beam with the locations on it;
+- every flagged line of the kinds above, passing within 0.3 m of a barrier end (in jammer
+  mode, flagged jam lines and fixed-beam lines; flagged location-to-location and fixture lines
+  do not matter there);
+- any rule the review depends on that is only assumed, such as what stops a jamming signal.
+
+**D's answers.**  D checks each item against the game, from his own list of in-game
+sightlines or by looking, and confirms or corrects it.  His answers are *told*.  A correction
+is settled in one of three ways:
+1. A geometry error (a span read wrongly, an opening missed) goes into the names file, and
+   both scripts are run again.
+2. A kind of location the rules miss becomes a new rule in the locations script, with D's
+   approval, and the rule is added to Section 6.  Leap-of-faith's fixed-beam rule came from
+   D's note that a location was needed to block transmitter1 -> receiver1 before gate2.
+3. A place needed only in this puzzle is recorded in the Briefing for the problem advisor to
+   add, since a re-run of the locations script replaces any location drawn by hand.
+
+A rule D states about a kind of object, such as "a closed gate blocks a jamming signal",
+also goes into `talos-objects.md`.
+
+**Result.**  The stage ends when every listed line is confirmed or corrected and every flag is
+resolved.  The confirmed list then serves the later advisors as the acceptance check for the
+spec's derived sightlines: the spec's coordinates must reproduce it.
+
+**Record.**  The Briefing's *Sightline review* section holds A's list and D's answer to each
+item, numbered, with any rule or location added as a result.
+
+
+## 8. Campaign puzzles
+
+A campaign puzzle has no Workshop level file, so a visual survey replaces Stages 1 to 3.
+Whether the game's packaged files can be read instead is untested (`mapping-design.md`,
+Section 2).  Stages 4 and 5 run as for a Workshop puzzle once the diagram exists.
+
+**Frame and positions.**  The frame is the same as in Section 4: up is the direction of entry,
+1 grid cell = 1 m.  At the entrance A reads the agent's yaw from the position readout and
+takes it as `frame_yaw`, then chooses the origin just outside the south-west corner of the
+enclosure.  Positions come from the readout, converted as in Section 5: A stands the agent at
+each fixture, wall corner and opening end, and reads its location.  This replaces counting
+floor tiles and puts the result in the same frame as a level-file diagram.
+
+**The survey.**
+- Follow the walls.  In the photo-mode camera, rise just above an outer wall's top and follow
+  it to the next wall, then choose which wall to follow next.  Descend beside a wall to judge
+  its height, and to wall-top level to measure an opening.  A high, straight-down view at the
+  minimum field of view gives a usable plan of the whole level; Section 5 lists what the
+  camera can and cannot settle.
+- Walk the whole of every area, corners and side strips included.  In intersect the solution
+  ran through a strip of the first room that had no named location, and every impossibility
+  argument had silently left it out.
+- Name each item as it is met (Section 4, *Names*).  A takes a screenshot of it, D confirms or
+  renames it, and D explains how it works when A does not know.
+- Record a run of whatever the agent cannot pass and beams cannot cross (masonry, columns,
+  arches, grates, fences) as one wall; a span that passes beams is a window.
+- Mark an area behind a closed gate as unknown, not empty, and survey it when it opens.
+
+**The diagram.**  A draws the diagram by hand in the conventions of Section 9, using the cell
+styles that the diagram script writes, copied from an existing level diagram, so that the
+locations script can read it.  This has not yet been tried.  What the survey leaves unsettled
+is listed in the Briefing's *Survey* section, which takes the place of the check list.  A
+hand diagram of D's, made from the aerial view, may be distorted (intersect's was stretched
+about 1.25 times along one axis), so readout positions take precedence over it.
+
+
+## 9. D's diagram conventions
+
+These conventions make a diagram D can relate directly to the level and refer to precisely.
+The scripts follow them; a diagram drawn by hand (Section 8) follows them too.
+
+**Frame and scale.**
+- A true top view, as seen looking down on the level: turned so that up (north) is the
+  direction of entry, never mirrored (Section 4).
+- 1 grid cell = 1 m, with metre scales along the bottom (x) and left (y) edges, a tick every
+  metre and a longer one every 5 m.
+- Positions are given to 0.1 m: on the diagram, in tooltips, in the Briefing and in the
+  locations report.  The check list keeps game centimetres for use with the readout, and the
+  names file keeps frame centimetres.  Candidate locations lie on a half-metre grid.
+
+**How each object is drawn.**
+
+| object | drawn as |
+|---|---|
+| wall run (iron fences included) | solid dark grey line; its name (wall1, ...) and height in the tooltip |
+| height change along a line | a small black diamond between the two named runs |
+| window | dashed cyan line, labelled with its name |
+| gate | thick blue line on the span it closes, extended over any end gap under 1 m; the tooltip says what opens it |
+| screen | dashed purple line, extended like a gate |
+| lowering fence | dashed orange line; the tooltip says what lowers it |
+| unsettled span | dashed red line |
+| transmitter | half disc filled in its colour, flat side against its wall, curving toward the side it faces |
+| receiver | white half disc rimmed in its colour, placed like a transmitter |
+| connector | orange hexagon |
+| plate | gold square |
+| ladder | small black square on the wall face it is climbed from (its one-way crossing goes to the far side); its top in the tooltip |
+| blower | orange triangle, base against its wall, pointing along its stream; the stream's length and what turns it on in the tooltip |
+| mine | black sun |
+| jammer | yellow lightning bolt |
+| time recorder | small white ghost |
+| sigil | small grey circle |
+| object with no actor (`extra`) | brown rounded box beside its host |
+| class not met before | orange diamond |
+| candidate location | dashed purple square about 1.4 m across, with a dot at its point |
+
+An icon mounted on a wall (transmitter, receiver, blower, ladder) lies with a flat side against
+the wall.  Heights are not labelled on the diagram, and no arrows are drawn: heights, facings and
+streams are in the tooltips, and wall heights are recorded in the Briefing.
+
+**Locations.**  A location is drawn as a region around its point, grown to hold every object
+within 1 m of it, so the objects at a location are seen inside it.  Its tooltip lists what it
+holds.  Its name is a movable label: D selects the square and drags the label's handle, and
+the label stays with the square across re-runs.
+
+**Names and labels.**
+- Full object names, never abbreviations (Section 4, *Names*).
+- Labels are placed so they overlap no other label, marker or line, and stay on their
+  marker's side of a wall; a label with no clear spot gets a grey leader line to its marker.
+- Hovering over any item shows its name, its coordinates and, where it has one, its height.
+
+**Files.**  One diagram per problem, `<problem-name>-level.drawio`, with the candidate
+locations on it rather than in a separate diagram.  D is shown the `.drawio` file itself: png
+renderings have conversion errors and are not made.
+
+
+## 10. Records
+
+Everything about one problem lives in `doc/problems/<problem-name>/`, the same directory the
+later advisors use.  This advisor writes the following there.
+
+**The level files.**
+- `<problem-name>-level.drawio`, the diagram (Sections 4, 6 and 9);
+- `<problem-name>-level-names.json`, the names and settled items (Section 4);
+- `<problem-name>-level-checks.txt`, the check list (Section 5);
+- `<problem-name>-level-locations.txt`, the candidate report (Section 6).
+
+**The Briefing.**  `Briefing.md` is the running record.  It opens with the puzzle's name and
+episode, the date opened, a pointer to this advisor, and the fact marks (*file*, *seen*,
+*told*, *assumed*).  This advisor's sections are:
+- *Level file*: the source, then the puzzle in diagram metres (Sections 3 and 4);
+- *In-game checks*: each settled item, numbered (Section 5);
+- *Survey*, for a campaign puzzle, in place of the two above (Section 8);
+- *Candidate locations*: the mode, the count, an account by area, and what the rules leave out
+  (Section 6);
+- *Sightline review*: A's list and D's answers (Section 7);
+- *New objects*: each object with no tech type, with its name, class, what it does (*told* or
+  *seen*), the tech type it might join (leap-of-faith: stationary-mine1 might join `threat`), and its
+  status, for later discussion and addition to tech/.
+
+**One current account.**  The Briefing names a location by its name and point, and refers to
+the locations report for the current list instead of repeating it, because a re-run can
+renumber the locations.  When a later step changes something an earlier section says, A
+updates that section or marks the old statement as superseded, so a reader meets one current
+account.  Leap-of-faith shows the problem: its *Candidate locations* section still uses the
+numbers from before a re-run (location16 = (6,17)), while its *Sightline review* and report
+use the new ones.
+
+**The Handoff.**  `Handoff.md` lets a fresh session continue: the status, the next step, the
+state (level file and episode id, `frame_yaw` and rectangle, the VM working folder, and what
+was left changed in the game), and open items.
+
+**What goes elsewhere.**
+- The level JSON files stay in the VM working folder (Section 2), and a plan PNG is not kept.
+- How a kind of object looks, how the file gives it, and how it treats walking, reach and
+  beams: `talos-objects.md`.
+- How an object operates in a puzzle: tech/, after discussion of the *New objects* list
+  (Section 12).
+- A lesson about the mapping method: this advisor.  Why the method has its shape:
+  `mapping-design.md`.
+- A difference between the game and the Wouldwork engine: a need in `doc/open-issues.txt`.
+
+
+## 11. Handoff to the problem advisor
+
+**Readiness.**  The mapping is ready to hand off when:
+1. The check list reads "No unsettled items", or each remaining item is named in the Handoff
+   with the reason it can wait.
+2. The frame is confirmed in game from the agent's yaw at the entrance.
+3. Every object of the puzzle has a name (Section 4), confirmed by D or marked as A's
+   proposal.
+4. Every object's operation is known: through its tech type, or *told* and entered on the
+   *New objects* list.
+5. The wiring is recorded: what opens each gate, what lowers each lowering fence, and what the
+   sigil works.
+6. The candidate locations are proposed, the sightline review is done with every flag
+   resolved, and the list of what the rules leave out is written.
+7. The Briefing gives one current account, and the Handoff is current.
+
+**Closing.**  The final message states one of **Diagram complete and ready for the problem
+advisor**, **Conditionally ready** (with the conditions), or **Blocked** (with the precise
+question or check needed).  It names the diagram, the Briefing and the report, and gives the
+next step: the problem advisor's problem definition, which needs its own authorization.
+
+**What the problem advisor receives.**  The Briefing and the diagram are the supplied problem.
+The Briefing's facts, marked *file*, *seen* or *told*, describe what is given: the areas and
+what joins them, every object and where it stands, the wiring, the rules D told, and the goal.
+The problem advisor reuses them in its agreed problem description rather than asking for them
+again, and asks only about what they leave open.
+
+**Choosing the locations.**  The candidate list is a proposal; the problem advisor decides
+which locations the model keeps, by its own criteria (problem-advisor, *Begin with the
+supplied problem*).  The mapping supports that choice with each candidate's reason in the
+report, the list of what the rules leave out, and any one-off places recorded in the
+*Sightline review*.  When the choice raises a question of geometry, such as whether a new
+place sees a gate, the problem advisor answers it with this advisor's scripts and methods
+without reopening the rest of the mapping.
+
+
+## 12. Maintaining the method
+
+**A new object.**  An object on the Briefing's *New objects* list is discussed with D once its
+puzzle's mapping is done.  The discussion settles three things, each recorded where it
+belongs:
+1. Its look, how the level file gives its place and size, and how it treats walking, reach and
+   beams go into `talos-objects.md`, each rule marked *confirmed*, *told* or *file*.
+2. How it operates in a puzzle becomes a tech type in tech/ and the technology summary, or a
+   member of an existing type.  That is separate work, with D's approval.  Done for
+   leap-of-faith's stationary-mine1: tech type `stationary-mine` (`tech/stationary-mine.lisp`,
+   2026-12-07), a member of `threat`, characterized by `test/talos/problem-stationary-mine-test.lisp`.
+3. How the scripts treat it: its own shape in the diagram (Section 9), and whether the
+   locations script makes it an anchor or a target (Section 6).
+
+**A script change.**  The scripts in `doc/simulation/` are developed in the Linux VM.  A change
+to what they draw or to the candidate rules needs D's approval.  After a change, A runs them on
+corner-topo, intersect and leap-of-faith and checks that each still gives the results its
+Briefing records as confirmed: its areas, its confirmed sightlines, and the locations its
+solution used.  The docstring is then updated for the details and this advisor for the policy,
+so each fact lives in one place.
+
+**A lesson.**  A lesson about how to map goes into the section of this advisor it concerns.  The
+reason behind a choice, or a question still open, goes into `mapping-design.md`.  A fact about
+a kind of object goes into `talos-objects.md`.  When the advisor has been followed on a new
+puzzle, its Status block says so.

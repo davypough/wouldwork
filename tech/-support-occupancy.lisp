@@ -28,9 +28,11 @@
 ;;; REQUIRES:
 ;;;   type     : support
 ;;; PROVIDES:
-;;;   types    : support-occupant (either agent box jammer connector fan tray)
+;;;   types    : support-occupant (either agent box jammer connector fan tray
+;;;              stationary-mine)
 ;;;              support (either pressure-plate toggle-plate box fan tray floor-blower
-;;;              angled-blower).  Gears are not a support: only a fan can occupy them, via
+;;;              angled-blower stationary-mine).  Only a box may rest on a stationary mine
+;;;              (CLEARTOP), riding along with it  Gears are not a support: only a fan can occupy them, via
 ;;;              -gears-fan's (mounted-on ...) attachment rather than (on ...).  A tray is
 ;;;              a support only while held; on the ground it is inert (see -vertical's
 ;;;              BASE, which gives a held tray its holder's top and a grounded one its own
@@ -48,10 +50,14 @@
 (in-package :ww)
 
 
+(define-optional-types box stationary-mine)
+
+
 (define-types
-  support-occupant (either agent box jammer connector fan tray)
+  support-occupant (either agent box jammer connector fan tray stationary-mine)
   support
-    (either pressure-plate toggle-plate box fan tray floor-blower angled-blower))  ;fixed floor/angled blowers expose the same flush support surface as a mounted fan
+    (either pressure-plate toggle-plate box fan tray floor-blower angled-blower
+            stationary-mine))  ;fixed floor/angled blowers expose the same flush support surface as a mounted fan
 
 
 (define-dynamic-relations
@@ -70,8 +76,10 @@
   ;; contends with it for the same physical space.  ?occupant is the object whose layer
   ;; decides contention: the one arriving, for a mount, a placement, or a landing; the one
   ;; being lifted, for a pickup, since it is same-layer weight on its own top that pins it.
-  ;; An object never blocks itself.
-  (not (exists (?other support-occupant)
-         (and (different ?other ?occupant)
-              (on ?other ?support)
-              (support-occupancy-conflict-p ?occupant ?other)))))
+  ;; An object never blocks itself.  A stationary mine's top takes only a box.
+  (and (or (not (stationary-mine ?support))
+           (box ?occupant))
+       (not (exists (?other support-occupant)
+              (and (different ?other ?occupant)
+                   (on ?other ?support)
+                   (support-occupancy-conflict-p ?occupant ?other))))))

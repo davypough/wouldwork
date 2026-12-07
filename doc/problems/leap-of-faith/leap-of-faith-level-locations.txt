@@ -1,0 +1,136 @@
+leap-of-faith (Leap of Faith, Escape from the Pit Reawakened World 5): candidate locations from leap-of-faith-level.drawio.  Diagram metres, up (north) = the direction of entry.
+
+Jammer mode (jammers, no connectors): locations cover the gates and mines a jammer can jam; the fixture and fed-receiver rules are not used.
+
+Walkable areas (every gate closed):
+  outside x 0-38, y 0-50 (south of the entrance): ignored
+  area x 1-37, y 1-41, about 569 m2: no apparatus
+  area x 1-7, y 41-49, about 41 m2: jammer1
+  area x 7-31, y 7-49, about 864 m2: stationary-mine1, wall-blower1, recorder1
+  area x 14-24, y 15-19, about 36 m2: sigil1
+  area x 14-22, y 19-33, about 44 m2: transmitter1, pressure-plate1
+  area x 22-24, y 19-23, about 6 m2: receiver1
+  area x 31-37, y 41-49, about 41 m2: pedestal1
+
+Joins between areas:
+  lowering-fence1 (lowering): x 7-31, y 7-49 <-> x 14-24, y 15-19
+  gate1 (gate): x 14-24, y 15-19 <-> x 14-22, y 19-33
+  gate2 (gate): x 22-24, y 19-23 <-> x 14-22, y 19-33
+  screen4 (screen): x 14-22, y 19-33 <-> x 7-31, y 7-49
+  screen3 (screen): x 1-7, y 41-49 <-> x 7-31, y 7-49
+  entrance (screen): x 1-37, y 1-41 <-> outside
+  screen1 (screen): x 7-31, y 7-49 <-> x 1-37, y 1-41
+  screen2 (screen): x 7-31, y 7-49 <-> x 1-37, y 1-41
+  gate3 (gate): x 31-37, y 41-49 <-> x 1-37, y 1-41
+  gate4 (gate): x 1-7, y 41-49 <-> x 1-37, y 1-41
+
+Gaps of 0.1 to 1 m closed as posts: none
+
+Candidate locations (* = sightline passes within 0.3 m of a barrier end, to confirm in game):
+  location1 (19, 32)  area x 14-22, y 19-33; anchor: side of screen4
+      sees: no fixture
+      jams: gate1; stationary-mine1 through screen4
+      sees locations: location2 through screen4; location4 through screen4 *near (18,33), (18.1,33); location8 through window2; location9 through window2 through screen2 *near (29,29.1); location10; location11 through screen4; location16; location19 through window1; location20 through window2
+  location2 (19, 34)  area x 7-31, y 7-49; anchor: side of screen4
+      sees: no fixture
+      jams: gate1 through screen4; stationary-mine1
+      sees locations: location1 through screen4; location4; location8; location10 through screen4; location11; location16 through screen4; location19 through window1 through screen4
+  location3 (6, 48)  area x 1-7, y 41-49; anchor: side of screen3
+      sees: no fixture
+      jams: gate4; stationary-mine1 through screen3
+      sees locations: location4 through screen3; location8 through screen3 *near (29,29.1), (7,47.1); location11 through screen3; location12; location18 via gate4
+  location4 (8, 48)  area x 7-31, y 7-49; anchor: side of screen3
+      sees: no fixture
+      jams: stationary-mine1
+      sees locations: location1 through screen4 *near (18,33), (18.1,33); location2; location3 through screen3; location6; location7 through screen1; location8 *near (29,29.1); location10 through window1; location11; location12 through screen3; location16 through window1 *near (18,23), (18,23.1); location19; location20
+  location5 (19, 2)  area x 1-37, y 1-41; anchor: side of entrance
+      sees: no fixture
+      jams: nothing
+      sees locations: location7
+  location6 (8, 8)  area x 7-31, y 7-49; anchor: side of screen1
+      sees: no fixture
+      jams: stationary-mine1
+      sees locations: location4; location7 through screen1; location11; location15
+  location7 (8, 6)  area x 1-37, y 1-41; anchor: side of screen1
+      sees: no fixture
+      jams: stationary-mine1 through screen1
+      sees locations: location4 through screen1; location5; location6 through screen1; location11 through screen1
+  location8 (30, 28)  area x 7-31, y 7-49; anchor: side of screen2
+      sees: transmitter1 through window2 *near (18,23)
+      jams: nothing
+      sees locations: location1 through window2; location2; location3 through screen3 *near (29,29.1), (7,47.1); location4 *near (29,29.1); location9 through screen2; location10 through window2; location19 through window1 through window2; location20
+  location9 (32, 28)  area x 1-37, y 1-41; anchor: side of screen2
+      sees: transmitter1 through window2 through screen2 *near (20,23), (20,23.1)
+      jams: gate3
+      sees locations: location1 through window2 through screen2 *near (29,29.1); location8 through screen2; location10 through window2 through screen2; location14 via gate3; location19 through window1 through window2 through screen2
+  location10 (19, 24)  area x 14-22, y 19-33; anchor: pressure-plate1
+      sees: no fixture
+      jams: gate1; gate2 *near (20,23), (20,23.1); stationary-mine1 through screen4
+      sees locations: location1; location2 through screen4; location4 through window1; location8 through window2; location9 through window2 through screen2; location11 through screen4; location13 via gate1; location16; location19 through window1; location20 through window2
+  location11 (19, 47)  area x 7-31, y 7-49; anchor: starting place of stationary-mine1
+      sees: no fixture
+      jams: gate1 through screen4; stationary-mine1
+      sees locations: location1 through screen4; location2; location3 through screen3; location4; location6; location7 through screen1; location10 through screen4; location12 through screen3; location16 through screen4; location19; location20
+  location12 (4, 48)  area x 1-7, y 41-49; anchor: starting place of jammer1
+      sees: no fixture
+      jams: gate4; stationary-mine1 through screen3
+      sees locations: location3; location4 through screen3; location11 through screen3; location18 via gate4
+  location13 (16.5, 17)  area x 14-24, y 15-19; anchor: sigil1
+      sees: transmitter1 via gate1
+      jams: gate1; gate2 via gate1 *near (18.6,19)
+      sees locations: location10 via gate1; location16 via gate1
+  location14 (34, 48)  area x 31-37, y 41-49; anchor: pedestal1
+      sees: no fixture
+      jams: gate3
+      sees locations: location9 via gate3
+  location15 (19, 8)  area x 7-31, y 7-49; anchor: recorder1
+      sees: no fixture
+      jams: nothing
+      sees locations: location6
+  location16 (19, 21)  area x 14-22, y 19-33; blocks transmitter1 -> receiver1
+      sees: receiver1 via gate2; transmitter1
+      jams: gate1; gate2; stationary-mine1 through screen4
+      sees locations: location1; location2 through screen4; location4 through window1 *near (18,23), (18,23.1); location10; location11 through screen4; location13 via gate1; location17 via gate2; location19 through window1 *near (18,23), (18,23.1)
+  location17 (23, 21)  area x 22-24, y 19-23; blocks transmitter1 -> receiver1
+      sees: receiver1; transmitter1 via gate2
+      jams: gate1 via gate2; gate2
+      sees locations: location16 via gate2
+  location18 (6, 17)  area x 1-37, y 1-41; jams gate4
+      sees: no fixture
+      jams: gate4
+      sees locations: location3 via gate4; location12 via gate4
+  location19 (16, 28)  area x 7-31, y 7-49; jams gate2
+      sees: no fixture
+      jams: gate2 through window1; stationary-mine1
+      sees locations: location1 through window1; location2 through window1 through screen4; location4; location8 through window1 through window2; location9 through window1 through window2 through screen2; location10 through window1; location11; location16 through window1 *near (18,23), (18,23.1); location20 through window1 through window2
+  location20 (29, 23)  area x 7-31, y 7-49; jams gate3
+      sees: no fixture
+      jams: gate3 through screen2; stationary-mine1
+      sees locations: location1 through window2; location4; location8; location10 through window2; location11; location19 through window1 through window2
+
+Fixtures not seen from any candidate location: none
+Gates and mines not jammed from any candidate location: none
+
+Spec lines (diagram metres):
+  (location-coords> location1 19 32)
+  (location-coords> location2 19 34)
+  (location-coords> location3 6 48)
+  (location-coords> location4 8 48)
+  (location-coords> location5 19 2)
+  (location-coords> location6 8 8)
+  (location-coords> location7 8 6)
+  (location-coords> location8 30 28)
+  (location-coords> location9 32 28)
+  (location-coords> location10 19 24)
+  (location-coords> location11 19 47)
+  (location-coords> location12 4 48)
+  (location-coords> location13 33/2 17)
+  (location-coords> location14 34 48)
+  (location-coords> location15 19 8)
+  (location-coords> location16 19 21)
+  (location-coords> location17 23 21)
+  (location-coords> location18 6 17)
+  (location-coords> location19 16 28)
+  (location-coords> location20 29 23)
+  (apparatus-coords> transmitter1 141/10 21)   ;faces east
+  (apparatus-coords> receiver1 239/10 21)   ;faces west

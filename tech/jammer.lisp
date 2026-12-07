@@ -3,8 +3,9 @@
 ;;; Jammer technology: a carried jammer that, when placed at a location with line of sight
 ;;; to a target, jams it.  Jamming forces a gate open (gate's update-gate-status!), forces
 ;;; blower drives stopped (-gears-fan's update-blower-status!), and forces a gun safe (gun's
-;;; update-gun-status!) -- the same override with opposite polarity in each case: a jam
-;;; always disables the barrier or threat.  A placed jammer is movable cargo: it may rest
+;;; update-gun-status!) and a stationary mine inactive while it is in the jammer's sight
+;;; (stationary-mine's update-stationary-mine-status!) -- the same override with opposite
+;;; polarity in each case: a jam always disables the barrier or threat.  A placed jammer is movable cargo: it may rest
 ;;; on a plate (depressing it) or a clear box top, and picking it up clears both its
 ;;; jamming and its support.  Put-jammer places it inertly -- no target required --
 ;;; like put-connector without selections; jam-target is the active variant that also
@@ -29,8 +30,8 @@
 ;;;               (jamming ...) is consumed by gate's update-gate-status!
 ;;; PROVIDES:
 ;;;   types     : jammer, box -- declared optional here
-;;;               target (either gate floor-gears wall-gears floor-blower wall-blower gun)
-;;;               -- what a jammer can
+;;;               target (either gate floor-gears wall-gears floor-blower wall-blower gun
+;;;               stationary-mine) -- what a jammer can
 ;;;               jam; connector pairings use beam-relay's terminus instead
 ;;;   relations : (jamming jammer $target)
 ;;;               (jam-disallowed> location location target)
@@ -52,11 +53,12 @@
 
 
 (define-types
-  target (either gate floor-gears wall-gears floor-blower wall-blower gun))  ;what a jammer can jam: a gate, blower drive, or gun; connector pairings use terminus
+  target (either gate floor-gears wall-gears floor-blower wall-blower gun
+                 stationary-mine))  ;what a jammer can jam: a gate, blower drive, gun, or mine; connector pairings use terminus
 
 
 (define-optional-types
-  jammer box floor-gears wall-gears floor-blower wall-blower gun)
+  jammer box floor-gears wall-gears floor-blower wall-blower gun stationary-mine)
 
 
 (define-dynamic-relations
@@ -77,11 +79,12 @@
 
 
 (define-query jammer-target-elevation (?target target)
-  ;; Point fixtures use their functional elevation.  Extended gates are aimed at their
-  ;; vertical midpoint.  Blower targets delegate to the drive's one shared working level.
+  ;; Point fixtures use their functional elevation, and a mine its top.  Extended gates
+  ;; are aimed at their vertical midpoint.  Blower targets delegate to the drive's one
+  ;; shared working level.
   (if (gate ?target)
     (/ (+ (base ?target) (top ?target)) 2)
-    (if (gun ?target)
+    (if (or (gun ?target) (stationary-mine ?target))
       (top ?target)
       (do (or (floor-gears ?target)
               (wall-gears ?target)
@@ -102,7 +105,9 @@
       (if (or (gate ?target) (gun ?target))
         (elevation-visible-for-object
           ?view ?location $jammer-elevation ?target $target-elevation)
-        (do (bind (has-position ?target $target-location))
+        (do (if (stationary-mine ?target)
+              (bind (has-location ?target $target-location))
+              (bind (has-position ?target $target-location)))
             (or (eql ?location $target-location)
                 (elevation-visible-for-object
                   ?view ?location $jammer-elevation

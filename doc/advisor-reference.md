@@ -1,6 +1,7 @@
 # Wouldwork advisor capability reference
 
-Shared Wouldwork capability reference for the [problem](problem-advisor.md),
+Shared Wouldwork capability reference for the [diagram](diagram-advisor.md),
+[problem](problem-advisor.md),
 [specification](spec-advisor.md), [search](search-advisor.md), and
 [solving](solving-advisor.md) advisors. It records what the Wouldwork engine (`src/`) can do, under which conditions, with source evidence. Talos technology behavior (`tech/`) is outside its scope: see `tech/README.html` and the solving advisor's engine facts. Authoring syntax is in [spec-advisor.md](spec-advisor.md) Part 4, with a pre-staging checklist in Section 4.15.
 

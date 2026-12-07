@@ -14,7 +14,7 @@
 ;;;            base chains through box/fan support while plate support does not raise);
 ;;;            -recording-shadow-policy (recording-side object presence)
 ;;; PROVIDES:
-;;;   types    : beam-blocker (either agent box jammer connector)  --  what can occlude a
+;;;   types    : beam-blocker (either agent box jammer connector stationary-mine)  --  what can occlude a
 ;;;              beam or sightline
 ;;;   queries  : beam-blocker-occludes-location,
 ;;;              beam-blocker-occludes-location-for-object, beam-blocker-spans-elevation
@@ -26,7 +26,7 @@
 
 
 (define-types
-  beam-blocker (either agent box jammer connector))  ;what can block/occlude a beam or sightline
+  beam-blocker (either agent box jammer connector stationary-mine))  ;what can block/occlude a beam or sightline
 
 
 (define-query beam-blocker-occludes-location (?location location ?beam-elevation)

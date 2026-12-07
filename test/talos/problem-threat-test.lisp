@@ -1,7 +1,7 @@
 ;;; Dedicated regression coverage for the neutral -threat configuration.
 ;;;
-;;; The problem defines no gun instances, so the composite THREAT type is
-;;; empty.  It verifies that SAFE remains true at every location, that ordinary
+;;; The problem defines no gun or stationary-mine instances, so the composite
+;;; THREAT type is empty.  It verifies that SAFE remains true at every location, that ordinary
 ;;; propagation accepts located agents through the threat-safety backstop, and
 ;;; that an unlocated agent remains unlocated.  It also characterizes the
 ;;; empty-type and relation metadata installed by -threat while asserting that
@@ -39,9 +39,10 @@
   (assert (propagate-changes!)))
 
 (define-test-claim threat-neutral-schema
-  (expect-type-components 'threat '(gun))
+  (expect-type-components 'threat '(gun stationary-mine))
   (expect-empty-type 'threat)
   (expect-empty-type 'gun)
+  (expect-empty-type 'stationary-mine)
   (expect-relation-schema
     'threatens :static '(threat location) :fluent-indices nil)
   (expect-relation-schema 'lethal :dynamic '(threat))

@@ -25,6 +25,7 @@ receiver
 recorder
 screen
 staircase  ;a static stairway separator; a traversal clause naming one is a stairway
+stationary-mine  ;a mine anchored to its starting place, carried only by a wall stream; lethal at its own level within range
 switch
 toggle-plate
 transmitter
@@ -38,7 +39,7 @@ window
 2. Composite Types
 
 apparatus (either transmitter receiver floor-repeater wall-repeater gun switch)
-beam-blocker (either agent box jammer connector)
+beam-blocker (either agent box jammer connector stationary-mine)
 los-endpoint (either transmitter receiver floor-repeater wall-repeater gun location)
 beam-node (either transmitter receiver floor-repeater wall-repeater location)
 cargo (either box jammer connector fan tray)
@@ -48,22 +49,22 @@ fixed-beam-sink (either floor-repeater wall-repeater receiver)
 fixed-position-object (either pressure-plate toggle-plate ladder floor-gears wall-gears angled-gears floor-blower wall-blower angled-blower recorder)
 gears (either floor-gears wall-gears angled-gears)
 blower (either floor-blower wall-blower angled-blower)
-heighted-object (either box gate agent screen wall edge jammer connector floor-repeater wall-repeater)
+heighted-object (either box gate agent screen wall edge jammer connector floor-repeater wall-repeater stationary-mine)
 jump-landing-support (either box tray)
-mobile-object (either agent box jammer connector fan tray)
+mobile-object (either agent box jammer connector fan tray stationary-mine)
 plate (either pressure-plate toggle-plate)
 recording-blower-drive (either floor-blower wall-gears wall-blower)
 relay (either connector floor-repeater wall-repeater)
 repeater (either floor-repeater wall-repeater)
 steppable-object (either pressure-plate toggle-plate fan floor-blower angled-blower)
-support (either pressure-plate toggle-plate box fan tray floor-blower angled-blower)
-support-occupant (either agent box jammer connector fan tray)
-target (either gate floor-gears wall-gears floor-blower wall-blower gun)
+support (either pressure-plate toggle-plate box fan tray floor-blower angled-blower stationary-mine)  ;only a box rests on a mine
+support-occupant (either agent box jammer connector fan tray stationary-mine)
+target (either gate floor-gears wall-gears floor-blower wall-blower gun stationary-mine)
 reach-target (either location switch)
 terminus (either transmitter receiver connector floor-repeater wall-repeater)
-threat (either gun)
+threat (either gun stationary-mine)
 vaultable-object (either gate screen wall)
-vertical-object (either location agent box connector jammer tray fan gate screen wall edge floor-repeater wall-repeater transmitter receiver gun switch pressure-plate toggle-plate floor-blower angled-blower)
+vertical-object (either location agent box connector jammer tray fan gate screen wall edge floor-repeater wall-repeater transmitter receiver gun switch pressure-plate toggle-plate floor-blower angled-blower stationary-mine)
 visibility-object (either gate transmitter receiver floor-repeater wall-repeater gun location)
 
 3. Dynamic Relations
@@ -78,7 +79,7 @@ visibility-object (either gate transmitter receiver floor-repeater wall-repeater
 (holding $agent $cargo :bijective)  ;live cargo must be located, held, or mounted; a held tray retains its holder's location
 (jamming jammer $target)  ;an initial active jammer must be located and unheld; physical visibility also requires potential target topology
 (latched toggle-plate)
-(lethal threat)
+(lethal threat)  ;a gun by its controls and jamming; a mine unless a jammer jamming it sees its current position
 (mounted-on fan $gears)
 (on $support-occupant $support)  ;occupant-keyed; a support carries one occupant per recorder layer
 (open gate)
@@ -100,6 +101,7 @@ visibility-object (either gate transmitter receiver floor-repeater wall-repeater
 4. Static Relations
 
 (aimed-at (either floor-gears wall-gears angled-gears floor-blower wall-blower angled-blower) $location)
+(anchored-at stationary-mine $location)  ;a mine's starting place, to which it returns when no wall stream holds it away
 (apparatus-coords> (either transmitter receiver floor-repeater wall-repeater gun switch) $rational $rational $rational)  ;third is the mounting level, optional, default 1; a floor-repeater does not read it
 (beam-crossing> crossing $los-endpoint $los-endpoint $los-endpoint $los-endpoint)
 (beam-via fixed-beam-source $list fixed-beam-sink)
@@ -111,6 +113,7 @@ visibility-object (either gate transmitter receiver floor-repeater wall-repeater
 (crossings-coincide> crossing crossing)  ;same point on a shared beam, asserted both ways
 (crossing-parameter> crossing los-endpoint los-endpoint $rational)  ;position along the beam, each way
 (current-beam-crossings $list)  ;the crossing pool itself, in crossing1, crossing2, ... order
+(detection-range stationary-mine $rational)  ;optional; default 5 units, measured between location coordinates
 (edge-segment> edge $rational $rational $rational $rational $rational)  ;x1 y1 x2 y2 base-z; base-z optional, default 0
 (gate-segment> gate $rational $rational $rational $rational $rational)  ;x1 y1 x2 y2 base-z; base-z optional, default 0
 (has-chroma (either transmitter receiver) $hue)
@@ -128,7 +131,7 @@ visibility-object (either gate transmitter receiver floor-repeater wall-repeater
 (recording-copy> $mobile-object $mobile-object :bijective)  ;indexed one-to-one live -> ghost mapping
 (screen-segment> screen $rational $rational $rational $rational $rational)  ;x1 y1 x2 y2 base-z; base-z optional, default 0
 (stream-width (either wall-gears wall-blower) $rational)  ;default 3 units
-(threatens threat location)
+(threatens threat location)  ;guns only; a mine's danger follows its current position
 (traverse-via location $list location)  ;symmetric traversal edge; $list is DNF: () direct, else OR over clauses, AND within;
                                         ;each clause's kind is inferred from its marker types, never authored:
                                         ;ladder -> climb, staircase -> stairs, edge/wall/floor-blower/floor-gears -> jump, none -> walk
@@ -173,6 +176,7 @@ level.  Only an object resting on nothing uses the base default below.
   box               1       :vertical    0
   connector         1       :vertical    0
   jammer            1       :vertical    0
+  stationary-mine   1       :vertical    0     ;a 1 m wall stream strikes it
   tray              0       :vertical    0     ;zero-thickness: top flush with base
   fan               0       :vertical    0
   pressure-plate    0       :vertical    0     ;flush with the floor it is positioned on
