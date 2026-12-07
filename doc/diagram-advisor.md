@@ -218,8 +218,9 @@ wall-blower1, recorder1.  Wall runs are wall1, wall2, ... (an iron fence is a wa
 in the same order after any window the names file names.
 These are the names the spec and the later advisors use, so no renaming is needed downstream.
 A proposes the names, and the Briefing marks them as proposals until D confirms or renames
-them.  An object with no tech type gets a plain descriptive name in the same pattern (stationary-mine1,
-pedestal1) and goes on the Briefing's list of new objects (Section 10).
+them.  An object with no tech type gets a plain descriptive name in the same pattern (as
+stationary-mine1 and pedestal1 did, before their tech types existed) and goes on the Briefing's
+list of new objects (Section 10).
 
 **Record.**  Once the diagram exists, the Briefing's *Level file* section describes the puzzle
 in diagram metres: the frame and rectangle, the enclosure, each area and what joins it, the
@@ -607,7 +608,9 @@ belongs:
 2. How it operates in a puzzle becomes a tech type in tech/ and the technology summary, or a
    member of an existing type.  That is separate work, with D's approval.  Done for
    leap-of-faith's stationary-mine1: tech type `stationary-mine` (`tech/stationary-mine.lisp`,
-   2026-12-07), a member of `threat`, characterized by `test/talos/problem-stationary-mine-test.lisp`.
+   2026-12-07), a member of `threat`, characterized by `test/talos/problem-stationary-mine-test.lisp`;
+   and for pedestal1: tech type `pedestal` (`tech/pedestal.lisp`, 2026-12-07), a fixed box-like
+   support, characterized by `test/talos/problem-pedestal-test.lisp`.
 3. How the scripts treat it: its own shape in the diagram (Section 9), and whether the
    locations script makes it an anchor or a target (Section 6).
 

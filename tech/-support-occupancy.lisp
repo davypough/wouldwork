@@ -31,7 +31,7 @@
 ;;;   types    : support-occupant (either agent box jammer connector fan tray
 ;;;              stationary-mine)
 ;;;              support (either pressure-plate toggle-plate box fan tray floor-blower
-;;;              angled-blower stationary-mine).  Only a box may rest on a stationary mine
+;;;              angled-blower stationary-mine pedestal).  Only a box may rest on a stationary mine
 ;;;              (CLEARTOP), riding along with it  Gears are not a support: only a fan can occupy them, via
 ;;;              -gears-fan's (mounted-on ...) attachment rather than (on ...).  A tray is
 ;;;              a support only while held; on the ground it is inert (see -vertical's
@@ -57,7 +57,7 @@
   support-occupant (either agent box jammer connector fan tray stationary-mine)
   support
     (either pressure-plate toggle-plate box fan tray floor-blower angled-blower
-            stationary-mine))  ;fixed floor/angled blowers expose the same flush support surface as a mounted fan
+            stationary-mine pedestal))  ;fixed floor/angled blowers expose the same flush support surface as a mounted fan
 
 
 (define-dynamic-relations

@@ -9,7 +9,7 @@
 ;;; PROVIDES:
 ;;;   type     : fixed-position-object (either pressure-plate toggle-plate ladder
 ;;;              floor-gears wall-gears angled-gears floor-blower wall-blower
-;;;              angled-blower recorder)  --  what can be positioned
+;;;              angled-blower recorder pedestal)  --  what can be positioned
 ;;;              at a fixed location; subtypes
 ;;;              absent from the problem's own define-types resolve to nil, a no-op.  The
 ;;;              gears leaf types appear directly because this file splices before
@@ -26,7 +26,7 @@
   fixed-position-object
     (either pressure-plate toggle-plate ladder
             floor-gears wall-gears angled-gears
-            floor-blower wall-blower angled-blower recorder))  ;what can be positioned at a fixed location
+            floor-blower wall-blower angled-blower recorder pedestal))  ;what can be positioned at a fixed location
 
 
 (define-static-relations

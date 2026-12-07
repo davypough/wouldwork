@@ -14,8 +14,9 @@
 ;;;            base chains through box/fan support while plate support does not raise);
 ;;;            -recording-shadow-policy (recording-side object presence)
 ;;; PROVIDES:
-;;;   types    : beam-blocker (either agent box jammer connector stationary-mine)  --  what can occlude a
-;;;              beam or sightline
+;;;   types    : beam-blocker (either agent box jammer connector stationary-mine pedestal)  --
+;;;              what can occlude a beam or sightline at a location: a movable body by its
+;;;              HAS-LOCATION, a pedestal by its HAS-POSITION
 ;;;   queries  : beam-blocker-occludes-location,
 ;;;              beam-blocker-occludes-location-for-object, beam-blocker-spans-elevation
 
@@ -25,14 +26,19 @@
 (in-package :ww)
 
 
+(define-optional-types pedestal)
+
+
 (define-types
-  beam-blocker (either agent box jammer connector stationary-mine))  ;what can block/occlude a beam or sightline
+  beam-blocker (either agent box jammer connector stationary-mine pedestal))  ;what can block/occlude a beam or sightline
 
 
 (define-query beam-blocker-occludes-location (?location location ?beam-elevation)
   ;; True iff some beam-blocker at ?location spans ?beam-elevation.
   (exists (?blocker beam-blocker)
-    (and (has-location ?blocker ?location)
+    (and (if (pedestal ?blocker)
+           (has-position ?blocker ?location)
+           (has-location ?blocker ?location))
          (beam-blocker-spans-elevation ?blocker ?beam-elevation))))
 
 
@@ -43,7 +49,9 @@
   (do ?view
       (exists (?blocker beam-blocker)
         (and (recording-shadow-object-present ?blocker)
-             (has-location ?blocker ?location)
+             (if (pedestal ?blocker)
+               (has-position ?blocker ?location)
+               (has-location ?blocker ?location))
              (beam-blocker-spans-elevation ?blocker ?beam-elevation)))))
 
 

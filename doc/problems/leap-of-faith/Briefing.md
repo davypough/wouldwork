@@ -143,7 +143,8 @@ draw.io (drag handle); labels D placed are kept across re-runs.
 
 ## New objects
 Objects with no tech type, for discussion and later addition to tech/.  The tech type each
-might join is A's suggestion.  Status: stationary-mine1 done (tech type `stationary-mine`); pedestal1 open; lowering-fence1 and sigil1
+might join is A's suggestion.  Status: stationary-mine1 done (tech type `stationary-mine`); pedestal1 done (tech type
+`pedestal`); lowering-fence1 and sigil1
 are no-ops in the puzzle, kept for reference only (*told*, D, 2026-12-06).
 - **stationary-mine1** (`Mine`): its operation is item 9 of the in-game checks (*told*, D,
   2026-12-07).  Agreed (A's proposal, D, 2026-12-07): a new tech type `stationary-mine`, a
@@ -156,7 +157,11 @@ are no-ops in the puzzle, kept for reference only (*told*, D, 2026-12-06).
   mid-ride, and its danger along a walking route between locations.
 - **lowering-fence1** (`EditorLoweringFence`, ActorID 1759): sinks while its controller,
   sigil1, is active; raised, it acts as an iron fence (*file*, *told*).  A no-op, for reference.
-- **pedestal1** (`EditorPlatform`): a pedestal about 0.8 m high that holds tray1 (*told*).
-  Might be modelled as a support for elevation.
+- **pedestal1** (`EditorPlatform`): a pedestal about 0.8 m high that holds tray1 (*told*).  Told
+  by D (2026-12-07): like a box with a fixed location and height, jumped onto and off within a
+  box's height limits.  Done 2026-12-07: tech type `pedestal` (`tech/pedestal.lisp`, tested by
+  `test/talos/problem-pedestal-test.lisp`).  A spec authors `(has-position pedestal1 <location>)`
+  and `(on tray1 pedestal1)` with tray1's `has-location`.  Its height is simplified to the
+  default 1 rather than 0.8 (D, 2026-12-07).
 - **sigil1**: the goal, collected by standing at it; it lowers lowering-fence1 (*told*).  A
   no-op, for reference: the goal is reaching its location.

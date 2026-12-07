@@ -21,7 +21,8 @@
 ;;; difference, which is what an unnamed jumping edge used to mean.
 ;;;
 ;;; Jumping handles exclusively elevation-related moves: local support changes involve box
-;;; tops and trays currently held by another agent (mounting and dismounting flush supports
+;;; tops, pedestal tops (a pedestal is a fixed box, found by HAS-POSITION), and trays
+;;; currently held by another agent (mounting and dismounting flush supports
 ;;; like plates and gears-mounted fans belongs to the step technology; a fan resting on a
 ;;; box top is not a jump landing).  A grounded tray remains inert.
 ;;; Open gates and passable screens impose no clearance requirement.  Closed gates,
@@ -35,16 +36,17 @@
 ;;; depends on the state it is evaluated in.
 ;;;
 ;;; REQUIRES:
-;;;   types     : agent, location  --  box, tray, wall, edge, floor-blower, and floor-gears
-;;;               are declared optional here
+;;;   types     : agent, location  --  box, tray, pedestal, wall, edge, floor-blower, and
+;;;               floor-gears are declared optional here
 ;;;   nested    : -vertical (top, location-elevation);
 ;;;               -support-elevation (support occupancy and *vertical-reach-limit*, which
 ;;;               this file reuses rather than defining its own jump-specific parameter);
 ;;;               -passability (holding and
 ;;;               obstacle-clear); -threat (safe); -traversal; -mobility-action
 ;;; PROVIDES:
-;;;   types     : box, tray, wall, edge, floor-blower, floor-gears  --  declared optional;
-;;;               jumping remains usable without them; vaultable-object
+;;;   types     : box, tray, pedestal, wall, edge, floor-blower, floor-gears  --  declared
+;;;               optional; jumping remains usable without them; jump-landing-support
+;;;               (either box tray pedestal); vaultable-object
 ;;;               (either gate screen wall)
 ;;;   kind      : jump, registered with -traversal
 ;;;   cache     : *vertical-reach-limit*, registered with -traversal's segment cache
@@ -67,11 +69,11 @@
 (in-package :ww)
 
 
-(define-optional-types box tray wall edge floor-blower floor-gears)
+(define-optional-types box tray pedestal wall edge floor-blower floor-gears)
 
 
 (define-types
-  jump-landing-support (either box tray)
+  jump-landing-support (either box tray pedestal)
   vaultable-object (either gate screen wall))
 
 
@@ -188,15 +190,18 @@
 
 (define-query jump-landing-support-at
     (?agent agent ?support jump-landing-support ?location location)
-  ;; A located box always offers its top.  A tray offers its top only while another agent
-  ;; holds it: grounded trays are inert, and letting a holder mount its own tray would
-  ;; create a recursive support cycle.  SUPPORT-USE-ALLOWED below applies recorder-side
-  ;; policy separately, including live playback's use of a ghost-held tray.
-  (and (has-location ?support ?location)
-       (or (box ?support)
-           (and (tray ?support)
-                (bind (holding $holder ?support))
-                (different $holder ?agent)))))
+  ;; A located box and a positioned pedestal always offer their tops.  A tray offers its
+  ;; top only while another agent holds it: grounded trays are inert, and letting a holder
+  ;; mount its own tray would create a recursive support cycle.  SUPPORT-USE-ALLOWED below
+  ;; applies recorder-side policy separately, including live playback's use of a ghost-held
+  ;; tray.
+  (or (and (pedestal ?support)
+           (has-position ?support ?location))
+      (and (has-location ?support ?location)
+           (or (box ?support)
+               (and (tray ?support)
+                    (bind (holding $holder ?support))
+                    (different $holder ?agent))))))
 
 
 (define-problem-helper jump-crossing-for-families
@@ -294,7 +299,9 @@
       ;; grounded or supported.  For a tray, the destination remains legal only while a
       ;; different agent holds it.
       (doall (?landing-support jump-landing-support)
-        (if (and (bind (has-location ?landing-support $destination))
+        (if (and (if (pedestal ?landing-support)
+                   (bind (has-position ?landing-support $destination))
+                   (bind (has-location ?landing-support $destination)))
                  (different $source-location $destination)
                  (jump-landing-support-at
                    ?agent ?landing-support $destination)

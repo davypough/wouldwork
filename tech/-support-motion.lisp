@@ -13,7 +13,7 @@
 
 (in-package :ww)
 
-(define-optional-types fan floor-blower angled-blower tray stationary-mine)
+(define-optional-types fan floor-blower angled-blower tray stationary-mine pedestal)
 
 (define-query physical-supports-at (?location location ?include-trays)
   (do (assign $surfaces nil)
@@ -29,6 +29,8 @@
         (if (has-location ?box ?location) (push ?box $surfaces)))
       (doall (?mine stationary-mine)
         (if (has-location ?mine ?location) (push ?mine $surfaces)))
+      (doall (?pedestal pedestal)
+        (if (has-position ?pedestal ?location) (push ?pedestal $surfaces)))
       (if ?include-trays
         (doall (?tray tray)
           (if (and (bind (holding $holder ?tray))
@@ -78,7 +80,7 @@
 
 (define-query landing-support (?location location ?self support-occupant ?required-elevation)
   ;; The qualifying support in the first category, in PHYSICAL-SUPPORTS-AT's order (plates,
-  ;; mounted fans, fixed blowers, boxes, mines), at exactly ?REQUIRED-ELEVATION when one is given.
+  ;; mounted fans, fixed blowers, boxes, mines, pedestals), at exactly ?REQUIRED-ELEVATION when one is given.
   ;; Two qualifying supports in that category leave the landing undetermined -- the model
   ;; does not say which one the object reaches, and the choice can change the outcome --
   ;; so signal an error, as SETTLING-SUPPORT does.
@@ -107,6 +109,7 @@
         ((fan ?surface) 'fan)
         ((box ?surface) 'box)
         ((stationary-mine ?surface) 'stationary-mine)
+        ((pedestal ?surface) 'pedestal)
         (t 'fixed-blower)))
 
 (define-problem-helper normalize-support-rider-locations (state)

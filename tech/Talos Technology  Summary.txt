@@ -20,6 +20,7 @@ jammer
 ladder
 location
 mode
+pedestal  ;a fixed, box-like support at its HAS-POSITION location; jumped onto and placed on like a box top
 pressure-plate
 receiver
 recorder
@@ -39,32 +40,32 @@ window
 2. Composite Types
 
 apparatus (either transmitter receiver floor-repeater wall-repeater gun switch)
-beam-blocker (either agent box jammer connector stationary-mine)
+beam-blocker (either agent box jammer connector stationary-mine pedestal)
 los-endpoint (either transmitter receiver floor-repeater wall-repeater gun location)
 beam-node (either transmitter receiver floor-repeater wall-repeater location)
 cargo (either box jammer connector fan tray)
 elevated-object (either location gate screen wall edge transmitter receiver gun switch wall-gears wall-blower floor-repeater wall-repeater)
 fixed-beam-source (either transmitter floor-repeater wall-repeater)
 fixed-beam-sink (either floor-repeater wall-repeater receiver)
-fixed-position-object (either pressure-plate toggle-plate ladder floor-gears wall-gears angled-gears floor-blower wall-blower angled-blower recorder)
+fixed-position-object (either pressure-plate toggle-plate ladder floor-gears wall-gears angled-gears floor-blower wall-blower angled-blower recorder pedestal)
 gears (either floor-gears wall-gears angled-gears)
 blower (either floor-blower wall-blower angled-blower)
-heighted-object (either box gate agent screen wall edge jammer connector floor-repeater wall-repeater stationary-mine)
-jump-landing-support (either box tray)
+heighted-object (either box gate agent screen wall edge jammer connector floor-repeater wall-repeater stationary-mine pedestal)
+jump-landing-support (either box tray pedestal)
 mobile-object (either agent box jammer connector fan tray stationary-mine)
 plate (either pressure-plate toggle-plate)
 recording-blower-drive (either floor-blower wall-gears wall-blower)
 relay (either connector floor-repeater wall-repeater)
 repeater (either floor-repeater wall-repeater)
 steppable-object (either pressure-plate toggle-plate fan floor-blower angled-blower)
-support (either pressure-plate toggle-plate box fan tray floor-blower angled-blower stationary-mine)  ;only a box rests on a mine
+support (either pressure-plate toggle-plate box fan tray floor-blower angled-blower stationary-mine pedestal)  ;only a box rests on a mine
 support-occupant (either agent box jammer connector fan tray stationary-mine)
 target (either gate floor-gears wall-gears floor-blower wall-blower gun stationary-mine)
 reach-target (either location switch)
 terminus (either transmitter receiver connector floor-repeater wall-repeater)
 threat (either gun stationary-mine)
 vaultable-object (either gate screen wall)
-vertical-object (either location agent box connector jammer tray fan gate screen wall edge floor-repeater wall-repeater transmitter receiver gun switch pressure-plate toggle-plate floor-blower angled-blower stationary-mine)
+vertical-object (either location agent box connector jammer tray fan gate screen wall edge floor-repeater wall-repeater transmitter receiver gun switch pressure-plate toggle-plate floor-blower angled-blower stationary-mine pedestal)
 visibility-object (either gate transmitter receiver floor-repeater wall-repeater gun location)
 
 3. Dynamic Relations
@@ -177,6 +178,7 @@ level.  Only an object resting on nothing uses the base default below.
   connector         1       :vertical    0
   jammer            1       :vertical    0
   stationary-mine   1       :vertical    0     ;a 1 m wall stream strikes it
+  pedestal          1       :vertical    0     ;a fixed support on its location's floor
   tray              0       :vertical    0     ;zero-thickness: top flush with base
   fan               0       :vertical    0
   pressure-plate    0       :vertical    0     ;flush with the floor it is positioned on

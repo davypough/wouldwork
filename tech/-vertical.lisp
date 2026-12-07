@@ -71,7 +71,7 @@
   agent box connector jammer tray fan
   gate screen wall edge floor-repeater wall-repeater
   transmitter receiver gun switch
-  pressure-plate toggle-plate floor-blower angled-blower stationary-mine)
+  pressure-plate toggle-plate floor-blower angled-blower stationary-mine pedestal)
 
 
 (define-types
@@ -79,7 +79,7 @@
     (either location agent box connector jammer tray fan
             gate screen wall edge floor-repeater wall-repeater
             transmitter receiver gun switch
-            pressure-plate toggle-plate floor-blower angled-blower stationary-mine))
+            pressure-plate toggle-plate floor-blower angled-blower stationary-mine pedestal))
 
 
 (defparameter *vertical-type-constants*
@@ -89,6 +89,7 @@
     (connector         1   :vertical   0)
     (jammer            1   :vertical   0)
     (stationary-mine   1   :vertical   0)   ;rests on the floor; a 1 m stream strikes it
+    (pedestal          1   :vertical   0)   ;a fixed support standing on its location's floor
     (tray              0   :vertical   0)   ;zero-thickness: a top flush with its base
     (fan               0   :vertical   0)
     (pressure-plate    0   :vertical   0)   ;flush with the floor it is positioned on

@@ -75,7 +75,7 @@
     'fixed-position-object
     '(pressure-plate toggle-plate ladder
       floor-gears wall-gears angled-gears
-      floor-blower wall-blower angled-blower recorder))
+      floor-blower wall-blower angled-blower recorder pedestal))
   (expect-type-instances
     'fixed-position-object
     '(positioned-plate unpositioned-plate

@@ -125,8 +125,12 @@ partly French and unreliable for colour: use the class.
   visible part of a gate can be jammed (*told*, leap-of-faith).
 - **Time recorder** (`TimeRecorder`): a box with dials on a wooden stand (*confirmed*,
   recorder1); fixed in place (*told*).
-- **Platform** (`EditorPlatform`): a rectangular pedestal about 0.8 m high; in leap-of-faith a
-  tray rests on it, with no separate actor in the file (*told*).
+- **Platform** (`EditorPlatform`), named pedestal<n>: a rectangular pedestal about 0.8 m high; in
+  leap-of-faith a tray rests on it, with no separate actor in the file (*told*).  Told by D
+  (2026-12-07): it is like a box with a fixed location and height; the agent jumps onto it and
+  down from it within the same height limits as a box.  Tech type `pedestal`
+  (`tech/pedestal.lisp`, 2026-12-07): height 1 unless `has-height` overrides it; objects rest on
+  and are picked up from its top; it blocks beams below its top but not walking.
 - **Not yet met in a level file**: switches, cubes, turrets.  The script draws them as orange diamonds at their translation; check size and
   behaviour when first met.
 
