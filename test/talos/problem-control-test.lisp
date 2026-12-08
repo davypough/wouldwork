@@ -8,7 +8,8 @@
 ;;;   3. Multiple OR clauses with a later true clause, and with no true clause.
 ;;;   4. The distinct empty-DNF boundaries: no clauses, versus one empty clause.
 ;;;   5. An uncontrolled gate, which defaults closed.
-;;;   6. A jammed inverted gate, which stays open despite its control result.
+;;;   6. A jammed inverted gate, which stays open despite its control result (the jammer
+;;;      sees it along an authored sightline: a jam acts only in sight).
 ;;;   7. ENERGIZED directly for depressed and clear plates and an inactive receiver.
 ;;;   8. A lifecycle pair sharing one plate: normal open/inverted closed initially,
 ;;;      then normal closed/inverted open after the sole action removes the weight.
@@ -64,6 +65,7 @@
 (include-tech plate)
 (include-tech gate)
 (include-tech jammer)
+(include-tech visibility)
 
 
 ;;;; INITIALIZATION ;;;;
@@ -113,6 +115,7 @@
   ;; result of JAMMED-INVERTED-GATE's inverted, vacuously true empty clause.
   (controls (()) jammed-inverted-gate inverted)
   (jamming test-jammer jammed-inverted-gate)
+  (los-via jammer-site () jammed-inverted-gate)
 
   ;; The lifecycle pair must swap states after the one planned action.
   (controls ((lifecycle-plate)) lifecycle-normal-gate normal)

@@ -1,5 +1,5 @@
 # leap-of-faith — Handoff
-Updated 2026-12-07 (stationary-mine and pedestal techs done).  Status: **Diagram complete and ready for the problem advisor**
+Updated 2026-12-07 (stationary-mine and pedestal techs done; wall-blower screen stop done).  Status: **Diagram complete and ready for the problem advisor**
 (`doc/diagram-advisor.md`, Section 11): check list empty, frame confirmed in game, names
 settled (screen1-4, pressure-plate1, lowering-fence1, sigil1 confirmed by D; the rest A's
 proposals), operations and wiring recorded, 20 candidate locations with the sightline review
@@ -29,6 +29,13 @@ Game state: untouched (A used only the photo-mode camera); agent at the entrance
   pedestal1 is done -- tech type `pedestal` (`tech/pedestal.lisp`, test
   `test/talos/problem-pedestal-test.lisp`, 2026-12-07), height simplified to the default 1.
   The New objects list has no open items.
-- wall-blower's model carries any struck object straight to its aimed-at location, but in the
-  game a screen stops every object except the mine: jammer1 blown from location11 would stop at
-  screen4.  To settle with D before the spec relies on it.
+- Settled 2026-12-07: a screen stops every object but an agent, a mine or a buzzer (in-game
+  check 10).  New relation `(screen-stop <wall drive> <location>)` in `-gears-fan`: objects
+  stop there, a blown agent drops its held cargo there, a box riding a mine is left there
+  (`wall-blower.lisp`, `stationary-mine.lisp`); a load check in
+  `-stream-passability-init-checks` requires it exactly when a stream crosses a screen.  Test
+  `test/talos/problem-wall-blower-screen-test.lisp`.  The spec authors
+  `(screen-stop wall-blower1 location2)`.
+  Superseded 2026-12-08 (problem advisor): SCREEN-STOP is now optional and no longer required
+  where a stream crosses a screen; location2 was dropped and the spec authors no screen-stop
+  for wall-blower1 (problem-analysis.txt, WOULDWORK MAPPING).

@@ -2,6 +2,10 @@
 
 ;;; Gate technology: a gate's open-state is derived each propagation pass as
 ;;;   open  <=>  jammed  OR  control-on
+;;; where jammed means some jammer jamming the gate sees it now (jammer.lisp's
+;;; JAMMER-SEES-TARGET, in playback state): a jammer carried out of sight on a tray, or cut
+;;; off by a closed gate, keeps its JAMMING fact but releases the gate until it sees it
+;;; again (told by D, 2026-12-07).
 ;;; Controllers are stored in disjunctive normal form (an OR-list of AND-lists); a clause is
 ;;; on when all its members are energized (a receiver when active, a plate when depressed).
 ;;; Inverted mode negates the control aggregate; jamming always overrides toward open.  An
@@ -20,7 +24,7 @@
 ;;;               hand-declaring it
 ;;;   conditional relations:
 ;;;               depressed (plate), guarded by plate
-;;;               jamming (jammer), guarded by an exists over jammer
+;;;               jamming and jammer-sees-target (jammer), guarded by an exists over jammer
 ;;;               The owning tech is required only when the guarding optional type is nonempty;
 ;;;               translation removes the guarded reference when that type is empty.
 ;;;   driver    : the master propagate-consequences! must call update-gate-status!
@@ -47,13 +51,14 @@
 
 (define-update update-gate-status! ()
   ;; open <=> jammed OR control-on, with -controls' shared CONTROL-ON supplying the DNF
-  ;; aggregate.  Jamming is the leading disjunct, so it overrides an inverted force-close.
-  ;; The NIL uncontrolled default reduces an uncontrolled gate to open <=> jammed, which is
-  ;; how jam-driven opening is realized.  Change detection is automatic, so an unchanged
-  ;; re-assert is silent.
+  ;; aggregate.  Jamming is the leading disjunct, so it overrides an inverted force-close;
+  ;; it counts only while the jammer sees the gate.  The NIL uncontrolled default reduces
+  ;; an uncontrolled gate to open <=> jammed, which is how jam-driven opening is realized.
+  ;; Change detection is automatic, so an unchanged re-assert is silent.
   (doall (?gate gate)
     (if (or (exists (?j jammer)
-              (jamming ?j ?gate))
+              (and (jamming ?j ?gate)
+                   (jammer-sees-target nil ?j ?gate)))
             (control-on ?gate nil))
       (open ?gate)
       (not (open ?gate)))))

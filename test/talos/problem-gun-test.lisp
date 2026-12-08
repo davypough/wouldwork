@@ -14,7 +14,9 @@
 ;;; location safe while the other remains lethal.  The goal also invokes JAM-TARGET's
 ;;; installed precondition directly.  It requires an allowed clear sightline to be
 ;;; applicable, while rejecting both a visible JAM-DISALLOWED> placement and a structural
-;;; sightline blocked by a closed gate.
+;;; sightline blocked by a closed gate.  A zero-action sightless probe: jammer3 jams gun8
+;;; from blocked-site, whose only sightline runs through the closed gate1, so the JAMMING
+;;; fact persists but gun8 stays lethal (a jam acts only in sight).
 ;;;
 ;;; Expected minimum solution (4 steps): pickup-jammer jammer1; jam-target gun1 at start;
 ;;; move start->goal through watched; pickup-jammer jammer1 remotely from start.
@@ -44,8 +46,8 @@
   location (start watched goal disallowed-site blocked-site
             controls-site normal-clear-zone normal-down-zone
             inverted-clear-zone inverted-down-zone shared-zone jammed-site)
-  jammer (jammer1 jammer2)
-  gun (gun1 gun2 gun3 gun4 gun5 gun6 gun7)
+  jammer (jammer1 jammer2 jammer3)
+  gun (gun1 gun2 gun3 gun4 gun5 gun6 gun7 gun8)
   gate (gate1)
   pressure-plate (plate1 plate2 plate3 plate4)
   box (weight1 weight2)
@@ -73,6 +75,12 @@
   (has-location jammer1 start)
   (has-location jammer2 jammed-site)
   (jamming jammer2 gun2)
+  (los-via jammed-site () gun2)  ;a jam acts only while its jammer sees the gun
+
+  ;; Sightless probe: gate1 is closed and the only occluder between blocked-site and gun8.
+  (has-location jammer3 blocked-site)
+  (jamming jammer3 gun8)
+  (los-via blocked-site (gate1) gun8)
 
   ;; Jam-target sightlines.  gun1 and gun2 have clear authored LOS.  gun3 has structural
   ;; LOS from blocked-site, but its sole occluder gate is closed.
@@ -176,7 +184,12 @@
     (jamming jammer2 gun2)
     (not (lethal gun2))
     (lethal gun3)
-    (not (safe shared-zone))))
+    (not (safe shared-zone))
+
+    ;; A jam out of sight persists but does not disarm its gun.
+    (jamming jammer3 gun8)
+    (not (jammer-sees-target nil jammer3 gun8))
+    (lethal gun8)))
 
 
 (define-goal
@@ -184,6 +197,18 @@
 
 
 ;;;; MUTATION CHARACTERIZATION ;;;;
+
+
+(define-update-mutation gun-update-ignores-sight update-gun-status!
+  ()
+  (doall (?gun gun)
+    (if (and (control-on ?gun t)
+             (not (exists (?j jammer)
+                    (jamming ?j ?gun))))
+      (lethal ?gun)
+      (not (lethal ?gun))))
+  "Drops UPDATE-GUN-STATUS!'s sight test.  GUN8 then turns safe on its persisting jam
+   and makes this characterization fail.")
 
 
 (define-update-mutation gun-update-ignores-jamming update-gun-status!

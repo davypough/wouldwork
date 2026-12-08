@@ -33,8 +33,9 @@
 ;;;               hooks, overridden by recorder's capability-specific shadows);
 ;;;               -recorder-fork-registry (mounted-on fact fork)
 ;;;   conditional relations:
-;;;               jamming (jammer), guarded by an exists over jammer (gate.lisp's pattern):
-;;;               a jamming jammer forces a drive stopped in update-blower-status!; jammer is
+;;;               jamming and jammer-sees-target (jammer), guarded by an exists over jammer
+;;;               (gate.lisp's pattern): a jamming jammer that sees the drive forces it
+;;;               stopped in update-blower-status!; jammer is
 ;;;               declared optional here, so a problem with no jammers need not declare it
 ;;;   substrate edits (companions to this file; these files splice before this file's
 ;;;   gears union is installed, so they reference the leaf types directly):
@@ -63,6 +64,8 @@
 ;;;               gears (either floor-gears wall-gears angled-gears)
 ;;;               blower (either floor-blower wall-blower angled-blower)
 ;;;   relations : (aimed-at (either gears blower) $location) -- fixed stream destination
+;;;               (screen-stop (either wall-gears wall-blower) $location) -- where a wall
+;;;               stream's objects stop: in front of the first screen it crosses (wall-blower)
 ;;;               (mounted-on fan $gears)  --  the fan's attachment to its gears
 ;;;               (turning (either gears blower)) -- derived by update-blower-status!
 ;;;               (blowing (either fan floor-blower wall-blower angled-blower)) -- derived
@@ -135,7 +138,8 @@
 (define-static-relations
   (aimed-at (either floor-gears wall-gears angled-gears
                     floor-blower wall-blower angled-blower)
-            $location))
+            $location)
+  (screen-stop (either wall-gears wall-blower) $location))  ;in front of a screen on the stream
 
 
 (define-init-check gears-fan-init-check (literals)
@@ -321,7 +325,9 @@
   ;; Pass 1: turning <=> control-on AND not jammed, with -controls' shared CONTROL-ON
   ;; supplying the DNF aggregate and a T uncontrolled default, so drives nothing controls
   ;; turn all the time.  A jamming jammer forces the drive stopped -- the polarity mirror of
-  ;; gate's jam-forces-open: a jam always disables the barrier.  Pass 2 derives removable
+  ;; gate's jam-forces-open: a jam always disables the barrier.  A jam counts only while
+  ;; its jammer sees the drive (jammer.lisp's JAMMER-SEES-TARGET, playback state), as for
+  ;; gates (told by D, 2026-12-07).  Pass 2 derives removable
   ;; and fixed blowing sources from their drives.  Pure state derivation only: what blowing does
   ;; (launching, sweeping, dropping) is
   ;; mounting-specific and owned by each mounting tech's own consequences update, which
@@ -331,7 +337,8 @@
                               floor-blower wall-blower angled-blower))
         (if (and (control-on ?drive t)
                  (not (exists (?j jammer)
-                        (jamming ?j ?drive))))
+                        (and (jamming ?j ?drive)
+                             (jammer-sees-target nil ?j ?drive)))))
           (turning ?drive)
           (not (turning ?drive))))
       (doall (?f fan)

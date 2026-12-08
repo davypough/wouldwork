@@ -32,11 +32,25 @@
 ;;; makes its faced location impossible to occupy at that level, though traffic below
 ;;; (or above) the stream passes freely.
 ;;;
+;;; Screens (told by D, 2026-12-07, leap-of-faith): a screen stops every object except an
+;;; agent and a mine (and a buzzer, once one is modelled).  A drive whose stream crosses a
+;;; screen names with SCREEN-STOP the location in front of the first screen it meets.  A
+;;; struck object other than an agent ends there instead of at the aimed-at location, and
+;;; stays there whether the blower is on or off; its own riders stay with it.  A struck agent
+;;; passes on to the aimed-at location, but its held cargo is dropped at the screen stop (a
+;;; held tray's riders are unloaded onto the ground there, as in a remote release).  A mine
+;;; passes screens; stationary-mine.lisp leaves a box riding it at the screen stop.
+;;; SCREEN-STOP is optional: a model that knows nothing a screen would stop can reach the
+;;; stream (leap-of-faith) names none, and the sweep errors if a struck object other than
+;;; an agent, or an agent holding cargo, is ever carried toward a screen with no stop.
+;;;
 ;;; Authoring obligations: every drive names its faced/swept location with HAS-POSITION
 ;;; and its delivery location with AIMED-AT; -gears-fan's shared init check rejects either
 ;;; missing endpoint.  Coordinate-known endpoints are axis-aligned on one floor level: the
 ;;; modeled wall stream is horizontal, and its absolute stream elevation must be strictly
-;;; above that floor.  A destination graph may contain a cycle when controls or empty
+;;; above that floor.  Where screen segments are known too, a SCREEN-STOP must lie on the
+;;; stream before the first screen it crosses, and a stream crossing none must name none
+;;; (-stream-passability-init-checks).  A destination graph may contain a cycle when controls or empty
 ;;; streams keep it inert.  What must not occur is an active occupant-transport loop through
 ;;; simultaneously blowing fans -- directly, or indirectly by landing on another blower's
 ;;; fan.  That state never converges, so propagation's iteration cap marks it inconsistent
@@ -57,9 +71,10 @@
 ;;;   driver    : the master propagate-consequences! must call
 ;;;               update-wall-blower-status! after update-blower-status! and any
 ;;;               recording-side gears derivation
-;;;   optional  : stationary-mine -- skipped by the sweep; stationary-mine.lisp moves it
+;;;   optional  : stationary-mine -- skipped by the sweep; stationary-mine.lisp moves it;
+;;;               tray -- a held tray dropped at a screen stop unloads its riders
 ;;; PROVIDES:
-;;;   updates   : update-wall-blower-status!, sweep-occupants-away!
+;;;   updates   : update-wall-blower-status!, sweep-occupants-away!, drop-held-cargo-at!
 
 (include-tech -propagation)
 (include-tech -vertical)
@@ -69,7 +84,7 @@
 (in-package :ww)
 
 
-(define-optional-types stationary-mine)
+(define-optional-types stationary-mine tray)
 
 
 (define-update update-wall-blower-status! ()
@@ -88,7 +103,9 @@
 (define-update sweep-occupants-away! (?drive (either wall-gears wall-blower))
   ;; Blow every occupant of ?gears' faced location whose body the stream strikes -- an
   ;; object standing at elevation $standing is blown iff
-  ;; $standing < stream <= its TOP -- to the aimed-at destination.  A blown
+  ;; $standing < stream <= its TOP -- to the aimed-at destination, or for an object other
+  ;; than an agent to the drive's SCREEN-STOP when it has one; a struck agent's held cargo
+  ;; is dropped at the screen stop before the agent moves on.  A blown
   ;; object is torn off whatever support it rests on (plate, box, fan) and relocates via
   ;; relocate-stack!, its own stacked riders traveling still stacked; jamming and
   ;; connector-pairing facts persist through the ride, their effects re-derived by
@@ -104,6 +121,9 @@
   ;; the agent somewhere unsafe, so the physics here stay unconditional.
   (do (bind (has-position ?drive $swept))
       (bind (aimed-at ?drive $destination))
+      (assign $stop nil)
+      (if (bind (screen-stop ?drive $screened))
+        (assign $stop $screened))
       (assign $stream (blower-elevation ?drive))
       (doall (?x support-occupant)
         (if (and (not (fan ?x))  ;a fan is zero-thickness: no stream ever strikes it
@@ -114,7 +134,38 @@
           (do (assign $standing (base ?x))
               (if (and (< $standing $stream)
                        (<= $stream (top ?x)))
-                (do (if (bind (on ?x $support))
+                (do (assign $end $destination)
+                    (if $stop
+                      (if (agent ?x)
+                        (drop-held-cargo-at! ?x $stop)
+                        (assign $end $stop))
+                      (if (or (not (agent ?x))
+                              (bind (holding ?x $cargo)))
+                        (do (assign $screen (wall-stream-first-screen ?drive))
+                            (if $screen
+                              (error "The stream of ~A carries ~A toward screen ~A, but ~A ~
+                                      names no SCREEN-STOP for the screen to stop it at."
+                                     ?drive ?x $screen ?drive)))))
+                    (if (bind (on ?x $support))
                       (not (on ?x $support)))
-                    (relocate-stack! ?x $destination)
-                    (land-on-support! ?x $destination (location-elevation $destination)))))))))
+                    (relocate-stack! ?x $end)
+                    (land-on-support! ?x $end (location-elevation $end)))))))))
+
+
+(define-update drop-held-cargo-at! (?agent agent ?location location)
+  ;; A screen stopped ?agent's held cargo while the stream carried the agent on: release it
+  ;; at ?location, resting on a flush support there (a plate) or the ground.  A held tray
+  ;; goes with its riders, which are then unloaded onto the ground beside it, as in
+  ;; place-held-object!'s remote release.
+  (if (bind (holding ?agent $held))
+    (do (assign $riders nil)
+        (if (tray $held)
+          (assign $riders (tray-release-riders $held nil)))
+        (not (holding ?agent $held))
+        (has-location $held ?location)
+        (if (tray $held)
+          (relocate-tray-and-riders! $held ?location))
+        (ww-loop for $entry in $riders
+          do (assign $rider (first $entry))
+             (not (on $rider $held)))
+        (land-on-support! $held ?location (location-elevation ?location)))))

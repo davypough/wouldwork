@@ -63,7 +63,9 @@ partly French and unreliable for colour: use the class.
   jammer (*told*, leap-of-faith gate3 and gate4).
 - **Screen inside a puzzle** (`EditorPlasmaBarrier` without a Puzzle Name; tech type `screen`):
   the same rule as the entrance screen, agent passes, objects do not (*told*, leap-of-faith
-  screen1-4).
+  screen1-4).  Exceptions: mines and buzzers pass too (*told*, D, 2026-12-07).  An object a
+  blower's stream carries into a screen stops at the location in front of it, and stays there
+  whether the blower is on or off (see Wall blower).
 
 
 ## Apparatus
@@ -93,7 +95,10 @@ partly French and unreliable for colour: use the class.
   stream runs along the rotated local +Z axis (local X gave a wrong direction), `Stream Size` X
   cm long, Y by Z cm across (*confirmed* direction, leap-of-faith wall-blower1).  While its controller
   is active it blows any object in front of it along the stream; the stream does not block
-  beams (*told*).
+  beams (*told*).  A screen across the stream stops every object but an agent or a mine (and a
+  buzzer); a spec names the location in front of the first such screen with
+  `(screen-stop <blower> <location>)`.  An agent passes on to the stream's end, but its held
+  cargo stops at the screen; a box riding a mine is left there too (*told*, D, 2026-12-07).
 - **Mine** (`Mine`), named stationary-mine<n>: a dark sphere with a red light on the floor
   (*confirmed*, leap-of-faith stationary-mine1).  Its `EditorPathMarker`s give its patrol path;
   markers standing on the mine mean it does not patrol (*file*).  Told by D (2026-12-07):
@@ -131,7 +136,8 @@ partly French and unreliable for colour: use the class.
   down from it within the same height limits as a box.  Tech type `pedestal`
   (`tech/pedestal.lisp`, 2026-12-07): height 1 unless `has-height` overrides it; objects rest on
   and are picked up from its top; it blocks beams below its top but not walking.
-- **Not yet met in a level file**: switches, cubes, turrets.  The script draws them as orange diamonds at their translation; check size and
+- **Not yet met in a level file**: switches, cubes, turrets, buzzers (a buzzer passes screens,
+  *told*).  The script draws them as orange diamonds at their translation; check size and
   behaviour when first met.
 
 

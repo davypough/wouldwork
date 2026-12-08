@@ -107,6 +107,8 @@ Use these support labels independently of evidence status:
 
 A mapping can have multiple labels. A built-in hook does not establish a correct problem-specific rule or bound. “Support not yet verified” is different from “absent.” Consider whether spec logic suffices, and do not distort a justified design simply to fit an assumed engine limitation.
 
+When graph search (merging repeated states) is chosen, check whether any validity condition is read from the route rather than the state, such as a recording that must replay alone. If two routes can reach the same state with only one of them valid, merging may keep the invalid one and drop the valid one. Treat a setting that rejects the invalid route before duplicate handling as a correctness requirement, not an optional speed setting; otherwise show the case cannot arise, or keep tree search.
+
 Record evidence separately as intended rule, source behavior, deduction, hypothesis, or measurement. For a capability, also state whether support is source-checked, documented only, hypothetical, or measured for the relevant case. Reading code, loading a file, replaying a path, and completing a search answer different questions; none automatically proves model fidelity or general scalability.
 
 ### Review parallel compatibility downstream

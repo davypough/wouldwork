@@ -102,12 +102,15 @@
 
 (define-init-check-helper init-check-recording-locations
     (literals live-objects ghost-objects)
-  "Requires every located mobile object to have an explicit recording side."
+  "Requires every located mobile object to have an explicit recording side.  A stationary
+   mine is exempt: the recorder does not copy mines, so one real mine serves both layers
+   (stationary-mine.lisp, rule 5)."
   (dolist (literal (positive-init-literals-with-relation 'has-location literals))
     (destructuring-bind (object location)
         (rest (init-literal-proposition literal))
       (declare (ignore location))
       (when (and (init-type-member-p object 'mobile-object)
+                 (not (init-type-member-p object 'stationary-mine))
                  (not (init-recording-side object live-objects ghost-objects)))
         (fail-init-check nil "~%HAS-LOCATION gives an unmapped mobile object physical state.~%~
                 Literal: ~S~%~
@@ -225,10 +228,18 @@
 
 
 (define-init-check-helper init-check-recording-threats ()
-  "Rejects threats until lethal state and safety are recording-view aware."
-  (if (init-type-instances 'threat)
-    (init-check-recorder-unsupported-type 'threat "recording-side threats")
-    (init-check-recorder-unsupported-type 'gun "recording-side threats")))
+  "Rejects threats until their lethal state and safety are recording-view aware.  A
+   stationary mine is accepted: one real mine serves both layers, endangering a ghost
+   during playback as it does the live agent (stationary-mine.lisp, rule 5)."
+  (let ((unsupported (remove-if (lambda (object)
+                                  (init-type-member-p object 'stationary-mine))
+                                (union (init-type-instances 'threat)
+                                       (init-type-instances 'gun)))))
+    (when unsupported
+      (fail-init-check nil "~%Recorder technology does not yet support ~A.~%~
+              Type:   ~S~%~
+              Object: ~S"
+             "recording-side threats" 'threat (first unsupported)))))
 
 
 (define-init-check-helper init-check-recording-beam-crossings ()

@@ -6,7 +6,8 @@
 ;;;
 ;;; REQUIRES:
 ;;;   nested      : -recorder-core (ghost identity)
-;;;   conditional : JAMMING from jammer.lisp, guarded by optional JAMMER
+;;;   conditional : JAMMING and JAMMER-SEES-TARGET from jammer.lisp, guarded by optional
+;;;                 JAMMER
 ;;; PROVIDES:
 ;;;   query : recording-jammed
 
@@ -21,7 +22,10 @@
 (define-query recording-jammed
     (?target (either gate floor-blower wall-gears wall-blower))
   ;; Only a mapped ghost jammer existed during the recording, so live-only playback jams
-  ;; do not leak into the recording shadow.
+  ;; do not leak into the recording shadow.  The jam counts only while the ghost jammer
+  ;; sees ?TARGET in the recording view (the ghost jammer selects that view), as in
+  ;; -recorder-gate-shadow.
   (exists (?jammer jammer)
     (and (ghost-recording-object ?jammer)
-         (jamming ?jammer ?target))))
+         (jamming ?jammer ?target)
+         (jammer-sees-target ?jammer ?jammer ?target))))

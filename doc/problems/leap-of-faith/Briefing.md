@@ -90,6 +90,23 @@ diagram (19.4, 2.5) facing north, so the frame is confirmed).
      out of jammer1's sight it reactivates, and deactivates again back in sight.  pressure-plate1
      holds one object: if the agent stands on it when wall-blower1 starts, the mine stops at
      location10 beside it, and is blown onto the plate as soon as the agent steps off.
+10. Told by D (2026-12-07), on screens in a stream:
+   - A screen blocks all objects except mines, buzzers and agents.  An object blown into a
+     screen stays at the location in front of it, whether the blower is on or off; a box riding
+     a mine is stopped there too.
+   - An agent and the deactivated mine, both in wall-blower1's stream, are both blown to
+     pressure-plate1's location, one of them on the plate.
+   - In this puzzle no object but the mine can reach the stream (every way into the central area
+     passes a screen), so only the mine and the agent ever ride it; this will cull some
+     candidate locations and sightlines in the problem definition.
+   - Modelled 2026-12-07 (approved by D): `(screen-stop wall-blower1 location2)`, location2
+     (19,34) being in front of screen4 on the blower's side.
+   - Superseded 2026-12-08 (problem advisor): SCREEN-STOP is now optional; no location in front
+     of screen4 is walkable (stream band), and nothing but agents and the mine reaches the stream,
+     so location2 was dropped and the spec authors no screen-stop for wall-blower1.
+11. Told by D (2026-12-07): wall-blower1 cannot be jammed in this puzzle.  Modelled with the
+   new static property `(shielded wall-blower1)` in `jammer.lisp` (A's proposal, approved by
+   D); its name stays wall-blower1.
 
 ## Goal (told, 2026-12-06)
 The agent collects sigil1 by standing at its location, location13 (16.5,17).  lowering-fence1,

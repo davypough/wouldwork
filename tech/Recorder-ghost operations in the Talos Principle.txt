@@ -51,7 +51,8 @@ recorded trajectory while the real agent is free to act independently.
 
 21. During the playback phase, the agent can use fans to blow itself and other real objects around. But the ghost will not be affected by the agent's fan activations. However, the ghost is affected by fans it activates itself (as recorded)..
 
-22. If the ghost walks through a purple exclusion field, it immediately stops the playback phase.
+22. The ghost passes purple screens (exclusion fields) exactly as the live agent does: empty-handed
+it walks through; holding an object it cannot.  Passing a screen does not stop playback.
 
 23. During the pre-recording phase or playback phase, the problem is considered solved if the agent achieves the goal.
 

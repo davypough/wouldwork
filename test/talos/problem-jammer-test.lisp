@@ -13,6 +13,17 @@
 ;;;      suppresses wall gears.  Pickup must clear location, support, and jamming;
 ;;;      propagation must clear the plate and restart the fixed wall blower.
 ;;;
+;;; Three negative probes need no action: an authored JAM-DISALLOWED> triple; a SHIELDED
+;;; wall blower at the agent's own location, which JAM-TARGET never offers and which no
+;;; initial JAMMING fact may name; and a placed jammer whose only sightline to its jammed
+;;; gate runs through a closed gate, so its JAMMING fact persists but the gate stays
+;;; closed (a jam acts only in sight); and likewise a placed jammer whose only sightline to
+;;; its jammed floor gears runs through that closed gate, so the gears keep turning.  Two
+;;; JAM-DOMINATES-PUT probes also need no action:
+;;; a dominated jammer at its floor gears' own location, where JAM-TARGET is offered and
+;;; PUT-JAMMER therefore is not; and a dominated jammer at a site from which no target is
+;;; visible, where PUT-JAMMER stays offered.
+;;;
 ;;; The first three agents begin holding their dedicated jammers so each positive
 ;;; targeting branch requires exactly one action.  The lifecycle agent begins
 ;;; empty-handed and requires exactly one pickup.  The four lanes have disconnected
@@ -39,20 +50,28 @@
 
 
 (define-types
-  agent (gate-agent wall-agent floor-agent lifecycle-agent disallowed-agent)
+  agent (gate-agent wall-agent floor-agent lifecycle-agent disallowed-agent shielded-agent
+         dominated-agent inert-agent)
   location (gate-site
             wall-vantage
             wall-gears-site
             floor-site
             lifecycle-agent-site
             lifecycle-gears-site
-            disallowed-site)
-  jammer (gate-jammer wall-jammer floor-jammer lifecycle-jammer disallowed-jammer)
-  gate (gate-target)
+            disallowed-site
+            shielded-site
+            sightless-site
+            sightless-gears-site
+            dominated-site
+            inert-site)
+  jammer (gate-jammer wall-jammer floor-jammer lifecycle-jammer disallowed-jammer
+          shielded-jammer sightless-jammer sightless-gears-jammer dominated-jammer
+          inert-jammer)
+  gate (gate-target sightless-gate blind-gate)
   pressure-plate (gate-plate lifecycle-plate)
   wall-gears (wall-target)
-  wall-blower (lifecycle-target)
-  floor-gears (floor-target disallowed-gears)
+  wall-blower (lifecycle-target shielded-blower)
+  floor-gears (floor-target disallowed-gears dominated-gears sightless-gears)
   )
 
 
@@ -109,7 +128,36 @@
   (has-location disallowed-agent disallowed-site)
   (holding disallowed-agent disallowed-jammer)
   (has-position disallowed-gears disallowed-site)
-  (jam-disallowed> disallowed-site disallowed-site disallowed-gears))
+  (jam-disallowed> disallowed-site disallowed-site disallowed-gears)
+
+  ;; Shielded negative probe: placement at the blower's own has-position location would
+  ;; need no sightline, but the blower is SHIELDED, so it stays uncontrolled and turning.
+  (has-location shielded-agent shielded-site)
+  (holding shielded-agent shielded-jammer)
+  (has-position shielded-blower shielded-site)
+  (shielded shielded-blower)
+
+  ;; Sightless probe: BLIND-GATE is uncontrolled and unjammed, hence closed, and it is
+  ;; the only occluder on the sightline to SIGHTLESS-GATE.
+  (has-location sightless-jammer sightless-site)
+  (jamming sightless-jammer sightless-gate)
+  (los-via sightless-site (blind-gate) sightless-gate)
+  ;; The same occluder is the only one on the sightline to SIGHTLESS-GEARS, which are
+  ;; uncontrolled and so turn while the jam is out of sight.
+  (has-location sightless-gears-jammer sightless-site)
+  (has-position sightless-gears sightless-gears-site)
+  (jamming sightless-gears-jammer sightless-gears)
+  (los-via sightless-site (blind-gate) sightless-gears-site)
+
+  ;; Jam-dominates-put probes: at DOMINATED-SITE the gears' own location makes a jam
+  ;; available, so the inert placement is withheld; INERT-SITE sees no target at all.
+  (has-location dominated-agent dominated-site)
+  (holding dominated-agent dominated-jammer)
+  (has-position dominated-gears dominated-site)
+  (jam-dominates-put dominated-jammer)
+  (has-location inert-agent inert-site)
+  (holding inert-agent inert-jammer)
+  (jam-dominates-put inert-jammer))
 
 
 (define-init-action initialize-derived-state
@@ -149,6 +197,14 @@
     (holding floor-agent floor-jammer)
     (has-location disallowed-agent disallowed-site)
     (holding disallowed-agent disallowed-jammer)
+    (has-location shielded-agent shielded-site)
+    (holding shielded-agent shielded-jammer)
+    (has-location dominated-agent dominated-site)
+    (holding dominated-agent dominated-jammer)
+    (has-location inert-agent inert-site)
+    (holding inert-agent inert-jammer)
+    (has-location sightless-jammer sightless-site)
+    (has-location sightless-gears-jammer sightless-site)
     (has-location lifecycle-jammer lifecycle-gears-site)))
 
 
@@ -213,6 +269,18 @@
         :checks '(jammer-init-check)))
     'init-check-failure
     :containing "JAMMING target has no potential LOS-VIA"
+    :check 'jammer-init-check)
+  ;; A shielded target cannot start jammed.
+  (expect-condition
+    (lambda ()
+      (validate-init-literals
+        '((has-location gate-jammer gate-site)
+          (jamming gate-jammer gate-target)
+          (los-via wall-vantage () gate-target)
+          (shielded gate-target))
+        :checks '(jammer-init-check)))
+    'init-check-failure
+    :containing "JAMMING target is SHIELDED"
     :check 'jammer-init-check))
 
 
@@ -287,7 +355,33 @@
     (has-position disallowed-gears disallowed-site)
     (jam-disallowed> disallowed-site disallowed-site disallowed-gears)
     (not (jammer-action-applicable-p
-           state 'jam-target '(disallowed-agent disallowed-gears disallowed-site)))))
+           state 'jam-target '(disallowed-agent disallowed-gears disallowed-site)))
+
+    ;; A shielded target is never offered, even from its own location.
+    (holding shielded-agent shielded-jammer)
+    (not (jamming shielded-jammer shielded-blower))
+    (turning shielded-blower)
+    (not (jammer-action-applicable-p
+           state 'jam-target '(shielded-agent shielded-blower shielded-site)))
+
+    ;; A jam out of sight persists but does not open its gate.
+    (jamming sightless-jammer sightless-gate)
+    (not (open blind-gate))
+    (not (jammer-sees-target nil sightless-jammer sightless-gate))
+    (not (open sightless-gate))
+    (jamming sightless-gears-jammer sightless-gears)
+    (not (jammer-sees-target nil sightless-gears-jammer sightless-gears))
+    (turning sightless-gears)
+
+    ;; A dominated jammer is put inertly only where no jam is offered.
+    (holding dominated-agent dominated-jammer)
+    (jammer-action-applicable-p
+      state 'jam-target '(dominated-agent dominated-gears dominated-site))
+    (not (jammer-action-applicable-p
+           state 'put-jammer '(dominated-agent dominated-jammer dominated-site)))
+    (holding inert-agent inert-jammer)
+    (jammer-action-applicable-p
+      state 'put-jammer '(inert-agent inert-jammer inert-site))))
 
 
 (define-goal
@@ -300,6 +394,7 @@
 (define-action-precondition-mutation jam-target-ignores-disallowed jam-target
   (and (bind (holding ?agent $any-jammer))
        (jammer $any-jammer)
+       (not (shielded ?target))
        (bind (has-location ?agent $a-location))
        (reachable ?location $a-location)
        (assign $places
@@ -310,6 +405,65 @@
        (not (null $visible-places)))
   "Drops JAM-TARGET's authored disallowance guard.  The disallowed pairing probe
    must then make this characterization fail.")
+
+
+(define-action-precondition-mutation jam-target-ignores-shielded jam-target
+  (and (bind (holding ?agent $any-jammer))
+       (jammer $any-jammer)
+       (bind (has-location ?agent $a-location))
+       (reachable ?location $a-location)
+       (not (jam-disallowed> $a-location ?location ?target))
+       (assign $places
+               (placement-options ?agent ?location $any-jammer))
+       (assign $visible-places
+               (jammer-visible-placement-options
+                 ?agent ?location $any-jammer ?target $places))
+       (not (null $visible-places)))
+  "Drops JAM-TARGET's shielded guard.  The shielded probe must then make this
+   characterization fail.")
+
+
+(define-action-precondition-mutation put-jammer-ignores-domination put-jammer
+  (and (holding ?agent ?jammer)
+       (bind (has-location ?agent $a-location))
+       (reachable ?location $a-location)
+       (assign $places (placement-options ?agent ?location ?jammer)))
+  "Drops PUT-JAMMER's JAM-DOMINATES-PUT filter.  The dominated probe must then make this
+   characterization fail.")
+
+
+(define-update-mutation gate-update-ignores-sight update-gate-status!
+  ()
+  (doall (?gate gate)
+    (if (or (exists (?j jammer)
+              (jamming ?j ?gate))
+            (control-on ?gate nil))
+      (open ?gate)
+      (not (open ?gate))))
+  "Drops UPDATE-GATE-STATUS!'s sight test.  SIGHTLESS-GATE then opens on its persisting
+   jam and makes this characterization fail.")
+
+
+(define-update-mutation blower-update-ignores-sight update-blower-status!
+  ()
+  (do (doall (?drive (either floor-gears wall-gears angled-gears
+                              floor-blower wall-blower angled-blower))
+        (if (and (control-on ?drive t)
+                 (not (exists (?j jammer)
+                        (jamming ?j ?drive))))
+          (turning ?drive)
+          (not (turning ?drive))))
+      (doall (?f fan)
+        (if (and (bind (mounted-on ?f $gears))
+                 (turning $gears))
+          (blowing ?f)
+          (not (blowing ?f))))
+      (doall (?fixed blower)
+        (if (turning ?fixed)
+          (blowing ?fixed)
+          (not (blowing ?fixed)))))
+  "Drops UPDATE-BLOWER-STATUS!'s sight test.  SIGHTLESS-GEARS then stop on their
+   persisting jam and make this characterization fail.")
 
 
 (define-update-mutation gate-update-ignores-jamming update-gate-status!

@@ -29,8 +29,9 @@
 ;;;               visibility.lisp if LOS is to be derived from geometry rather than
 ;;;               hand-authored
 ;;;   conditional relations:
-;;;               jamming (jammer), guarded by an exists over jammer -- jammer.lisp is
-;;;               required only when the problem declares any jammers
+;;;               jamming and jammer-sees-target (jammer), guarded by an exists over
+;;;               jammer -- jammer.lisp is required only when the problem declares any
+;;;               jammers; a jam disarms the gun only while its jammer sees it
 ;;;   driver    : the master propagate-consequences! must call update-gun-status!
 ;;; PROVIDES:
 ;;;   updates   : update-gun-status!  --  the only file that ever asserts (lethal gun)
@@ -52,11 +53,14 @@
 (define-update update-gun-status! ()
   ;; lethal <=> control-on AND NOT jammed, with -controls' shared CONTROL-ON supplying the
   ;; DNF aggregate.  The T uncontrolled default arms a bare turret, the same default gears
-  ;; use, since a turret nothing controls is a threat until something disables it.  Change
+  ;; use, since a turret nothing controls is a threat until something disables it.  A jam
+  ;; counts only while its jammer sees the gun (JAMMER-SEES-TARGET, playback state), as for
+  ;; gates (told by D, 2026-12-07).  Change
   ;; detection is automatic, so an unchanged re-assert is silent.
   (doall (?gun gun)
     (if (and (control-on ?gun t)
              (not (exists (?j jammer)
-                    (jamming ?j ?gun))))
+                    (and (jamming ?j ?gun)
+                         (jammer-sees-target nil ?j ?gun)))))
       (lethal ?gun)
       (not (lethal ?gun)))))

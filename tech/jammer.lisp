@@ -9,7 +9,17 @@
 ;;; on a plate (depressing it) or a clear box top, and picking it up clears both its
 ;;; jamming and its support.  Put-jammer places it inertly -- no target required --
 ;;; like put-connector without selections; jam-target is the active variant that also
-;;; establishes jamming.
+;;; establishes jamming.  A SHIELDED target cannot be jammed at all: jam-target never offers
+;;; it, and jammer-init-check rejects an initial jam on it, so no JAMMING fact ever names it
+;;; (leap-of-faith's wall-blower1, told by D 2026-12-07).  A JAM-DOMINATES-PUT jammer is one a
+;;; problem has proved never better left inert than jamming (every achievable jam only helps):
+;;; put-jammer then omits each placement from which jam-target would offer a target, keeping
+;;; only sightless placements (leap-of-faith reduction R1, D 2026-12-08); the ability stays in
+;;; the intended rules.  A JAMMING fact persists while its
+;;; jammer is carried on a tray or loses sight of its target, but a jam acts only while the
+;;; jammer sees the target (told by D, 2026-12-07): JAMMER-SEES-TARGET is that current-sight
+;;; test, read by gate.lisp, -gears-fan (blower drives), gun.lisp and, in the recording view,
+;;; -recorder-gate-shadow and -recorder-jamming-shadow.
 ;;;
 ;;; REQUIRES (supplied by other techs):
 ;;;   types     : agent, location; plate comes from nested -plate-types, while jammer
@@ -35,8 +45,11 @@
 ;;;               jam; connector pairings use beam-relay's terminus instead
 ;;;   relations : (jamming jammer $target)
 ;;;               (jam-disallowed> location location target)
+;;;               (shielded target) -- a target immune to jamming
+;;;               (jam-dominates-put jammer) -- put-jammer only where no jam is offered
 ;;;   queries   : jammer-target-elevation, jammer-target-visible-from-placement,
-;;;               jammer-visible-placement-options
+;;;               jammer-visible-placement-options, jammer-sees-target,
+;;;               jammer-target-visible-at, put-jammer-placement-options
 ;;;   actions   : pickup-jammer, put-jammer, jam-target
 
 (include-tech -propagation)
@@ -75,7 +88,9 @@
 
 
 (define-static-relations
-  (jam-disallowed> location location target))  ;agent location, jammer placement, target; directional
+  (jam-disallowed> location location target)  ;agent location, jammer placement, target; directional
+  (shielded target)  ;immune to jamming: never a jam-target choice
+  (jam-dominates-put jammer))  ;put-jammer only at placements where jam-target offers no target
 
 
 (define-query jammer-target-elevation (?target target)
@@ -95,22 +110,35 @@
 
 (define-query jammer-target-visible-from-placement
     (?view ?location location ?place ?jammer jammer ?target target)
-  (do (assign $jammer-elevation
-              ;; This is the top at a hypothetical placement, not TOP in the current
-              ;; state: the action still holds ?JAMMER while it evaluates its options,
-              ;; so (TOP ?JAMMER) would follow the holder instead of ?PLACE.
-              (+ (placement-elevation ?location ?place)
-                 (object-height ?jammer)))
-      (assign $target-elevation (jammer-target-elevation ?target))
+  ;; This is the top at a hypothetical placement, not TOP in the current state: the action
+  ;; still holds ?JAMMER while it evaluates its options, so (TOP ?JAMMER) would follow the
+  ;; holder instead of ?PLACE.
+  (jammer-target-visible-at
+    ?view ?location (+ (placement-elevation ?location ?place) (object-height ?jammer))
+    ?target))
+
+
+(define-query jammer-sees-target (?view ?jammer jammer ?target target)
+  ;; A placed jammer's current sight of ?TARGET, from its own location and top -- the
+  ;; condition under which its JAMMING fact acts.  The NIL view reads ordinary playback
+  ;; state; a recording view (a ghost jammer) reads recording-side gates.
+  (and (bind (has-location ?jammer $j-location))
+       (jammer-target-visible-at ?view $j-location (top ?jammer) ?target)))
+
+
+(define-query jammer-target-visible-at
+    (?view ?location location ?jammer-elevation ?target target)
+  ;; Sight from a jammer top at ?JAMMER-ELEVATION over ?LOCATION to ?TARGET's aim point.
+  (do (assign $target-elevation (jammer-target-elevation ?target))
       (if (or (gate ?target) (gun ?target))
         (elevation-visible-for-object
-          ?view ?location $jammer-elevation ?target $target-elevation)
+          ?view ?location ?jammer-elevation ?target $target-elevation)
         (do (if (stationary-mine ?target)
               (bind (has-location ?target $target-location))
               (bind (has-position ?target $target-location)))
             (or (eql ?location $target-location)
                 (elevation-visible-for-object
-                  ?view ?location $jammer-elevation
+                  ?view ?location ?jammer-elevation
                   $target-location $target-elevation))))))
 
 
@@ -125,6 +153,26 @@
                     (assign $visible-places
                             (cons $placement-option $visible-places))))
       (nreverse $visible-places)))
+
+
+(define-query put-jammer-placement-options
+    (?agent agent ?a-location location ?location location ?jammer jammer)
+  ;; Every placement option, unless ?JAMMER is JAM-DOMINATES-PUT: then only the options from
+  ;; which JAM-TARGET would offer no target (same shielded, disallowance and sight tests),
+  ;; since an inert placement where a jam is available is dominated by that jam.
+  (do (assign $places (placement-options ?agent ?location ?jammer))
+      (if (jam-dominates-put ?jammer)
+        (do (assign $sightless-places nil)
+            (ww-loop for $placement-option in $places
+                     do (if (not (exists (?target target)
+                                   (and (not (shielded ?target))
+                                        (not (jam-disallowed> ?a-location ?location ?target))
+                                        (jammer-target-visible-from-placement
+                                          ?agent ?location $placement-option ?jammer ?target))))
+                          (assign $sightless-places
+                                  (cons $placement-option $sightless-places))))
+            (nreverse $sightless-places))
+        $places)))
 
 
 (define-action pickup-jammer
@@ -149,7 +197,8 @@
   (and (holding ?agent ?jammer)
        (bind (has-location ?agent $a-location))
        (reachable ?location $a-location)
-       (assign $places (placement-options ?agent ?location ?jammer)))
+       (assign $places (put-jammer-placement-options ?agent $a-location ?location ?jammer))
+       (not (null $places)))
   (">" ?agent "puts" ?jammer "on" $place "at" ?location "without jamming")
   (ww-loop for $placement-option in $places
            do (assert (assign $place $placement-option)
@@ -162,6 +211,7 @@
   (?agent agent ?target target ?location location)
   (and (bind (holding ?agent $any-jammer))
        (jammer $any-jammer)
+       (not (shielded ?target))
        (bind (has-location ?agent $a-location))
        (reachable ?location $a-location)
        (not (jam-disallowed> $a-location ?location ?target))

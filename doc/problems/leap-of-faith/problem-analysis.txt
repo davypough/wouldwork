@@ -1,0 +1,511 @@
+PROBLEM / REVISION / SOURCES / AUTHORIZED SCOPE
+  leap-of-faith: Talos Workshop puzzle Leap of Faith (episode Escape from the Pit
+  Reawakened, World 5).  Revision: consolidated 2026-12-08 (definition agreed
+  2026-12-07/08; consolidation and handoff this date).
+  Sources: Briefing.md, Handoff.md, leap-of-faith-level.drawio,
+  leap-of-faith-level-locations.txt (diagram advisor, mapping complete 2026-12-07).
+  Scope: problem definition by doc/problem-advisor.md.  Tech changes for this problem
+  authorized and done (WOULDWORK MAPPING).  Spec work, staging and search not authorized.
+  Notation: D = the user, A = Claude; told = stated by D; B/S/A = built in / spec /
+  augmentation.
+
+AGREED PROBLEM DESCRIPTION
+  All items agreed (D, 2026-12-07; items 7 and 9 extended the same day).  Facts are those
+  of the Briefing (file/seen/told) and the decisions recorded below.
+  1. Answer: one plan, minimum length, ending with the agent at sigil1 (location13).
+     lowering-fence1 and sigil1's own effect play no part.
+  2. Areas: outer (entrance strip, west and east corridors); central area; plate corridor
+     with the box's north half; box south half behind gate1.  Screens pass agents (live or
+     ghost) and the mine, never any other object, hence never an agent holding cargo.
+  3. Gate chain: gate1 opens while receiver1 is lit; receiver1 is lit only while gate2 is
+     open (gate2 lies on transmitter1 -> receiver1); gate2 opens while pressure-plate1
+     (location10) is pressed.  Blocking the beam could only close gate1: not modelled.
+  4. gate3 and gate4 open only while jammed: gate4 from location12, 18; gate3 from
+     location9, 14.  gate1 and gate2 are never jammed.
+  5. Plate and blower: the plate holds one object.  Pressing it starts wall-blower1, which
+     blows stationary-mine1 from location11 to the plate -- to location10 beside it if
+     occupied, onto it once vacated.  The mine's weight keeps the plate pressed; it returns
+     to location11 when the blower stops.
+  6. Mine: an active mine kills any agent at its level within 5 m on a clear line, at rest
+     and along its ride; a killed ghost prunes the state.  A jammer jamming it deactivates
+     it while it sees the mine's current position.  Jammable at location11 from location7,
+     12; at location10 from location9 (through screen2 and window2; a window passes a jam
+     or beam by its horizontal extent, its opening height being irrelevant here -- told
+     by D, 2026-12-07; -visibility already treats a window so).
+  7. jammer1 starts at location12 and stays in the outer areas.  Picking it up ends its
+     jam.  wall-blower1 cannot be jammed (told, D, 2026-12-07).
+  8. recorder1 at location15; one recording.  The ghost replays the agent with copies of
+     the objects it handles; the one real mine treats ghost and live agent alike.  The
+     ghost passes screen1-4 as the live agent does (told, D, 2026-12-08).
+  9. tray1 on pedestal1 (location14), beyond gate3; kept in the model.  Told by D
+     (2026-12-07): a jammer can be put on a tray any agent is holding; its jam holds while
+     the tray is carried; a jammer stays active while out of sight of its target but does
+     not jam until the target comes back into view; a window passes a jam as long as part
+     of the target can be seen through the window.
+  10. Locations: 10 kept (location5, 7, 9, 10, 11, 12, 13, 14, 15, 18; LOCATION SELECTION).
+  11. Scope: within Wouldwork as stated; no abstraction needed.
+
+USER OBJECTIVE AND ANSWER IDENTITY
+  One plan of minimum length (item 1); any plan of that length is acceptable.  Length
+  counts every live and ghost action as 1.  Coverage: this one level; no instance family.
+
+INTENDED RULES AND EXAMPLES
+  Rules: AGREED PROBLEM DESCRIPTION and JUSTIFIED DESIGN.  Allowed, forbidden and boundary
+  examples: VALIDATION PLAN items 1-15.  No unresolved rule affects the model.
+
+CURRENT IMPLEMENTATION
+  None.  No leap-of-faith spec exists (file names checked 2026-12-08; nothing read), so
+  no description-first comparison applies.
+
+STRUCTURE AND GROWTH
+  Reachability and sight (deductions):
+  - No jammer location can jam gate1 or gate2 (all such candidates lie inside the
+    central area or the box, which a jammer cannot enter), so every solution holds
+    pressure-plate1 pressed while the agent passes gate1.
+  - Jammer confinement (agreed D, 2026-12-07): jammer1 and tray1 stay in the outer
+    areas -- the entrance strip and corridors up to gate3/gate4, the west corridor beyond
+    gate4, the east corridor beyond gate3.  Jam entries of inside locations are void.
+  - Achievable jams at the kept locations: gate4 from location12, 18; gate3 from
+    location9, 14; stationary-mine1 at location11 from location7, 12 (through screen1 or
+    screen3); stationary-mine1 at location10 from location9 only (through window2 and
+    screen2; geometry from the locations report, which lists jams of the mine at location11
+    only); wall-blower1 (19,48.75) from location7 (screen1) and location12 (screen3) --
+    computed by A, 2026-12-07, with talos-level-locations.py's sight function, planar, no
+    flags -- but it is shielded (item 7).  location5 sees no target.
+  Growth (agreed D, 2026-12-08; deduction, no spec or run):
+  1. Nothing grows: one fixed level (10 locations, jammer1, tray1, one recording); no
+     instance family.  If extended, each location adds a move per agent and a position
+     per object; a second recording adds a ghost layer, multiplying the situations.
+  2. Branching per agent per step: empty-handed, 6 moves with gate3 and gate1 closed
+     (location5, 7, 9, 10, 12, 15, 18 less its own; location11 generated but killed while
+     the mine is active), 7-8 with gate3 (location14) or gate1 (location13) open; plus a
+     pickup where an object lies, start-recorder at location15.  Holding cargo: confined
+     to its outer sub-area -- 3 moves among location5, 7, 9, 18, none at location12 or 14
+     while its gate is closed; plus 1-4 placements (targets in sight x supports: ground,
+     pedestal1, held tray).  About 4-9, typically 7, before recording; about 14 with the
+     cycle open (both choose).  Swapped live/ghost pairs reaching one situation merge (R3).
+  3. Plan length: roughly 20-30 counted actions (live and ghost), from the hint's
+     necessary effects (fetch jammer1, open gate4 for cargo, open gate3, fetch tray1,
+     start the recording, jam the mine at location11, carry a jamming jammer on a tray to
+     location9, press the plate, walk to location13), each with walks between areas.
+     Unverified, not a bound; D sets the max depth.
+  4. Situations: before recording about 10^3 (10 agent locations x ~15 jammer conditions
+     x ~9 tray conditions); the open cycle adds the ghost's location and copies (another
+     ~10^3), upper bound ~10^6, far fewer reachable (screens, gates, cargo confinement,
+     mine kills).  Mine position and device conditions are derived (state 5-6), adding
+     nothing.
+  5. Consequence: without merging about 14^20 routes, infeasible; with merging at most
+     ~10^6 situations x 14, about 10^7 expansions: tractable for exhaustive min-length
+     search.  Graph search with *recorder-prefix-pruning* t is required (R3, R4).  Actual
+     counts and *threads* 16 versus the serial interleaving cut: search advisor.
+
+LOCATION SELECTION
+  Started from the diagram advisor's 20 candidates (leap-of-faith-level-locations.txt).
+  All drops agreed by D, 2026-12-07.
+  - Jammer inside only: location19 (16,28), gate2 through the west window; location20
+    (29,23), gate3 through screen2; location16 (19,21) and location17 (23,21), blocking
+    transmitter1 -> receiver1, which only darkens receiver1 and so can only close gate1
+    (location17 is also reachable only through gate2).  Removed from
+    leap-of-faith-level.drawio (markers and reference points); the locations report stays
+    the diagram advisor's record, and a re-run of talos-level-locations.py would restore
+    them.  Remaining names keep their numbers.
+  - Walking needs none of them: location1 (19,32), location4 (8,48), location6 (8,8),
+    location8 (30,28), the inside ends of the screen crossings.  -walkability-coordinates
+    derives a walk between any two locations through the zone graph, a screen being a door
+    the agent passes.  Every area keeps a location (central: location11, 15; plate
+    corridor and box north half: location10; south half: location13; outer: location5, 7,
+    9, 12, 14, 18).  location1 also lies inside
+    wall-blower1's stream band, which the walking derivation rejects.
+  - location2 (19,34), wall-blower1's screen stop in front of screen4: no object but the
+    agent (or ghost) and the mine can reach the stream (Briefing check 10), and no agent in
+    the central area holds cargo, so nothing is ever stopped there; it also lies in the
+    stream band.  Made possible by the optional SCREEN-STOP (WOULDWORK MAPPING, tech
+    changes).
+  - location3 (6,48): duplicates location12 (4,48) in the same area -- both jam gate4 and
+    stationary-mine1 at location11 through screen3 (location12's line crosses screen3 at
+    y 47.8, inside 47.1-48.6); no walking or mine-distance role.
+  Kept (10): location10, location11, location13, location15 (plate, mine start, sigil1,
+  recorder1); location7, 9, 12, 14, 18 (jammer locations); location5 (entrance).
+  Mine danger is checked at locations only, not along a walk (EVIDENCE, limits).
+
+JUSTIFIED DESIGN
+  State and actions (agreed D, 2026-12-08).
+  State -- what each situation remembers:
+  1. The agent's location; the ghost's while the cycle is open.
+  2. What each holds: nothing, jammer1, tray1, or tray1 carrying jammer1.
+  3. jammer1 and its ghost copy: on the ground at a location, on a held tray, or held;
+     its target while jamming.
+  4. tray1 and its copy: on pedestal1, on the ground, or held.
+  5. stationary-mine1's position: location11, location10, or on pressure-plate1 (the
+     ride happens within one step).
+  6. Device conditions (plate pressed, wall-blower1 on, gate1-4 open, receiver1 lit):
+     derived by propagation after each action from 1-5, never chosen.
+  7. Recorder phase: before recording, or cycle open (both layers plus the recording-side
+     facts; the ghost's actions are checked by replay from the snapshot).  Supplied by
+     the recorder tech.
+  Not remembered: time, the 5-minute recording limit (plans this short stay far within
+  it), history beyond the recording, sigil1, lowering-fence1 (always raised: a fixed
+  fence closing the box's south half), the fixed beam's path.
+  Answer length: each live or ghost action costs 1 (item 1, minimum length).
+  Actions generated: move (agent and ghost, among the 10 kept locations; walking derived
+  from coordinates; screens pass empty-handed agents; mine safety at locations);
+  pickup-jammer, jam-target (gate3, gate4, stationary-mine1; wall-blower1 shielded),
+  put-jammer (unjammed, R1); pickup-tray, put-tray; start-recorder (location15,
+  empty-handed, one cycle); stop-recorder, cancel-playback (R2).
+  Omitted: jump.  The ability stays in the intended rules (agent and ghost can jump onto
+  and off pedestal1, D 2026-12-08); only the search drops it, since no use exists:
+  - no boxes;
+  - tray1 on pedestal1 is picked up from the ground (base 1 = *vertical-reach-limit* 1,
+    pickup-clear -> within-agent-vertical-reach; 0.8 m in the game, also within reach);
+  - standing on pedestal1 lifts the agent out of the mine's level, but location14 lies
+    behind 6 m fences, far beyond the mine's 5 m range;
+  - a jammer is placed from the agent's location, onto pedestal1 if wanted, with no need
+    to climb; from location14 it reaches only gate3, as from the ground;
+  - every wall, fence and gate is too tall to vault; the plate corridor's 1.1 m sides
+    would only bypass screen4, which an empty-handed agent passes anyway, and no agent
+    holding cargo is ever in the central area;
+  - standing on a ghost-held tray (rule 19) also lifts the agent, but a held tray never
+    passes a screen, so it never nears the mine;
+  - D's ride (2026-12-08) -- the agent, holding jammer1, climbs pedestal1 at location14
+    and jumps onto the tray the ghost holds there; the ghost walks to location7; the agent
+    jams the mine, leaving jammer1 on the ghost's tray, and is pushed off -- is dominated:
+    the agent walks location14 -> location7 holding jammer1 (1 move instead of 2 jumps; the
+    ghost's moves and the jam are common to both) and jams from the ground, putting
+    jammer1 on the ghost-held tray (-placement.lisp offers another agent's held tray;
+    rule 19 lets the live agent use a ghost-held tray).  The walk is legal whenever the
+    ride is: same route, same cargo rules, gate3 open in the same situation, no mine
+    danger at either location.  The push-off is then never needed (whether the tech
+    supports it: unchecked, irrelevant).
+  Reconsider jump if a box or a lower barrier is added.
+  Reductions.
+  R1 (agreed D, 2026-12-08): put-jammer (set down without jamming) is generated only for
+  a placement from which jam-target sees no target; ghost and agent alike.  The ability
+  stays in the intended rules.  Premises: a jammer in hand never jams (pickup ends a jam,
+  item 7), so setting it down offers only "start a jam" (jam-target) or "no jam"
+  (put-jammer), both cost 1, same place and support; an unjammed placed jammer never
+  jams later; every achievable jam only helps -- an open gate3 or gate4 adds routes and
+  sightlines, is off the fixed beam and more than 12 m from every mine position; a jammed
+  mine kills no one and still rides; wall-blower1 is shielded.  Hence every continuation
+  legal after "no jam" stays legal after the jam (live view and the recording replay).
+  Example: at location18 holding jammer1, jamming gate4 dominates setting it down.
+  Coverage: among jammer-reachable kept locations only location5 sees no target; supports
+  without sight (e.g. another height) keep put-jammer.  Not affected: a waiting jam
+  (jammer resting or on a carried tray, target out of sight) -- tray moves, put-tray and
+  rider settling never touch JAMMING (only pickup-jammer retracts it; source-checked
+  2026-12-08), and stationary-mine and gates count a jam only while in sight.
+  Reconsider if a jam could harm (unshielded blower, gun, or a gate whose opening
+  exposes an agent to the mine).
+  R2 (agreed D, 2026-12-08): no cut -- stop-recorder and cancel-playback stay generated.
+  Ending the one recording removes the ghost and its copies and allows no new recording,
+  so it usually only removes help; but there is no clean proof that it never helps (e.g. a
+  ghost vanishing off pressure-plate1 versus walking off it), and both apply only at
+  recorder1 (location15), so their branching cost is small.  The final open cycle is
+  admitted by -recorder-solution.lisp.  Answers stay exact.
+  R3 (agreed D, 2026-12-08): engine-supplied reductions, no spec work.
+  - Repeated situations: graph search continues one route per situation (B).
+  - Ghost/agent order: prune-recorder-interleaving-successor-p (-recorder-solution.lisp)
+    keeps live-before-ghost when a replayed swap gives the identical state (exact, B).
+    Enabled only for depth-first with *threads* 0 and no hybrid mode
+    (recorder-interleaving-pruning-enabled-p); off under *threads* 16, where swapped
+    orderings still merge as repeats.  Trade-off: deferred to the search advisor.
+  R4 (agreed D, 2026-12-08): repeated or undone actions (walk back, pick up and put back)
+  need no reduction of their own: they return to a seen situation, which R3's merging
+  drops.  But merging is unsafe while the recording is open: a situation holds the
+  present only, not whether the ghost's part of the route replays alone (the snapshot is
+  read from the path, not the state).  Two routes may reach the same situation, one with
+  an invalid recording (e.g. the ghost walked through gate3 held open only by the live
+  agent's jam); if it arrives first, the valid one is dropped as a repeat and its answer
+  lost.  Required setting: (ww-set *recorder-prefix-pruning* t), so an invalid recording
+  is rejected at its failing ghost step and never claims the situation.  Alternative:
+  tree search (no merging), far more work.  Evidence: deduction from source
+  (-recorder-solution.lisp: the recording-prefix validator is the only open-cycle replay
+  check during search; graph duplicate handling compares states only); untested.
+  Obligation (spec advisor): a small test showing the loss with the setting off and its
+  recovery with it on, or showing the case cannot arise.
+
+WOULDWORK MAPPING
+  Design mapping (agreed D, 2026-12-08; source-checked 2026-12-08):
+  1. State 1-4 (agent, ghost, holdings, jammer1/tray1 and copies): B.  The spec declares
+     agent1*, jammer1*, tray1*; derive-recording-copy-literals pairs them (-recorder-core);
+     start-recorder copies has-location, holding, on and jamming at the start
+     (-recorder-session); copies cannot act before (object-manipulation-allowed).
+  2. State 5-6 (mine position, device conditions): B, by propagation (stationary-mine,
+     gate, wall-blower, plate); plate sequence tested in stationary-mine-test.
+  3. State 7 (recorder phase): B.  recording-in-progress and the cycle count;
+     *max-recorder-cycles* default 1; start-recorder needs the agent at the recorder and
+     empty-handed.
+  4. Moves: B.  -walkability-coordinates; screens pass any empty-handed agent, ghost
+     included (-passability); mine range rejected at locations (-threat).
+  5. Pickup and placement: B.  The ghost handles only copies (object-manipulation-allowed);
+     a live jammer on a ghost-held tray is allowed (support-use-allowed, rule 19; -placement
+     offers held trays); tray1 picked up from pedestal1; jam-target needs sight and skips
+     shielded targets.
+  6. R1: B (tech added, below).  The spec authors (jam-dominates-put jammer1) and
+     (jam-dominates-put jammer1*).
+  7. Jump omitted: S -- the spec does not include jump.lisp (pedestal.lisp and
+     walkability.lisp do not nest it).
+  8. R2, R3, R4: B -- tech recorder endings; graph search merging; automatic serial
+     interleaving cut; (ww-set *recorder-prefix-pruning* t).
+  9. Goal (agent1 at location13), min-length, (shielded wall-blower1): S.
+  10. Leniencies (EVIDENCE, limits) go to the found-plan review (VALIDATION PLAN).
+  Tech changes made for this problem (all approved by D; tests run by D, passing):
+  - Mine vs ghost (2026-12-07).  Already held: -threat.lisp enforce-threat-safety! and
+    stationary-mine.lisp stationary-mine-ride-kills range over every agent, ghosts
+    included -> inconsistent state; the isolated recording replay
+    (validate-recorder-path-cycle -> validate-action-sequence) rejects it too.  Changed:
+    mine-endangers and stationary-mine-ride-kills read sight in playback state (NIL view),
+    not the ghost's recording view (stationary-mine.lisp rule 5); -recorder-init-checks
+    accepts an unmapped stationary mine (init-check-recording-locations) and
+    stationary-mine threats (init-check-recording-threats); guns and other threats stay
+    rejected.  Test: test/talos/problem-stationary-mine-ghost-test.lisp (min length 2);
+    regression stationary-mine-test and recorder-scope-test.
+  - Optional screen stop (2026-12-07).  SCREEN-STOP is no longer required when a stream
+    crosses a screen (-stream-passability-init-checks); wall-blower's sweep and
+    stationary-mine's riding-box check error at run time when a struck object other than
+    an agent, or an agent holding cargo, or a riding box, meets a screen with no stop (new
+    query wall-stream-first-screen, -stream-passability).  The spec authors no
+    screen-stop for wall-blower1.  Tests: problem-wall-blower-screen-test (updated),
+    stationary-mine-test, stationary-mine-ghost-test.
+  - Gate jam needs sight (2026-12-07).  jammer.lisp gains JAMMER-SEES-TARGET (current
+    sight from the placed jammer's location and top; shared core JAMMER-TARGET-VISIBLE-AT,
+    also used by jam-target's placement test); gate.lisp update-gate-status! counts a jam
+    only while its jammer sees the gate (NIL view); -recorder-gate-shadow does the same in
+    the recording view.  Tests: jammer-test (sightless lane; mutation
+    gate-update-ignores-sight detected), control-test (visibility and a sightline added),
+    recorder-jamming-test, recorder-gate-shadow-test, gate-test.
+  - Shielded target (2026-12-07).  Static (shielded target) in jammer.lisp: jam-target
+    requires (not (shielded ?target)); -jammer-init-checks rejects an initial JAMMING on a
+    shielded target.  Tests: jammer-test (shielded probe lane, init-check claim, mutation
+    jam-target-ignores-shielded detected), stationary-mine-test.
+  - R1 (2026-12-08).  put-jammer offered every placement and a spec cannot narrow a tech
+    action (install-action only adds).  jammer.lisp gains static (jam-dominates-put
+    jammer) and query put-jammer-placement-options -- for a marked jammer, only placements
+    from which jam-target offers no target (same shielded, jam-disallowed> and sight
+    tests); unmarked jammers unchanged.  put-jammer also now requires (not (null
+    $places)) like jam-target, since an ASSIGN conjunct is always true (translate-assign).
+    Tests: jammer-test claims and length 4; dominated probe (jam offered, put withheld),
+    inert probe (no target in sight, put offered), mutation put-jammer-ignores-domination
+    detected.
+  - Docs updated with these changes: Talos Technology Summary, tech/README.html,
+    doc/talos-reference.md.
+
+INITIAL SETTINGS AND DEFERRED MEASUREMENTS
+  Agreed D, 2026-12-08 (source-checked 2026-12-08).
+  Semantic (required):
+  - (ww-set *problem-type* planning), (ww-set *solution-type* min-length): item 1.
+  - (ww-set *tree-or-graph* graph): R3; growth shows tree search infeasible.
+  - (ww-set *recorder-prefix-pruning* t): R4.  Under serial and parallel search the
+    prefix check precedes the goal test and duplicate handling (ww-searcher.lisp
+    process-successors; ww-parallel.lisp, both successor loops), so an invalid recording
+    never claims a situation in either mode; validators are registered as concurrency-safe
+    (register-search-prefix-validator, atomic counters).
+  - (ww-set *max-recorder-cycles* 1): item 8; the default, written explicitly.
+  Provisional:
+  - (ww-set *depth-cutoff* 30): D's initial maximum depth, covering the growth estimate
+    (20-30); lowered once a shorter plan is shown to exist.
+  - (ww-set *threads* 16): compatible.  Lost: the serial interleaving cut
+    (recorder-interleaving-pruning-enabled-p requires *threads* 0); answers stay exact,
+    since swapped orderings merge as repeats.
+  - Defaults kept: depth-first, no hybrid mode, no states limit.
+  Deferred measurements (search advisor): actual situation counts and branching versus
+  the growth estimate; *threads* 16 versus serial with the interleaving cut; benefit of R1.
+
+EVIDENCE
+  - Intended rules: told by D (Briefing in-game checks 8-11; items 6-9) and the level file.
+  - Source behavior: tech and engine files named in WOULDWORK MAPPING and INITIAL
+    SETTINGS, inspected 2026-12-07/08.
+  - Executed tests: only the tech tests listed under tech changes (run by D).  No
+    leap-of-faith spec exists; nothing about the level itself has been loaded, validated
+    or searched.
+  - Deductions (unexecuted): growth, R1's dominance, R4's merge hazard, jump's omission,
+    the hint.  Geometry: sightlines from talos-level-locations.py (planar, flags
+    reviewed by D).
+  - Limits of the model (leniencies; each is a found-plan check, VALIDATION PLAN):
+    a. No recording-side mine.  In the isolated recording replay a live jammer left at its
+       snapshot place keeps jamming the mine after the ghost moves its copy; gates there
+       read in playback state.
+    b. Mine danger is checked at locations only, not along a walk (stationary-mine.lisp:
+       "danger along a walking route between locations" not modelled).  Every move to
+       location13 crosses pressure-plate1 (19,24), the only way into the box, so it passes
+       a mine resting there; walks elsewhere stay over 8 m from location11 (A, 2026-12-08,
+       straight-line check of the routes via screen1, screen3, screen4).
+    c. Not modelled (Briefing): dropping a box onto the mine mid-ride (no boxes here).
+
+OPEN ISSUES AND CAPABILITY GAPS
+  Blockers: none.
+  Downstream, not affecting the model:
+  - tech/Recorder-ghost operations in the Talos Principle.txt rule 22: corrected
+    2026-12-08 (the ghost passes screens like the live agent, item 8).
+  - Blower and gun jams now also need sight (2026-12-08, D approved; general, not needed
+    here): -gears-fan update-blower-status!, gun.lisp update-gun-status! and
+    -recorder-jamming-shadow recording-jammed count a jam only while its jammer sees the
+    target.  Tests: jammer-test sightless-gears probe and mutation
+    blower-update-ignores-sight; gun-test sightless-gun probe, mutation
+    gun-update-ignores-sight, and the missing sightline jammed-site -> gun2.  Run by A
+    2026-12-08 (SBCL 2.6.11 in the Linux VM on D's machine, test-talos sweep in chunks):
+    133 test problems pass, 36 mutations detected (both new ones by the goal check);
+    test-topo passes; phobia-topo's 57-action solution re-validates.
+  - doc/search-advisor.md lists *recorder-prefix-pruning* as a speed choice; revise once
+    the R4 test is done (owner: spec/search advisor work).
+  - Briefing.md check 10 and Handoff.md record (screen-stop wall-blower1 location2) and
+    the required screen stop; each now carries a dated superseded note (2026-12-08).
+
+VALIDATION PLAN
+  Agreed D, 2026-12-08 (item 21 added and agreed the same day).  Executed by the spec
+  advisor once authorized.
+  Fidelity, forbidden (rejected by validate-action-sequence, or never offered):
+  1. The agent carries jammer1 from location12 toward location7 with gate4 closed
+     (screen3 blocks cargo, gate4 the corridor).
+  2. The agent or the ghost moves to location11 with the mine active and unjammed:
+     inconsistent state, pruned.
+  3. jam-target is never offered for wall-blower1 (shielded).
+  4. jammer1 jams gate3 from location14, then is picked up: gate3 closes in that step.
+  5. The agent reaches location13 with pressure-plate1 unpressed: gate1 stays closed.
+  6. The ghost places jammer1* on a live-held tray: never offered (rule 19 is one-way).
+  7. put-jammer is offered at location12 or location9 (R1 withholds it; a target is in
+     sight).
+  Fidelity, allowed (replay succeeds):
+  8. Empty-handed, location5 -> location12 in one move (screen1, central area, screen3).
+  9. At location12 holding jammer1: two jam successors (gate4 opens; mine at location11
+     jammed).  At location5 holding jammer1: put-jammer offered.
+  10. With gate3 jammed open, tray1 picked up from pedestal1 at location14, from the ground.
+  11. Live jammer1 put on a ghost-held tray: its jam persists while carried, acts only in
+      sight, ends at pickup.
+  12. Plate sequence: the agent presses pressure-plate1 with the mine jammed; the mine
+      stops at location10; the agent steps off to location13; the mine moves onto the
+      plate; gate2, receiver1, gate1 open in that step.
+  13. start-recorder only at location15, empty-handed; no second recording.
+  Geometry:
+  14. Derived sightlines reproduce the reviewed list for the kept locations: gate4 from
+      location12, 18; gate3 from location9, 14; mine at location11 from location7, 12; mine
+      at location10 from location9 only; wall-blower1 from location7, 12 (shielded); none
+      from location5.
+  15. Walking connectivity matches growth item 2: empty-handed reaches location5, 7, 9,
+      10, 12, 15, 18, plus location14 with gate3 open and location13 with gate1 open; cargo
+      stays in its outer sub-area.
+  Reduction checks:
+  16. R1: covered by jammer-test; in the spec, put-jammer offered only at location5 or on a
+      support with no target in sight.
+  17. R4: open obligation -- a small test showing a valid answer lost with prefix pruning
+      off and recovered with it on, or that the case cannot arise (separate authorization).
+  18. Jump: not included, nothing to check; reopened only if a box or lower barrier is
+      added.
+  Found-plan review:
+  19. Recording-side leniency (limit a).  For each step of the ghost's part, check by
+      hand: the mine's jam while the ghost is within range or the mine rides comes from
+      the ghost's own jammer1*; every ghost passage through gate3 or gate4 is opened by the
+      ghost's own jam.
+  20. D replays the plan in the game.
+  21. Walk leniency (limit b).  For every live or ghost
+      move to location13, and any other move passing within 5 m of the mine's current
+      position at its level, check the mine is jammed and in its jammer's sight during
+      that move.
+  Acceptance: the spec loads with init checks passing; items 1-16 hold; a min-length
+  search at depth 30 finds a plan; it passes items 19 and 21; D confirms it in
+  the game.  No instance family (nothing grows); deferred measurements under INITIAL
+  SETTINGS.  If a found plan fails 19 or 21, the leniency it exposes is reopened as a
+  model change before the min-length claim is accepted.
+
+HINTS FOR DOWNSTREAM ADVISORS
+  - Deduction (2026-12-07, from items 5-7, 9 and the mine's ride rule; unverified by
+    search): whoever presses pressure-plate1 stands at location10 when the mine arrives,
+    so at that step the mine must be jammed and seen both at the ride's start
+    (location11: from location7 or 12) and at its arrival (location10: from location9
+    only).  No kept location sees both, so two jams act at once (jammer1 and the ghost's
+    copy).  A jam starts only in sight of the mine and ends when its jammer is picked up,
+    so the jammer at location9 must arrive there already jamming: placed at location7 or
+    12, then carried on a tray the ghost holds.  Hence tray1, gate3's opening (to fetch it
+    from location14) and the recording are all necessary.  Premise: wall-blower1 cannot
+    be jammed (item 7); history under CORRECTIONS.
+
+AGREEMENT AND HANDOFF
+  Agreed: problem description (D, 2026-12-07); state and actions, reductions R1-R4,
+  growth, Wouldwork mapping, initial settings, validation plan 1-21; consolidated record
+  confirmed (D, 2026-12-08).
+  Settled tech gaps: mine/ghost, optional screen stop, gate jam sight, shielded target, R1
+  (all done and tested).  No analysis blockers remain.
+  Spec-advisor handoff (reader: doc/spec-advisor.md; inputs: this record and the dated
+  pre-spec snapshot):
+  Required behavior.
+  - Objects: agent1 (start location5), jammer1 (location12), tray1 on pedestal1
+    (location14), recorder1 (location15), stationary-mine1 (location11, anchored there),
+    pressure-plate1 (location10), wall-blower1 (shielded, no screen-stop), gate1-4,
+    transmitter1 -> receiver1 through gate2, screen1-4, window1-2 (plate corridor sides);
+    copies agent1*, jammer1*, tray1*.  Walls, fences and gate spans from
+    leap-of-faith-level.drawio.  lowering-fence1 is a fixed fence (never lowered); sigil1
+    is only the goal location.
+  - Locations: the 10 kept, with location-coords> from leap-of-faith-level-locations.txt.
+  - Goal: agent1 at location13.  Answer: a min-length plan (USER OBJECTIVE).
+  - Rules: AGREED PROBLEM DESCRIPTION 2-9, as mapped in WOULDWORK MAPPING 1-9.
+  Allowed and forbidden examples: VALIDATION PLAN 1-15.
+  Action costs: every generated live or ghost action costs 1 (move, pickup-jammer,
+  jam-target, put-jammer, pickup-tray, put-tray, start-recorder, stop-recorder,
+  cancel-playback).  Propagated device changes cost nothing.
+  Sufficient state: JUSTIFIED DESIGN state 1-7; device conditions derived, never chosen.
+  Reduction obligations:
+  - R1: author (jam-dominates-put jammer1) and (jam-dominates-put jammer1*); check 16.
+  - R2: none (both recorder endings generated).
+  - R3: graph search; nothing to author.
+  - R4: (ww-set *recorder-prefix-pruning* t) required; check 17 (a test of loss off /
+    recovery on, or proof the case cannot arise).
+  - Jump: omit jump.lisp; confirm walking between kept locations is unchanged if it is
+    ever included.
+  Evidence and its limits: EVIDENCE (tech tests executed; level model unexecuted;
+  leniencies a-c).  The reduced model is not a complete simulator (no jump, no walk
+  danger, no recording-side mine, beam blocking omitted).
+  Requirements versus optional choices: semantic settings and R1-R4 are requirements;
+  *depth-cutoff* 30 and *threads* 16 are provisional; R1's benefit and the threads
+  trade-off are search-advisor measurements.
+  Acceptance criteria: VALIDATION PLAN, Acceptance.
+  Readiness: Analysis complete and ready for the spec advisor (D confirmed 2026-12-08),
+  covering the whole puzzle as modelled; conditions are obligations, not blockers: the
+  R4 test (check 17) and the found-plan checks 19-21.  Record saved here; snapshot
+  problem-analysis-2026-12-08-before-spec.txt.
+  Next step (not authorized): the spec advisor's Step 1 on this record and the snapshot.
+
+DIALOGUE EVALUATION
+  Friction observed: four tech gaps surfaced during definition (mine/ghost view, screen
+  stop, gate jam sight, unjammable blower), each settled by a tech change before the
+  design continued; one engine setting mislabelled as speed-only (R4).
+  Advisor improvement applied 2026-12-08 (D approved): doc/problem-advisor.md, "Map the
+  design to current Wouldwork support", now checks graph merging against validity read
+  from the route (the R4 case) before a pruning setting is called optional.
+  Comparison: not applicable (no existing spec).
+  Snapshot: problem-analysis-2026-12-08-before-spec.txt (agreed, D 2026-12-08); kept
+  unchanged; the spec advisor deletes it at its wrap-up.
+
+CORRECTIONS
+  2026-12-08 consolidation (A): removed from the active account the stale lines "Kept for
+  now: stop-recorder and cancel-playback; put-jammer possibly dominated" (settled by R2
+  and R1), "Pending: consolidation, spec-advisor handoff", and the draft revision line;
+  merged the jammer-reach deductions into one list; moved settled open issues (screen
+  stop, gate jam sight, shielded wall-blower1) into WOULDWORK MAPPING as tech changes;
+  reworded validation item 9 (put-jammer at location5 is a separate case, not offered
+  from location12).  No agreed decision changed.  Added (agreed D): validation item 21
+  and EVIDENCE limit b, found during the consistency review.
+  2026-12-08: A called *recorder-prefix-pruning* a pure speed setting (R3).  Under graph
+  search an invalid open recording can claim a situation and drop a valid route (R4), so
+  it is a required setting here.  R3's other items unaffected.
+  2026-12-08: tech/Recorder-ghost operations rule 22 (ghost stops playback at a purple
+  field) contradicted item 2; D: the ghost passes screens like the live agent.  Item 2
+  stood; item 8 now states it.  Rule 22 corrected in that document 2026-12-08.
+  2026-12-07: Briefing check 10 modelled (screen-stop wall-blower1 location2), with a load
+  check requiring a screen stop wherever a stream crosses a screen.  Superseded: no
+  location there is walkable (stream band), and nothing but agents and the mine reaches
+  the stream, so the stop became optional and location2 was dropped.
+  2026-12-07: the unjammable wall-blower1 was first proposed by D as a new category
+  shielded-wall-blower; replaced by A's static property (shielded target), since a new
+  leaf type would join about 15 unions in 10 files and duplicate all blower behavior.
+  2026-12-07: A presented tray1 as necessary (hint) without considering a jam on
+  wall-blower1, which the sight function shows from location7 and 12 (the candidate run
+  had no blower targets).  Hint reopened, then restored when D told that wall-blower1
+  cannot be jammed.
+  2026-12-07: gate jams acted without sight (gate.lisp opened a gate on any JAMMING),
+  contradicting item 9; fixed by the gate-jam-sight tech change.
+  2026-12-07: A raised a window-sight gap (the plate corridor's 1.1-2.1 m opening band
+  blocking location9 -> mine at location10 at 1 m).  D: a window's horizontal extent is
+  what matters for jams and beams; its height only in specialized circumstances.  Gap
+  withdrawn; the model's treatment stands.
+  2026-12-07: A first claimed the mine tech had no ghost handling; on reading -threat and
+  the recorder, the kill/prune rule already held for ghosts.  The real gaps were the sight
+  view and the two recorder init checks (fixed).

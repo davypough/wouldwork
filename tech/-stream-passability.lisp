@@ -34,7 +34,11 @@
 ;;;               of the 3-unit default stream width
 ;;;   queries   : stream-obstacle-clear  --  overrides -passability's null default;
 ;;;               walkability-coordinates-stream-specs  --  redefinition gathering
-;;;               one spec per wall drive
+;;;               one spec per wall drive;
+;;;               wall-stream-first-screen  --  the first screen a wall drive's stream
+;;;               crosses, read by wall-blower and stationary-mine where a struck object
+;;;               would need a SCREEN-STOP the drive does not name
+;;;   function  : stream-first-screen-crossed (exact crossing arithmetic)
 
 (include-tech -passability)
 (include-tech -gears-fan)
@@ -78,3 +82,43 @@
             (assign $width (if (bind (stream-width ?g $override)) $override 3))
             (push (list ?g $swept-location $destination $sx $sy $dx $dy $width) $specs)))
       $specs))
+
+
+(define-query wall-stream-first-screen (?drive (either wall-gears wall-blower))
+  ;; The first screen ?drive's stream crosses on its open line from the swept location to
+  ;; the aimed-at location; NIL when it crosses none or an endpoint has no coordinates.
+  ;; SCREEN-STOP is optional (a model may know nothing it would stop can reach the
+  ;; stream), so the sweep and the mine's ride read this only when a struck object would
+  ;; need a stop the drive does not name, and error then.
+  (do (assign $screen nil)
+      (if (and (bind (has-position ?drive $swept))
+               (bind (aimed-at ?drive $destination))
+               (bind (location-coords> $swept $x1 $y1))
+               (bind (location-coords> $destination $x2 $y2)))
+        (assign $screen (stream-first-screen-crossed $x1 $y1 $x2 $y2
+                                                     (screen-segment-records))))
+      $screen))
+
+
+(defun stream-first-screen-crossed (x1 y1 x2 y2 records)
+  "The screen of RECORDS, each (screen x3 y3 x4 y4), that the open line from (X1 Y1) to
+   (X2 Y2) crosses first, a screen's own endpoints counting as crossed; NIL when it crosses
+   none.  The same test as -stream-passability-init-checks'
+   INIT-STREAM-FIRST-SCREEN-CROSSING.  Exact rational arithmetic."
+  (let ((first nil)
+        (first-along nil))
+    (loop for (screen x3 y3 x4 y4) in records
+          do (let* ((dx1 (- x2 x1))
+                    (dy1 (- y2 y1))
+                    (dx2 (- x4 x3))
+                    (dy2 (- y4 y3))
+                    (denominator (- (* dx1 dy2) (* dy1 dx2))))
+               (unless (zerop denominator)
+                 (let ((along (/ (- (* (- x3 x1) dy2) (* (- y3 y1) dx2)) denominator))
+                       (across (/ (- (* (- x3 x1) dy1) (* (- y3 y1) dx1)) denominator)))
+                   (when (and (< 0 along 1)
+                              (<= 0 across 1)
+                              (or (null first-along) (< along first-along)))
+                     (setf first screen
+                           first-along along))))))
+    first))

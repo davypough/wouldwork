@@ -26,7 +26,9 @@
 ;;; also asks MINE-ENDANGERS of every lethal mine.  SAFE is SAFE-FOR-AGENT with no agent,
 ;;; testing an agent standing on the location's own floor -- the level every walking,
 ;;; stairs, ladder, and jump move arrives at -- while the backstop passes the agent itself,
-;;; so its real base decides (an agent on a box is above a mine's reach).
+;;; so its real base decides (an agent on a box is above a mine's reach).  The backstop
+;;; ranges over every agent, recorder ghosts included, so a ghost killed during playback
+;;; also makes the state inconsistent.
 ;;;
 ;;; REQUIRES:
 ;;;   types     : agent, location

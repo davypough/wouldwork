@@ -87,8 +87,10 @@ answers and how barriers behave. Consult the technology summary for signatures.
 | `los-via visibility-object $list visibility-object` | Symmetric structural sightline | Is there a possible straight sightline from this location to that location, gate, apparatus, or gun? | Authored facts start from a location and carry gate/location occluders. Coordinate derivation also retains separate finite wall/edge/gate/boundary crossings (1.6). |
 | `los-barrier-crossings> los-endpoint $list visibility-object` | Oriented finite-barrier geometry | Which exact segment crossings does a coordinate-derived sightline encounter? | Derived, not authored. Beam and elevated-jammer policies interpolate elevation at each crossing; equality with a barrier's base or top still blocks. |
 | `beam-via fixed-beam-source $list fixed-beam-sink` | Fixed beam corridor | Does the fixed beam *reach its sink*? | Authored locations block only when an occupant spans the beam height. Coordinate-known walls, edges, boundaries, and closed gates block only across their finite vertical span. |
-| `controls $list <barrier> $mode` | Derived barrier state from controllers | Is this gate *driven open/closed* right now? | `$list` is a DNF clause list of controllers. `normal` = open when energized; `inverted` = open when not; jamming overrides. |
+| `controls $list <barrier> $mode` | Derived barrier state from controllers | Is this gate *driven open/closed* right now? | `$list` is a DNF clause list of controllers. `normal` = open when energized; `inverted` = open when not; jamming overrides while the jammer sees the gate. |
 | `jam-disallowed> location location target` | Explicit jam prohibition | Is jamming ruled out from here? | — |
+| `shielded target` | Target immune to jamming | Can this target be jammed at all? | Never offered by `jam-target`; an initial `jamming` fact on it fails `jammer-init-check`. |
+| `jam-dominates-put jammer` | Search reduction for a jammer | Can setting this jammer down inertly ever beat jamming? | Author only when the problem proves every achievable jam helps; `put-jammer` then offers only placements from which `jam-target` offers no target. |
 
 ### 1.3 The DNF clause convention
 
@@ -370,7 +372,8 @@ Read the truth condition of each derived fluent off the `define-query` helpers a
   rules).
 - The per-output combine rule and its modes (`normal` = open when energized, `inverted` =
   open when not, `toggle` if present), including override precedence. Jamming overrides: a
-  jammed gate is forced open, jammed gears forced stopped.
+  jammed gate is forced open, jammed gears forced stopped, a jammed gun disarmed -- each only
+  while the jammer sees its target.
 - `controls` takes a DNF clause list of controllers (1.3).
 - Which outputs are uncontrolled and therefore forceable only by a direct base action such as
   jamming. These usually pin the terminal action.

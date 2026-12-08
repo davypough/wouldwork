@@ -16,8 +16,11 @@
    HAS-POSITION swept location and AIMED-AT destination.  Whenever both endpoint coordinates
    are known, they must be distinct and axis-aligned.  Endpoint levels, defaulting to zero
    when unauthored, must match because the stream is horizontal, and the stream elevation
-   must be strictly above that floor.  Any STREAM-WIDTH override must name a
-   wall-gears or wall-blower and give a positive width."
+   must be strictly above that floor.  Where the endpoints have coordinates, a SCREEN-STOP
+   a stream names must lie on the stream before the first SCREEN-SEGMENT> it crosses, and a
+   stream crossing none must name none.  A stream crossing a screen may name none: the
+   sweep and the mine's ride error at run time if one is ever needed.  Any STREAM-WIDTH
+   override must name a wall-gears or wall-blower and give a positive width."
   (let ((coordinate-driven-p
           (or (positive-init-literals-with-relation 'wall-segment> literals)
               (positive-init-literals-with-relation 'edge-segment> literals)
@@ -28,7 +31,8 @@
               (append (init-type-instances 'wall-gears)
                       (init-type-instances 'wall-blower)))
       (init-check-wall-stream-geometry
-        drive positions levels literals coordinate-driven-p)))
+        drive positions levels literals coordinate-driven-p)
+      (init-check-wall-stream-screen-stop drive positions literals)))
   (dolist (literal (init-literals-with-relation 'stream-width literals))
     (destructuring-bind (gears width)
         (rest (init-literal-proposition literal))
@@ -95,3 +99,78 @@
                Stream elevation: ~S~%~
                Give HAS-ELEVATION an absolute level strictly above the floor."
               drive swept swept-level stream-level)))))))
+
+
+(define-init-check-helper init-check-wall-stream-screen-stop (drive positions literals)
+  "A screen stops every object but an agent or a mine.  A stream crossing a screen may name
+   the location in front of the first one with SCREEN-STOP: a location on the stream,
+   from its swept location up to that screen.  It may also name none, when the model knows
+   nothing a screen would stop can reach the stream; wall-blower's sweep and
+   stationary-mine's ride then error if a struck object needs the stop after all.  A
+   stream crossing no screen names none.  Checked when both endpoints have coordinates."
+  (let* ((swept-point
+           (gethash (init-blower-drive-related-location 'has-position drive literals)
+                    positions))
+         (destination-point
+           (gethash (init-blower-drive-related-location 'aimed-at drive literals)
+                    positions))
+         (stop-literal (init-blower-drive-relation-literal 'screen-stop drive literals))
+         (stop (and stop-literal (third (init-literal-proposition stop-literal))))
+         (stop-point (and stop (gethash stop positions))))
+    (when (and swept-point destination-point)
+      (let ((crossing
+              (init-stream-first-screen-crossing swept-point destination-point literals)))
+        (when (and stop-literal (not crossing))
+          (fail-init-check stop-literal "~%The air stream of ~S crosses no screen, but names SCREEN-STOP ~S."
+                 drive stop))
+        (when (and crossing
+                   stop-literal
+                   (not (and stop-point
+                             (init-stream-point-before-p
+                               swept-point destination-point stop-point (second crossing)))))
+          (fail-init-check stop-literal "~%SCREEN-STOP ~S of ~S is not on the stream before screen ~S.~%~
+                  Stop location: ~S~%~
+                  Stream:        ~S to ~S"
+                 stop drive (first crossing) stop-point swept-point destination-point))))))
+
+
+(define-init-check-helper init-stream-first-screen-crossing (swept-point destination-point literals)
+  "The first screen the open stream line from SWEPT-POINT to DESTINATION-POINT crosses,
+   as (screen parameter), the parameter measured from 0 at the swept location to 1 at the
+   destination; NIL when it crosses none.  A screen's own endpoints count as crossed.
+   Exact rational arithmetic."
+  (destructuring-bind (x1 y1) swept-point
+    (destructuring-bind (x2 y2) destination-point
+      (let ((first nil))
+        (dolist (literal (positive-init-literals-with-relation 'screen-segment> literals))
+          (destructuring-bind (screen x3 y3 x4 y4 &rest z)
+              (rest (init-literal-proposition literal))
+            (declare (ignore z))
+            (let* ((dx1 (- x2 x1))
+                   (dy1 (- y2 y1))
+                   (dx2 (- x4 x3))
+                   (dy2 (- y4 y3))
+                   (denominator (- (* dx1 dy2) (* dy1 dx2))))
+              (unless (zerop denominator)
+                (let ((along (/ (- (* (- x3 x1) dy2) (* (- y3 y1) dx2)) denominator))
+                      (across (/ (- (* (- x3 x1) dy1) (* (- y3 y1) dx1)) denominator)))
+                  (when (and (< 0 along 1)
+                             (<= 0 across 1)
+                             (or (null first) (< along (second first))))
+                    (setf first (list screen along))))))))
+        first))))
+
+
+(define-init-check-helper init-stream-point-before-p
+    (swept-point destination-point point crossing-parameter)
+  "Whether POINT lies on the stream line from SWEPT-POINT to DESTINATION-POINT, from the
+   swept location up to, but not at, CROSSING-PARAMETER."
+  (destructuring-bind (x1 y1) swept-point
+    (destructuring-bind (x2 y2) destination-point
+      (destructuring-bind (x y) point
+        (let* ((dx (- x2 x1))
+               (dy (- y2 y1))
+               (parameter (/ (+ (* (- x x1) dx) (* (- y y1) dy)) (+ (* dx dx) (* dy dy)))))
+          (and (zerop (- (* (- x x1) dy) (* (- y y1) dx)))
+               (<= 0 parameter)
+               (< parameter crossing-parameter)))))))
