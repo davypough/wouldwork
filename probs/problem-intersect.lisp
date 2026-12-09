@@ -29,7 +29,7 @@
   agent (agent1)
   gate (gate1 gate2 gate3 gate4)
   wall (wall1 wall2 wall3 wall4 wall5 wall6 wall7 wall8 wall9 wall10)
-  window (window1 window2 window3 window4)
+  grated-window (window1 window2 window3 window4)
   location (location1 location2 location3 location6 location7 location8 location9
             location10 location11)
   pressure-plate (plate1)

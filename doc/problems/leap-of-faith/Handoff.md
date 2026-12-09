@@ -20,6 +20,10 @@ if gone).
 Game state: untouched (A used only the photo-mode camera); agent at the entrance, ShowDebug on.
 
 ## Open items
+- Told by D (2026-12-09): screen4 is specially marked recorder-impassable, so a recording stops
+  at once if the ghost or the agent passes through it.  This differs from problem-analysis.txt
+  item 8 (the ghost passes screen1-4 as the live agent does); the agreed analysis is not yet
+  changed.
 - The locations script does not model wall-blower1's stream, stationary-mine1's 5 m radius, or where a
   jammer can be carried.
 - lowering-fence1 and sigil1 are no-ops, kept for reference (D); sigil1's location

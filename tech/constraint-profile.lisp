@@ -4854,11 +4854,11 @@ counted as layer-blind roots."
     ("elevation" :infrastructure "authors levels; read by S5")
     ("floor-blower" :contract "also S1" report-floor-blower-instances
      "its CONTROLS entry; turning == the control aggregate while no jammer jams it (S1 device state axiom), read in each object's own view"
-     "every non-fan occupant resting ON the blower, with its stack, to the AIMED-AT destination while the blower turns in that occupant's view; a fan resting on it is toppled at the source"
+     "an agent or box resting ON the blower, with its stack, to the AIMED-AT destination while the blower turns in its view; anything else resting on it is pushed aside onto the ground at the source"
      "an occupant ON the blower (an agent mounts it by step); when no floor drive aimed at the destination turns in its view, an occupant there not ON a support falls back to the blower's location -- keep the lift by leaving through an exit arc, or standing on a support there, before the stream stops")
     ("floor-gears" :contract "also S1 CC; EQ scenario" report-floor-gears-instances
      "the gears' CONTROLS aggregate (uncontrolled default on) unless jammed; TURNING is that state. A stream exists only while a fan is mounted and the gears turn: turning gears with no fan lift nothing, and a fan on stopped gears is inert"
-     "a non-fan occupant resting ON the mounted fan, with its stack, to AIMED-AT; when no floor drive aimed there has a fan and turns, an occupant there not ON a support drops back to the gears' location. A loose fan resting on a mounted fan is toppled to the ground at the source"
+     "an agent or box resting ON the mounted fan, with its stack, to AIMED-AT; when no floor drive aimed there has a fan and turns, an occupant there not ON a support drops back to the gears' location. Anything else resting on a mounted fan is pushed aside onto the ground at the source"
      "removal by PICKUP-FAN: empty hands, REACHABLE, vertical reach to the fan, and a clear top (an occupied fan cannot be lifted). MOUNT-FAN: holding the fan, manipulation allowed, the gears' location REACHABLE, no fan already mounted there, vertical reach to the working height; turning gears accept it. A floor-mounted fan is a flush steppable support at the gears' location; a fan on the ground or a box is not steppable. Boarding is a STEP from the ground there onto the clear fan, support use allowed. One fan occupies one mount at a time; any gears type accepts it. Recorder problems reject floor gears")
     ("gate" :extractors "S1 S3 S4")
     ("jammer" :contract "also S1" report-jammer-instances
@@ -4891,7 +4891,7 @@ counted as layer-blind roots."
     ("walkability" :infrastructure "derives walk-kind facts; read by S3")
     ("wall-blower" :contract "also S1 S3 RC CC" report-wall-blower-instances
      "its CONTROLS aggregate (uncontrolled default on), unless jammed; a fan must be present. Live objects read TURNING, ghosts read RECORDING-TURNING; the two views need not agree"
-     "horizontal sweep from HAS-POSITION to AIMED-AT when base < stream <= top; detach from support, relocate the occupant and its stack, with held cargo following its agent; land on a flush-floor support or ground. Pairing and jamming facts persist, effects recomputed at the destination"
+     "horizontal sweep from HAS-POSITION to AIMED-AT when base < stream <= top; detach from support, relocate the occupant and its stack, with held cargo following its agent; land on a flush-floor support or ground. A closed gate on the stream stops it at the drive's GATE-STOP until the gate opens. Pairing and jamming facts persist, effects recomputed at the destination"
      "own-view fan activity and body contact with the stream; fans are never swept. Wall-mounted fans have no HAS-LOCATION and are not standing supports. Walk-kind clauses naming the drive require it inactive in the actor's view. Directly unswept bodies may still move with swept supports; transport cycles must converge"))
   "The contract registry, one entry per public technology name, see talos-diagnostics.md,
    MC.  An entry is (NAME KIND NOTE) for KIND :EXTRACTORS, whose NOTE names the
@@ -5314,7 +5314,7 @@ counted as layer-blind roots."
    conditions, the lift and the landing requirements with the destination's exits."
   (format t "      installation: the fan becomes a flush steppable support at ~(~A~); a fan lying on the ground or a box is not steppable~%"
           position)
-  (format t "      boarding: STEP from the ground at ~(~A~) onto the fan, top clear, support use allowed; while the gears turn, a non-fan occupant ON it is launched with its stack to ~(~A~) (level ~A)~%"
+  (format t "      boarding: STEP from the ground at ~(~A~) onto the fan, top clear, support use allowed; while the gears turn, an agent or box ON it is launched with its stack to ~(~A~) (level ~A)~%"
           position destination (funcall (symbol-function 'location-elevation) state destination))
   (format t "      landing: kept only while some floor drive aimed at ~(~A~) has a fan and turns; otherwise an occupant not ON a support drops back to ~(~A~) -- stand on a support there or leave by an exit first~%"
           destination position)
@@ -5849,7 +5849,11 @@ counted as layer-blind roots."
               (list "MANIPULATION NOT ALLOWED"))
             (when (keeper-fact-value 'holding agent facts) (list "HANDS FULL"))
             (unless (equipment-call 'reachable state target location) (list "OUT OF REACH"))
-            (unless (equipment-call 'within-agent-vertical-reach state agent height)
+            (unless (if hung
+                      (equipment-call 'within-agent-vertical-reach state agent height)
+                      (<= (- *vertical-reach-limit*)
+                          (- height (equipment-call 'base state agent))
+                          (symbol-value '*pickup-reach-limit*)))
               (list "BEYOND VERTICAL REACH"))
             (unless (or hung (equipment-call 'cleartop state fan fan)) (list "TOP OCCUPIED")))))
 

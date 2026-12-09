@@ -12,10 +12,16 @@
 ;;;              a location; subtypes absent from the problem's own define-types resolve to
 ;;;              nil, a no-op
 ;;;   relation : (has-location mobile-object $location)
+;;;              (departing agent)  --  true only inside MOVE's effect (-mobility-action's
+;;;              DEPART!), while the agent has left its place but not yet arrived; its body
+;;;              then blocks no beam (-beam-occlusion).  No finished state holds it
 
 (include-tech -physical-init-checks)
 
 (in-package :ww)
+
+
+(define-optional-types agent)
 
 
 (define-types
@@ -23,4 +29,5 @@
 
 
 (define-dynamic-relations
-  (has-location mobile-object $location))
+  (has-location mobile-object $location)
+  (departing agent))  ;only within a MOVE

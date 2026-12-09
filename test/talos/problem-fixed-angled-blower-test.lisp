@@ -1,6 +1,6 @@
 ;;; Filename: problem-fixed-angled-blower-test.lisp
 
-;;; Fixed angled-blower regression.  Four independent units exercise the angled physics
+;;; Fixed angled-blower regression.  Five independent units exercise the angled physics
 ;;; without removable mounted fans:
 ;;;
 ;;;   1. A stacked pair arcs onto a clear box whose explicitly raised top is accepted.
@@ -9,6 +9,8 @@
 ;;;   4. Clear plate1 drives a fixed blower through inverted control, launching its box
 ;;;      during initialization.  The one required configuration transition mounts plate1,
 ;;;      switching the blower off; the delivered box must remain at its destination.
+;;;   5. A connector by itself on a blower is pushed aside, while one on a box is launched
+;;;      with the box (D, 2026-12-09).
 ;;;
 ;;; The goal also characterizes fixed-unit identity: each angled-blower is its own
 ;;; always-present drive and directly exposes the flush support surface from which
@@ -37,11 +39,14 @@
 (define-types
   agent (agent1)
   location
-    (control source1 raised1 source2 bare2 source3 ignored3 source4 delivered4)
+    (control source1 raised1 source2 bare2 source3 ignored3 source4 delivered4
+     source5 ignored5 source6 delivered6)
   pressure-plate (plate1)
-  box (box1 box2 landing-box box3 box4)
+  box (box1 box2 landing-box box3 box4 box6)
   fan (loose-fan)
-  angled-blower (support-blower bare-blower fan-blower controlled-blower))
+  connector (loose-connector riding-connector)
+  angled-blower (support-blower bare-blower fan-blower controlled-blower connector-blower
+                 box-blower))
 
 
 ;;;; TECHNOLOGY INCLUDES ;;;;
@@ -91,7 +96,19 @@
   (has-elevation delivered4 9)
   (controls ((plate1)) controlled-blower inverted)
   (has-location box4 source4)
-  (on box4 controlled-blower))
+  (on box4 controlled-blower)
+
+  ;; A connector by itself, and one riding a box, on two active units.
+  (has-position connector-blower source5)
+  (aimed-at connector-blower ignored5)
+  (has-location loose-connector source5)
+  (on loose-connector connector-blower)
+  (has-position box-blower source6)
+  (aimed-at box-blower delivered6)
+  (has-location box6 source6)
+  (has-location riding-connector source6)
+  (on box6 box-blower)
+  (on riding-connector box6))
 
 
 (define-init-action initialize-derived-state
@@ -108,10 +125,10 @@
 (define-test-claim fixed-angled-blower-type-contract
   (expect-type-instances
     'angled-blower
-    '(support-blower bare-blower fan-blower controlled-blower))
+    '(support-blower bare-blower fan-blower controlled-blower connector-blower box-blower))
   (expect-type-instances
     'blower
-    '(support-blower bare-blower fan-blower controlled-blower)))
+    '(support-blower bare-blower fan-blower controlled-blower connector-blower box-blower)))
 
 
 (define-query fixed-angled-blower-scenarios-valid ()
@@ -155,7 +172,14 @@
     (has-location box4 delivered4)
     (not (has-location box4 source4))
     (not (exists (?support support)
-           (on box4 ?support)))))
+           (on box4 ?support)))
+
+    ;; The connector by itself is pushed aside; the one on a box travels with it.
+    (has-location loose-connector source5)
+    (not (on loose-connector connector-blower))
+    (has-location box6 delivered6)
+    (has-location riding-connector delivered6)
+    (on riding-connector box6)))
 
 
 (define-goal

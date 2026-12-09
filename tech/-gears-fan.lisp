@@ -66,6 +66,8 @@
 ;;;   relations : (aimed-at (either gears blower) $location) -- fixed stream destination
 ;;;               (screen-stop (either wall-gears wall-blower) $location) -- where a wall
 ;;;               stream's objects stop: in front of the first screen it crosses (wall-blower)
+;;;               (gate-stop (either wall-gears wall-blower) $gate $location) -- the gate
+;;;               on a wall stream, and where whatever it carries stops while that is closed
 ;;;               (mounted-on fan $gears)  --  the fan's attachment to its gears
 ;;;               (turning (either gears blower)) -- derived by update-blower-status!
 ;;;               (blowing (either fan floor-blower wall-blower angled-blower)) -- derived
@@ -139,7 +141,8 @@
   (aimed-at (either floor-gears wall-gears angled-gears
                     floor-blower wall-blower angled-blower)
             $location)
-  (screen-stop (either wall-gears wall-blower) $location))  ;in front of a screen on the stream
+  (screen-stop (either wall-gears wall-blower) $location)  ;in front of a screen on the stream
+  (gate-stop (either wall-gears wall-blower) $gate $location))  ;the gate on the stream, in front of it
 
 
 (define-init-check gears-fan-init-check (literals)

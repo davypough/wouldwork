@@ -8,8 +8,8 @@
 ;;; (-placement), its zero-thickness top sitting flush with the floor.  A fixed
 ;;; angled-blower directly supplies the same support surface.
 ;;;
-;;; While the fan blows, its air stream launches every occupant resting on it -- agent,
-;;; box, jammer, or connector -- along a 45-degree parabolic arc to the gears' aimed-at
+;;; While the fan blows, its air stream launches an agent or a box resting on it along a
+;;; 45-degree parabolic arc to the gears' aimed-at
 ;;; destination, a box's stack riding along still stacked.  Unlike -floor-blowing's vertical
 ;;; launch, this is a one-shot delivery, not a sustained hover: the arc clears any wall
 ;;; standing between pad and destination (no obstacle-clear/passability check is
@@ -22,10 +22,11 @@
 ;;; clear; two qualifying supports of the first matching kind are an error.  If that
 ;;; support is itself a fan mounted on turning gears, the object is launched onward in a
 ;;; later propagation pass: blowers chain automatically through the shared fixpoint.
-;;; A jamming jammer or a paired connector stays jamming/paired through the ride; its
-;;; effect is re-derived by propagation from wherever it lands, never retracted here.
-;;; Only another fan is too flat to catch the stream: it is merely toppled off the fan's
-;;; top and rests on ground at the fan's own location, which is already its has-location.
+;;; A jamming jammer or a paired connector riding a box stays jamming/paired through the
+;;; ride; its effect is re-derived by propagation from wherever it lands, never retracted
+;;; here.  Any other object resting directly on the fan -- a connector or jammer by itself,
+;;; a tray, another fan -- is not launched but pushed aside onto the ground at the fan's own
+;;; location, which is already its has-location (D, 2026-12-09).
 ;;;
 ;;; An agent mounts an angled-mounted fan through step's configuration-transition provider,
 ;;; exactly like a fan on floor-gears, and is launched by the ensuing propagation when the gears
@@ -57,6 +58,9 @@
 (include-tech -gears-fan)
 
 (in-package :ww)
+
+
+(define-optional-types agent box)
 
 
 (define-init-check angled-blower-init-check (literals)
@@ -103,14 +107,14 @@
 (define-update arc-occupants-away!
     (?source (either fan angled-blower)
      ?drive (either angled-gears angled-blower))
-  ;; Launch every occupant resting on ?fan -- agent, box, jammer, or connector -- to
-  ;; ?gears' aimed-at destination via relocate-stack!, each box's riders traveling still
+  ;; Launch an agent or a box resting on ?source to ?drive's aimed-at destination via
+  ;; relocate-stack!, each box's riders traveling still
   ;; stacked.  land-on-support! then rests the base on its destination's landing-support
   ;; match, unconstrained by elevation, or leaves it on bare ground if none is clear.  A
   ;; jamming jammer or a paired connector stays jamming/paired through the ride: its
-  ;; effect is re-derived by propagation from the destination, not retracted here.  Only
-  ;; another fan is too flat to catch the stream: it is merely toppled off the fan's top
-  ;; and rests on ground at the fan's own location, which is already its has-location.  An
+  ;; effect is re-derived by propagation from the destination, not retracted here.  Any
+  ;; other occupant is pushed aside onto the ground at the source, already its
+  ;; has-location.  An
   ;; armed gun (or other threat) at the destination is not this file's concern: -threat's
   ;; enforce-threat-safety! backstop drops the whole resulting state if the arc lands the
   ;; agent somewhere unsafe, so the physics here stay unconditional.
@@ -118,6 +122,7 @@
       (doall (?x support-occupant)
         (if (on ?x ?source)
           (do (not (on ?x ?source))
-              (if (not (fan ?x))
+              (if (or (agent ?x)
+                      (box ?x))
                 (do (relocate-stack! ?x $destination)
                     (land-on-support! ?x $destination nil))))))))

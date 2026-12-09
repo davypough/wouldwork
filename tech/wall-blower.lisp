@@ -44,6 +44,14 @@
 ;;; stream (leap-of-faith) names none, and the sweep errors if a struck object other than
 ;;; an agent, or an agent holding cargo, is ever carried toward a screen with no stop.
 ;;;
+;;; Gates (told by D, 2026-12-09): a closed gate across the stream stops whatever it is
+;;; carrying -- agent, object or mine, cargo and riders included -- in front of the gate.
+;;; When the gate opens with the blower still on, the stream carries it on to the end.  A
+;;; drive whose stream crosses a gate names the gate and the location in front of it with
+;;; GATE-STOP.  Like SCREEN-STOP it is optional: carrying anything toward a closed gate the
+;;; drive does not name is an error.  Not modelled: a drive with both a SCREEN-STOP and a
+;;; GATE-STOP, or a stream that reaches a second closed gate.
+;;;
 ;;; Authoring obligations: every drive names its faced/swept location with HAS-POSITION
 ;;; and its delivery location with AIMED-AT; -gears-fan's shared init check rejects either
 ;;; missing endpoint.  Coordinate-known endpoints are axis-aligned on one floor level: the
@@ -74,7 +82,8 @@
 ;;;   optional  : stationary-mine -- skipped by the sweep; stationary-mine.lisp moves it;
 ;;;               tray -- a held tray dropped at a screen stop unloads its riders
 ;;; PROVIDES:
-;;;   updates   : update-wall-blower-status!, sweep-occupants-away!, drop-held-cargo-at!
+;;;   updates   : update-wall-blower-status!, sweep-occupants-away!,
+;;;               carry-on-stream!, drop-held-cargo-at!
 
 (include-tech -propagation)
 (include-tech -vertical)
@@ -101,11 +110,13 @@
 
 
 (define-update sweep-occupants-away! (?drive (either wall-gears wall-blower))
-  ;; Blow every occupant of ?gears' faced location whose body the stream strikes -- an
+  ;; Blow every occupant of ?drive's faced location, or of its GATE-STOP once that gate is
+  ;; open, whose body the stream strikes -- an
   ;; object standing at elevation $standing is blown iff
   ;; $standing < stream <= its TOP -- to the aimed-at destination, or for an object other
   ;; than an agent to the drive's SCREEN-STOP when it has one; a struck agent's held cargo
-  ;; is dropped at the screen stop before the agent moves on.  A blown
+  ;; is dropped at the screen stop before the agent moves on.  While its GATE-STOP's gate is
+  ;; closed, everything struck ends at the GATE-STOP instead.  A blown
   ;; object is torn off whatever support it rests on (plate, box, fan) and relocates via
   ;; relocate-stack!, its own stacked riders traveling still stacked; jamming and
   ;; connector-pairing facts persist through the ride, their effects re-derived by
@@ -124,32 +135,53 @@
       (assign $stop nil)
       (if (bind (screen-stop ?drive $screened))
         (assign $stop $screened))
+      (assign $stopping-gate nil)
+      (assign $gate-location nil)
+      (if (bind (gate-stop ?drive $gate $in-front))
+        (do (assign $stopping-gate $gate)
+            (assign $gate-location $in-front)))
       (assign $stream (blower-elevation ?drive))
       (doall (?x support-occupant)
         (if (and (not (fan ?x))  ;a fan is zero-thickness: no stream ever strikes it
                  (not (stationary-mine ?x))  ;a mine's ride is stationary-mine.lisp's
                  (bind (has-location ?x $x-location))
-                 (eql $x-location $swept)
+                 (or (eql $x-location $swept)
+                     (eql $x-location $gate-location))
                  (blower-active-for-object ?x ?drive))
           (do (assign $standing (base ?x))
               (if (and (< $standing $stream)
                        (<= $stream (top ?x)))
-                (do (assign $end $destination)
-                    (if $stop
-                      (if (agent ?x)
-                        (drop-held-cargo-at! ?x $stop)
-                        (assign $end $stop))
-                      (if (or (not (agent ?x))
-                              (bind (holding ?x $cargo)))
-                        (do (assign $screen (wall-stream-first-screen ?drive))
-                            (if $screen
-                              (error "The stream of ~A carries ~A toward screen ~A, but ~A ~
-                                      names no SCREEN-STOP for the screen to stop it at."
-                                     ?drive ?x $screen ?drive)))))
-                    (if (bind (on ?x $support))
-                      (not (on ?x $support)))
-                    (relocate-stack! ?x $end)
-                    (land-on-support! ?x $end (location-elevation $end)))))))))
+                (if (and $stopping-gate
+                         (not (gate-open-for-object ?x $stopping-gate)))
+                  (if (eql $x-location $swept)
+                    (carry-on-stream! ?x $gate-location))
+                  (do (assign $end $destination)
+                      (assign $closed-gate (wall-stream-first-closed-gate ?drive ?x))
+                      (if $closed-gate
+                        (error "The stream of ~A carries ~A toward closed gate ~A, but ~A ~
+                                names no GATE-STOP for that gate to stop it at."
+                               ?drive ?x $closed-gate ?drive))
+                      (if $stop
+                        (if (agent ?x)
+                          (drop-held-cargo-at! ?x $stop)
+                          (assign $end $stop))
+                        (if (or (not (agent ?x))
+                                (bind (holding ?x $cargo)))
+                          (do (assign $screen (wall-stream-first-screen ?drive))
+                              (if $screen
+                                (error "The stream of ~A carries ~A toward screen ~A, but ~A ~
+                                        names no SCREEN-STOP for the screen to stop it at."
+                                       ?drive ?x $screen ?drive)))))
+                      (carry-on-stream! ?x $end)))))))))
+
+
+(define-update carry-on-stream! (?object support-occupant ?end location)
+  ;; Tear ?OBJECT off whatever it rests on and leave it, with its riders, at ?END, on a
+  ;; flush support there or the ground.
+  (do (if (bind (on ?object $support))
+        (not (on ?object $support)))
+      (relocate-stack! ?object ?end)
+      (land-on-support! ?object ?end (location-elevation ?end))))
 
 
 (define-update drop-held-cargo-at! (?agent agent ?location location)

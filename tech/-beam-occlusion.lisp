@@ -34,11 +34,14 @@
 
 
 (define-query beam-blocker-occludes-location (?location location ?beam-elevation)
-  ;; True iff some beam-blocker at ?location spans ?beam-elevation.
+  ;; True iff some beam-blocker at ?location spans ?beam-elevation.  An agent DEPARTING in
+  ;; the middle of a MOVE no longer blocks there.
   (exists (?blocker beam-blocker)
     (and (if (pedestal ?blocker)
            (has-position ?blocker ?location)
            (has-location ?blocker ?location))
+         (not (and (agent ?blocker)
+                   (departing ?blocker)))
          (beam-blocker-spans-elevation ?blocker ?beam-elevation))))
 
 
@@ -52,6 +55,8 @@
              (if (pedestal ?blocker)
                (has-position ?blocker ?location)
                (has-location ?blocker ?location))
+             (not (and (agent ?blocker)
+                       (departing ?blocker)))
              (beam-blocker-spans-elevation ?blocker ?beam-elevation)))))
 
 

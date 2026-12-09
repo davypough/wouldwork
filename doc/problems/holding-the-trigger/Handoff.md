@@ -10,6 +10,8 @@ plan view (north up).
    (fifth)*): a connector on the platform paired to both transmitters, the blue receiver
    and a top connector that is paired to the red receiver.  Which hue does it carry, and
    what happens when each transmitter's beam is blocked for a moment and released?
+   Partly answered (D, 2026-12-09): with both transmitters reaching it, it is dark, because
+   of the colour conflict.  Blocking one for a moment is still to be tested.
    Closed (D, tested 2026-11-13): the red transmitter cannot be seen from anywhere in the
    target gate area.  It can be seen from the platform (open question 2 answered).
    Closed (D, tested 2026-11-13): the agent can land in the target gate area holding the

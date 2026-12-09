@@ -2,7 +2,13 @@
 
 ;;; Pickup substrate: whether an agent may pick up a carried object -- empty-handed,
 ;;; the object's location reachable from the agent's own, and the object's resting
-;;; elevation within the agent's vertical reach.  Shared by every carried-object
+;;; elevation no more than *PICKUP-REACH-LIMIT* above the agent's standing elevation nor
+;;; more than *VERTICAL-REACH-LIMIT* below it.  Picking up reaches higher than setting down
+;;; (tested by D in holding-the-trigger; D, 2026-12-09: not as high as the top of two
+;;; stacked boxes).  An object resting on a held tray is the exception, at most
+;;; *VERTICAL-REACH-LIMIT* above: an agent on the ground cannot take it (told by D,
+;;; 2026-12-09).  A tray supports things only while held, so resting on one is the whole
+;;; test.  Shared by every carried-object
 ;;; technology's pickup action: box, jammer, and beam-relay.  Each caller still binds
 ;;; its own agent/object has-location facts locally (needed downstream for its own
 ;;; message and effect), and box alone adds its own cleartop check on top of this,
@@ -13,7 +19,8 @@
 ;;; REQUIRES:
 ;;;   types     : agent, location
 ;;;   nested    : -vertical (base); -support-elevation
-;;;               (within-agent-vertical-reach); -holding (cargo, holding);
+;;;               (*pickup-reach-limit*, *vertical-reach-limit*,
+;;;               within-agent-pickup-reach); -holding (cargo, holding);
 ;;;               -interaction-policy (object-manipulation-allowed);
 ;;;               -reachability (reachable)
 ;;; PROVIDES:
@@ -29,8 +36,15 @@
 (in-package :ww)
 
 
+(define-optional-types tray)
+
+
 (define-query pickup-clear (?agent agent ?a-location location ?object cargo ?object-location location)
   (and (object-manipulation-allowed ?agent ?object)
        (not (bind (holding ?agent $any-held-object)))
        (reachable ?object-location ?a-location)
-       (within-agent-vertical-reach ?agent (base ?object))))
+       (do (assign $upper-limit *pickup-reach-limit*)
+           (if (and (bind (on ?object $support))
+                    (tray $support))
+             (assign $upper-limit *vertical-reach-limit*))
+           (within-agent-pickup-reach ?agent (base ?object) $upper-limit))))

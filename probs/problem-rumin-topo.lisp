@@ -21,7 +21,7 @@
   recorder (recorder1)
   gate  (gate1 gate2 gate3 gate4 gate5 gate6)
   wall (wall1 wall2 wall3 wall4 wall5 wall7 wall8 wall9 wall10 wall11 wall12 wall13 wall14 wall15 wall16)
-  window (window1)
+  grated-window (window1)
   edge (edge1 edge2 edge3 edge4 edge5)
   staircase (staircase1 staircase2 staircase3)
   location (location1 location2 location3 location4 location5
@@ -177,11 +177,9 @@
   (traverse-via> location14 ((ladder2)) location5)
 
   ;; WINDOW1 is the see-through panel beside GATE1 in the same x=19 partition, not a second
-  ;; doorway.  Reach passes a window exactly as sight does, so the coordinate derivation
-  ;; joins the two locations flanking it; that one edge is withheld here because it would
-  ;; let an actor at LOCATION17 work on LOCATION10 -- CONNECTOR2's starting place, in a
-  ;; different walking zone -- with GATE1 still shut.
-  (reach-disallowed> location10 location17)
+  ;; doorway.  It is a grated window, which blocks reach: an actor at LOCATION17 cannot work
+  ;; on LOCATION10 -- CONNECTOR2's starting place, in a different walking zone -- with GATE1
+  ;; still shut.
 )
 
 

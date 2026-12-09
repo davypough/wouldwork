@@ -14,12 +14,14 @@ floor-gears
 floor-blower
 floor-repeater
 gate
+grated-window  ;blocks reach
 gun
 hue
 jammer
 ladder
 location
 mode
+open-window  ;passes reach
 pedestal  ;a fixed, box-like support at its HAS-POSITION location; jumped onto and placed on like a box top
 pressure-plate
 receiver
@@ -35,7 +37,6 @@ wall
 wall-gears
 wall-blower
 wall-repeater
-window
 
 2. Composite Types
 
@@ -60,13 +61,14 @@ repeater (either floor-repeater wall-repeater)
 steppable-object (either pressure-plate toggle-plate fan floor-blower angled-blower)
 support (either pressure-plate toggle-plate box fan tray floor-blower angled-blower stationary-mine pedestal)  ;only a box rests on a mine
 support-occupant (either agent box jammer connector fan tray stationary-mine)
-target (either gate floor-gears wall-gears floor-blower wall-blower gun stationary-mine)
+target (either gate floor-gears wall-gears angled-gears floor-blower wall-blower angled-blower gun stationary-mine)
 reach-target (either location switch)
 terminus (either transmitter receiver connector floor-repeater wall-repeater)
 threat (either gun stationary-mine)
 vaultable-object (either gate screen wall)
 vertical-object (either location agent box connector jammer tray fan gate screen wall edge floor-repeater wall-repeater transmitter receiver gun switch pressure-plate toggle-plate floor-blower angled-blower stationary-mine pedestal)
 visibility-object (either gate transmitter receiver floor-repeater wall-repeater gun location)
+window (either open-window grated-window)
 
 3. Dynamic Relations
 
@@ -74,8 +76,10 @@ visibility-object (either gate transmitter receiver floor-repeater wall-repeater
 (blowing (either fan floor-blower wall-blower angled-blower))
 (color relay $hue)
 (connector-location-clash location)  ;derived; two active connectors at one location -- the settled state is discarded
-(crossing-active crossing)
+(beam-crossings-unsettled)  ;derived; no stable set of crossings exists -- the settled state is discarded
+(crossing-active crossing)  ;derived, but also remembers which beam arrangement came first
 (depressed plate)
+(departing agent)  ;true only within a move: the agent's body no longer blocks beams where it was
 (has-location mobile-object $location)
 (holding $agent $cargo :bijective)  ;live cargo must be located, held, or mounted; a held tray retains its holder's location
 (jamming jammer $target)  ;an initial active jammer must be located and unheld; physical visibility also requires potential target topology
@@ -103,6 +107,7 @@ visibility-object (either gate transmitter receiver floor-repeater wall-repeater
 
 (aimed-at (either floor-gears wall-gears angled-gears floor-blower wall-blower angled-blower) $location)
 (screen-stop (either wall-gears wall-blower) $location)  ;in front of the first screen a wall stream crosses
+(gate-stop (either wall-gears wall-blower) $gate $location)  ;the first gate a wall stream crosses, and the location in front of it
 (anchored-at stationary-mine $location)  ;a mine's starting place, to which it returns when no wall stream holds it away
 (apparatus-coords> (either transmitter receiver floor-repeater wall-repeater gun switch) $rational $rational $rational)  ;third is the mounting level, optional, default 1; a floor-repeater does not read it
 (beam-crossing> crossing $los-endpoint $los-endpoint $los-endpoint $los-endpoint)
@@ -220,7 +225,8 @@ Technology-owned default (DEFPARAMETER after INCLUDE-TECH to override):
 *beam-occlusion-tolerance* 1/2  ;tech/-beam-los-coordinates.lisp; max perpendicular distance a location may sit off a beam's line and still count as a candidate occluder
 *boundary-wall-height* 6  ;tech/-segment-geometry.lisp; boundary polygon LOS height
 *horizontal-reach-limit* 5/2  ;tech/-reachability-coordinates.lisp; greatest horizontal separation for a derived reach-via edge
-*vertical-reach-limit* 1  ;tech/-support-elevation.lisp; max elevation gap for manipulation, landing, and barrier clearance
+*pickup-reach-limit* 3/2  ;tech/-support-elevation.lisp; max elevation above the agent's own at which it may pick cargo up, except off a held tray (*vertical-reach-limit*)
+*vertical-reach-limit* 1  ;tech/-support-elevation.lisp; max elevation gap for other manipulation (setting down, picking up below, switches), landing, and barrier clearance
 
 Managed problem parameters (WW-SET, restored on staging):
 *max-recorder-cycles* 1  ;maximum START-RECORDER actions in one planner path, or NIL for no limit; a cycle counts when it starts

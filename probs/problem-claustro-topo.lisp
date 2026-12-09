@@ -33,7 +33,7 @@
   wall (wall1 wall2 wall3)
   edge (edge1)
   staircase (staircase1)
-  window (window1)
+  open-window (window1)
   location (location1 location2 location3 location4 location5 location6 location7 location8
             location9 location10 location11 location12 location13)
   pressure-plate (plate1 plate2 plate3)

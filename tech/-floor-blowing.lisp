@@ -22,10 +22,10 @@
 ;;; destination must also be strictly above the source.  Problems omitting either piece of
 ;;; geometry retain the abstract source/destination representation.
 ;;;
-;;; A launched box carries its stack.  A jamming jammer or paired connector retains its
-;;; relation through launch and fall; propagation re-derives the effect from its new
-;;; location.  A fan resting on the source is too flat to catch the stream and is merely
-;;; toppled onto the source location's ground.
+;;; Only an agent or a box catches the stream, and a launched box carries its stack.  A
+;;; jamming jammer or paired connector riding a box retains its relation through launch and
+;;; fall; propagation re-derives the effect from its new location.  Any other object resting
+;;; on the source is pushed aside onto the source location's ground (D, 2026-12-09).
 ;;;
 ;;; REQUIRES:
 ;;;   types     : agent, location
@@ -50,6 +50,9 @@
 (include-tech -vertical)
 
 (in-package :ww)
+
+
+(define-optional-types agent box)
 
 
 (define-init-check floor-blowing-init-check (literals)
@@ -169,14 +172,15 @@
 (define-update blow-occupants-away!
     (?source (either fan floor-blower)
      ?drive (either floor-gears floor-blower))
-  ;; Launch every active-view non-fan occupant resting on the source, preserving any stack
-  ;; above it.  An active-view fan is instead toppled onto the ground at the source.
+  ;; Launch every active-view agent or box resting on the source, preserving any stack above
+  ;; it.  Any other active-view occupant is pushed aside onto the ground at the source.
   (do (bind (aimed-at ?drive $destination))
       (doall (?x support-occupant)
         (if (and (on ?x ?source)
                  (blower-active-for-object ?x ?drive))
           (do (not (on ?x ?source))
-              (if (not (fan ?x))
+              (if (or (agent ?x)
+                      (box ?x))
                 (relocate-stack! ?x $destination)))))))
 
 

@@ -19,7 +19,8 @@
    must be strictly above that floor.  Where the endpoints have coordinates, a SCREEN-STOP
    a stream names must lie on the stream before the first SCREEN-SEGMENT> it crosses, and a
    stream crossing none must name none.  A stream crossing a screen may name none: the
-   sweep and the mine's ride error at run time if one is ever needed.  Any STREAM-WIDTH
+   sweep and the mine's ride error at run time if one is ever needed.  A GATE-STOP must
+   likewise name the first gate the stream crosses and a location before it.  Any STREAM-WIDTH
    override must name a wall-gears or wall-blower and give a positive width."
   (let ((coordinate-driven-p
           (or (positive-init-literals-with-relation 'wall-segment> literals)
@@ -32,7 +33,8 @@
                       (init-type-instances 'wall-blower)))
       (init-check-wall-stream-geometry
         drive positions levels literals coordinate-driven-p)
-      (init-check-wall-stream-screen-stop drive positions literals)))
+      (init-check-wall-stream-screen-stop drive positions literals)
+      (init-check-wall-stream-gate-stop drive positions literals)))
   (dolist (literal (init-literals-with-relation 'stream-width literals))
     (destructuring-bind (gears width)
         (rest (init-literal-proposition literal))
@@ -119,7 +121,8 @@
          (stop-point (and stop (gethash stop positions))))
     (when (and swept-point destination-point)
       (let ((crossing
-              (init-stream-first-screen-crossing swept-point destination-point literals)))
+              (init-stream-first-crossing 'screen-segment> swept-point destination-point
+                                          literals)))
         (when (and stop-literal (not crossing))
           (fail-init-check stop-literal "~%The air stream of ~S crosses no screen, but names SCREEN-STOP ~S."
                  drive stop))
@@ -134,16 +137,53 @@
                  stop drive (first crossing) stop-point swept-point destination-point))))))
 
 
-(define-init-check-helper init-stream-first-screen-crossing (swept-point destination-point literals)
-  "The first screen the open stream line from SWEPT-POINT to DESTINATION-POINT crosses,
-   as (screen parameter), the parameter measured from 0 at the swept location to 1 at the
-   destination; NIL when it crosses none.  A screen's own endpoints count as crossed.
+(define-init-check-helper init-check-wall-stream-gate-stop (drive positions literals)
+  "A closed gate stops whatever a stream carries.  A stream crossing a gate may name, with
+   GATE-STOP, the first gate it crosses and the location in front of it: a location on the
+   stream, from its swept location up to that gate.  It may also name none; wall-blower's
+   sweep and stationary-mine's ride then error if the gate ever has to stop something.  One
+   drive may not name both a SCREEN-STOP and a GATE-STOP, which is not modelled.  The
+   geometry is checked when both endpoints have coordinates."
+  (let ((stop-literal (init-blower-drive-relation-literal 'gate-stop drive literals))
+        (swept-point
+          (gethash (init-blower-drive-related-location 'has-position drive literals)
+                   positions))
+        (destination-point
+          (gethash (init-blower-drive-related-location 'aimed-at drive literals)
+                   positions)))
+    (when stop-literal
+      (when (init-blower-drive-relation-literal 'screen-stop drive literals)
+        (fail-init-check stop-literal "~%~S names both a SCREEN-STOP and a GATE-STOP, which is not modelled."
+               drive))
+      (when (and swept-point destination-point)
+        (destructuring-bind (gate stop) (cddr (init-literal-proposition stop-literal))
+          (let ((crossing (init-stream-first-crossing 'gate-segment> swept-point
+                                                      destination-point literals))
+                (stop-point (gethash stop positions)))
+            (unless (eql gate (first crossing))
+              (fail-init-check stop-literal "~%GATE-STOP of ~S names ~S, but the first gate its stream crosses is ~S."
+                     drive gate (first crossing)))
+            (unless (and stop-point
+                         (init-stream-point-before-p
+                           swept-point destination-point stop-point (second crossing)))
+              (fail-init-check stop-literal "~%GATE-STOP ~S of ~S is not on the stream before gate ~S.~%~
+                      Stop location: ~S~%~
+                      Stream:        ~S to ~S"
+                     stop drive gate stop-point swept-point destination-point))))))))
+
+
+(define-init-check-helper init-stream-first-crossing
+    (relation swept-point destination-point literals)
+  "The first screen or gate -- RELATION is SCREEN-SEGMENT> or GATE-SEGMENT> -- the open
+   stream line from SWEPT-POINT to DESTINATION-POINT crosses, as (object parameter), the
+   parameter measured from 0 at the swept location to 1 at the destination; NIL when it
+   crosses none.  A segment's own endpoints count as crossed.
    Exact rational arithmetic."
   (destructuring-bind (x1 y1) swept-point
     (destructuring-bind (x2 y2) destination-point
       (let ((first nil))
-        (dolist (literal (positive-init-literals-with-relation 'screen-segment> literals))
-          (destructuring-bind (screen x3 y3 x4 y4 &rest z)
+        (dolist (literal (positive-init-literals-with-relation relation literals))
+          (destructuring-bind (object x3 y3 x4 y4 &rest z)
               (rest (init-literal-proposition literal))
             (declare (ignore z))
             (let* ((dx1 (- x2 x1))
@@ -157,7 +197,7 @@
                   (when (and (< 0 along 1)
                              (<= 0 across 1)
                              (or (null first) (< along (second first))))
-                    (setf first (list screen along))))))))
+                    (setf first (list object along))))))))
         first))))
 
 

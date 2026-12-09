@@ -28,7 +28,7 @@
 ;;;               recording-shadow-direct-beam-reaches-receiver,
 ;;;               recording-shadow-relay-beam-reaches-receiver,
 ;;;               fixed-beam-corridor-clear, fixed-beam-corridor-clear-for-object,
-;;;               current-crossing-set,
+;;;               current-crossing-set, current-relay-lighting,
 ;;;               compute-relay-lighting, compute-relay-lighting-for-object,
 ;;;               beam-relay-source-distance
 ;;;   update    : update-receiver-status!
@@ -143,6 +143,20 @@
   (do ?from ?to ?active nil))
 
 
+(define-query propagation-invariant-violated ()
+  ;; The beam technologies' state invariants, each owned by the technology that states it.
+  (or (beam-relay-invariant-violated)
+      (beam-crossing-invariant-violated)))
+
+
+(define-query beam-relay-invariant-violated ()
+  nil)
+
+
+(define-query beam-crossing-invariant-violated ()
+  nil)
+
+
 (define-query current-crossing-set ()
   nil)
 
@@ -154,6 +168,10 @@
 (define-query fixed-beam-corridor-clear-for-object
     (?view ?from beam-node ?to beam-node)
   (do ?view ?from ?to nil))
+
+
+(define-query current-relay-lighting ()
+  nil)
 
 
 (define-query compute-relay-lighting (?active)

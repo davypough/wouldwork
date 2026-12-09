@@ -149,15 +149,15 @@
     :check 'stream-passability-init-check))
 
 
-(define-test-claim wall-blower-stream-first-screen-crossed
+(define-test-claim wall-blower-stream-first-segment-crossed
   ;; The crossing the run-time missing-stop error reads: the object lane's stream from
   ;; anchor-a (0,20) to dest-a (0,4) meets screen1 at y 10, not screen2 at x 8.5-11.5;
   ;; a stream ending short of the screen, or a parallel screen, crosses none.
-  (eq (stream-first-screen-crossed 0 20 0 4 '((screen2 17/2 10 23/2 10)
-                                              (screen1 -3/2 10 3/2 10)))
+  (eq (stream-first-segment-crossed 0 20 0 4 '((screen2 17/2 10 23/2 10)
+                                               (screen1 -3/2 10 3/2 10)))
       'screen1)
-  (null (stream-first-screen-crossed 0 20 0 12 '((screen1 -3/2 10 3/2 10))))
-  (null (stream-first-screen-crossed 0 20 0 4 '((screen3 1 0 1 30)))))
+  (null (stream-first-segment-crossed 0 20 0 12 '((screen1 -3/2 10 3/2 10))))
+  (null (stream-first-segment-crossed 0 20 0 4 '((screen3 1 0 1 30)))))
 
 
 (define-test-claim wall-blower-screen-stops-riding-box

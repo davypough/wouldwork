@@ -146,10 +146,11 @@ Keep only the final version of a problem and its solution; lessons stay in the B
   crossing beam, the level can sit either way: connector lit and protecting itself, or
   dark with its feed cut.  The game keeps whichever came first, so a connector placed into
   an already-cut feed stays dark.  To switch it, interrupt the cutting beam for a moment
-  (D stands in it), wait for the connector to light, then step out.
+  (D stands in it), wait for the connector to light, then step out.  The engine does the same.
 - **A gate held by your own body.**  Standing in a beam can open a gate, but do not plan to
   walk from the beam to that gate: arrange a beam that keeps it open after you step away.
-  (What the game does if you try is not yet observed.)
+  (At intersect's gate2 the agent can run through just before it closes, but not walk; D,
+  2026-12-09.  The engine closes the gate at once.)
 - **Bodies block beams.**  The agent and placed connectors stop a beam that passes through
   them, which is both a tool and a hazard when choosing where to stand or place.
 - **Carried connectors** keep their pairings but send no beam until put down.

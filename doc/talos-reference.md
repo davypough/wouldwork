@@ -129,7 +129,8 @@ climb, jump), and within a kind the clauses in canonical order.
 - A **walk** requires equal endpoint levels and every door in the clause passable. A **stairs**
   move has no level restriction. A **jump** is labelled VAULT when some feature genuinely needed
   clearance, else JUMP.
-- A **gate** passes when open; a **screen** or **ladder** passes only when the agent is
+- A **gate** passes when open, but not when only the moving agent's own body, blocking a beam,
+  holds it open: it closes as the agent leaves. A **screen** or **ladder** passes only when the agent is
   empty-handed; a **stream device** (gears or fixed blower) follows its current blowing
   state; a jump's gates, screens, and walls are path features to pass or clear.
 - Jump feasibility uses the hypothetical source location's floor elevation, the destination
@@ -154,6 +155,7 @@ From symmetric `reach-via`, directional `reach-via>` (reacher first), and `reach
 - `reach-via` is symmetric, `reach-via>` directional, and reach is **not transitive**.
 - Reach is **agent-independent**, so carrying does not matter. `reachable` is trivially true
   for identical endpoints.
+- In a coordinate-derived spec, reach passes an `open-window` but not a `grated-window`.
 - `reachable-clear` admits a barrier only if it is a gate and open. A closed gate blocks, and
   **non-gate barriers are rejected during initialization**: screens and ladders cannot be
   reach-edge barriers, and mobility's empty-handed exemption does not apply.
@@ -261,9 +263,14 @@ one relay link per layer.
   or a closed gate that lies before the crossing (`beam-crossings-before-gate>`).
 - **Effect:** an active crossing cuts each whole beam through it, so the relay or receiver
   at its far end gets nothing from that beam.
-- **Resolution:** the active set is iterated to a fixed point. Oscillating sets are
-  arbitrated by keeping first the crossing whose farther beam source is nearer the
-  transmitters. An unresolvable set marks the state inconsistent.
+- **Resolution:** the active set is iterated to a fixed point, starting from the beams already
+  there: a connector just put down is still dark. So where two arrangements each hold
+  themselves in place, the one that came first stays, and the same positions can be two
+  different states. If that start settles nothing, the iteration starts again from no
+  crossings, and an oscillating set is arbitrated by keeping first the crossing whose farther
+  beam source is nearer the transmitters. An unresolvable set marks the state inconsistent.
+- **Switching arrangements:** the agent must stop in the beam that holds the present one.
+  Walking across it on the way somewhere else has no effect.
 
 **Occlusion.** A beam-blocker (agent, box, jammer, or connector) whose location lies within
 `*beam-occlusion-tolerance*` (default 1/2) of a beam's line, and whose base-to-top span

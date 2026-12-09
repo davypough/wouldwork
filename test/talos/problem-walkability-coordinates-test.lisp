@@ -50,7 +50,7 @@
         second-lower second-middle second-upper
         island-left island-right)
   edge (island-top)
-  window (sealed-window))
+  grated-window (sealed-window))
 
 
 ;;;; TECHNOLOGY INCLUDE ;;;;

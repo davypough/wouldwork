@@ -13,7 +13,9 @@
 ;;;      that chain ends -- the anchor itself once every stream holding it stops.
 ;;;      UPDATE-STATIONARY-MINE-POSITION! relocates it there and lands it on a clear flush
 ;;;      support (a plate, whose weight it then presses), so wall-blower's own sweep
-;;;      skips mines.  The mine itself passes screens: the ride is never stopped on the way.
+;;;      skips mines.  The mine itself passes screens, but a closed gate stops it in front
+;;;      (the drive's GATE-STOP, see wall-blower.lisp) until the gate opens (told by D,
+;;;      2026-12-09); a gate closing behind it makes no difference.
 ;;;      A plate holds one object, so a mine blown to a location whose plate is occupied
 ;;;      rests on the floor there; the moment the plate is vacated the stream pushes the
 ;;;      mine onto it, before the plate's release can stop the blower.  The update models
@@ -53,7 +55,8 @@
 ;;; snapshot place keeps jamming the mine after the ghost moves its own copy, and gates
 ;;; read in playback state may differ there from the recording view (lenient for jamming;
 ;;; possible only when a live object's standing effect on a gate diverges from its ghost's);
-;;; a riding box meeting a screen on a return ride;
+;;; a riding box meeting a screen, or the mine a closed gate, on a return ride; a ride
+;;; meeting closed gates in two successive streams;
 ;;; floor and angled blowers carrying a mine; danger along a walking route between
 ;;; locations (as for gun, only an agent's location is checked).  Ride sight needs segment
 ;;; geometry: with none, every line to the path counts as clear.
@@ -70,7 +73,8 @@
 ;;;               -segment-geometry (segment records, boundary-wall);
 ;;;               -beam-los-coordinates (beam-coordinates-segment-intersection-parameters,
 ;;;               beam-coordinates-boundary-segments; nests -location-coordinates);
-;;;               -stream-passability (wall-stream-first-screen, for a missing screen stop)
+;;;               -stream-passability (wall-stream-first-screen and
+;;;               wall-stream-first-closed-gate, for a missing screen or gate stop)
 ;;;   soft      : visibility (the public technology) -- required when a problem has mines;
 ;;;               the init check rejects a mine problem without it
 ;;;   conditional relations:
@@ -187,7 +191,9 @@
           (do (assign $chain (stationary-mine-chain ?mine))
               (if (null $chain)
                 (inconsistent-state)
-                (do (assign $destination (first (last $chain)))
+                (do (assign $chain (stationary-mine-chain-to-closed-gate
+                                     ?mine $current $chain))
+                    (assign $destination (first (last $chain)))
                     (if (not (eql $current $destination))
                       (do (if (and (lethal ?mine)
                                    (stationary-mine-ride-kills
@@ -250,6 +256,32 @@
                     (do (assign $chain (cons $next $chain))
                         (assign $drive (stationary-mine-striking-drive ?mine $next)))))
       (reverse $chain)))
+
+
+(define-query stationary-mine-chain-to-closed-gate
+    (?mine stationary-mine ?current location ?chain)
+  ;; ?CHAIN, ended early at the GATE-STOP of the first drive on it whose gate is closed and
+  ;; whose stream has not already carried the mine past that gate, as its being at
+  ;; ?CURRENT shows.  A closed gate the drive does not name is an error.
+  (do (assign $ridden nil)
+      (assign $remaining ?chain)
+      (assign $gate-location nil)
+      (ww-loop while (and (rest $remaining) (null $gate-location))
+               do (assign $drive (stationary-mine-striking-drive ?mine (first $remaining)))
+                  (assign $ridden (cons (first $remaining) $ridden))
+                  (if (not (member ?current (rest $remaining)))
+                    (if (and (bind (gate-stop $drive $gate $in-front))
+                             (not (gate-open-for-object ?mine $gate)))
+                      (assign $gate-location $in-front)
+                      (do (assign $closed-gate (wall-stream-first-closed-gate $drive ?mine))
+                          (if $closed-gate
+                            (error "~A meets closed gate ~A in the stream of ~A, which names ~
+                                    no GATE-STOP for it."
+                                   ?mine $closed-gate $drive)))))
+                  (assign $remaining (rest $remaining)))
+      (if $gate-location
+        (reverse (cons $gate-location $ridden))
+        ?chain)))
 
 
 (define-query stationary-mine-ride-screen-stop

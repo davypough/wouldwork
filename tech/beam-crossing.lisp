@@ -22,7 +22,10 @@
 ;;;               transmitter is declared optional here (define-optional-types); gate comes
 ;;;               from nested -gate
 ;;;   driver    : propagate-consequences! must call update-crossing-status! before
-;;;               update-relay-status! and/or update-receiver-status!
+;;;               update-relay-status! and/or update-receiver-status!.  The first is also
+;;;               declared below in *PROPAGATION-PRECEDENCES*, since the two updates read
+;;;               each other's facts and the derived order could otherwise light a new
+;;;               connector before an existing beam can cut its feed
 ;;; PROVIDES:
 ;;;   nested    : -beam-crossing-coordinates (optional coordinate-based CROSSINGS-ALONG-BEAM>/
 ;;;               BEAM-CROSSINGS-BEFORE-GATE> input; itself nests -beam-los-coordinates for
@@ -35,13 +38,15 @@
 ;;;               walkability, visibility, reachability, beam-direct, -beam-substrate,
 ;;;               beam-relay, etc.) independently declare their own transmitter-alias
 ;;;               for their own pre-params; the bare and aliased forms resolve compatibly
-;;;   relations : crossing-active, beam-crossing>, crossings-along-beam>,
+;;;   relations : crossing-active, beam-crossings-unsettled, beam-crossing>, crossings-along-beam>,
 ;;;               beam-crossings-before-gate>, crossings-coincide>, crossing-parameter>,
 ;;;               occluder-parameter>,
 ;;;               current-beam-crossings
 ;;;   queries   : get-current-beam-crossings, current-crossing-set, beam-reaches-crossing,
 ;;;               beam-barrier-before-crossing, uncleared-barrier-between,
 ;;;               occupied-location-before,
+;;;               settle-beam-crossings, standing-beam-crossings, crossings-reached,
+;;;               crossings-of-live-beams,
 ;;;               compute-active-beam-crossings, arbitrate-beam-crossings, crossing-reaches,
 ;;;               crossing-priority, beam-source-distance, same-crossing-set,
 ;;;               beam-cut, beam-cut-in, beam-crossing-endpoints
@@ -59,12 +64,17 @@
 (define-optional-types transmitter)
 
 
+(pushnew '(update-crossing-status! update-relay-status!) *propagation-precedences*
+         :test #'equal)
+
+
 (define-dynamic-relations
-  (crossing-active crossing))
+  (crossing-active crossing)
+  (beam-crossings-unsettled))  ;no stable set of crossings exists; the state is discarded
 
 
 (define-derived-relations
-  crossing-active)
+  crossing-active beam-crossings-unsettled)
 
 
 (define-static-relations
@@ -81,41 +91,24 @@
 
 
 (define-update update-crossing-status! ()
-  ;; Recompute this pass's active crossing set from a frozen candidate set.  Stored
-  ;; crossing-active facts are changed only after a fixed point has been established.
-  (do (assign $active nil)
-      (assign $previous nil)
-      (assign $have-previous nil)
-      (assign $resolved nil)
-      (ww-loop for $iteration from 1 to 10
-               do (assign $next (compute-active-beam-crossings $active))
-                  (if (same-crossing-set $next $active)
-                    (do (assign $active $next)
-                        (assign $resolved t)
-                        (return t))
-                    (if (and $have-previous
-                             (same-crossing-set $next $previous))
-                      (do (assign $candidate (union $active $next))
-                          (assign $validated (compute-active-beam-crossings $candidate))
-                          (if (same-crossing-set $validated $candidate)
-                            (do (assign $active $candidate)
-                                (assign $resolved t))
-                            (do (assign $arbitrated (arbitrate-beam-crossings $candidate))
-                                (assign $arb-validated (compute-active-beam-crossings $arbitrated))
-                                (if (same-crossing-set $arb-validated $arbitrated)
-                                  (do (assign $active $arbitrated)
-                                      (assign $resolved t))
-                                  (inconsistent-state))))
-                          (return nil))
-                      (do (assign $previous $active)
-                          (assign $have-previous t)
-                          (assign $active $next))))
-               finally (inconsistent-state))
-      (if $resolved
-        (doall (?x (get-current-beam-crossings))
-          (if (member ?x $active)
-            (crossing-active ?x)
-            (not (crossing-active ?x)))))))
+  ;; Recompute this pass's active crossings.  Where two arrangements of the beams each hold
+  ;; themselves in place, the one already there stays (D, 2026-11-10 and 2026-12-09), so
+  ;; settling starts from STANDING-BEAM-CROSSINGS.  If that settles nothing, it starts again
+  ;; from no crossings.  Stored CROSSING-ACTIVE facts change only once the set has settled;
+  ;; if neither start settles, PROPAGATION-INVARIANT-VIOLATED discards the state, but only
+  ;; after convergence, since an earlier pass may be reading stale facts.
+  (do (mv-assign ($active $settled)
+                 (settle-beam-crossings (standing-beam-crossings)))
+      (if (not $settled)
+        (mv-assign ($active $settled)
+                   (settle-beam-crossings nil)))
+      (if $settled
+        (do (not (beam-crossings-unsettled))
+            (doall (?x (get-current-beam-crossings))
+              (if (member ?x $active)
+                (crossing-active ?x)
+                (not (crossing-active ?x)))))
+        (beam-crossings-unsettled))))
 
 
 ;;;; QUERY FUNCTIONS ;;;;
@@ -143,6 +136,51 @@
       (doall (?x (get-current-beam-crossings))
         (if (crossing-active ?x)
           (assign $active (cons ?x $active))))
+      $active))
+
+
+(define-query settle-beam-crossings (?start)
+  ;; Iterate from the crossings in ?START to a set that reproduces itself.  Returns
+  ;; (values crossings t), or (values crossings nil) when none was found.
+  (do (assign $active ?start)
+      (assign $previous nil)
+      (assign $have-previous nil)
+      (assign $settled nil)
+      (ww-loop for $iteration from 1 to 10
+               do (assign $next (compute-active-beam-crossings $active))
+                  (if (same-crossing-set $next $active)
+                    (do (assign $active $next)
+                        (assign $settled t)
+                        (return t))
+                    (if (and $have-previous
+                             (same-crossing-set $next $previous))
+                      (do (assign $candidate (union $active $next))
+                          (assign $validated (compute-active-beam-crossings $candidate))
+                          (if (same-crossing-set $validated $candidate)
+                            (do (assign $active $candidate)
+                                (assign $settled t))
+                            (do (assign $arbitrated (arbitrate-beam-crossings $candidate))
+                                (assign $arb-validated (compute-active-beam-crossings $arbitrated))
+                                (if (same-crossing-set $arb-validated $arbitrated)
+                                  (do (assign $active $arbitrated)
+                                      (assign $settled t)))))
+                          (return nil))
+                      (do (assign $previous $active)
+                          (assign $have-previous t)
+                          (assign $active $next)))))
+      (values $active $settled)))
+
+
+(define-query standing-beam-crossings ()
+  ;; The crossings among the beams of the relays already lit, before any other relay lights.
+  ;; A connector just put down is still dark, so a beam already crossing its feed cuts it.
+  (do (assign $lighting (current-relay-lighting))
+      (assign $active (current-crossing-set))
+      (ww-loop for $iteration from 1 to 10
+               do (assign $next (crossings-reached $active $lighting))
+                  (if (same-crossing-set $next $active)
+                    (return t)
+                    (assign $active $next)))
       $active))
 
 
@@ -252,12 +290,37 @@
 
 
 (define-query compute-active-beam-crossings (?active)
+  ;; The crossings reached after relighting every relay, given the crossings in ?ACTIVE.
   (do (assign $lighting (compute-relay-lighting ?active))
-      (assign $next nil)
-      (doall (?x (get-current-beam-crossings))
-        (if (crossing-reaches ?x ?active $lighting)
-          (assign $next (cons ?x $next))))
-      $next))
+      (crossings-reached ?active $lighting)))
+
+
+(define-query crossings-reached (?active ?lighting)
+  ;; The crossings both of whose beams reach them, given the crossings in ?ACTIVE.
+  (do (assign $reached nil)
+      (ww-loop for $crossing in (crossings-of-live-beams ?lighting)
+               do (if (crossing-reaches $crossing ?active ?lighting)
+                    (assign $reached (cons $crossing $reached))))
+      $reached))
+
+
+(define-query crossings-of-live-beams (?lighting)
+  ;; The crossings both of whose beams are live, whether or not either beam gets that far.
+  ;; Few beams are live at once, so this spares CROSSING-REACHES most of the pool.
+  (do (ensure-beam-crossing-cache)
+      (assign $met-once nil)
+      (assign $met-twice nil)
+      (ww-loop for $beam in (gethash :beams *beam-crossing-cache*)
+               do (assign $from (first $beam))
+                  (assign $to (second $beam))
+                  (if (or (beam-live-for-cutting $from $to ?lighting)
+                          (beam-live-for-cutting $to $from ?lighting))
+                    (do (bind (crossings-along-beam> $from $ids $to))
+                        (ww-loop for $crossing in $ids
+                                 do (if (member $crossing $met-once)
+                                      (assign $met-twice (cons $crossing $met-twice))
+                                      (assign $met-once (cons $crossing $met-once)))))))
+      $met-twice))
 
 
 (define-query arbitrate-beam-crossings (?candidate)
@@ -286,7 +349,8 @@
 
 
 (defparameter *beam-crossing-cache* nil
-  "Hash table mapping a crossing to its (from1 to1 from2 to2) endpoint list, lazily
+  "Hash table mapping a crossing to its (from1 to1 from2 to2) endpoint list, and :BEAMS to
+   the list of every canonical beam's (from to), lazily
    derived from CROSSINGS-ALONG-BEAM> on first use and memoized for the rest of the run --
    CROSSINGS-ALONG-BEAM> is static and never changes after initialization, so the mapping
    never needs to be recomputed.")
@@ -309,6 +373,7 @@
   (if (not *beam-crossing-cache*)
     (do (assign $beams (beam-crossing-canonical-beams))
         (assign $cache (make-hash-table :test 'eq))
+        (setf (gethash :beams $cache) $beams)
         (doall (?crossing (get-current-beam-crossings))
           (do (assign $containing (beam-crossing-beams-for-crossing ?crossing $beams))
               (if (/= (length $containing) 2)
@@ -353,6 +418,10 @@
                   (if (member ?crossing $ids)
                     (push $beam $containing)))
       $containing))
+
+
+(define-query beam-crossing-invariant-violated ()
+  (beam-crossings-unsettled))
 
 
 (define-query crossing-reaches (?xing crossing ?active ?lighting)

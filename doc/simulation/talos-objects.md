@@ -44,7 +44,9 @@ partly French and unreliable for colour: use the class.
 
 - **Window** (`WindowMeshActor`): a grate set in a wall above a brick sill.  Length
   `Grate Size` m, centred (*file*).  Every window passes beams, grated or not; a grated
-  window blocks walking, reach and objects (*told*).
+  window blocks walking, reach and objects (*told*).  An ungrated one lets the agent reach
+  through (*told*, claustro-topo window1, 2026-12-09).  Tech types `grated-window` and
+  `open-window`.
 - **Gate** (`EditorPlasmaDoor`): a coloured field between two posts.  Runs from its
   translation along local -Y for `Scale3D` Y cm (*confirmed*, gate1: file -4460 to -4140,
   seen -4444 to -4166 between the posts).  Wiring: `Activators`, `Boolean Operator`.  When
@@ -66,6 +68,9 @@ partly French and unreliable for colour: use the class.
   screen1-4).  Exceptions: mines and buzzers pass too (*told*, D, 2026-12-07).  An object a
   blower's stream carries into a screen stops at the location in front of it, and stays there
   whether the blower is on or off (see Wall blower).
+  A **recorder-impassable** screen is specially marked: a recording stops at once if the ghost
+  or the agent passes through it.  It is a deviation from the normal rules (*told*, D,
+  2026-12-09, leap-of-faith screen4); a normal screen leaves the recording running.
 
 
 ## Apparatus
@@ -99,6 +104,9 @@ partly French and unreliable for colour: use the class.
   buzzer); a spec names the location in front of the first such screen with
   `(screen-stop <blower> <location>)`.  An agent passes on to the stream's end, but its held
   cargo stops at the screen; a box riding a mine is left there too (*told*, D, 2026-12-07).
+  A closed gate across the stream stops everything, an agent or a mine included; when it opens
+  with the blower still on, the stream carries it on to the end (*told*, D, 2026-12-09).  A
+  spec names the gate and the location in front of it with `(gate-stop <blower> <gate> <location>)`.
 - **Mine** (`Mine`), named stationary-mine<n>: a dark sphere with a red light on the floor
   (*confirmed*, leap-of-faith stationary-mine1).  Its `EditorPathMarker`s give its patrol path;
   markers standing on the mine mean it does not patrol (*file*).  Told by D (2026-12-07):
@@ -127,7 +135,8 @@ partly French and unreliable for colour: use the class.
 - **Jammer** (`EditorJammer`): can be picked up and relocated; opens gates and disables mines;
   its body blocks a beam, as the agent's does (*told*).  Jamming runs along a sightline with no
   range limit: windows and screens pass it, walls, fences and closed gates stop it, and any
-  visible part of a gate can be jammed (*told*, leap-of-faith).
+  visible part of a gate can be jammed (*told*, leap-of-faith).  It can also jam any blower it has a
+  sightline to, unless the blower is shielded (*told*, D, 2026-12-09).
 - **Time recorder** (`TimeRecorder`): a box with dials on a wooden stand (*confirmed*,
   recorder1); fixed in place (*told*).
 - **Platform** (`EditorPlatform`), named pedestal<n>: a rectangular pedestal about 0.8 m high; in

@@ -177,4 +177,4 @@ CORRECTIONS
     (the user confirmed the sight lines in the level).  L4 and L5 removed: with 11 locations
     the crossing records exceed the engine's 999-object limit, and no plan step needs them.
     Area membership and the forced gate order are unchanged.  Locations now L1-L3, L6-L11.
-    A 40-action plan replays to the goal (Briefing, SG3 2026-11-10).
+    A 40-action plan replays to the goal (Briefing, SG3 2026-11-10); 41 since 2026-12-09.

@@ -11,6 +11,9 @@
 ;;; block walking identically and both have finite height for LOS.  Only wall participates
 ;;; in vaulting: an edge is not a physical feature whose top an agent can vault onto, so
 ;;; jump.lisp deliberately excludes it.
+;;; A window blocks walking and passes sight and beams.  An OPEN-WINDOW also passes reach;
+;;; a GRATED-WINDOW does not (told by D, 2026-12-09).  A problem declares its windows as one
+;;; or the other; WINDOW is their union.
 
 
 (in-package :ww)
@@ -20,7 +23,11 @@
   "Height of the unnamed boundary polygon used for line-of-sight clearance.")
 
 
-(define-optional-types wall edge gate window screen)
+(define-optional-types wall edge gate open-window grated-window screen)
+
+
+(define-types
+  window (either open-window grated-window))
 
 
 (define-static-relations

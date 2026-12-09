@@ -57,6 +57,12 @@
 ;;; facts change, and those are established by the ordinary init-action rather than by a
 ;;; plan step).  Expected minimum path length: zero.
 ;;;
+;;; Since 2026-12-09 UPDATE-CROSSING-STATUS! starts from the beams already there.  The
+;;; repeater is dark to begin with, so {NORTHWEST, SOUTHEAST} settles at once and neither
+;;; the oscillation nor ARBITRATE-BEAM-CROSSINGS arises.  The trace above is what happens
+;;; from no crossings, the fallback start, which the arbitration claim below settles
+;;; directly and compares with the actual result.
+;;;
 ;;; A CHARACTERIZATION HELPER below re-derives the crossing-active facts on a copy of
 ;;; state via UPDATE-CROSSING-STATUS!, mirroring
 ;;; problem-beam-crossing-deadlock-test.lisp's own idiom, rather than trusting only the
@@ -167,6 +173,14 @@
 
 (define-test-claim beam-crossing-cascade-recomputation
   (beam-crossing-cascade-recomputed-valid-p *start-state*))
+
+
+(define-test-claim beam-crossing-cascade-arbitration
+  (multiple-value-bind (crossings settled)
+      (funcall 'settle-beam-crossings *start-state* nil)
+    (and settled
+         (same-crossing-set *start-state* crossings
+                            (funcall 'current-crossing-set *start-state*)))))
 
 
 ;;;; CHARACTERIZATION QUERY AND GOAL ;;;;

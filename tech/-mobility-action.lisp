@@ -5,13 +5,21 @@
 ;;; support-changing boundary at a time.  MOVE presents both as routes between normalized
 ;;; (location ground-or-support) configurations and applies exactly one result.
 ;;;
+;;; A gate closes as soon as whatever holds it open is lost (D, 2026-12-09), so a gate open
+;;; only because the moving agent's own body blocks a beam is closed before the agent can
+;;; reach it.  Routes are first found in the state the agent leaves.  For a route through a
+;;; gate, MOVE then takes the agent's body out of the beams (DEPART!), lets every device
+;;; respond, and finds the route again.  If the destination is still reachable the route
+;;; found then is used, possibly a longer one; otherwise the move is dropped.
+;;;
 ;;; REQUIRES:
 ;;;   nested   : -propagation; -mobility; -configuration-transition
 ;;;   driver   : propagate-changes! (master), called by MOVE's effect and nested above
 ;;;              rather than assumed from a peer
 ;;; PROVIDES:
 ;;;   queries  : movement-results, movement-results-in-state, action-movement-results,
-;;;              replay-movement-results
+;;;              replay-movement-results, route-passes-gate, departure-route
+;;;   update   : depart!
 ;;;   action   : move
 
 (include-tech -propagation)
@@ -19,6 +27,9 @@
 (include-tech -configuration-transition)
 
 (in-package :ww)
+
+
+(define-optional-types gate)
 
 
 (define-problem-helper grounded-movement-results-in-state
@@ -94,6 +105,27 @@
         $results)))
 
 
+(define-query route-passes-gate (?route)
+  ;; Whether some segment of ?ROUTE names a gate among what it crosses.
+  (ww-loop for $segment in ?route
+           thereis (ww-loop for $item in (third $segment)
+                            thereis (gate $item))))
+
+
+(define-query departure-route (?agent agent ?destination-configuration)
+  ;; The route to ?DESTINATION-CONFIGURATION in the current state, or NIL.
+  (do (assign $source-configuration (agent-configuration ?agent))
+      (assign $results (action-movement-results ?agent $source-configuration))
+      (second (assoc ?destination-configuration $results :test #'equal))))
+
+
+(define-update depart! (?agent agent)
+  ;; Take ?AGENT's body out of the beams, where it stands, and let every device respond.
+  (do (departing ?agent)
+      (propagate-changes!)
+      (not (departing ?agent))))
+
+
 (define-action move
   1
   (?agent agent)
@@ -106,6 +138,12 @@
            do (assert
                 (assign $destination-configuration (first $result))
                 (assign $route (second $result))
-                (apply-agent-configuration!
-                  ?agent $destination-configuration)
+                (if (route-passes-gate $route)
+                  (do (depart! ?agent)
+                      (assign $route
+                              (departure-route ?agent $destination-configuration))))
+                (if $route
+                  (apply-agent-configuration!
+                    ?agent $destination-configuration)
+                  (inconsistent-state))
                 (finally (propagate-changes!)))))

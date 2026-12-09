@@ -277,3 +277,9 @@ Reached 2026-11-10: 40 actions (SG1 8 + SG2 11 + SG3 21) in `Actions.lisp`, repl
 T, goal satisfied (cloud; confirmed by D's local validation, 2026-11-10).  A valid plan;
 minimal length not established.  Solved in the game by D on 2026-11-10 with this plan
 (sigil collected); see *Played in the game* above for the two differences.
+
+2026-12-09: the plan is now 41 actions.  The engine was changed to agree with the game in two
+ways: a gate held open only by agent1's body closes as it leaves (D), and where two beam
+arrangements each hold themselves in place, the one already there stays.  So connector2 stays
+dark at step 7, and a new step 8, agent1 to location8, lights it, as D played it.  gate2 then
+stays open after agent1 leaves the beam, at this step and again at step 18.

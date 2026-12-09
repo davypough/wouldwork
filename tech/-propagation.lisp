@@ -39,8 +39,10 @@
 ;;; PROPAGATE-CHANGES! tests it once after convergence, declaring a violating state
 ;;; inconsistent so every search mode drops it.  The test must wait for convergence: an
 ;;; earlier pass can see stale derived facts, and an inconsistency marker cannot be
-;;; withdrawn.  Only BEAM-RELAY overrides it today (two active connectors at one location);
-;;; a second owner would need a registry like -RECORDER-FORK-REGISTRY's.
+;;; withdrawn.  Only -BEAM-SUBSTRATE overrides it today, joining BEAM-RELAY's invariant (two
+;;; active connectors at one location) and BEAM-CROSSING's (beam crossings that never
+;;; settle); an owner outside the beam technologies would need a registry like
+;;; -RECORDER-FORK-REGISTRY's.
 ;;;
 ;;; REQUIRES (supplied by the planner, not by another technology):
 ;;;   specials  : *detect-propagated-changes*, *propagated-state-changed* (ww-settings)
@@ -74,5 +76,5 @@
 
 
 (define-query propagation-invariant-violated ()
-  ;; Default: no technology invariant.  BEAM-RELAY overrides this.
+  ;; Default: no technology invariant.  -BEAM-SUBSTRATE overrides this.
   nil)

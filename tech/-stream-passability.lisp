@@ -38,7 +38,9 @@
 ;;;               wall-stream-first-screen  --  the first screen a wall drive's stream
 ;;;               crosses, read by wall-blower and stationary-mine where a struck object
 ;;;               would need a SCREEN-STOP the drive does not name
-;;;   function  : stream-first-screen-crossed (exact crossing arithmetic)
+;;;               wall-stream-first-closed-gate  --  likewise the first gate closed in
+;;;               an object's view, where one would need a GATE-STOP
+;;;   function  : stream-first-segment-crossed (exact crossing arithmetic)
 
 (include-tech -passability)
 (include-tech -gears-fan)
@@ -95,19 +97,37 @@
                (bind (aimed-at ?drive $destination))
                (bind (location-coords> $swept $x1 $y1))
                (bind (location-coords> $destination $x2 $y2)))
-        (assign $screen (stream-first-screen-crossed $x1 $y1 $x2 $y2
-                                                     (screen-segment-records))))
+        (assign $screen (stream-first-segment-crossed $x1 $y1 $x2 $y2
+                                                      (screen-segment-records))))
       $screen))
 
 
-(defun stream-first-screen-crossed (x1 y1 x2 y2 records)
-  "The screen of RECORDS, each (screen x3 y3 x4 y4), that the open line from (X1 Y1) to
-   (X2 Y2) crosses first, a screen's own endpoints counting as crossed; NIL when it crosses
-   none.  The same test as -stream-passability-init-checks'
-   INIT-STREAM-FIRST-SCREEN-CROSSING.  Exact rational arithmetic."
+(define-query wall-stream-first-closed-gate (?drive (either wall-gears wall-blower) ?object)
+  ;; The first gate closed in ?OBJECT's view that ?drive's stream crosses between the
+  ;; swept and aimed-at locations; NIL when there is none or an endpoint has no
+  ;; coordinates.
+  (do (assign $closed-gate nil)
+      (if (and (bind (has-position ?drive $swept))
+               (bind (aimed-at ?drive $destination))
+               (bind (location-coords> $swept $x1 $y1))
+               (bind (location-coords> $destination $x2 $y2)))
+        (do (assign $records nil)
+            (ww-loop for $record in (gate-segment-records)
+                     do (if (not (gate-open-for-object ?object (first $record)))
+                          (push $record $records)))
+            (assign $closed-gate
+                    (stream-first-segment-crossed $x1 $y1 $x2 $y2 $records))))
+      $closed-gate))
+
+
+(defun stream-first-segment-crossed (x1 y1 x2 y2 records)
+  "The screen or gate of RECORDS, each (object x3 y3 x4 y4), that the open line from
+   (X1 Y1) to (X2 Y2) crosses first, a segment's own endpoints counting as crossed; NIL
+   when it crosses none.  The same test as -stream-passability-init-checks'
+   INIT-STREAM-FIRST-CROSSING.  Exact rational arithmetic."
   (let ((first nil)
         (first-along nil))
-    (loop for (screen x3 y3 x4 y4) in records
+    (loop for (object x3 y3 x4 y4) in records
           do (let* ((dx1 (- x2 x1))
                     (dy1 (- y2 y1))
                     (dx2 (- x4 x3))
@@ -119,6 +139,6 @@
                    (when (and (< 0 along 1)
                               (<= 0 across 1)
                               (or (null first-along) (< along first-along)))
-                     (setf first screen
+                     (setf first object
                            first-along along))))))
     first))

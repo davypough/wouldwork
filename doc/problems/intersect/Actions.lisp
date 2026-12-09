@@ -10,7 +10,9 @@
     (pickup-connector > agent1 picks up connector2 at location2)
     (select-termini > agent1 selects (receiver4 receiver2 transmitter2) for connector2 at location2)
     (put-connector > agent1 puts connector2 on ground at location2)
-    (move > agent1 moves via ((walk location2 (gate2) location3)))
+    ;; location8 added 2026-12-09, as played: standing in the blue beam lights connector2
+    (move > agent1 moves via ((walk location2 nil location8)))
+    (move > agent1 moves via ((walk location8 (gate2) location3)))
     ;; SG2 agent1 at location11 (west room; location5 until spec revision 4) holding connector3; gate3 open, gate2 closed
     (pickup-connector > agent1 picks up connector3 at location3)
     (select-termini > agent1 selects (transmitter2) for connector3 at location3)

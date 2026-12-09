@@ -22,7 +22,9 @@
 ;;; JAM-DOMINATES-PUT probes also need no action:
 ;;; a dominated jammer at its floor gears' own location, where JAM-TARGET is offered and
 ;;; PUT-JAMMER therefore is not; and a dominated jammer at a site from which no target is
-;;; visible, where PUT-JAMMER stays offered.
+;;; visible, where PUT-JAMMER stays offered.  Two angled probes, also without actions:
+;;; JAM-TARGET is offered against an angled blower in sight, and a placed jammer in sight of
+;;; its jammed angled gears keeps them stopped (any blower can be jammed; D, 2026-12-09).
 ;;;
 ;;; The first three agents begin holding their dedicated jammers so each positive
 ;;; targeting branch requires exactly one action.  The lifecycle agent begins
@@ -51,7 +53,7 @@
 
 (define-types
   agent (gate-agent wall-agent floor-agent lifecycle-agent disallowed-agent shielded-agent
-         dominated-agent inert-agent)
+         dominated-agent inert-agent angled-agent)
   location (gate-site
             wall-vantage
             wall-gears-site
@@ -63,15 +65,20 @@
             sightless-site
             sightless-gears-site
             dominated-site
-            inert-site)
+            inert-site
+            angled-vantage
+            angled-site
+            angled-gears-site)
   jammer (gate-jammer wall-jammer floor-jammer lifecycle-jammer disallowed-jammer
           shielded-jammer sightless-jammer sightless-gears-jammer dominated-jammer
-          inert-jammer)
+          inert-jammer angled-jammer angled-gears-jammer)
   gate (gate-target sightless-gate blind-gate)
   pressure-plate (gate-plate lifecycle-plate)
   wall-gears (wall-target)
   wall-blower (lifecycle-target shielded-blower)
   floor-gears (floor-target disallowed-gears dominated-gears sightless-gears)
+  angled-blower (angled-target)
+  angled-gears (angled-gears-target)
   )
 
 
@@ -157,7 +164,18 @@
   (jam-dominates-put dominated-jammer)
   (has-location inert-agent inert-site)
   (holding inert-agent inert-jammer)
-  (jam-dominates-put inert-jammer))
+  (jam-dominates-put inert-jammer)
+
+  ;; Angled probes: the agent may jam the running angled blower, and a placed jammer
+  ;; already holds the angled gears stopped.
+  (has-location angled-agent angled-vantage)
+  (holding angled-agent angled-jammer)
+  (has-position angled-target angled-site)
+  (los-via angled-vantage () angled-site)
+  (has-location angled-gears-jammer angled-vantage)
+  (has-position angled-gears-target angled-gears-site)
+  (jamming angled-gears-jammer angled-gears-target)
+  (los-via angled-vantage () angled-gears-site))
 
 
 (define-init-action initialize-derived-state
@@ -203,6 +221,9 @@
     (holding dominated-agent dominated-jammer)
     (has-location inert-agent inert-site)
     (holding inert-agent inert-jammer)
+    (has-location angled-agent angled-vantage)
+    (holding angled-agent angled-jammer)
+    (has-location angled-gears-jammer angled-vantage)
     (has-location sightless-jammer sightless-site)
     (has-location sightless-gears-jammer sightless-site)
     (has-location lifecycle-jammer lifecycle-gears-site)))
@@ -381,7 +402,16 @@
            state 'put-jammer '(dominated-agent dominated-jammer dominated-site)))
     (holding inert-agent inert-jammer)
     (jammer-action-applicable-p
-      state 'put-jammer '(inert-agent inert-jammer inert-site))))
+      state 'put-jammer '(inert-agent inert-jammer inert-site))
+
+    ;; Angled blowers and gears can be jammed like any other.
+    (turning angled-target)
+    (jammer-action-applicable-p
+      state 'jam-target '(angled-agent angled-target angled-vantage))
+    (= (jammer-target-elevation angled-target)
+       (blower-elevation angled-target))
+    (jammer-sees-target nil angled-gears-jammer angled-gears-target)
+    (not (turning angled-gears-target))))
 
 
 (define-goal

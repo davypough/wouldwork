@@ -2,13 +2,14 @@
 ;;;
 ;;; Dedicated regression coverage for coordinate-derived manipulation reach.
 ;;;
-;;; One rectangular boundary holds sixteen independent scenarios, each a pair of points
+;;; One rectangular boundary holds seventeen independent scenarios, each a pair of points
 ;;; two units apart and every scenario at least four units from its neighbours, so that
 ;;; *HORIZONTAL-REACH-LIMIT* can never join one scenario's points to another's and each
 ;;; assertion below characterizes exactly the geometry it names.
 ;;;
 ;;; The scenarios cover the whole rule: a clear in-range pair; the limit itself, met
-;;; exactly and exceeded by a tenth; a wall that blocks and a window that does not; one
+;;; exactly and exceeded by a tenth; a wall that blocks, a window that does not, and a
+;;; grated window that does; one
 ;;; gate crossed and two co-located gates crossed, the latter authored out of alphabetical
 ;;; order to pin the canonical barrier sort; a screen, which blocks outright because
 ;;; REACHABLE-CLEAR can never clear one; the ledge exception, reaching over an edge from
@@ -53,6 +54,7 @@
             limit-a limit-b over-a over-b
             wall-left wall-right
             window-left window-right
+            grated-left grated-right
             one-gate-left one-gate-right
             two-gate-left two-gate-right
             screen-left screen-right
@@ -67,7 +69,8 @@
   gate (door-a door-b door-c high-door locked-door)
   wall (blocking-wall)
   edge (low-ledge ground-ledge)
-  window (clear-window)
+  open-window (clear-window)
+  grated-window (barred-window)
   screen (barrier-screen))
 
 
@@ -93,9 +96,12 @@
   (boundary-wall
     ((0 0) (40 0) (40 20) (0 20) (0 0)))
 
-  ;; A wall blocks reach; a window does not, exactly as in the line-of-sight derivation.
+  ;; A wall blocks reach; an open window does not, exactly as in the line-of-sight derivation.
   (wall-segment> blocking-wall 3 9 3 11)
   (window-segment> clear-window 9 9 9 11)
+
+  ;; A grated window blocks reach like a wall.
+  (window-segment> barred-window 15 1 15 3)
 
   ;; A screen blocks outright rather than becoming a barrier.
   (screen-segment> barrier-screen 27 9 27 11)
@@ -135,6 +141,8 @@
   (location-coords> wall-right 4 10)
   (location-coords> window-left 8 10)
   (location-coords> window-right 10 10)
+  (location-coords> grated-left 14 2)
+  (location-coords> grated-right 16 2)
   (location-coords> one-gate-left 14 10)
   (location-coords> one-gate-right 16 10)
   (location-coords> two-gate-left 20 10)
@@ -246,11 +254,14 @@
     (coordinate-reach-absent over-a over-b)
     (coordinate-reach-absent over-b over-a)
 
-    ;; A wall blocks; a window is an opening an arm passes through, exactly as sight does.
+    ;; A wall blocks; an open window is an opening an arm passes through, exactly as sight
+    ;; does; a grated window blocks.
     (coordinate-reach-absent wall-left wall-right)
     (coordinate-reach-absent wall-right wall-left)
     (coordinate-reach-barriers-are window-left window-right nil)
     (coordinate-reach-barriers-are window-right window-left nil)
+    (coordinate-reach-absent grated-left grated-right)
+    (coordinate-reach-absent grated-right grated-left)
 
     ;; A crossed gate becomes a barrier, and co-located gates are listed in canonical name
     ;; order rather than in the order the problem authored them.

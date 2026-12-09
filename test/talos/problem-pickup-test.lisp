@@ -5,12 +5,15 @@
 ;;;
 ;;;   1. Empty-handed identity pickup and authored-edge pickup for box, jammer,
 ;;;      and connector cargo.
-;;;   2. Inclusive fixed vertical reach exactly one elevation unit above and below an
-;;;      explicitly height-two agent, with rejection one unit beyond either boundary.
+;;;   2. Inclusive pickup reach of 3/2 above and one unit below an explicitly height-two
+;;;      agent, with rejection beyond either boundary (above, at two units, the top of two
+;;;      stacked boxes).  At 3/2 above, the agent may pick up but not set down.
 ;;;   3. A vertically valid but disconnected connector, rejected only by reachability.
 ;;;   4. A colocated, vertically valid connector rejected only because its agent
 ;;;      already holds another object.
-;;;   5. An occupied box accepted by PICKUP-CLEAR, because box-top clearance is the
+;;;   5. A jammer 3/2 up on a held tray, refused to an agent on the ground and allowed to
+;;;      one standing on a box.
+;;;   6. An occupied box accepted by PICKUP-CLEAR, because box-top clearance is the
 ;;;      public PICKUP-BOX action's additional policy rather than part of this role.
 ;;;
 ;;; Every query call uses the object's authored HAS-LOCATION fact and the agent's
@@ -38,12 +41,14 @@
 
 
 (define-types
-  agent (boundary-agent holding-agent occupancy-agent box-rider)
-  location (boundary-origin upper-site lower-site same-level-site
+  agent (boundary-agent holding-agent occupancy-agent box-rider
+         tray-bearer ground-agent raised-agent)
+  location (boundary-origin upper-site highest-site lower-site same-level-site
             too-high-site too-low-site disconnected-site
-            holding-site occupied-site)
-  box (identity-box upper-box too-high-box held-box occupied-box)
-  jammer (lower-jammer too-low-jammer)
+            holding-site occupied-site tray-site)
+  box (identity-box upper-box highest-box too-high-box held-box occupied-box step-box)
+  tray (held-tray)
+  jammer (lower-jammer too-low-jammer tray-jammer)
   connector (same-level-connector disconnected-connector available-connector))
 
 
@@ -58,8 +63,8 @@
 
 
 (define-init
-  ;; Boundary matrix: the height-two agent stands at elevation 5, but the independent
-  ;; fixed vertical-reach limit is one.
+  ;; Boundary matrix: the height-two agent stands at elevation 5, but the fixed reach
+  ;; limits do not depend on its height.
   (has-location boundary-agent boundary-origin)
   (has-height boundary-agent 2)
   (has-elevation boundary-origin 5)
@@ -69,6 +74,10 @@
   (has-location upper-box upper-site)
   (has-elevation upper-site 6)
   (reach-via boundary-origin () upper-site)
+
+  (has-location highest-box highest-site)
+  (has-elevation highest-site 13/2)
+  (reach-via boundary-origin () highest-site)
 
   (has-location lower-jammer lower-site)
   (has-elevation lower-site 4)
@@ -95,6 +104,17 @@
   (has-location holding-agent holding-site)
   (holding holding-agent held-box)
   (has-location available-connector holding-site)
+
+  ;; Held-tray exception: the bearer stands on the ground, so the tray's top is 3/2 up.
+  (has-location tray-bearer tray-site)
+  (holding tray-bearer held-tray)
+  (has-location held-tray tray-site)
+  (has-location tray-jammer tray-site)
+  (on tray-jammer held-tray)
+  (has-location ground-agent tray-site)
+  (has-location step-box tray-site)
+  (has-location raised-agent tray-site)
+  (on raised-agent step-box)
 
   ;; Occupied-box policy boundary.  The shared role ignores occupancy; PICKUP-BOX
   ;; adds that public action-specific precondition.
@@ -126,6 +146,12 @@
     (within-agent-vertical-reach boundary-agent 6)
     (pickup-clear boundary-agent boundary-origin upper-box upper-site)
 
+    ;; Picking up reaches higher than setting down.
+    (= (base highest-box) 13/2)
+    (reachable highest-site boundary-origin)
+    (pickup-clear boundary-agent boundary-origin highest-box highest-site)
+    (not (within-agent-placement-reach boundary-agent 13/2))
+
     (= (base lower-jammer) 4)
     (reachable lower-site boundary-origin)
     (within-agent-vertical-reach boundary-agent 4)
@@ -136,7 +162,7 @@
     (pickup-clear
       boundary-agent boundary-origin same-level-connector same-level-site)
 
-    ;; One unit beyond either inclusive boundary fails only vertical reach.
+    ;; Beyond either inclusive boundary only vertical reach fails.
     (= (base too-high-box) 7)
     (reachable too-high-site boundary-origin)
     (not (within-agent-vertical-reach boundary-agent 7))
@@ -167,6 +193,15 @@
       holding-agent (base available-connector))
     (not (pickup-clear
            holding-agent holding-site available-connector holding-site))
+
+    ;; An object on a held tray is within the pickup limit of an agent on the ground, but
+    ;; only a raised agent may take it.
+    (= (base tray-jammer) 3/2)
+    (= (base ground-agent) 0)
+    (<= (base tray-jammer) *pickup-reach-limit*)
+    (not (pickup-clear ground-agent tray-site tray-jammer tray-site))
+    (= (base raised-agent) 1)
+    (pickup-clear raised-agent tray-site tray-jammer tray-site)
 
     ;; Support occupancy is deliberately outside the shared role.
     (not (exists (?cargo cargo)

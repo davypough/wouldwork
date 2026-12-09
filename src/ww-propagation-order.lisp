@@ -1019,15 +1019,35 @@
                                    for index from 0
                                    unless (aref base-facts index)
                                      collect name))
-      (values (append ordered
-                      (loop for name in candidates
-                            for index from 0
-                            when (aref base-facts index)
-                              collect name))
+      (values (apply-propagation-precedences
+                (append ordered
+                        (loop for name in candidates
+                              for index from 0
+                              when (aref base-facts index)
+                                collect name)))
               (loop for name in candidates
                     for index from 0
                     collect (cons name (aref components index)))
               strata))))
+
+
+(defparameter *propagation-precedences* nil
+  "Pairs (earlier later) of update names the derived order must respect.  A technology adds
+   a pair when the order changes the settled state and not just the number of passes:
+   BEAM-CROSSING needs crossings settled before any new connector lights.  A pair naming an
+   update the problem lacks has no effect, so nothing resets the list between problems.")
+
+
+(defun apply-propagation-precedences (order)
+  "ORDER with the first update of each pair in *PROPAGATION-PRECEDENCES* moved to just
+   before the second, wherever it would otherwise run after it."
+  (loop for (earlier later) in *propagation-precedences*
+        do (when (member earlier (member later order))
+             (let ((others (remove earlier order)))
+               (setf order (append (ldiff others (member later others))
+                                   (list earlier)
+                                   (member later others))))))
+  order)
 
 
 (defun ordered-derivations (derivations)

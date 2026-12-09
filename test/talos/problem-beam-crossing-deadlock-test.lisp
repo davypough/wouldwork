@@ -12,11 +12,11 @@
 ;;;
 ;;; Because a genuine three-way deadlock leaves the state permanently INCONSISTENT-STATE
 ;;; and no ordinary action or later propagation pass can undo that, this problem never
-;;; runs UPDATE-CROSSING-STATUS! on the real planner state at all -- doing so would
+;;; runs PROPAGATE-CHANGES! on the real planner state at all -- doing so would
 ;;; poison the one state the planner needs to stay valid, exactly as
 ;;; problem-propagation-convergence-limit-test.lisp avoids corrupting its own real start
 ;;; state.  Instead the characterization helper copies the state, runs
-;;; UPDATE-CROSSING-STATUS! only on that copy, and confirms the copy alone becomes
+;;; PROPAGATE-CHANGES! only on that copy, and confirms the copy alone becomes
 ;;; inconsistent while the real planner state is untouched.
 ;;;
 ;;; Geometry: transmitter-a/receiver-a run from (10,10) to (0,0); transmitter-b/
@@ -90,11 +90,9 @@
 
 (define-test-claim beam-crossing-deadlock-contract
   (let* ((before (database *start-state*))
-         (trial (copy-problem-state *start-state*))
-         (result
-           (funcall 'update-crossing-status! trial)))
+         (trial (copy-problem-state *start-state*)))
+    (funcall 'propagate-changes! trial)
     (and
-      (null result)
       (state-is-inconsistent trial)
       (equal (database *start-state*) before)
       (not (state-is-inconsistent *start-state*))))

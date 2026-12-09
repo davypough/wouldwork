@@ -1,14 +1,15 @@
 ;;; Filename: problem-floor-blower-test.lisp
 
-;;; Fixed floor-blower regression.  Three independent units exercise the shared
+;;; Fixed floor-blower regression.  Four independent units exercise the shared
 ;;; floor-directed physics without a removable mounted fan:
 ;;;
 ;;;   1. An uncontrolled fixed blower launches BOX1 to LOFT1 and carries BOX2 with it
 ;;;      still stacked.  The stream remains active, sustaining the unsupported stack.
-;;;   2. A loose fan resting on another uncontrolled fixed blower is too flat to launch;
-;;;      it is toppled onto the source location's ground instead.
+;;;   2. A loose fan resting on another uncontrolled fixed blower is not launched; it is
+;;;      pushed aside onto the source location's ground instead.
 ;;;   3. A plate-controlled fixed blower starts off, so an unsupported box at its
 ;;;      destination drops back to the blower's source.
+;;;   4. A connector by itself on a blower is pushed aside like the fan (D, 2026-12-09).
 ;;;
 ;;; The zero-action goal also characterizes fixed-unit identity: each floor-blower is its
 ;;; own drive, needs no mounted fan to be present, and exposes the same flush support
@@ -36,11 +37,12 @@
 
 (define-types
   agent (agent1)
-  location (idle base1 loft1 base2 loft2 base3 loft3)
+  location (idle base1 loft1 base2 loft2 base3 loft3 base4 loft4)
   pressure-plate (off-plate)
   box (box1 box2 box3)
   fan (loose-fan)
-  floor-blower (active-blower fan-blower off-blower))
+  connector (loose-connector)
+  floor-blower (active-blower fan-blower off-blower connector-blower))
 
 
 ;;;; TECHNOLOGY INCLUDES ;;;;
@@ -78,7 +80,14 @@
   (aimed-at off-blower loft3)
   (has-elevation loft3 9)
   (controls ((off-plate)) off-blower normal)
-  (has-location box3 loft3))
+  (has-location box3 loft3)
+
+  ;; A connector by itself on an active fixed unit.
+  (has-position connector-blower base4)
+  (aimed-at connector-blower loft4)
+  (has-elevation loft4 6)
+  (has-location loose-connector base4)
+  (on loose-connector connector-blower))
 
 
 (define-init-action initialize-derived-state
@@ -94,9 +103,9 @@
 
 (define-test-claim fixed-floor-blower-type-contract
   (expect-type-instances
-    'floor-blower '(active-blower fan-blower off-blower))
+    'floor-blower '(active-blower fan-blower off-blower connector-blower))
   (expect-type-instances
-    'blower '(active-blower fan-blower off-blower)))
+    'blower '(active-blower fan-blower off-blower connector-blower)))
 
 
 (define-query floor-blower-scenarios-valid ()
@@ -130,7 +139,13 @@
     (not (turning off-blower))
     (not (blowing off-blower))
     (not (has-location box3 loft3))
-    (has-location box3 base3)))
+    (has-location box3 base3)
+
+    ;; The connector is pushed aside, not launched.
+    (blowing connector-blower)
+    (has-location loose-connector base4)
+    (not (has-location loose-connector loft4))
+    (not (on loose-connector connector-blower))))
 
 
 (define-goal

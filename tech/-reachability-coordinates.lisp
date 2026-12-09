@@ -9,10 +9,10 @@
 ;;;
 ;;; Reach is a line-of-sight question, not a walking one, and the derivation follows the
 ;;; LOS conventions rather than -walkability-coordinates' region-adjacency ones.  An arm
-;;; travels in a straight line between two points: it is stopped by a wall, an edge, or the
-;;; boundary silhouette; it passes through a window exactly as sight does, since a window is
-;;; an opening rather than a partition; and it is stopped outright by a screen, which
-;;; REACHABLE-CLEAR can never clear.  Every gate the line crosses becomes a barrier in the
+;;; travels in a straight line between two points: it is stopped by a wall, an edge, a
+;;; grated window, or the boundary silhouette; it passes through an open window exactly as
+;;; sight does, since that is an opening rather than a partition; and it is stopped outright
+;;; by a screen, which REACHABLE-CLEAR can never clear.  Every gate the line crosses becomes a barrier in the
 ;;; emitted fact's conjunctive list, so the derived edge carries the same open-every-gate
 ;;; condition an authored one would.
 ;;;
@@ -259,8 +259,10 @@
 
 (define-query reachability-coordinates-solid-records ()
   ;; Walls and edges, each planar record extended with its own base and top, plus every
-  ;; boundary polygon edge.  Windows are deliberately absent: a window is an opening in a
-  ;; partition, and an arm passes through it exactly as sight does.
+  ;; grated window and boundary polygon edge.  Open windows are deliberately absent: an open
+  ;; window is an opening in a partition, and an arm passes through it exactly as sight does.
+  ;; A window does not name the wall it is set in, so a grate is given the boundary's height,
+  ;; blocking reach at every level rather than becoming a ledge.
   (do (assign $records nil)
       (doall (?wall wall)
         (if (bind (wall-segment> ?wall $wx1 $wy1 $wx2 $wy2 $wz))
@@ -272,6 +274,9 @@
           (do (assign $edge-base (base ?edge))
               (assign $edge-top (top ?edge))
               (push (list ?edge $ex1 $ey1 $ex2 $ey2 $edge-base $edge-top) $records))))
+      (doall (?window grated-window)
+        (if (bind (window-segment> ?window $nx1 $ny1 $nx2 $ny2 $nz))
+          (push (list ?window $nx1 $ny1 $nx2 $ny2 $nz *boundary-wall-height*) $records)))
       (if (bind (boundary-wall $boundary-points))
         (assign $records
                 (append (reachability-coordinates-boundary-records $boundary-points)

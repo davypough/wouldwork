@@ -42,6 +42,7 @@
 ;;;   relations  : paired, selected, color, connector-location-clash
 ;;;   queries    : relay-beam-reaches-receiver,
 ;;;                recording-shadow-relay-beam-reaches-receiver,
+;;;                current-relay-lighting,
 ;;;                compute-relay-lighting, compute-relay-lighting-for-object,
 ;;;                relay-anchor, relay-linked,
 ;;;                relay-link-clear, relay-link-clear-for-object,
@@ -51,7 +52,7 @@
 ;;;                linked-connector-top-at, beam-relay-source-distance,
 ;;;                compute-relay-lighting-and-clashes, lit-connector-clash,
 ;;;                connectable-terminus, connector-link-count;
-;;;                overrides propagation-invariant-violated (-propagation)
+;;;                overrides beam-relay-invariant-violated (-beam-substrate)
 ;;;   updates    : update-relay-status!
 ;;;   actions    : pickup-connector, pickup-connector-retaining-pairings,
 ;;;                put-connector, select-termini
@@ -237,7 +238,7 @@
 
 (define-update update-relay-status! ()
   ;; Clash facts are derived like COLOR, so they settle with the fixpoint;
-  ;; PROPAGATION-INVARIANT-VIOLATED reads them only after convergence.
+  ;; BEAM-RELAY-INVARIANT-VIOLATED reads them only after convergence.
   (do (assign $result
               (compute-relay-lighting-and-clashes nil (current-crossing-set)))
       (assign $lighting (first $result))
@@ -302,11 +303,20 @@
       $reaches))
 
 
+(define-query current-relay-lighting ()
+  ;; The relays now lit, as (relay hue) records, read from the stored COLOR facts.
+  (do (assign $lighting nil)
+      (doall (?relay relay)
+        (if (bind (color ?relay $hue))
+          (assign $lighting (cons (list ?relay $hue) $lighting))))
+      $lighting))
+
+
 (define-query compute-relay-lighting (?active)
   (compute-relay-lighting-for-object nil ?active))
 
 
-(define-query propagation-invariant-violated ()
+(define-query beam-relay-invariant-violated ()
   ;; Read once after PROPAGATE-CHANGES! converges: a settled clash discards the state.
   (exists (?location location)
     (connector-location-clash ?location)))

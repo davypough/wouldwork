@@ -40,9 +40,9 @@
 ;;;               (jamming ...) is consumed by gate's update-gate-status!
 ;;; PROVIDES:
 ;;;   types     : jammer, box -- declared optional here
-;;;               target (either gate floor-gears wall-gears floor-blower wall-blower gun
-;;;               stationary-mine) -- what a jammer can
-;;;               jam; connector pairings use beam-relay's terminus instead
+;;;               target (either gate floor-gears wall-gears angled-gears floor-blower
+;;;               wall-blower angled-blower gun stationary-mine) -- what a jammer can
+;;;               jam, including any blower (told by D, 2026-12-09); connector pairings use beam-relay's terminus instead
 ;;;   relations : (jamming jammer $target)
 ;;;               (jam-disallowed> location location target)
 ;;;               (shielded target) -- a target immune to jamming
@@ -66,12 +66,13 @@
 
 
 (define-types
-  target (either gate floor-gears wall-gears floor-blower wall-blower gun
-                 stationary-mine))  ;what a jammer can jam: a gate, blower drive, gun, or mine; connector pairings use terminus
+  target (either gate floor-gears wall-gears angled-gears floor-blower wall-blower
+                 angled-blower gun stationary-mine))  ;what a jammer can jam: a gate, blower drive, gun, or mine; connector pairings use terminus
 
 
 (define-optional-types
-  jammer box floor-gears wall-gears floor-blower wall-blower gun stationary-mine)
+  jammer box floor-gears wall-gears angled-gears floor-blower wall-blower angled-blower
+  gun stationary-mine)
 
 
 (define-dynamic-relations
@@ -103,8 +104,10 @@
       (top ?target)
       (do (or (floor-gears ?target)
               (wall-gears ?target)
+              (angled-gears ?target)
               (floor-blower ?target)
-              (wall-blower ?target))
+              (wall-blower ?target)
+              (angled-blower ?target))
           (blower-elevation ?target)))))
 
 

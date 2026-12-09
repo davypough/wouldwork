@@ -20,12 +20,16 @@
 ;;;   nested  : -vertical (base)
 ;;; PROVIDES:
 ;;;   parameter : *vertical-reach-limit*, default 1 -- the maximum elevation gap an agent
-;;;               can act across vertically: lifting cargo above or below its own elevation,
+;;;               can act across vertically: lifting cargo below its own elevation,
+;;;               working a switch or wall-mounted fan above or below it,
 ;;;               raising cargo onto a higher resting place, or jumping up onto a higher
 ;;;               support or clearing a barrier (jump.lisp reuses this parameter rather than
 ;;;               defining its own).  Independent of the agent's own declared height.  A
 ;;;               problem may override it with DEFPARAMETER after including its parent tech.
-;;;   queries   : within-agent-vertical-reach (symmetric, for lifting),
+;;;   parameter : *pickup-reach-limit*, default 3/2 -- how far above its own elevation an
+;;;               agent can pick cargo up, read by -pickup's PICKUP-CLEAR; overridable alike
+;;;   queries   : within-agent-vertical-reach (symmetric, for switches and wall-mounted fans),
+;;;               within-agent-pickup-reach (for picking cargo up),
 ;;;               within-agent-placement-reach (one-sided, for setting down)
 ;;;   function  : vertical-reach-limit-relevant-p -- conservative diagnostic for whether
 ;;;               manipulation or jumping has a structurally possible nonzero comparison
@@ -39,24 +43,39 @@
   "Maximum elevation gap across which an agent may manipulate, land, or clear a barrier.")
 
 
+(defparameter *pickup-reach-limit* 3/2
+  "Maximum elevation above an agent's own at which it may pick cargo up.")
+
+
 (define-optional-types box fan tray switch)
 
 
 (define-query within-agent-vertical-reach (?agent agent ?target-elevation)
-  ;; The lifting convention, used by cargo pickup and by any fixture an agent must reach to
-  ;; manipulate: measure from the agent's standing elevation, capped by
-  ;; *vertical-reach-limit* in either direction, independent of the agent's own declared
-  ;; height.  Setting cargo down uses WITHIN-AGENT-PLACEMENT-REACH instead.
+  ;; The fixture convention, used by anything fixed an agent must reach to manipulate (a
+  ;; switch, or a wall-mounted fan's gears): measure from the agent's standing elevation,
+  ;; capped by *vertical-reach-limit* in either direction, independent of the agent's own
+  ;; declared height.  Picking cargo up reaches higher (PICKUP-CLEAR, -pickup), and setting
+  ;; it down uses WITHIN-AGENT-PLACEMENT-REACH.
   (<= (abs (- ?target-elevation (base ?agent)))
       *vertical-reach-limit*))
 
 
+(define-query within-agent-pickup-reach (?agent agent ?object-elevation ?upper-limit)
+  ;; The picking-up convention: no more than ?UPPER-LIMIT above the agent's standing
+  ;; elevation, chosen by PICKUP-CLEAR, nor more than *vertical-reach-limit* below it.  The
+  ;; object comes as an elevation rather than by name: arithmetic on the object itself would
+  ;; make the symmetry check drop every family of interchangeable cargo.
+  (<= (- *vertical-reach-limit*)
+      (- ?object-elevation (base ?agent))
+      ?upper-limit))
+
+
 (define-query within-agent-placement-reach (?agent agent ?target-elevation)
-  ;; The setting-down convention, one-sided where lifting is symmetric: an agent can lower or
+  ;; The setting-down convention, one-sided where picking up is not: an agent can lower or
   ;; drop cargo any distance below its own standing elevation, since gravity does the work,
   ;; but can only raise a resting place *vertical-reach-limit* above itself.  Recovering what
-  ;; it dropped is the symmetric WITHIN-AGENT-VERTICAL-REACH test, so a drop down a ledge is
-  ;; deliberately not reversible from where the agent stands.
+  ;; it dropped is PICKUP-CLEAR's test, bounded below by the same limit, so a drop down a
+  ;; ledge is deliberately not reversible from where the agent stands.
   (<= (- ?target-elevation (base ?agent))
       *vertical-reach-limit*))
 

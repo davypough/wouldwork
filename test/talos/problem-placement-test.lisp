@@ -11,7 +11,7 @@
 ;;;      supports, a loose fan, a wall-mounted fan, a grounded (inert) tray, and the
 ;;;      candidate object itself -- including a currently-held tray offered as a target
 ;;;      for itself.
-;;;   3. The two reach conventions: lifting is symmetric, so WITHIN-AGENT-VERTICAL-REACH
+;;;   3. The two reach conventions: fixture reach is symmetric, so WITHIN-AGENT-VERTICAL-REACH
 ;;;      accepts one unit above and below an explicitly height-two agent and rejects two
 ;;;      in either direction, while placement is one-sided, so ground and a plate are
 ;;;      offered one unit above, one unit below, and two units below, but never two above.
@@ -251,7 +251,7 @@
     (not (exists (?a agent) (holding ?a matrix-loose-tray)))
     (has-location matrix-loose-tray matrix-site)
 
-    ;; Lifting reach is inclusive in both directions and rejects one unit beyond, while
+    ;; Fixture reach is inclusive in both directions and rejects one unit beyond, while
     ;; placement reach bounds only the upward direction -- a resting place any distance
     ;; below the agent takes no reach at all.
     (holding boundary-agent boundary-probe-box)
