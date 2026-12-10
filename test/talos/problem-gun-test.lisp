@@ -88,6 +88,10 @@
   (los-via disallowed-site () gun2)
   (los-via blocked-site (gate1) gun3)
   (jam-disallowed> goal disallowed-site gun2)
+  ;; The agent, at goal, sees all three guns, so each verdict rests on the placement alone.
+  (los-via goal () gun1)
+  (los-via goal () gun2)
+  (los-via goal () gun3)
 
   ;; Uncontrolled and controlled kill zones.  gun1 deliberately threatens two
   ;; locations, and gun2 and gun3 deliberately overlap at one location.

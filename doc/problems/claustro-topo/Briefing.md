@@ -64,8 +64,8 @@ all of them since T35 (2026-09-27).
   controls gate2/3/6/7 (open when lit) and gate4 (open when unlit).
 - **jammer**: carried.  JAM-TARGET sets it down (ground, plate, or box top) and forces the
   target gate open, provided the jammer's top (1 on the ground, 2 on a box) sees the gate's
-  midpoint (2; 7/2 for gate8/9) and the placement is within reach.  PICKUP-JAMMER ends the
-  jam.  A jammer on a plate also weighs it.  Forbidden: from location1 placing at location7
+  midpoint (2; 7/2 for gate8/9), the agent sees the gate too, and the placement is within
+  reach.  PICKUP-JAMMER ends the jam.  A jammer on a plate also weighs it.  Forbidden: from location1 placing at location7
   to jam gate1; from location7 placing at location1 to jam gate4.
 - **stairs**: location13 <-> location11, both ways, unconditional.
 - Also: a screen and a ladder pass only an empty-handed agent.

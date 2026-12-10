@@ -7,10 +7,10 @@
 ;;;      fan1 keeps blowing toward that destination.
 ;;;   2. Uncontrolled gears2 blows through fan2, but loose fan3 resting on fan2 is too
 ;;;      flat to launch: it is toppled onto base2's ground instead.
-;;;   3. Plate-controlled gears3 stays off, so box3 at loft3 falls to base3 even though
-;;;      fan4 remains mounted.
+;;;   3. Plate-controlled gears3 stays off, so box3 at loft3 falls to base3, onto fan4,
+;;;      which remains mounted.
 ;;;   4. Uncontrolled gears4 turns, but with no mounted fan its box4 likewise falls from
-;;;      loft4 to base4.
+;;;      loft4 to base4, onto the ground.
 ;;;   5. Initialization requires a source and destination for every floor drive, accepts
 ;;;      distinct destinations, and rejects two drives sharing one because hover state
 ;;;      otherwise has no unique drop-back source.  It also accepts a geometry-known
@@ -236,13 +236,16 @@
     (mounted-on fan4 gears3)
     (not (has-location box3 loft3))
     (has-location box3 base3)
+    (on box3 fan4)
 
     ;; Missing-fan drop despite turning gears.
     (turning gears4)
     (not (exists (?fan fan)
            (mounted-on ?fan gears4)))
     (not (has-location box4 loft4))
-    (has-location box4 base4)))
+    (has-location box4 base4)
+    (not (exists (?support support)
+           (on box4 ?support)))))
 
 
 (define-goal

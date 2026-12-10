@@ -132,6 +132,7 @@ window (either open-window grated-window)
 (jam-dominates-put jammer)  ;problem-proved reduction: put-jammer offers only placements where jam-target offers no target
 (location-coords> location $rational $rational $rational)  ;third is the location's own level, optional, default 0
 (los-via visibility-object $list visibility-object)  ;symmetric sightline; $list is a flat conjunction of gate and location occluders, all of which must be transparent
+(gate-sightlines> location $list gate)  ;coordinate-derived view of a gate: barrier crossings of a line to each of several points along it
 (los-barrier-crossings> los-endpoint $list visibility-object)  ;directed records (:kind identity parameter x1 y1 x2 y2), including fixed couplings and gate targets
 (occluder-parameter> location los-endpoint los-endpoint $rational)  ;an occluding location's position along the beam, each way
 (reach-disallowed> reach-target reach-target)  ;authored suppression of one derived reach pair
@@ -151,7 +152,7 @@ window (either open-window grated-window)
 
 5. Actions
 
-(jam-target ">" ?agent "jams" ?target "with" $any-jammer "at" ?location "on" $place)
+(jam-target ">" ?agent "jams" ?target "with" $any-jammer "at" ?location "on" $place)  ;both the agent and the jammer, once placed, must see the target
 (mount-fan ">" ?agent "mounts" ?fan "on" ?gears "at" $g-location)
 (move ">" ?agent "moves via" $route)
 (pickup-box ">" ?agent "picks up" ?box "at" $box-location "from" $a-location)
@@ -222,6 +223,7 @@ wall-gears 1, wall-blower 1  ;their has-elevation is the emitted STREAM elevatio
 7. Technology Parameters
 
 Technology-owned default (DEFPARAMETER after INCLUDE-TECH to override):
+*gate-aim-spacing* 1/2  ;tech/-beam-los-coordinates.lisp; spacing of the points along a gate tried as jam targets, and the least height that must show
 *beam-occlusion-tolerance* 1/2  ;tech/-beam-los-coordinates.lisp; max perpendicular distance a location may sit off a beam's line and still count as a candidate occluder
 *boundary-wall-height* 6  ;tech/-segment-geometry.lisp; boundary polygon LOS height
 *horizontal-reach-limit* 5/2  ;tech/-reachability-coordinates.lisp; greatest horizontal separation for a derived reach-via edge

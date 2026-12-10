@@ -1,6 +1,6 @@
 # Plan for the Talos technology review
 
-Revised 2026-12-09.  **Next: discuss the Stage 1 results.**
+Revised 2026-12-10.  **Next: Stage 3 step 7, Differs 23.**
 
 ## Purpose
 
@@ -19,16 +19,16 @@ planned in detail, since its findings may change the stages after it.
 
 | Stage | Work | Result | Status |
 |---|---|---|---|
-| 1 | Check the stated game rules against `tech/` | List of contradictions, missing rules and questions | Written 2026-12-09; discussion and questions open |
-| 2 | Test the grid on an earlier version of `tech/` | Decision to keep or revise the grid | Outline |
-| 3 | Fill in the grid for the current `tech/` | Remaining gaps and questions | Outline |
-| 4 | Jammer pilot, and fixes the user approves | Corrected and tested `tech/` | Outline |
+| 1 | Check the stated game rules against `tech/` | List of contradictions, missing rules and questions | Done 2026-12-09; every question answered and every error confirmed by the answers fixed |
+| 2 | Test the grid on an earlier version of `tech/` | Decision to keep or revise the grid | Done 2026-12-09: 11 of 12 known gaps raised, so the grid was revised, with the user's agreement (`doc/talos-grid-test.md`) |
+| 3 | Fill in the grid for the current `tech/` | Remaining gaps and questions | Steps 1-5 done 2026-12-09 (12 errors, 3 missing, 15 questions); step 6 done 2026-12-10, adding 8 errors; step 7 begun: 26, 10, 22, 20, 12, 28 and 21 fixed |
+| 4 | Fix what Stage 3 finds | Corrected and tested `tech/` | Outline |
 | 5 | Keep the review current | Short additions to existing procedures | Outline |
 
 Rules for every stage:
 
-- Read current source for any claim about `tech/`.  Header comments and documents can be out
-  of date.
+- Read current source for any claim about `tech/` (Stage 2 reads an earlier copy).  Header
+  comments and documents can be out of date.
 - Keep the source of a game rule separate from the evidence that `tech/` implements it.  Code
   by itself does not establish a game rule.
 - Correct errors in `tech/` as they are met, one at a time, each with a focused test (user,
@@ -54,7 +54,8 @@ Every rule and every grid cell gets one mark:
 | Ask | Neither a stated rule nor the source settles it |
 | Not possible | The case cannot arise; give the reason |
 
-A deliberate search reduction, or a limit that `tech/` already announces, is Covered with a note.
+A deliberate search reduction is Covered with a note.  So is a limit that `tech/` announces,
+unless the limit refuses a case that a stated rule allows: that is Missing.
 
 
 ## Stage 1: check stated rules against tech/
@@ -82,7 +83,8 @@ A deliberate search reduction, or a limit that `tech/` already announces, is Cov
 2. List each object or mechanism that the sources mention and `tech/` has no type for.
 3. Check each rule against the source and mark it.  Name the file and the query, update or
    action that settles it.
-4. Include the *Starting findings* at the end of this plan, rechecking each one.
+4. Recheck the findings this plan began with (now in the review, *Starting findings,
+   rechecked*).
 5. Write `doc/talos-technology-review.md`, in this order: Differs, Missing, Ask, Unconfirmed,
    then Covered in brief.  For each of the first three, give a concrete example in game terms.
 6. Put the questions to the user one at a time, most consequential first, and record the answers.
@@ -91,52 +93,133 @@ A deliberate search reduction, or a limit that `tech/` already announces, is Cov
 the list of findings and questions.  Run nothing in this stage, and stop for discussion.
 
 
-## Stage 2: test the grid on an earlier tech/  (outline)
+## Stage 2: test the grid on an earlier tech/
 
-The test asks whether the grid would have found gaps we already know about.  Commit `e79c580`
-is the last one before the leap-of-faith rule fixes.
+**Question:** would the grid have raised the gaps we now know about?  Fill in part of it for an
+earlier `tech/`, commit `e79c580` (2026-12-07), without knowing those gaps, then compare.
 
-- Use a new session that reads only *Purpose*, *Stages*, *Marks*, *The grid* and this section.
-- Read the earlier files with `git show e79c580:<path>`, leaving the working files alone.  Do
-  not read current `tech/`, `doc/talos-technology-review.md` or the leap-of-faith record
-  until the result is written down.
-- Fill in the grid rows for jam target, stream, threat, support, passage barrier and ghost copy.
-- Then compare with *Tech changes made for this problem* in leap-of-faith's
-  `problem-analysis.txt`.  Set aside the search reduction (R1) and the property that belongs
-  to that one puzzle.
-- **Passes** if the grid raised every remaining gap.  Report cells wrongly raised as well.  For
-  each gap missed, revise the grid question that should have raised it before Stage 3.
+Do this in a **new session**.  Start it with: *Read doc/talos-technology-review-plan.md and
+carry out Stage 2.  Stop for discussion when it is finished.*  Load no problem, run no
+tests, and change no code in this stage.
 
-This is not a fully blind test, since the grid was designed by someone who knew those gaps.
-The better test is how many gaps the next new problems still expose (Stage 5).
+**Do not read until step 7:**
+
+- `doc/talos-grid-test-answers.md` and `doc/talos-technology-review.md`
+- anything in `doc/problems/leap-of-faith/`, at any date
+- the current version of any file in `tech/`, `test/talos/` or `doc/`, other than this plan and
+  `AGENTS.md`
+- git history or diffs after `e79c580`
+- project memory or past chats about the review
+
+If any of it is read by accident, say so in the result: those cells no longer count.
+
+**Steps**
+
+1. **Extract the earlier files** into a scratch folder in the Linux VM, outside the project:
+
+       mkdir -p ~/grid-test
+       git -C ~/mnt/wouldwork archive e79c580 tech doc/talos-reference.md \
+         doc/simulation/talos-objects.md doc/simulation/operations.md \
+         doc/problems/holding-the-trigger doc/problems/intersect doc/problems/corner-topo \
+         | tar -x -C ~/grid-test
+
+   Read only these copies.  The documents are the sources of stated rules; `tech/` shows what
+   is implemented.
+2. **Recheck the members** of every role against the extracted declaring files, and note any
+   difference from the table in *The grid*.
+3. **Fill in six rows**: jam target, stream, threat, support, passage barrier and ghost copy.
+   Each row pairs its role with all 13 roles; a pair already filled in an earlier row is not
+   repeated.  That makes 63 cells: 13, 12, 11, 10, 9 and 8.
+4. For each cell, go through the five questions under *The grid*, for every member of both
+   roles, and record the issues they raise.  **An issue counts only if it names a particular
+   situation, what the source does there, and why that may be wrong or unsettled.**  "Check
+   the sight rules" does not count.
+5. **Go through *Similar things***, for the groups that involve one of the six roles, and add
+   any issue found there to its cell.
+6. **Write `doc/talos-grid-test.md`**, and tell the user it is written:
+   - a table for each row: cell, mark, and a short note; a Covered note names the file and the
+     query, update or action that settles it;
+   - below each table, its issues, numbered, each with its cell, its situation, its evidence
+     and the question number or *Similar things* group that raised it.  A cell with several
+     issues takes its most serious mark, in the order Differs, Missing, Ask, Unconfirmed.
+
+   Change nothing in this part afterward.
+7. **Now read `doc/talos-grid-test-answers.md`** and score, adding a section to
+   `doc/talos-grid-test.md`:
+   - each known gap: *Raised* (name the issue) or *Missed*.  It is raised only if answering that
+     issue's question would have led to the rule;
+   - each issue not among the known gaps: checked against the current `tech/` and
+     `doc/talos-technology-review.md`, and marked *new gap*, *already settled* or *wrongly
+     raised*.
+8. **For each gap missed**, find the question or group that should have raised it, and propose
+   a change to its wording.  If none could have, propose a new one, or say that the grid cannot
+   find that kind of gap.
+9. **Give the verdict**, update the Status column, and stop for discussion.
+
+**Passes** if every known gap was raised.  If any was missed, the grid is revised, with the
+user's agreement, before Stage 3.
+
+**Finished when** all 63 cells have a mark, every known gap is scored, and the user has the
+verdict, the list of new gaps, and any proposed changes to the grid.
+
+This is not a fully blind test, since the grid was designed by someone who knew some of the
+gaps.  The better test is how many gaps the next new problems still expose (Stage 5).
 
 
-## Stage 3: fill in the grid  (outline)
+## Stage 3: fill in the grid
 
-Fill in the whole grid for the current `tech/`, starting from Stage 1's results.  Compare the
-groups under *Similar things*.  Report Differs, Missing and Ask cells first.
+**Question:** which gaps remain in the current `tech/`?  Stage 2 filled in 63 of the 91 cells for
+commit `e79c580`.  This stage brings those up to date and fills in the other 28, which pair
+agent, carried object, resting object, beam part, beam blocker, controller and controlled
+device with each other and themselves.
+
+Do this in a **new session**.  Start it with: *Read doc/talos-technology-review-plan.md and
+carry out Stage 3.  Stop for discussion after step 5.*
+
+**Steps**
+
+1. **Read** this plan, `doc/talos-technology-review.md`, `doc/talos-grid-test.md` and the current
+   source.
+2. **Update the roles table** under *The grid* from the declaring files.  Known changes: windows
+   are now open or grated; angled gears and the angled blower can be jammed; passage barriers
+   include the boundary wall.
+3. **Fill in the 28 new cells**, with the six questions and *Similar things*, by the rules of
+   Stage 2 step 4.
+4. **Bring the 63 old cells up to date.**  Ask only:
+   - question 6, for all 63, since Stage 2 did not have it;
+   - all six questions, for cells whose settling file has changed since `e79c580`
+     (`git diff --stat e79c580 -- tech`);
+   - the revised rule under *Marks*.
+5. **Record the results** in `doc/talos-technology-review.md`.  Leave `doc/talos-grid-test.md` as
+   it is, a record of the test.
+   - Add one table, *The grid*: 91 cells, each with a mark and the findings it refers to.
+   - Add new findings to the sections already there (Differs, Missing, Ask, Unconfirmed), each
+     with an example in game terms.  Start with Stage 2's 8 errors and 22 questions, under *New
+     gaps* in `doc/talos-grid-test.md`, rechecked.
+
+   Change no code up to here.  Stop for discussion.
+6. **Put the questions to the user** one at a time, most consequential first, and record the
+   answers.  A question is consequential if its answer changes what a plan may do in a puzzle
+   already modeled.  The rest wait until first met, and are listed under *Ask*.
+7. **Correct each error** whose rule is settled, one at a time, each with a focused test, starting
+   a new session when the context grows long.  Of Stage 2's eight, issues 15, 36, 40 and 41 go
+   against a rule D has stated, and 30 needs no ruling; 17, 27 and 65 need an answer first.
+   With the four that Stage 3 found and the eight from step 6's answers, these are Differs 9 to 28
+   in the review.  All but 18 and 19 are settled.  Order:
+   - First, those that bear on leap-of-faith: 26, 10, 22, 20 and 12 (all fixed).
+   - Then those that change other modelled puzzles: 28 and 21 (fixed),
+     23, 24, 25, 11, 27.
+   - Last, those no puzzle meets yet: 9, 14, 13, 15, 16, 17.
+
+**Finished when** all 91 cells have a mark, every Differs, Missing and Ask is in the review, and
+the user has answered the consequential questions.  Errors still uncorrected go to Stage 4.
 
 
-## Stage 4: jammer pilot and fixes  (outline)
+## Stage 4: fixes  (outline)
 
-Present the findings, let the user choose which to fix, and deal with one at a time, each
-with a focused test.  Begin with this case, since its rule is already known:
-
-A live agent holds a live jammer and stands on a tray the ghost holds.  The user's rule: the
-agent can put the jammer on that tray; the ghost keeps the tray, the agent lands on the
-ground, and the mine is jammed if it is visible.  In the source, `cleartop` rejects the tray
-because the agent occupies it, so `placement-options` never offers it (read 2026-12-09, not
-run).
-
-| Choice | What to check |
-|---|---|
-| Put the jammer on the occupied tray | The rule above |
-| Put it on the ground without jamming | The agent stays on the tray; note any omission due to `jam-dominates-put` |
-| Put it on the ground, jamming the mine | Sight from the jammer's final height, kept apart from later loss and return of sight; whether aiming happens before the drop |
-| The same from one box, and from a two-box stack | Whether the agent gives up an occupied box top to the jammer (ask the user); a mine visible from the two-box top but not from one box or the ground |
-
-`placement-options` also serves box, connector, fan and tray placement, so decide the rule for
-all of them together.
+Errors are now corrected as they are met, so this stage takes whatever Stage 3 leaves.
+Present the findings, let the user choose which to fix, and deal with one at a time, each with
+a focused test.
 
 
 ## Stage 5: keep the review current  (outline)
@@ -160,15 +243,15 @@ members against the declaring files before use.
 | Carried object | box, jammer, connector, fan, tray | `-holding` |
 | Resting object | agent, box, jammer, connector, fan, tray, stationary-mine | `-support-occupancy` |
 | Support | pressure-plate, toggle-plate, box, fan, tray, floor-blower, angled-blower, stationary-mine, pedestal | `-support-occupancy` |
-| Passage barrier | gate, screen, wall, edge, window, ladder, blowing stream | `-passability`, `-segment-geometry` |
+| Passage barrier | gate, screen, wall, edge, boundary wall, open and grated window, ladder, blowing stream | `-passability`, `-segment-geometry` |
 | Stream | floor, wall and angled gears with a fan; floor, wall and angled blowers | `-gears-fan` |
 | Beam part | transmitter, connector, floor-repeater, wall-repeater, receiver | `-beam-substrate`, `beam-relay` |
-| Beam blocker | agent, box, jammer, connector, stationary-mine, pedestal; also walls, edges and closed gates | `-beam-occlusion`, `visibility` |
-| Jam target | gate, floor-gears, wall-gears, floor-blower, wall-blower, gun, stationary-mine | `jammer` |
+| Beam blocker | agent, box, jammer, connector, stationary-mine, pedestal; also walls, edges, the boundary wall and closed gates | `-beam-occlusion`, `visibility` |
+| Jam target | gate; floor, wall and angled gears; floor, wall and angled blowers; gun; stationary-mine; none if shielded | `jammer` |
 | Controller | receiver, pressure-plate, toggle-plate, switch | `-controls` |
-| Controlled device | gate, gears, blowers, gun | `gate`, `-gears-fan`, `gun` |
+| Controlled device | gate; floor, wall and angled gears; floor, wall and angled blowers; gun | `-controls` |
 | Threat | gun, stationary-mine | `-threat` |
-| Ghost copy | recorded agent and cargo | `-recorder-core` |
+| Ghost copy | recorded agent and cargo; not mines | `-recorder-core` |
 
 For each cell, ask what happens when an object in one role meets an object in the other, or
 when one object has both roles:
@@ -179,6 +262,8 @@ when one object has both roles:
 3. What if one of the two is moved, carried, blown, picked up or removed?
 4. Is it the same for live and ghost objects?
 5. Is it the same in the initial state as after an action?
+6. What if the agent acting is itself on, in or holding one of the two, for example standing
+   on the support, held up by the stream, or blocking the beam?
 
 A cell is Covered only when every member of both roles is accounted for.  Leave no cell blank:
 a blank is an oversight, and Ask is an answer.
@@ -197,20 +282,3 @@ reason.  Compare the members of each group and explain every difference:
 - plates, switches and receivers as controllers
 - guns and mines
 - each ghost-side rule and its live counterpart
-
-
-## Starting findings
-
-A Stage 2 session does not read this section.  Read from source 2026-12-09, nothing run.
-
-- **Differs:** a connector alone on the blower is only pushed aside (holding-the-trigger
-  Briefing, rule 2); `tech/angled-blower.lisp` launches it.
-- **Differs:** a carried connector's body blocks beams (`talos-objects.md`); `-beam-occlusion`
-  counts only objects with a location, and a held connector has none.
-- **Check:** a connector fed directly by a transmitter takes that hue over a relayed one
-  (holding-the-trigger, rule 6); that Handoff says `tech/beam-relay.lisp` differs.
-- **Missing:** a target that opens a gate briefly when hit (holding-the-trigger Handoff).
-- **Ask:** can an angled blower be jammed?  `jammer.lisp`'s targets omit it, while
-  `update-blower-status!` allows for it.
-- **Ask:** does a closed gate stop an object in a wall blower's stream?  The stream code
-  considers screens but not gates.

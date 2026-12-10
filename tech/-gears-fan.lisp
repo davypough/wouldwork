@@ -360,7 +360,7 @@
   ;; a support or ground, or mounted on floor or angled gears) goes through the ordinary
   ;; pickup-clear path; a wall-mounted fan has no has-location, so it is reached through
   ;; its gears' position and stream elevation instead, and nothing can rest on it.
-  ;; Occupied fans (like occupied boxes) cannot be lifted, so an agent standing on a fan
+  ;; Occupied fans (unlike loaded boxes) cannot be lifted, so an agent standing on a fan
   ;; can never carry it away.  Fixed combined blowers are a different type and cannot bind
   ;; this action.  Lifting a fan off turning gears is allowed -- the fan itself is never
   ;; blown -- and propagation clears its blowing status and applies mounting consequences.
@@ -375,7 +375,7 @@
                  (object-manipulation-allowed ?agent ?fan)
                  (not (bind (holding ?agent $any-held)))
                 (bind (has-position $w-gears $fan-location))
-                (reachable $fan-location $a-location)
+                (reachable ?agent $fan-location $a-location)
                 (within-agent-vertical-reach ?agent (blower-elevation $w-gears)))))
   (">" ?agent "picks up" ?fan "at" $fan-location "from" $a-location)
   (assert (holding ?agent ?fan)
@@ -396,7 +396,7 @@
   (?agent agent ?fan fan ?location location)
   (and (holding ?agent ?fan)
        (bind (has-location ?agent $a-location))
-       (reachable ?location $a-location)
+       (reachable ?agent ?location $a-location)
        (assign $places (placement-options ?agent ?location ?fan)))
   (">" ?agent "puts" ?fan "on" $place "at" ?location)
   (ww-loop for $placement-option in $places
@@ -416,7 +416,7 @@
        (object-manipulation-allowed ?agent ?fan)
        (bind (has-location ?agent $a-location))
        (bind (has-position ?gears $g-location))
-       (reachable $g-location $a-location)
+       (reachable ?agent $g-location $a-location)
        (not (exists (?f fan)
               (and (bind (mounted-on ?f $g))
                    (eql $g ?gears))))

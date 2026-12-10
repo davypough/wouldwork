@@ -426,7 +426,8 @@
        (jammer $any-jammer)
        (not (shielded ?target))
        (bind (has-location ?agent $a-location))
-       (reachable ?location $a-location)
+       (reachable ?agent ?location $a-location)
+       (jammer-target-visible-at ?agent $a-location (top ?agent) ?target)
        (assign $places
                (placement-options ?agent ?location $any-jammer))
        (assign $visible-places
@@ -441,8 +442,9 @@
   (and (bind (holding ?agent $any-jammer))
        (jammer $any-jammer)
        (bind (has-location ?agent $a-location))
-       (reachable ?location $a-location)
+       (reachable ?agent ?location $a-location)
        (not (jam-disallowed> $a-location ?location ?target))
+       (jammer-target-visible-at ?agent $a-location (top ?agent) ?target)
        (assign $places
                (placement-options ?agent ?location $any-jammer))
        (assign $visible-places
@@ -456,7 +458,7 @@
 (define-action-precondition-mutation put-jammer-ignores-domination put-jammer
   (and (holding ?agent ?jammer)
        (bind (has-location ?agent $a-location))
-       (reachable ?location $a-location)
+       (reachable ?agent ?location $a-location)
        (assign $places (placement-options ?agent ?location ?jammer)))
   "Drops PUT-JAMMER's JAM-DOMINATES-PUT filter.  The dominated probe must then make this
    characterization fail.")

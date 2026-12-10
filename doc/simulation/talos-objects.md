@@ -136,7 +136,8 @@ partly French and unreliable for colour: use the class.
   its body blocks a beam, as the agent's does (*told*).  Jamming runs along a sightline with no
   range limit: windows and screens pass it, walls, fences and closed gates stop it, and any
   visible part of a gate can be jammed (*told*, leap-of-faith).  It can also jam any blower it has a
-  sightline to, unless the blower is shielded (*told*, D, 2026-12-09).
+  sightline to, unless the blower is shielded (*told*, D, 2026-12-09).  To start a jam, the agent
+  must see the target itself, and so must the place where the jammer goes (*told*, D, 2026-12-10).
 - **Time recorder** (`TimeRecorder`): a box with dials on a wooden stand (*confirmed*,
   recorder1); fixed in place (*told*).
 - **Platform** (`EditorPlatform`), named pedestal<n>: a rectangular pedestal about 0.8 m high; in

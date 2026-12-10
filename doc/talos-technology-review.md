@@ -5,6 +5,11 @@ against `tech/`.  Marks are defined in the plan.  The findings were read from so
 58188ba, with nothing run.  D then asked that errors be corrected as they are met; a finding
 marked **Fixed** has since been corrected and tested.
 
+Stage 3, 2026-12-09, filled in the grid for the current `tech/` (commit a0a657d with D's
+uncommitted changes).  It added Differs 9 to 28, Missing 5 to 8, Ask 10 to 24, and *The grid*.
+No code was changed.  D answered Ask 10 to 24 on 2026-12-10.  Findings marked *run* were confirmed in scratch problems, since
+discarded, in a copy of the project; the rest were read from source.
+
 How a rule is known: *told* (D said it), *tested* (D tried it in the game), *seen* (in a
 screenshot), *confirmed* (marked so in `talos-objects.md`), *file* (read from the level file),
 *text* (stated in the ghost-operations text).
@@ -30,6 +35,13 @@ Short names for the sources: *objects* = `doc/simulation/talos-objects.md`; *gho
   would refuse all three jams.
 - **Reach of the problem:** the jams leap still needs (gate3 from location9 and 14, gate4 from
   location12 and 18) have a clear line to the middle, so leap's spec is not affected.
+- **Fixed** 2026-12-09: in a spec with coordinates, lines are tried to points every half unit
+  along the gate (`*gate-aim-spacing*`, `-beam-los-coordinates`, new relation
+  `gate-sightlines>`), and at each point any half unit of its height that shows is enough
+  (`GATE-PART-VISIBLE-FOR-OBJECT`, `visibility`).  Smaller glimpses are not counted, since they
+  can come from how a diagram is drawn.  Hand-authored sightlines are unchanged.  Test:
+  gate-jam-sight-test.  Effect: claustro-topo gains jams, mostly from location7 through
+  window1; phobia-topo gains some only from location11, its goal.
 
 ### 2. Windows and reach
 
@@ -71,6 +83,11 @@ Short names for the sources: *objects* = `doc/simulation/talos-objects.md`; *gho
 - **Source:** `PLACEMENT-OPTIONS` (`-placement`) asks `CLEARTOP` (`-support-occupancy`), which
   refuses a top the agent itself occupies.
 - **Example:** leap's ride, described under Ask 1.
+- **Fixed** 2026-12-09: an agent standing on a box (D, 2026-12-09: yes) or on a tray another
+  agent holds may set the object it carries down on that top, and drops to the ground.  A's
+  extension: any object, not only a jammer, and a pedestal too, as a fixed box.  D
+  (2026-12-09): a pressure plate too; and usually several placements are possible, each its
+  own successor.  Test: placement-drop-test.
 
 ### 5. A connector alone on a blower
 
@@ -105,6 +122,11 @@ Short names for the sources: *objects* = `doc/simulation/talos-objects.md`; *gho
   inconsistent and the search drops it.
 - **Example:** intersect with connectors at location1, 2 and 3: a legal position in the game
   that no plan in `tech/` can pass through, even on the way to something else.
+- **Fixed** 2026-12-09 (D: receiver3, receiver4 and the connector at location2 stay dark the
+  whole time): `ENDLESS-BEAM-CROSSINGS` keeps a position whose beams never settle when each
+  of them is always cut at one crossing or another, and treats them all as cut.  A loop that
+  switches a connector on and off, not yet met in the game, is still dropped.  Test:
+  beam-rotation-test.
 
 ### 8. A killed ghost
 
@@ -116,6 +138,225 @@ Short names for the sources: *objects* = `doc/simulation/talos-objects.md`; *gho
 - **Example:** the ghost stands on a plate holding gate1 open, then walks into a mine while the
   live agent is far from the recorder.  In the ghost text gate1 closes and play goes on; in
   `tech/` that line of play does not exist.
+
+
+### 9. A stream takes the agent past a closed gate, and cargo past a screen
+
+- **Rule:** a closed gate across a stream stops whatever it carries (Ask 9); a screen stops
+  everything but an agent or a mine (*told*, objects, Wall blower).
+- **Source:** the derived walking lets the agent step into a wall stream from the side and reach
+  its far end, whatever lies across it (`WALKABILITY-COORDINATES-RIDE-AUGMENTED-FAMILY`,
+  `-walkability-coordinates`).  It does so even while the blower is off.
+- **Example:** a blower points down a corridor that gate1 crosses.  With gate1 closed and the
+  blower off, the agent walks the length of the corridor.  With a screen instead of gate1, the
+  agent carries a box through it.  (*Run.*)
+- **Reach of the problem:** no puzzle modelled so far.  leap's screen4 crosses a stream, but
+  nothing is ever carried there.
+
+### 10. A mine blown out of its jammer's sight
+
+- **Rule:** it becomes deadly again at once (*told*, objects, Mine).
+- **Source:** `UPDATE-STATIONARY-MINE-POSITION!` (`stationary-mine`) asks once, at the start of a
+  ride, whether the mine is jammed.
+- **Example:** leap.  The mine is jammed at location11 and again where it stops.  If part way it is
+  in no jammer's sight, within 5 m of the agent on the plate, the agent dies; in `tech/` it lives.
+  (Whether leap's sightlines leave such a stretch has not been worked out.)  The other way round,
+  `tech/` kills an agent who should live.
+- **Fixed** 2026-12-10: `STATIONARY-MINE-LEG-KILLS` (`stationary-mine`) follows the mine along its
+  ride, out or back.  An agent dies if anywhere on the way the mine is within range, with a clear
+  line, and no jammer jamming it sees it.  The agent's line used to be tested only to the nearest
+  point of the path, so a wall hiding just that point sheltered it; now any point counts.  Where
+  sightlines are written by hand, a jammer sees a whole stretch of the ride if it sees both its
+  ends, and otherwise none of it.  Tests: mine-ride-jam-test; stationary-mine-test extended.
+- **leap** (worked out from the diagram, not run): location9 sees the mine from y 32.5 down to the
+  plate, which covers all of the way within 5 m of the plate.  So a jam from location9 alone
+  protects the agent there.  problem-analysis.txt, *Hints for downstream advisors*, says that a
+  second jam must also see the mine where it starts; that rested on the old source.
+
+### 11. Selecting the connector beside you
+
+- **Rule:** selection is made from where the agent stands, of whatever it can see (*told*).
+- **Source:** `CONNECTABLE-TERMINUS` (`beam-relay`) needs a sightline between two different
+  locations, so a connector at the agent's own location cannot be selected.  (*Run.*)
+- **Example:** connector1 stands at location5.  The agent, holding connector2 there, cannot
+  select connector1 and carry connector2 on to location6.  It must find another place from
+  which to see connector1, and over a wall there may be none.
+
+### 12. The ghost, and a gate that holds itself open
+
+- **Rule:** the recorder copies the whole scene as it is when recording starts (*text*, rules 3
+  and 5).
+- **Source:** `NORMALIZE-RECORDER-CYCLE-SHADOW!` (`-recorder-cycle-boundary`) works out the
+  ghost's gates afresh, starting with every gate closed.
+- **Example:** a beam through gate1 lights the receiver that opens gate1; a plate opened it the
+  first time.  When recording starts, gate1 is open to the agent and closed to the ghost.
+  (*Run.*)
+- **Reach of the problem:** windtunnel-topo's gate2 can be held this way, though its accepted plan
+  does not do so.  A legal plan is lost; no illegal one is accepted.
+- **Fixed** 2026-12-10: the recorder now starts the ghost's gates and receivers as they are when
+  recording starts (`-recorder-gate-shadow`, `-recorder-receiver-shadow`), and then settles them.
+  So a gate held open by its own beam is open to the ghost too, until the ghost itself cuts that
+  beam.  Test: recorder-held-gate-test.  The accepted plans of crelay-topo and windtunnel-topo
+  still validate.
+
+### 13. Jumping onto a box near a mine
+
+- **Rule:** an agent at elevation 1 is immune (*told*, objects, Mine).
+- **Source:** `JUMP-CROSSING-MODE` (`jump`) asks whether the floor at the landing place is safe.
+- **Example:** the agent on one box jumps over a low wall to another box, beside a live mine.
+  `tech/` refuses the jump.
+
+### 14. An agent blown past a mine
+
+- **Rule:** an active mine kills an agent within range, at rest or passing (*told*, same).
+- **Source:** only the place where the agent lands is tested (`ENFORCE-THREAT-SAFETY!`,
+  `-threat`).
+- **Example:** a stream carries the agent past a live mine to a safe place beyond it.
+
+### 15. A mine beside a plate at its own anchor
+
+- **Rule:** a mine moves only when a blower blows it (*told*, same).
+- **Source:** `UPDATE-STATIONARY-MINE-POSITION!` moves a mine onto any free plate at its location.
+- **Example:** a mine and a plate start at one location.  The mine presses the plate at once.
+
+### 16. Jumping off a plate through the gate it holds open
+
+- **Rule:** the gate closes as soon as the agent leaves the plate (*told*).
+- **Source:** stepping off is its own action, but a jump or a ladder goes straight from the plate
+  to another location, and `DEPART!` (`-mobility-action`) leaves the plate pressed meanwhile.
+- **Example:** the agent on a plate jumps up a ledge through the gate that the plate opens.
+  (*Run.*)
+- **Reach of the problem:** needs a gate on a jump or ladder; none so far.
+
+### 17. A hand-written walk across a wall blower's stream
+
+- **Source:** `walkability` lets a walk name fans and gears but not fixed blowers, so a spec
+  without coordinates that bars a walk with a wall blower is refused at loading.  `tech/`
+  disagrees with itself here; no ruling is needed.
+
+### 18. Walking under a stream  (rule not settled)
+
+- **Source:** the header of `wall-blower` says traffic below a stream passes freely;
+  `STREAM-OBSTACLE-CLEAR` (`-stream-passability`) ignores height and bars it.
+- **Example:** a stream 2 units up crosses a corridor, above the agent's head.
+
+### 19. Stepping into a stream that ends at a plate  (rule not settled)
+
+- **Source:** an agent swept from in front of the blower lands on the plate; one who steps in from
+  the side ends on the ground beside it.
+
+### 20. What the ghost reaches through a gate
+
+- **Rule:** the ghost follows the recorded script, even through a gate closed since (Ask 13).
+- **Source:** the ghost walks through gates as they were when recorded, but reaches through them
+  as they are in playback (`REACHABLE-CLEAR`, `reachability`).
+- **Example:** the ghost reached through gate1 to pick up its box.  In playback the agent has closed
+  gate1, and `tech/` refuses the pickup.
+- **Fixed** 2026-12-10: `REACHABLE` and `REACHABLE-CLEAR` (`reachability`) are now told who is
+  reaching, and ask `GATE-OPEN-FOR-OBJECT`, as walking does.  So a ghost takes, sets down, jams and
+  toggles through a gate that was open in the recording.  Nor does it now reach through one that
+  only the live agent has opened; `tech/` used to offer that, and refuse it only when checking the
+  recording.  Test: ghost-gate-reach-test.  The accepted plans of crelay-topo and windtunnel-topo
+  still validate; rumin-topo's still fails at step 7.  D ruled on walking; that reach follows it
+  is A's reading (Ask 13).
+
+### 21. Picking up a box with an object on it
+
+- **Rule:** the agent can pick the box up, and what was on it drops to the next lower supporting
+  level (Ask 10).
+- **Source:** `PICKUP-BOX` (`box`) needs a clear top, so the agent must first take the object off.
+- **Example:** connector1 stands on box1.  The agent picks up box1 in one action; in `tech/` it
+  must first pick up connector1 and set it down elsewhere.
+- **Reach of the problem:** crelay-topo and rumin-topo, where plans may become shorter.
+- **Fixed** 2026-12-10: `PICKUP-BOX` lifts a loaded box, and `DROP-BOX-LOAD!` (`box`) puts what was
+  on it onto what the box was resting on, or on the ground, with anything on that still in place.
+  A box with an agent on it still cannot be lifted (*Waiting*, boxes).  Backward search and the
+  diagnostic lower bounds allow for the drop; the bound that prunes searches needed no change.
+  Test: box-lift-test.  The accepted plans of crelay-topo, claustro-topo and phobia-topo still
+  validate.
+
+### 22. Riding the ghost's tray through a closed gate
+
+- **Rule:** a gate closed in playback stops the agent on the ghost's tray.  Only the ghost objects
+  pass through (Ask 13).
+- **Source:** whatever rides a tray goes wherever its holder goes, with no test of the way
+  (`RELOCATE-TRAY-AND-RIDERS!`, `-configuration-transition`).
+- **Example:** the ghost carries the agent up to gate1, closed since the recording.  In the game
+  the ghost goes on without it; in `tech/` the agent is carried through.  The same goes for a real
+  box on the ghost's tray.
+- **Fixed** 2026-12-10: `CARRY-ALONG-ROUTE!` (`-mobility-action`) leaves whatever a gate stops at
+  the last location of the ghost's route before the gate, with anything resting on it.  It drops
+  to the highest free support there, or the ground (A's reading of Ask 10).  Backward search
+  also allows for it.  Test: tray-gate-stop-test.  The accepted plans of crelay-topo and
+  windtunnel-topo still validate.  rumin-topo's fails at step 7, as it already did at commit
+  e79c580.
+
+### 23. Jumping straight to another top
+
+- **Rule:** the agent can jump straight to a landing that is within reach, horizontally and
+  vertically (Ask 16).
+- **Source:** `JUMP-CROSSING-TRANSITION` (`jump`) needs a written jump between the two locations,
+  over an edge, a wall or a change of level.  The only limits in `tech/` are `*vertical-reach-limit*`
+  (1 unit, already used for jumps) and `*horizontal-reach-limit*` (5/2 units, used only for an arm's
+  reach).  A reads D's rule as using both for jumps.
+- **Example:** box1 and box2 stand 2 units apart on open floor.  The agent jumps from one to the
+  other; in `tech/` it must get down, walk across and climb up.
+- **Reach of the problem:** claustro-topo, crelay-topo, rumin-topo, where plans may become shorter.
+
+### 24. Selecting from on top of something
+
+- **Rule:** an agent on a box can select whatever it sees from up there (Ask 17).
+- **Source:** `CONNECTABLE-TERMINUS` (`beam-relay`) looks from the height of a connector on the
+  floor at the agent's location, whatever the agent is standing on.
+- **Example:** a low wall hides receiver1 from the ground.  The agent climbs onto a box, sees
+  receiver1 over the wall and selects it; `tech/` refuses.
+- **Reach of the problem:** crelay-topo, rumin-topo.
+
+### 25. Reaching over a low wall from on top of something
+
+- **Rule:** an agent on a box reaches over a wall no higher than the box (Ask 17).
+- **Source:** reach is worked out once, from the floor levels of the two locations
+  (`REACHABILITY-COORDINATES-PAIR-SPEC`, `-reachability-coordinates`), so the wall always blocks.
+- **Example:** a connector stands just beyond a wall 1 unit high.  The agent climbs onto a box and
+  picks it up over the wall; `tech/` refuses.
+- **Reach of the problem:** crelay-topo, rumin-topo.
+
+### 26. Jamming a target the agent cannot see
+
+- **Rule:** the agent must see the target, and the place where the jammer goes must see it too
+  (Ask 18).  Both must hold when the jammer is set down.
+- **Source:** `JAM-TARGET` (`jammer`) tests only the place where the jammer goes.
+- **Example:** a wall hides gate1 from the agent.  It reaches round the wall, sets the jammer down
+  in sight of gate1, and jams it.
+- **Fixed** 2026-12-10: `JAM-TARGET` also tests the agent's own sight, and so does
+  `PUT-JAMMER-PLACEMENT-OPTIONS`, which decides when a `JAM-DOMINATES-PUT` jammer may be set
+  down unjammed.  The agent sees from its own top, 3/2 above what it stands on (A's choice), so
+  an agent on a box sees over a low wall.  Test: jammer-agent-sight-test.  The accepted plans of
+  claustro-topo and phobia-topo still validate.  leap is not affected, since none of its ten
+  kept locations is within reach of another.
+
+### 27. Crossing a stream that the agent's own body holds off
+
+- **Rule:** a blower starts immediately when its receiver lights (Ask 23), as a gate closes (Ask 4).
+- **Source:** `MOVE` (`-mobility-action`) takes the agent's body out of the beams only for a route
+  through a gate, not for one across a stream.
+- **Example:** the agent stands in the beam that runs a blower, so the blower is off.  It walks
+  across the stream's path; in the game the stream catches it.
+- **Reach of the problem:** phobia-topo is the one puzzle where it might arise.
+
+### 28. Coming down when a floor blower stops
+
+- **Rule:** the agent lands back on the blower (Ask 24).
+- **Source:** `DROP-OCCUPANTS!` (`-floor-blowing`) puts whatever was held up on the ground beside it.
+- **Example:** crelay-topo.  switch1 stops blower1, and agent1 comes down on it.  It must step off
+  before walking away, and need not step on to go up again.
+- **Reach of the problem:** crelay-topo's accepted plan needs a few steps changed.
+- **Fixed** 2026-12-10: `DROP-OCCUPANTS!` lands what falls on the floor blower, or on the fan if it
+  is still mounted on the gears, and whatever is on a box stays on it.  It goes to the ground only
+  when that top is taken.  Two loads that fall together and cannot both land there also go to the
+  ground (A's choice; *Waiting*, streams).  Test: floor-blower-stop-test; floor-blower-test and
+  floor-gears-test extended.  crelay-topo's accepted plan now has 81 actions: agent1 leaves
+  blower1 running and jumps down beside it after each ride (D).  phobia-topo's still validates.
 
 
 ## Missing
@@ -137,9 +378,10 @@ edges), time recorders, transmitters and receivers all have a model.
 
 ### 2. Anything that depends on time
 
-- The blower starts 2 s after its receiver lights, and the target's gate stays open about 0.5 s
-  (*told*, trigger).  `tech/` has no clock, so a race to a gate cannot be expressed.
-  Example: the agent that can reach the target gate in 3 s, but not in 5.
+- The target's gate stays open about 0.5 s (*told*, trigger).  trigger also says the blower starts
+  2 s after its receiver lights; D (2026-12-10): immediately (*Sources that disagree*).
+  `tech/` has no clock, so a race to a gate cannot be expressed.  Example: the agent that can
+  reach the target gate in 3 s, but not in 5.
 - A recording lasts at most 5 minutes (*text*, rule 4).  Plans so far are far shorter.
 
 ### 3. What happens during a flight
@@ -155,6 +397,49 @@ edges), time recorders, transmitters and receivers all have a model.
 - **Source:** ghost and live actions may alternate freely, which covers ordinary pauses (rule
   6), but every motion finishes within one action.
 - **Example:** a ghost box paused halfway along a stream, blocking a beam there.
+
+### 5. Mines, where `tech/` announces a limit
+
+- **Walking past one.**  It kills a passing agent (*told*); only the locations where the agent
+  stops are tested.  Example: leap.  Every way to location13 passes pressure-plate1, with the
+  mine resting on it.  leap's plan review already checks this by hand.
+- **Dropping a box on one** as it passes (*told*).
+- **A floor or angled blower under one:** it stays put.  D: a blower's stream carries it.
+- **A screen on the way back:** a box riding the mine is not stopped.
+- **The ghost, and a plate the mine presses:** the recording counts only ghosts on a plate
+  (`RECORDING-PLATE-OCCUPIED`, `-recorder-plate-shadow`), so the plate's gates are closed to the
+  ghost.  Example: leap, if the ghost passes gate1 while the mine rests on pressure-plate1.  (Read
+  from source, 2026-12-10, not run.)
+
+### 6. What a recorder puzzle may not contain
+
+- **Rules:** ghost objects work as real ones do; the ghost can be killed; fans it turns on move
+  it (*text*, rules 15, 16, 21).
+- **Source:** `-recorder-init-checks` refuses crossing beams, blowers run by a receiver, floor
+  gears, angled gears and blowers, guns, and removable wall fans.
+- **Example:** rumin-topo has a recorder and beams of two colours.  Its spec leaves crossing out,
+  so two beams that cross there would not cut each other.  Whether any do in its accepted plan
+  has not been checked.
+
+### 7. Places inside a stream
+
+- **Rule:** a wall blower blows any object along its stream (*told*, objects).
+- **Source:** the derived walking allows no location inside a stream except the one the blower
+  faces.  So nothing can be put, or be standing, part way along.
+- **It also refuses the place where a gate or a screen stops things**, since that lies in the
+  stream too (*run*).  So the fixes for Ask 9 and for screens work only in a spec whose walking
+  is written by hand, or by luck where the place lines up with the end of some wall.
+- Also not modelled: a gate and a screen on one stream, or a second closed gate.
+
+### 8. A gate held open by what the agent carries on its tray
+
+- **Rule:** the agent gets through only if the beam stays clear all the way (Ask 12).
+- **Source:** `MOVE` takes the agent's own body out of the beams first, but leaves the tray's load
+  where it was, so the gate always stays open.  A box on the tray that blocks a beam, and a jammer
+  on it that jams the gate, are treated the same way.
+- **Example:** a connector on the tray holds gate1 open, but a wall cuts its beam before the agent
+  gets to gate1.  In the game gate1 closes; in `tech/` the agent walks through.
+- **Until modelled:** check any plan that does this by hand.  crelay-topo's passes (Ask 12).
 
 
 ## Ask
@@ -221,7 +506,137 @@ Most consequential first.  Asked one at a time; answers go here.
      an error to carry anything to a closed gate that the blower does not name.  Not modelled:
      a screen and a gate on one stream, or a second closed gate.  Test: wall-blower-gate-test.
 
-To ask when first met in a puzzle: whether a stationary connector can be re-paired in place;
+**From the grid** (Stage 3).  These can change a plan in a puzzle already modelled.  Most
+consequential first; to be asked one at a time.
+
+10. **Picking up something with an object on it.**  A jammer lies on a tray on the ground.  Can
+    the agent lift the tray with the jammer still on it?  Can it lift a box with a connector on
+    it?
+    - Source: nothing can rest on a tray that is not held, and a box with something on it cannot
+      be lifted.
+    - Matters in: leap, crelay-topo, rumin-topo.  If a tray can be lifted loaded, leap's agent
+      needs no ghost to load it.
+    - Answer (D, 2026-12-10), for the tray: a jammer never lies on a tray on the ground, only on
+      one that is held.  `tech/` is right, and leap still needs the ghost.
+    - Answer (D, 2026-12-10), for the box: the agent can pick it up, and the connector drops to
+      the next lower supporting level.  Differs 21.
+11. **Handing a load from one tray to another.**  The ghost holds a tray with a box on it.  The
+    agent stands at the same place holding its own tray.  The ghost sets its tray down.  Does
+    the box come to rest on the agent's tray?
+    - Source: yes (`SETTLE-RELEASED-RIDERS!`, `-support-settling`).
+    - Matters in: crelay-topo, whose accepted plan depends on it.
+    - Answer (D, 2026-12-10): it lands on the agent's tray.  `tech/` is right.
+12. **Carrying through a gate the thing that holds it open.**  A connector on the tray the agent
+    carries lights the receiver that opens gate8.  Can the agent carry it through gate8?
+    - Source: yes.  Only the agent's own body is taken out of the beams before a move (Ask 4),
+      not what rides on its tray.  The same goes for a jammer or a blocking box on the tray.
+    - Matters in: crelay-topo, whose accepted plan depends on it.
+    - Answer (D, 2026-12-10): yes, because the beam is still relayed, not obstructed, as the agent
+      walks.  crelay-topo's plan stands.  `tech/` does not check the beam on the way: Missing 8.
+13. **The ghost, and a gate closed since the recording.**  The ghost walked through gate1 when it
+    was recorded.  In playback the agent has closed gate1.  Does the ghost pass?  And an agent
+    standing on the tray the ghost carries?
+    - Source: both pass.  In the same way, the ghost is still carried by a blower that the agent
+      has since jammed.  Its reach, though, is stopped (Differs 20, since fixed).
+    - Matters in: every recorder puzzle.
+    - Answer (D, 2026-12-10), for the ghost: it passes, because it is following the recorded
+      script.  `tech/` is right.  A takes the same to hold for a blower jammed since, which
+      `tech/` already follows, and for the ghost's reach (Differs 20).
+    - Answer (D, 2026-12-10), for the agent on its tray: the gate stops the agent.  Only the ghost
+      objects pass through.  Differs 22.
+14. **Keeping some pairings.**  A connector is paired with a transmitter and receiver1.  The agent
+    picks it up, keeping its pairings.  Can it drop receiver1 alone and select receiver2?
+    - Source: a pickup keeps every pairing or drops every one; new selections only add.
+    - Matters in: corner-topo, intersect, phobia-topo and the other connector puzzles.
+    - Answer (D, 2026-12-10): no.  `tech/` is right.
+15. **A tray or fan by itself on a plate.**  Does it press the plate?
+    - Source: yes.
+    - Matters in: rumin-topo (its last steps) and crelay-topo.
+    - Answer (D, 2026-12-10): both press it.  `tech/` is right.
+16. **Jumping from box to box** across open floor.  Can the agent do it without touching the
+    ground?
+    - Source: no.  A jump to another location needs an edge, a wall or a change of level between
+      the two.
+    - Matters in: claustro-topo.
+    - Answer (D, 2026-12-10): yes, wherever the landing is within reach, horizontally and
+      vertically, by the limits in `tech/`.  Differs 23.
+17. **Standing on a box beside a wall.**  Can the agent select a transmitter it sees over the wall
+    from up there?  Reach over a low wall to put something down?
+    - Source: neither; both are worked out from the floor.
+    - Matters in: crelay-topo, rumin-topo.
+    - Answer (D, 2026-12-10), for selecting: yes.  Differs 24.
+    - Answer (D, 2026-12-10), for reaching: yes, over a wall no higher than the box, both to take
+      and to set down.  Differs 25.
+18. **Aiming a jammer.**  Must the agent itself see the target?  Can it aim in one place and set
+    the jammer down in another?
+    - Source: aiming and setting down are one action, and only the place where the jammer goes
+      has to see the target.
+    - Matters in: claustro-topo, whose accepted plan puts jammer1 down through window1 and jams
+      gate1.
+    - Answer (D, 2026-12-10): the agent must see the gate, and so must the jammer's new location.
+      Differs 26.  claustro-topo's plan stands: location7 sees gate1 (*run*).  Nor can the
+      agent aim in one place and set down in another from which it cannot see the gate.
+19. **Jamming a gate that is open,** to keep it open when its receiver goes dark.  Can it be aimed
+    at?
+    - Source: yes.
+    - Matters in: claustro-topo, phobia-topo.
+    - Answer (D, 2026-12-10): yes.  `tech/` is right.
+20. **Jamming a wall blower.**  Must the jammer see the housing on the wall, or the place in front
+    that the stream sweeps?
+    - Source: the place in front.
+    - Not asked: it makes no difference so far.  Every spec puts the place swept 1/10 unit from the
+      wall, at the housing itself.  Waiting.
+21. **A body in the way of a jam.**  Does an agent or a box between a jammer and its target stop
+    it?
+    - Source: no.
+    - Matters in: claustro-topo, phobia-topo.
+    - Answer (D, 2026-12-10): no.  `tech/` is right.
+22. **Standing on other things.**  Can the agent stand on a jammer, or on a mine that is switched
+    off?
+    - Source: no.
+    - Matters in: claustro-topo.
+    - Answer (D, 2026-12-10): neither.  `tech/` is right.
+23. **Holding a blower off with your own body.**  The agent stands in the beam that runs a blower,
+    so the blower is off.  Can it walk from there across the stream before the blower starts?
+    (It starts 2 s after the beam returns.)
+    - Source: yes (*run*).  Only gates are tested for this (Ask 4).
+    - Matters in: phobia-topo.
+    - Answer (D, 2026-12-10): a blower starts immediately when its receiver lights, so it cannot.
+      Differs 27.
+24. **When a floor blower stops,** does the agent or box it held up land back on the blower, or
+    beside it?
+    - Source: beside it, so the agent must step on again to go up.
+    - Matters in: crelay-topo (plan length).
+    - Answer (D, 2026-12-10): back on the blower.  Differs 28.
+
+**Waiting until first met in a puzzle:**
+
+- Beams
+  - Do two beams that cross at different heights cut each other?  Source: yes; only the plan view
+    is looked at.
+  - What happens when a beam closes the gate it passes through, or lifts the box its connector
+    stands on?  It would go on and off without end.  Source: the state is dropped.
+  - Does a recorder's stand, or a floor repeater, block a beam?  Source: no.
+- Streams
+  - How tall is a stream (leap's is 1.48 m)?  Does it carry off an agent standing on a box it
+    strikes, or one carrying a box overhead into it?  Which of two streams at one place wins?
+  - Is a box pushed onto a plate that becomes free, as a mine is?
+  - When a floor blower stops under an agent and a box it held up side by side, which lands on it?
+    Source: neither; both go to the ground.
+  - Can an agent held against a closed gate by a stream walk out of it?  Source: no.
+  - A connector, with termini just selected, is knocked out of the agent's hands at a screen.  Is
+    it paired?  Source: not until it is next put down.
+  - Differs 18 and 19.
+- Mines and guns: does a box or pedestal shelter the agent?  Does the mine flip a toggle plate that
+  the agent has just left?
+- Boxes: can an agent pick up a box that an agent, itself or another, is standing on?  Source: no.
+- Plates: what if a live box is on a toggle plate and the ghost steps on it?  Can the agent set an
+  object down on a toggle plate it stands on?  Can it jump straight onto a plate or blower?
+- Switches: what if the agent flips a switch in playback and the ghost then flips it as recorded?
+- Jamming: can anything be jammed besides gates, gears, blowers, guns and mines?  What must be seen
+  of a wall blower (Ask 20)?
+
+Also to ask when first met in a puzzle: whether a stationary connector can be re-paired in place;
 whether a lowering fence can be jammed; what a buzzer does.
 
 
@@ -245,7 +660,9 @@ whether a lowering fence can be jammed; what a buzzer does.
 - **Blowers**
   - A stream strikes an object only between its base and top, so a tray or fan on the floor is
     never blown.
-  - A floor blower holds its load in the air and drops it back when it stops.
+  - A floor blower holds its load in the air.
+  - The agent held in the air there can set an object down, and it too stays in the air.  Likely
+    wrong, since only an agent or a box catches the stream (Ask 6).
 - **Guns:** the places a gun endangers are authored and do not depend on sight.
 - **Switches**
   - They can be worked with full hands.
@@ -253,7 +670,16 @@ whether a lowering fence can be jammed; what a buzzer does.
     only the real switch.
 - **Mine:** windows, screens and open gates leave its line clear; any wall or edge blocks it,
   however low.  Other objects may ride on a box that rides the mine.
-- **Jammer:** it can be aimed only where the target is visible from the place it is set down.
+- **Trays**
+  - A box with a connector on it rides a tray as one load; a loaded tray stays loaded up stairs and
+    over jumps.  (Both used in accepted plans.)
+  - Set down at arm's length, a tray drops its load on the ground there, even where there is a
+    plate or a box.
+  - A tray or fan, held or lying, blocks no beam.
+- **Controls:** a blower or gun with no controller is always on.  A toggle plate flips each time it
+  goes from clear to pressed.
+- **Starting state:** a spec cannot start with connectors paired in a ring, though play can reach
+  that.
 - **Cancelled playback:** a live object riding the ghost's tray lands on the ground, not on a
   plate or box below it.
 
@@ -268,23 +694,24 @@ whether a lowering fence can be jammed; what a buzzer does.
 | A gate with no controller opens only by jamming | told | `gate` `UPDATE-GATE-STATUS!` |
 | Several controllers can be combined for one gate | file | `-controls` `CONTROL-ON` |
 | Nothing stays in a closing gateway | told | no location is allowed in a doorway (`-walkability-coordinates`) |
-| A plate's gate closes as soon as the agent steps off | told | `plate`; stepping off is its own action (`step`) |
+| A plate's gate closes as soon as the agent steps off | told | `plate`; stepping off is its own action (`step`); see Differs 16 |
 | Screens pass an empty-handed agent only, live or ghost | told, text 22 | `-passability` `OBSTACLE-CLEAR` |
 | A blown object stops in front of a screen and stays | told | `wall-blower`, `screen-stop`; optional, and an error if one is needed |
 | A blown agent passes the screen and its cargo stops | told | `wall-blower` `DROP-HELD-CARGO-AT!` |
-| Mine passes screens; a box riding it is left there | told | `stationary-mine`; not on the return ride (announced) |
+| Mine passes screens; a box riding it is left there | told | `stationary-mine`; see Missing 5 |
 | Ladder: one way, empty hands, no stop on top | confirmed | `ladder`, `traverse-via>` |
 | Plate holds one object | told | `CLEARTOP`; one live and one ghost object, as text 15 implies |
-| Blower blows while its controller is active; stream does not block beams | told | `-gears-fan`, `wall-blower`; only the location it faces is swept, and no other may lie in the stream (announced) |
+| Blower blows while its controller is active; stream does not block beams | told | `-gears-fan`, `wall-blower`; see Missing 7 |
 | Blower launches agent, box and held cargo | tested | `angled-blower`, `RELOCATE-STACK!` |
-| Ghost unaffected by live fans, affected by its own | text 21 | `BLOWER-ACTIVE-FOR-OBJECT`; some blowers rejected with a recorder (announced) |
+| Ghost unaffected by live fans, affected by its own | text 21 | `BLOWER-ACTIVE-FOR-OBJECT`; see Missing 6 |
 | Mine: anchored, ridden out and back, presses a plate, blocks beams, not movement | told | `stationary-mine` |
-| Mine kills within 5 m, own level, clear line; jammed while seen | told | `stationary-mine`, `-threat`; danger along a walk not modelled (announced) |
+| Mine kills within 5 m, own level, clear line; jammed while seen | told | `stationary-mine`, `-threat`; see Differs 14 and Missing 5 |
 | A killed agent goes back to the checkpoint | told | the state is dropped (deliberate) |
-| Only a box rides a mine | told | `CLEARTOP`; dropping one on mid-ride not modelled (announced) |
+| Only a box rides a mine | told | `CLEARTOP`; see Missing 5 |
 | Mine blown to an occupied plate waits beside it | told | `UPDATE-STATIONARY-MINE-POSITION!` |
 | One mine serves agent and ghost | told | `stationary-mine` rule 5, with its announced leniency |
 | Jammer: no range limit, jam ends at pickup, lost and regained with sight | told | `jammer` `JAMMER-SEES-TARGET` |
+| To start a jam, the agent and the jammer's new place must both see the target | told | `jammer` `JAM-TARGET` |
 | A target can be unjammable | told | `jammer` `SHIELDED` |
 | Jam continues while the jammer is carried on a tray | told | `jammer`, `RELOCATE-STACK!` |
 | Agent, connector, jammer and mine bodies block beams | told | `-beam-occlusion` |
@@ -296,7 +723,7 @@ whether a lowering fence can be jammed; what a buzzer does.
 | Two connectors fed by different transmitters both stay lit | tested | `beam-relay` |
 | Direct feed beats relayed feed | tested | `beam-relay`; see *Starting findings* |
 | Wrong colour does not light a receiver | tested | `beam-relay` `HAS-CHROMA` test |
-| Selection is made from where the agent stands and is kept | told | `SELECT-TERMINI` |
+| Selection is made from where the agent stands and is kept | told | `SELECT-TERMINI`; see Differs 11 |
 | Agent cannot stand on a connector | told | a connector is not a support |
 | Pedestal acts as a fixed box | told | `pedestal`; height 1 by agreement |
 | Recording starts and stops at the recorder, empty-handed | text 3, 8 | `-recorder-session`, `-recorder-cycle-boundary` |
@@ -308,6 +735,144 @@ whether a lowering fence can be jammed; what a buzzer does.
 | Playback ends, ghosts vanish; early cancel; repeated cycles | text 23, 24, 24a, 25 | `STOP-RECORDER`, `CANCEL-PLAYBACK` |
 
 Ghost-text rules 1, 2, 10 and 18 state the sequence or planning advice and need no model.
+
+
+## The grid
+
+The 91 cells, with the mark and findings of each.  A cell takes its most serious mark.  The
+roles are listed in the plan, under *The grid*.  *Waiting* is the second list under *Ask*.
+
+Totals: Differs 22, Missing 13, Ask 13, Unconfirmed 10, Covered 31, Not possible 2.
+
+| Agent with | Mark | Findings, or what settles it |
+|---|---|---|
+| agent | Covered | A live agent may stand on a tray the ghost holds, not the reverse: `SUPPORT-USE-ALLOWED` |
+| carried object | Covered | One object in hand: `-holding` |
+| resting object | Ask | Waiting (boxes).  What may be stood on is settled (Ask 22) |
+| support | Differs | Differs 23 |
+| passage barrier | Differs | Differs 9 (at a stream).  Otherwise `-passability` `OBSTACLE-CLEAR`, `DEPART!` |
+| stream | Differs | Differs 9, 18, 19; Missing 3, 7 |
+| beam part | Differs | Differs 11, 24 |
+| beam blocker | Differs | Differs 27.  The agent's body stops beams: `-beam-occlusion` |
+| jam target | Covered | The agent must see it (Ask 18): `jammer` `JAM-TARGET` |
+| controller | Differs | Differs 16 |
+| controlled device | Differs | Differs 27; Missing 8 |
+| threat | Differs | Differs 14; Missing 5 |
+| ghost copy | Missing | Missing 2 (recording limit).  A gate stops the agent on a ghost's tray: `-mobility-action` `CARRY-ALONG-ROUTE!` |
+
+| Carried object with | Mark | Findings, or what settles it |
+|---|---|---|
+| carried object | Unconfirmed | What a tray's load may be.  A load passes from tray to tray (Ask 11): `SETTLE-RELEASED-RIDERS!` |
+| resting object | Covered | A box is lifted from under its load: `box` `DROP-BOX-LOAD!` |
+| support | Differs | Differs 25.  Reach up differs for taking and putting: `-support-elevation` |
+| passage barrier | Differs | Differs 9 (at a stream); reach stopped by screens unconfirmed |
+| stream | Differs | Differs 9; Missing 7 |
+| beam part | Differs | Differs 11; Missing 1 (stationary connector).  Pairings are kept or dropped together (Ask 14) |
+| beam blocker | Missing | Missing 8.  A held object adds nothing to its holder's body |
+| jam target | Covered | The jammer's new place must see it (Ask 18): `jammer` `JAM-TARGET` |
+| controller | Unconfirmed | Switches worked with full hands.  Any object presses a plate (Ask 15) |
+| controlled device | Missing | Missing 8 |
+| threat | Missing | Missing 5 (dropping a box on a mine) |
+| ghost copy | Covered | A load passes from the ghost's tray to the agent's (Ask 11).  Each side handles its own objects: `OBJECT-MANIPULATION-ALLOWED` |
+
+| Resting object with | Mark | Findings, or what settles it |
+|---|---|---|
+| resting object | Covered | One object on a top: `CLEARTOP`; what drops lands on the highest free top below it: `SETTLING-SUPPORT` |
+| support | Covered | What rested on a lifted box drops onto its support: `box` `DROP-BOX-LOAD!` |
+| passage barrier | Covered | No location may be in a doorway: `-walkability-coordinates` |
+| stream | Ask | Waiting (streams).  What a floor blower held up lands on it: `-floor-blowing` `DROP-OCCUPANTS!` |
+| beam part | Unconfirmed | Two lit connectors at one place.  The beam leaves from the connector's height: `TOP` |
+| beam blocker | Unconfirmed | Trays and fans block nothing.  Other bodies block at their own height |
+| jam target | Covered | A jam lasts while the jammer sees its target: `JAMMER-SEES-TARGET` |
+| controller | Ask | Waiting (streams, plates).  Any object presses a plate (Ask 15) |
+| controlled device | Covered | A floor blower that stops takes back its load: `-floor-blowing` `DROP-OCCUPANTS!` |
+| threat | Unconfirmed | What may stand on a box that rides a mine |
+| ghost copy | Ask | Waiting (plates).  Live and ghost share fixed tops: `SUPPORT-OCCUPANCY-CONFLICT-P` |
+
+| Support with | Mark | Findings, or what settles it |
+|---|---|---|
+| support | Covered | Stacked heights add: `-vertical` `TOP` |
+| passage barrier | Differs | Differs 25 |
+| stream | Differs | Differs 19 |
+| beam part | Differs | Differs 24 |
+| beam blocker | Covered | A body on a support blocks at its raised height: `-beam-occlusion` |
+| jam target | Covered | Any blower in sight can be jammed (Ask 8), from its own top too |
+| controller | Differs | Differs 16 |
+| controlled device | Covered | What is on a blower as it starts is launched: `BLOW-OCCUPANTS-AWAY!` |
+| threat | Differs | Differs 13, 15 |
+| ghost copy | Covered | A gate stops real objects on a ghost's tray: `-mobility-action` `CARRY-ALONG-ROUTE!` |
+
+| Passage barrier with | Mark | Findings, or what settles it |
+|---|---|---|
+| passage barrier | Covered | Two doors in one place must both open; a door above a wall: `-walkability-coordinates` |
+| stream | Differs | Differs 9, 17; Missing 7 |
+| beam part | Unconfirmed | Beams pass screens |
+| beam blocker | Covered | The same walls and gates stop both: `-segment-geometry` |
+| jam target | Covered | An open gate can be jammed (Ask 19).  Any visible part will do: `GATE-PART-VISIBLE-FOR-OBJECT` |
+| controller | Covered | A switch is reached as anything else is: `reachability` |
+| controlled device | Missing | Missing 1 (lowering fence, target) |
+| threat | Unconfirmed | What hides the agent from a mine or a gun |
+| ghost copy | Missing | Missing 1 (recorder-impassable screen).  The ghost walks and reaches through gates as recorded: `GATE-OPEN-FOR-OBJECT` |
+
+| Stream with | Mark | Findings, or what settles it |
+|---|---|---|
+| stream | Ask | Waiting (streams): two at one place |
+| beam part | Ask | Waiting (beams): on and off without end |
+| beam blocker | Differs | Differs 27; a body blown across a beam unconfirmed |
+| jam target | Ask | Waiting (jamming) |
+| controller | Missing | Missing 1 (target).  A blower starts at once (Ask 23) |
+| controlled device | Unconfirmed | A blower with no controller is always on |
+| threat | Differs | Differs 14; Missing 5 |
+| ghost copy | Missing | Missing 4, 6 |
+
+| Beam part with | Mark | Findings, or what settles it |
+|---|---|---|
+| beam part | Missing | Missing 6 (crossing beams with a recorder); Waiting (beams).  Otherwise `beam-relay`, `beam-crossing` |
+| beam blocker | Ask | Waiting (beams): recorder, floor repeater |
+| jam target | Not possible | No beam part can be jammed |
+| controller | Unconfirmed | A receiver that beams of two colours reach |
+| controlled device | Ask | Waiting (beams) |
+| threat | Covered | A mine's body stops beams: `-beam-occlusion` |
+| ghost copy | Missing | Missing 6.  A live connector may pair with a ghost's: `CONNECTOR-PAIRING-ALLOWED` |
+
+| Beam blocker with | Mark | Findings, or what settles it |
+|---|---|---|
+| beam blocker | Not possible | Two bodies in a beam stop it as one does |
+| jam target | Covered | A body in the way does not stop a jam (Ask 21): `visibility` |
+| controller | Covered | A body darkens the receiver behind it: `-beam-occlusion` |
+| controlled device | Differs | Differs 27.  A closed gate stops beams: `visibility` |
+| threat | Ask | Waiting (mines) |
+| ghost copy | Covered | Ghosts stop beams; the recording ignores live bodies: `BEAM-BLOCKER-OCCLUDES-LOCATION-FOR-OBJECT` |
+
+| Jam target with | Mark | Findings, or what settles it |
+|---|---|---|
+| jam target | Covered | One jammer, one target; a gate closing between cuts the jam: `jammer` |
+| controller | Ask | Waiting (jamming) |
+| controlled device | Covered | An open gate can be jammed (Ask 19).  A jam overrides controllers: `gate`, `-gears-fan`, `gun` |
+| threat | Covered | A ride out of the jammer's sight is deadly: `stationary-mine` `STATIONARY-MINE-LEG-KILLS` |
+| ghost copy | Covered | The ghost follows its script whatever is jammed since (Ask 13).  Ghost jammers jam: `-recorder-jamming-shadow` |
+
+| Controller with | Mark | Findings, or what settles it |
+|---|---|---|
+| controller | Covered | Any and / or combination: `-controls` `CONTROL-ON` |
+| controlled device | Missing | Missing 1, 2 |
+| threat | Ask | Waiting (mines) |
+| ghost copy | Ask | Waiting (plates, switches) |
+
+| Controlled device with | Mark | Findings, or what settles it |
+|---|---|---|
+| controlled device | Differs | Differs 9 (a gate across a blower's stream) |
+| threat | Unconfirmed | A gun with no controller is always on |
+| ghost copy | Missing | Missing 6.  The ghost starts with gates as they stand: `-recorder-gate-shadow` |
+
+| Threat with | Mark | Findings, or what settles it |
+|---|---|---|
+| threat | Covered | A second mine at an occupied plate waits beside it |
+| ghost copy | Missing | Missing 6 (guns).  A ghost killed only in playback is unsettled (Ask 7) |
+
+| Ghost copy with | Mark | Findings, or what settles it |
+|---|---|---|
+| ghost copy | Covered | Ghosts act on ghosts as live on live: `SAME-RECORDING-SIDE` |
 
 
 ## Starting findings, rechecked
@@ -327,6 +892,9 @@ Ghost-text rules 1, 2, 10 and 18 state the sequence or planning advice and need 
 - A killed ghost: ghost text rule 16 and leap item 6 (Differs 8).
 - Loading a held tray: leap item 9 and ghost text rule 19 against crelay-topo (Ask 1).  Settled
   2026-12-09: crelay-topo is right, the agent must be raised.
+- When a blower starts: trigger's Briefing (2026-11-11) says 2 s after its receiver lights; D
+  (2026-12-10, Ask 23) says immediately.  The later ruling is followed.  trigger's timing analysis
+  rests on the earlier one.
 - Selection: crelay-topo (2026-10-18) says from anywhere the agent can walk to; intersect
   (2026-11-07) says from where the agent stands.  `tech/` follows the later ruling.
 - A screen stop for leap's wall-blower1: required in Briefing check 10, then made optional on

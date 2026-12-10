@@ -3,7 +3,10 @@
 ;;; Candidate geometry is the final tray placement with displaced roots detached.
 ;;; All landings are selected before any is applied; no iteration-order tie breaking.
 ;;; For backward search, RELEASED-TRAY-RIDER-VARIANTS (registered by tray.lisp as PUT-TRAY's
-;;; predecessor-leaf expander) guesses riders back onto a set-down tray.
+;;; predecessor-leaf expander) guesses riders back onto a set-down tray, and
+;;; GATE-STOPPED-RIDER-VARIANTS (MOVE's) guesses a real rider back onto a ghost's tray that a
+;;; gate stopped it from following, and LIFTED-BOX-RIDER-VARIANTS (PICKUP-BOX's, from box.lisp)
+;;; guesses an object back onto a box lifted from under it.
 
 (include-tech -support-motion)
 
@@ -96,6 +99,47 @@
                                  variants)))))))
         holders)
       (nreverse variants))))
+
+
+(define-problem-helper gate-stopped-rider-variants (state)
+  "Predecessor-leaf expander for MOVE.  STATE is a guessed predecessor; a real object may
+   have ridden a ghost's tray until a gate stopped it and left it where it is in the state
+   after.  For each tray held, one variant per unheld object of the other recorder layer
+   that may use it, with the object's ON replaced by the tray.  Returns fresh copies; STATE
+   is unchanged.  With no recorder there are none."
+  (multiple-value-bind (locations on-map holders)
+      (released-tray-state-tables state)
+    (declare (ignore locations on-map))
+    (loop for tray being the hash-keys of holders
+          when (member tray (gethash 'tray *types*))
+            append (loop for object in (gethash 'support-occupant *types*)
+                         when (and (not (gethash object holders))
+                                   (not (funcall (symbol-function 'support-occupancy-conflict-p)
+                                                 state object tray))
+                                   (funcall (symbol-function 'support-use-allowed)
+                                            state object tray))
+                           collect (released-tray-rider-variant state (list object) tray)))))
+
+
+(define-problem-helper lifted-box-rider-variants (state)
+  "Predecessor-leaf expander for PICKUP-BOX.  STATE is a guessed predecessor; an object it
+   copies from the state after may have dropped off the lifted box.  For each box not held,
+   one variant per object there, other than an agent, that is on the ground or on what the
+   box rests on, with the object's ON replaced by the box.  Returns fresh copies; STATE is
+   unchanged."
+  (multiple-value-bind (locations on-map holders)
+      (released-tray-state-tables state)
+    (loop for box in (gethash 'box *types*)
+          for location = (gethash box locations)
+          when (and location (not (gethash box holders)))
+            append (loop for object in (gethash 'support-occupant *types*)
+                         when (and (eql (gethash object locations) location)
+                                   (not (eql object box))
+                                   (not (member object (gethash 'agent *types*)))
+                                   (not (gethash object holders))
+                                   (member (gethash object on-map)
+                                           (list nil (gethash box on-map))))
+                           collect (released-tray-rider-variant state (list object) box)))))
 
 
 (define-problem-helper released-tray-state-tables (state)

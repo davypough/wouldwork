@@ -94,38 +94,38 @@
     (open open-gate1)
     (open open-gate2)
     (not (open closed-gate))
-    (reachable-clear open-gate1)
-    (reachable-clear open-gate2)
-    (not (reachable-clear closed-gate))
+    (reachable-clear nil open-gate1)
+    (reachable-clear nil open-gate2)
+    (not (reachable-clear nil closed-gate))
 
     ;; Identity and empty-barrier boundary.
-    (reachable isolated isolated)
-    (reachable clear-left clear-right)
-    (reachable clear-right clear-left)
+    (reachable nil isolated isolated)
+    (reachable nil clear-left clear-right)
+    (reachable nil clear-right clear-left)
 
     ;; Every barrier open: one-gate and multi-gate positive cases.
-    (reachable open-left open-right)
-    (reachable open-right open-left)
-    (reachable all-open-left all-open-right)
-    (reachable all-open-right all-open-left)
+    (reachable nil open-left open-right)
+    (reachable nil open-right open-left)
+    (reachable nil all-open-left all-open-right)
+    (reachable nil all-open-right all-open-left)
 
     ;; A closed barrier blocks the complete edge in either direction.
-    (not (reachable closed-left closed-right))
-    (not (reachable closed-right closed-left))
-    (not (reachable mixed-left mixed-right))
-    (not (reachable mixed-right mixed-left))
+    (not (reachable nil closed-left closed-right))
+    (not (reachable nil closed-right closed-left))
+    (not (reachable nil mixed-left mixed-right))
+    (not (reachable nil mixed-right mixed-left))
 
     ;; Direct adjacency succeeds, but reachability has no transitive closure.
-    (reachable chain-left chain-middle)
-    (reachable chain-middle chain-left)
-    (reachable chain-middle chain-right)
-    (reachable chain-right chain-middle)
-    (not (reachable chain-left chain-right))
-    (not (reachable chain-right chain-left))
+    (reachable nil chain-left chain-middle)
+    (reachable nil chain-middle chain-left)
+    (reachable nil chain-middle chain-right)
+    (reachable nil chain-right chain-middle)
+    (not (reachable nil chain-left chain-right))
+    (not (reachable nil chain-right chain-left))
 
     ;; No authored edge means no reach between distinct locations.
-    (not (reachable disconnected-left disconnected-right))
-    (not (reachable disconnected-right disconnected-left))))
+    (not (reachable nil disconnected-left disconnected-right))
+    (not (reachable nil disconnected-right disconnected-left))))
 
 
 (define-goal
@@ -136,7 +136,7 @@
 
 
 (define-query-mutation reachable-clear-ignores-gate-state reachable-clear
-  (?barrier gate)
-  (gate ?barrier)
+  (?view ?barrier gate)
+  (do ?view (gate ?barrier))
   "Drops REACHABLE-CLEAR's open-state check.  The closed-gate reachability probes
    must then make this characterization fail.")

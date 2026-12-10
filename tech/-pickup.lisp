@@ -11,10 +11,8 @@
 ;;; test.  Shared by every carried-object
 ;;; technology's pickup action: box, jammer, and beam-relay.  Each caller still binds
 ;;; its own agent/object has-location facts locally (needed downstream for its own
-;;; message and effect), and box alone adds its own cleartop check on top of this,
-;;; since only box is itself a valid support for another object.  That check names the box
-;;; as CLEARTOP's reference occupant, not the agent: what blocks a lift is same-layer
-;;; weight resting on the box.
+;;; message and effect), and box alone adds its own check on top of this, since only box is
+;;; itself a valid support for another object: an agent on a box prevents its being lifted.
 ;;;
 ;;; REQUIRES:
 ;;;   types     : agent, location
@@ -42,7 +40,7 @@
 (define-query pickup-clear (?agent agent ?a-location location ?object cargo ?object-location location)
   (and (object-manipulation-allowed ?agent ?object)
        (not (bind (holding ?agent $any-held-object)))
-       (reachable ?object-location ?a-location)
+       (reachable ?agent ?object-location ?a-location)
        (do (assign $upper-limit *pickup-reach-limit*)
            (if (and (bind (on ?object $support))
                     (tray $support))

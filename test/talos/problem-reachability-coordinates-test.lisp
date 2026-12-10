@@ -317,11 +317,11 @@
 
     ;; REACHABLE then reads the live gate state over those static edges.  DOOR-A is open
     ;; and DOOR-C is not, so one derived barrier list clears and the other does not.
-    (reachable near-right near-left)
-    (reachable one-gate-right one-gate-left)
-    (not (reachable two-gate-right two-gate-left))
-    (not (reachable wall-right wall-left))
-    (reachable wall-left wall-left)))
+    (reachable nil near-right near-left)
+    (reachable nil one-gate-right one-gate-left)
+    (not (reachable nil two-gate-right two-gate-left))
+    (not (reachable nil wall-right wall-left))
+    (reachable nil wall-left wall-left)))
 
 
 (define-goal

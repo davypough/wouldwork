@@ -9,9 +9,11 @@
 ;;; on a plate (depressing it) or a clear box top, and picking it up clears both its
 ;;; jamming and its support.  Put-jammer places it inertly -- no target required --
 ;;; like put-connector without selections; jam-target is the active variant that also
-;;; establishes jamming.  A SHIELDED target cannot be jammed at all: jam-target never offers
-;;; it, and jammer-init-check rejects an initial jam on it, so no JAMMING fact ever names it
-;;; (leap-of-faith's wall-blower1, told by D 2026-12-07).  A JAM-DOMINATES-PUT jammer is one a
+;;; establishes jamming.  The agent must itself see the target, from its own top where it
+;;; stands, as must the jammer from where it goes (told by D, 2026-12-10); only the jammer's
+;;; own sight matters afterward.  A SHIELDED target cannot be jammed at all: jam-target never
+;;; offers it, and jammer-init-check rejects an initial jam on it, so no JAMMING fact ever
+;;; names it (leap-of-faith's wall-blower1, told by D 2026-12-07).  A JAM-DOMINATES-PUT jammer is one a
 ;;; problem has proved never better left inert than jamming (every achievable jam only helps):
 ;;; put-jammer then omits each placement from which jam-target would offer a target, keeping
 ;;; only sightless placements (leap-of-faith reduction R1, D 2026-12-08); the ability stays in
@@ -95,8 +97,9 @@
 
 
 (define-query jammer-target-elevation (?target target)
-  ;; Point fixtures use their functional elevation, and a mine its top.  Extended gates
-  ;; are aimed at their vertical midpoint.  Blower targets delegate to the drive's one
+  ;; Point fixtures use their functional elevation, and a mine its top.  A gate's vertical
+  ;; midpoint serves only a hand-authored sightline; with coordinates any visible part of the
+  ;; gate will do (visibility's GATE-SIGHTLINES>).  Blower targets delegate to the drive's one
   ;; shared working level.
   (if (gate ?target)
     (/ (+ (base ?target) (top ?target)) 2)
@@ -130,18 +133,19 @@
 
 
 (define-query jammer-target-visible-at
-    (?view ?location location ?jammer-elevation ?target target)
-  ;; Sight from a jammer top at ?JAMMER-ELEVATION over ?LOCATION to ?TARGET's aim point.
+    (?view ?location location ?viewer-elevation ?target target)
+  ;; Sight from the top of a jammer or agent, at ?VIEWER-ELEVATION over ?LOCATION, to
+  ;; ?TARGET's aim point.
   (do (assign $target-elevation (jammer-target-elevation ?target))
       (if (or (gate ?target) (gun ?target))
         (elevation-visible-for-object
-          ?view ?location ?jammer-elevation ?target $target-elevation)
+          ?view ?location ?viewer-elevation ?target $target-elevation)
         (do (if (stationary-mine ?target)
               (bind (has-location ?target $target-location))
               (bind (has-position ?target $target-location)))
             (or (eql ?location $target-location)
                 (elevation-visible-for-object
-                  ?view ?location ?jammer-elevation
+                  ?view ?location ?viewer-elevation
                   $target-location $target-elevation))))))
 
 
@@ -161,8 +165,9 @@
 (define-query put-jammer-placement-options
     (?agent agent ?a-location location ?location location ?jammer jammer)
   ;; Every placement option, unless ?JAMMER is JAM-DOMINATES-PUT: then only the options from
-  ;; which JAM-TARGET would offer no target (same shielded, disallowance and sight tests),
-  ;; since an inert placement where a jam is available is dominated by that jam.
+  ;; which JAM-TARGET would offer no target (same shielded, disallowance and sight tests, the
+  ;; agent's and the jammer's), since an inert placement where a jam is available is dominated
+  ;; by that jam.
   (do (assign $places (placement-options ?agent ?location ?jammer))
       (if (jam-dominates-put ?jammer)
         (do (assign $sightless-places nil)
@@ -170,6 +175,8 @@
                      do (if (not (exists (?target target)
                                    (and (not (shielded ?target))
                                         (not (jam-disallowed> ?a-location ?location ?target))
+                                        (jammer-target-visible-at
+                                          ?agent ?a-location (top ?agent) ?target)
                                         (jammer-target-visible-from-placement
                                           ?agent ?location $placement-option ?jammer ?target))))
                           (assign $sightless-places
@@ -199,7 +206,7 @@
   (?agent agent ?jammer jammer ?location location)
   (and (holding ?agent ?jammer)
        (bind (has-location ?agent $a-location))
-       (reachable ?location $a-location)
+       (reachable ?agent ?location $a-location)
        (assign $places (put-jammer-placement-options ?agent $a-location ?location ?jammer))
        (not (null $places)))
   (">" ?agent "puts" ?jammer "on" $place "at" ?location "without jamming")
@@ -216,8 +223,9 @@
        (jammer $any-jammer)
        (not (shielded ?target))
        (bind (has-location ?agent $a-location))
-       (reachable ?location $a-location)
+       (reachable ?agent ?location $a-location)
        (not (jam-disallowed> $a-location ?location ?target))
+       (jammer-target-visible-at ?agent $a-location (top ?agent) ?target)
        (assign $places (placement-options ?agent ?location $any-jammer))
        (assign $visible-places
                (jammer-visible-placement-options

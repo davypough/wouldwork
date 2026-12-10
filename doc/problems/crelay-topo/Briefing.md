@@ -741,6 +741,12 @@ doc/solving-advisor.md, *Choosing a subgoal*.
 
 ## Result
 
+2026-12-10: 81 actions (SG1 9, SG2 19, SG3 53), chosen by D.  D ruled that what a floor blower held
+up lands back on it, so coming down on blower1 would now cost agent1 a step off each time.  Instead,
+in SG3 it turns switch1 on once, leaves blower1 running, and jumps down from location20 to location5
+after each ride.  switch1 and blower1 are then on, and gate2 closed, at the end.  Replayed in the
+Linux VM (SBCL 2.6.11): all three flags T, VALIDATE-RECORDER-SOLUTION ACCEPTED, Validation.txt
+rewritten.
 2026-11-10: 84 actions (SG1 9, SG2 19, SG3 56) after the SG3 repair above.
 2026-10-18: a complete solution of 79 actions (SG1 9, SG2 19, SG3 51), validated from the start in
 the container (SBCL 2.2.9): goal satisfied and the recorder's solution validator accepted.  SG3 is

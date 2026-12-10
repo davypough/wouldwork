@@ -147,6 +147,8 @@ Keep only the final version of a problem and its solution; lessons stay in the B
   dark with its feed cut.  The game keeps whichever came first, so a connector placed into
   an already-cut feed stays dark.  To switch it, interrupt the cutting beam for a moment
   (D stands in it), wait for the connector to light, then step out.  The engine does the same.
+- **Beams that go dark in turn.**  Three beams crossing in a triangle go dark one after another,
+  about once a second, and nothing they point at ever lights.  Play goes on (D, intersect).
 - **A gate held by your own body.**  Standing in a beam can open a gate, but do not plan to
   walk from the beam to that gate: arrange a beam that keeps it open after you step away.
   (At intersect's gate2 the agent can run through just before it closes, but not walk; D,

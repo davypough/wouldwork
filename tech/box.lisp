@@ -2,7 +2,8 @@
 
 ;;; Box technology: a carryable, stackable support.  An agent can pick up a box within the
 ;;; fixed vertical reach limit and put a held box on reachable ground, a plate, or a clear
-;;; box top.  A box
+;;; box top.  Whatever rests on a box picked up drops onto what the box was resting on, or to
+;;; the ground (told by D, 2026-12-10); only an agent on it holds it down.  A box
 ;;; is movable cargo that occupies its support via the (on ...) relation; it has no derived
 ;;; state of its own.  Agent jumping and support changes belong to the separate jump technology.
 ;;;
@@ -19,6 +20,9 @@
 ;;; PROVIDES:
 ;;;   types     : box -- declared optional here
 ;;;   actions   : pickup-box, put-box
+;;;   update    : drop-box-load! -- moves what rests on a lifted box onto the box's support
+;;;   expander  : lifted-box-rider-variants (-support-settling), registered for pickup-box's
+;;;               backward search
 
 (include-tech -propagation)
 (include-tech -placement)
@@ -32,21 +36,35 @@
 
 
 (define-action pickup-box
-  ;; CLEARTOP's reference occupant is the box itself: it is same-layer weight resting on
-  ;; the box that pins it down, whoever does the lifting.  A ghost box superimposed on a
-  ;; live one is not weight the live agent has to lift.
+  ;; What rests on the box does not stop its being lifted, unless that is an agent or
+  ;; carries one.  The box's own ON is removed here rather than in DROP-BOX-LOAD!, since
+  ;; backward search reads the relations an action changes from its own effect.
   1
   (?agent agent ?box box)
   (and (bind (has-location ?agent $a-location))
        (bind (has-location ?box $box-location))
-       (cleartop ?box ?box)
-       (pickup-clear ?agent $a-location ?box $box-location))
+       (pickup-clear ?agent $a-location ?box $box-location)
+       (not (exists (?rider agent)
+              (support-dependent-p ?rider ?box nil))))
   (">" ?agent "picks up" ?box "at" $box-location "from" $a-location)
   (assert (holding ?agent ?box)
           (not (has-location ?box $box-location))
           (if (bind (on ?box $support))
-            (not (on ?box $support)))
+            (do (not (on ?box $support))
+                (drop-box-load! ?box $support))
+            (drop-box-load! ?box nil))
           (finally (propagate-changes!))))
+
+
+(define-update drop-box-load! (?box box ?support)
+  ;; Whatever rests on ?BOX, with anything on it in turn, takes ?BOX's place on ?SUPPORT, or
+  ;; drops to the ground if ?SUPPORT is NIL or will not take it (a mine takes only a box).
+  (doall (?rider support-occupant)
+    (if (on ?rider ?box)
+      (do (not (on ?rider ?box))
+          (if (and ?support
+                   (cleartop ?support ?rider))
+            (on ?rider ?support))))))
 
 
 (define-action put-box
@@ -58,10 +76,13 @@
   (?agent agent ?box box ?location location)
   (and (holding ?agent ?box)
        (bind (has-location ?agent $a-location))
-       (reachable ?location $a-location)
+       (reachable ?agent ?location $a-location)
        (assign $places (placement-options ?agent ?location ?box)))
   (">" ?agent "puts" ?box "on" $place "at" ?location)
   (ww-loop for $placement-option in $places
            do (assert (assign $place $placement-option)
                       (place-held-object! ?agent ?box ?location $placement-option)
                       (finally (propagate-changes!)))))
+
+
+(register-predecessor-leaf-expander 'pickup-box 'lifted-box-rider-variants)

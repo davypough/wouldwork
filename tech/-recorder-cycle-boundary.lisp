@@ -7,8 +7,8 @@
 ;;;
 ;;; STOP-RECORDER and CANCEL-PLAYBACK perform the same normalization directly in their
 ;;; successors, through the CLOSE-RECORDER-CYCLE-STATE! followup: it removes every dynamic
-;;; ghost reference, resets every capability-owned recording shadow, seeds stateful memory
-;;; from the committed live playback baseline, and propagates consequences.
+;;; ghost reference, resets every capability-owned recording shadow, seeds plates, switches,
+;;; receivers and gates from the committed live playback baseline, and propagates consequences.
 ;;; START-RECORDER's NORMALIZE-RECORDER-CYCLE-SHADOW! followup does the reset, seed and
 ;;; propagation alone.  Both are spec updates installed at INIT, so they call every shadow
 ;;; lifecycle registered by whichever capabilities the problem included, and the symmetry

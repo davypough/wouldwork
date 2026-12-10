@@ -146,11 +146,23 @@
 
 
 (define-test-claim stationary-mine-ride-sight
-  ;; A point 3 m beside the path is exposed; a wall between them hides it; 6 m is out of
-  ;; range.
-  (stationary-mine-path-exposed-p 3 12 '((0 20 0 4)) 5 nil)
-  (not (stationary-mine-path-exposed-p 3 12 '((0 20 0 4)) 5 '((3/2 10 3/2 14))))
-  (not (stationary-mine-path-exposed-p 6 12 '((0 20 0 4)) 5 nil)))
+  ;; An agent 3 m beside the path is in danger, and 6 m is out of range.  A wall between that
+  ;; hides all of the path within range shelters it; one that hides only the nearest part
+  ;; does not.
+  (stationary-mine-leg-dangerous-p 3 12 '(0 20 0 4) 5 nil nil)
+  (not (stationary-mine-leg-dangerous-p 6 12 '(0 20 0 4) 5 nil nil))
+  (not (stationary-mine-leg-dangerous-p
+         3 12 '(0 20 0 4) 5
+         (stationary-mine-hidden-spans 3 12 nil '(0 20 0 4) nil '((3/2 9 3/2 15 0 4)))
+         nil))
+  (stationary-mine-leg-dangerous-p
+    3 12 '(0 20 0 4) 5
+    (stationary-mine-hidden-spans 3 12 nil '(0 20 0 4) nil '((3/2 11 3/2 13 0 4)))
+    nil)
+  ;; Jammed, it is in danger only on a stretch that every jammer loses sight of.
+  (not (stationary-mine-leg-dangerous-p 3 12 '(0 20 0 4) 5 nil '(nil)))
+  (stationary-mine-leg-dangerous-p 3 12 '(0 20 0 4) 5 nil '(((1/4 3/4))))
+  (not (stationary-mine-leg-dangerous-p 3 12 '(0 20 0 4) 5 nil '(((1/4 3/4)) ((0 1/4))))))
 
 
 (define-test-claim stationary-mine-waits-beside-occupied-plate

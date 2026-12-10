@@ -1,8 +1,9 @@
 # Support loss and settling
 
-Local held-tray release is the initial support-loss event. Merely sharing a location,
-carrier movement, recorder stop/cancellation, and blower transport do not trigger this
-new selection policy. Across-reach tray release retains its existing ground unloading.
+Two events cause support loss: a local held-tray release, and a gate that stops a real rider
+of a ghost's tray while the ghost goes on (2026-12-10; `carry-along-route!`, `-mobility-action`).
+Merely sharing a location, other carrier movement, recorder stop/cancellation, and blower
+transport do not trigger this selection policy. Across-reach tray release retains its existing ground unloading.
 
 ## Release transaction
 
@@ -40,7 +41,8 @@ catching live riders. Pairings to disappearing ghost endpoints follow existing c
 Settling is deterministic where geometry is unambiguous, has no extra action cost, and
 adds no stored falling flags, caches, or asynchronous propagation pass. Ordinary relation
 updates participate in the existing successor-copy and hash-invalidation machinery.
-Box pickup still requires a clear top. No Crelay puzzle feasibility claim follows from
+What rests on a box that is picked up drops onto the box's own support, or to the ground; that
+is `drop-box-load!` in `box.lisp`, which needs no choice among surfaces. No Crelay puzzle feasibility claim follows from
 these capability tests; its historical 35-action checkpoint has not been replayed here.
 
 ## Ownership and verification

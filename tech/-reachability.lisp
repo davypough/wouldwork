@@ -9,7 +9,8 @@
 ;;; REQUIRES:
 ;;;   type  : location; switch is optional
 ;;; PROVIDES:
-;;;   query : reachable  --  identity default, overridden by reachability
+;;;   query : reachable  --  identity default, overridden by reachability; ?VIEW is the agent
+;;;           reaching, or NIL for anyone in ordinary playback
 
 (in-package :ww)
 
@@ -21,5 +22,5 @@
   reach-target (either location switch))
 
 
-(define-query reachable (?target reach-target ?reacher location)
-  (eql ?target ?reacher))
+(define-query reachable (?view ?target reach-target ?reacher location)
+  (do ?view (eql ?target ?reacher)))

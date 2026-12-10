@@ -8,7 +8,10 @@
 ;;; Floor-mounted fans and fixed floor blowers expose the same flush support surface.
 ;;; While blowing, they launch occupants to the drive's aimed-at destination and sustain
 ;;; them there.  When the stream stops, unsupported occupants at that destination fall
-;;; back to the drive's location.  The public floor-gears.lisp and floor-blower.lisp
+;;; back onto the stopped source (D, 2026-12-10), or to the ground at the drive's location
+;;; when no fan is mounted there or the source's top is taken.  Two loads that fall together
+;;; and cannot both land on the source go to the ground, since nothing says which would.  The
+;;; public floor-gears.lisp and floor-blower.lisp
 ;;; technologies both include this file so a problem can name the kind of object it
 ;;; actually declares without duplicating the shared physics.
 ;;; Like every blower drive, each floor drive must have exactly one HAS-POSITION source and
@@ -187,8 +190,10 @@
 (define-update drop-occupants!
     (?drive (either floor-gears floor-blower) ?destination location)
   ;; Return each unsupported stack base only when no floor drive aimed at this destination
-  ;; is active in that object's environmental view.
+  ;; is active in that object's environmental view.  It lands on the drive's source, unless
+  ;; another that contends with it for the top is already there or has fallen with it.
   (do (bind (has-position ?drive $g-location))
+      (assign $fallen nil)
       (doall (?x support-occupant)
         (if (and (not (fan ?x))
                  (bind (has-location ?x $x-location))
@@ -198,4 +203,14 @@
                         (and (blower-active-for-object ?x ?active-drive)
                              (bind (aimed-at ?active-drive $active-destination))
                              (eql $active-destination ?destination)))))
-          (relocate-stack! ?x $g-location)))))
+          (do (relocate-stack! ?x $g-location)
+              (push ?x $fallen))))
+      (doall (?source (either fan floor-blower))
+        (if (eql (blower-drive ?source) ?drive)
+          (ww-loop for $x in $fallen
+                   do (if (and (cleartop ?source $x)
+                               (support-use-allowed $x ?source)
+                               (ww-loop for $other in $fallen
+                                        never (and (different $other $x)
+                                                   (support-occupancy-conflict-p $x $other))))
+                        (on $x ?source)))))))

@@ -2,7 +2,9 @@
 
 ;;; Reachability background capability: whether a location or fixed switch is within
 ;;; manipulation reach of a location.  Two endpoints are in reach iff identical, or an
-;;; edge joins them with every barrier gate open.
+;;; edge joins them with every barrier gate open.  A ghost's gates are as they were when it
+;;; was recorded, and a live agent's as they are now, as for walking.  (D, 2026-12-10, ruled
+;;; on walking; the same for reach is A's reading.)
 ;;;
 ;;; The reach edges themselves may be hand-authored or derived.  -reachability-coordinates
 ;;; owns both the relations and the coordinate derivation that fills them, the way
@@ -18,7 +20,7 @@
 ;;;               reach-target);
 ;;;               -reachability-coordinates (reach-via, reach-via>, reach-disallowed>, and
 ;;;               the coordinate derivation that fills them);
-;;;               -gate (gate optional type, (open gate) relation) -- shared with gate,
+;;;               -gate (gate optional type, gate-open-for-object) -- shared with gate,
 ;;;               walkability (via -passability), visibility, beam-direct, and
 ;;;               beam-crossing, which all nest -gate instead of hand-declaring it
 ;;; PROVIDES:
@@ -40,29 +42,31 @@
     literals 'reach-via> '(gate)))
 
 
-(define-query reachable (?target reach-target ?reacher location)
+(define-query reachable (?view ?target reach-target ?reacher location)
   ;; Within reach iff the same location, a symmetric reach edge joins them, or a directional
   ;; edge runs from ?REACHER to ?TARGET -- every barrier open
-  ;; in either case.  Callers pass the target first and the actor's own location second (see
-  ;; PICKUP-CLEAR and the PUT-* actions), so a REACH-VIA> row reads reacher-then-target and
-  ;; models an opening that admits an arm one way only: a letterbox slot, an overhang, or a
+  ;; in either case.  ?VIEW is the agent reaching, whose recording side decides which gates
+  ;; are open; NIL reads ordinary playback state.  Callers then pass the target, and the
+  ;; actor's own location last (see PICKUP-CLEAR and the PUT-* actions), so a REACH-VIA>
+  ;; row reads reacher-then-target and models an opening that admits an arm one way only: a letterbox slot, an overhang, or a
   ;; recess whose mouth faces one side.  Reserve it for asymmetry the actor cannot defeat by
   ;; standing higher.  A pure height difference belongs in symmetric REACH-VIA instead, since
   ;; the vertical tests already measure that difference from wherever the actor currently
   ;; stands -- encoding it here as well would freeze the one-way verdict at ground level and
-  ;; wrongly deny an actor who has climbed onto a box.  Reach itself stays agent-independent:
+  ;; wrongly deny an actor who has climbed onto a box.  Reach is otherwise agent-independent:
   ;; WITHIN-AGENT-VERTICAL-REACH bounds lifting in both directions, and
   ;; WITHIN-AGENT-PLACEMENT-REACH bounds only how far above the actor a resting place may be.
   (or (eql ?target ?reacher)
       (and (bind (reach-via ?target $barriers ?reacher))
            (ww-loop for $b in $barriers
-                    always (reachable-clear $b)))
+                    always (reachable-clear ?view $b)))
       (and (bind (reach-via> ?reacher $directed-barriers ?target))
            (ww-loop for $b in $directed-barriers
-                    always (reachable-clear $b)))))
+                    always (reachable-clear ?view $b)))))
 
 
-(define-query reachable-clear (?barrier gate)
-  ;; A reach barrier clears only as an open gate; a closed gate or any non-gate barrier blocks.
+(define-query reachable-clear (?view ?barrier gate)
+  ;; A reach barrier clears only as a gate open for ?VIEW; a closed gate or any non-gate
+  ;; barrier blocks.
   (and (gate ?barrier)
-       (open ?barrier)))
+       (gate-open-for-object ?view ?barrier)))

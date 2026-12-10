@@ -235,7 +235,7 @@
   (and (bind (holding ?agent $any-jammer))
        (jammer $any-jammer)
        (bind (has-location ?agent $a-location))
-       (reachable ?location $a-location)
+       (reachable ?agent ?location $a-location)
        (or (and (or (gate ?target) (gun ?target))
                 (visible ?location ?target))
            (and (or (floor-gears ?target)

@@ -2039,6 +2039,22 @@ not an admissible bound, until the concrete capability proves that separation."
                                    (list 'has-location support location))
               :effects (list (list 'has-location occupant location)))
             operators))))
+    ;; Lifting a box drops whatever is on it onto the box's own support, with no action of
+    ;; its own.
+    (dolist (agent agents)
+      (dolist (box (topo-relaxed-type-instances 'box))
+        (dolist (occupant (topo-relaxed-type-instances 'support-occupant))
+          (dolist (support supports)
+            (unless (or (eq occupant box) (eq support box) (eq occupant support))
+              (push
+                (make-relaxed-hmax-operator
+                  :name (list 'lifted-box-drop agent box occupant support)
+                  :cost 0
+                  :preconditions (list (list 'holding agent box)
+                                       (list 'on occupant box)
+                                       (list 'on box support))
+                  :effects (list (list 'on occupant support)))
+                operators))))))
     ;; A tray placement's ordinary HAS-LOCATION effect feeds the zero-cost
     ;; SUPPORTED-LOCATION consequences above.  Under delete relaxation the ON chain remains,
     ;; so one placement relocates every actual rider jointly without an unconstrained

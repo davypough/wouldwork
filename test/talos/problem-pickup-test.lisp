@@ -13,7 +13,7 @@
 ;;;      already holds another object.
 ;;;   5. A jammer 3/2 up on a held tray, refused to an agent on the ground and allowed to
 ;;;      one standing on a box.
-;;;   6. An occupied box accepted by PICKUP-CLEAR, because box-top clearance is the
+;;;   6. A box with an agent on it accepted by PICKUP-CLEAR, because refusing it is the
 ;;;      public PICKUP-BOX action's additional policy rather than part of this role.
 ;;;
 ;;; Every query call uses the object's authored HAS-LOCATION fact and the agent's
@@ -137,40 +137,40 @@
     (= (object-height boundary-agent) 2)
 
     (= (base identity-box) 5)
-    (reachable boundary-origin boundary-origin)
+    (reachable nil boundary-origin boundary-origin)
     (pickup-clear
       boundary-agent boundary-origin identity-box boundary-origin)
 
     (= (base upper-box) 6)
-    (reachable upper-site boundary-origin)
+    (reachable nil upper-site boundary-origin)
     (within-agent-vertical-reach boundary-agent 6)
     (pickup-clear boundary-agent boundary-origin upper-box upper-site)
 
     ;; Picking up reaches higher than setting down.
     (= (base highest-box) 13/2)
-    (reachable highest-site boundary-origin)
+    (reachable nil highest-site boundary-origin)
     (pickup-clear boundary-agent boundary-origin highest-box highest-site)
     (not (within-agent-placement-reach boundary-agent 13/2))
 
     (= (base lower-jammer) 4)
-    (reachable lower-site boundary-origin)
+    (reachable nil lower-site boundary-origin)
     (within-agent-vertical-reach boundary-agent 4)
     (pickup-clear boundary-agent boundary-origin lower-jammer lower-site)
 
     (= (base same-level-connector) 5)
-    (reachable same-level-site boundary-origin)
+    (reachable nil same-level-site boundary-origin)
     (pickup-clear
       boundary-agent boundary-origin same-level-connector same-level-site)
 
     ;; Beyond either inclusive boundary only vertical reach fails.
     (= (base too-high-box) 7)
-    (reachable too-high-site boundary-origin)
+    (reachable nil too-high-site boundary-origin)
     (not (within-agent-vertical-reach boundary-agent 7))
     (not (pickup-clear
            boundary-agent boundary-origin too-high-box too-high-site))
 
     (= (base too-low-jammer) 3)
-    (reachable too-low-site boundary-origin)
+    (reachable nil too-low-site boundary-origin)
     (not (within-agent-vertical-reach boundary-agent 3))
     (not (pickup-clear
            boundary-agent boundary-origin too-low-jammer too-low-site))
@@ -178,7 +178,7 @@
     ;; Reachability is independently necessary even at the agent's own elevation.
     (= (base disconnected-connector) 5)
     (within-agent-vertical-reach boundary-agent 5)
-    (not (reachable disconnected-site boundary-origin))
+    (not (reachable nil disconnected-site boundary-origin))
     (not (pickup-clear
            boundary-agent boundary-origin
            disconnected-connector disconnected-site))
@@ -188,7 +188,7 @@
     (has-location available-connector holding-site)
     (= (base holding-agent)
        (base available-connector))
-    (reachable holding-site holding-site)
+    (reachable nil holding-site holding-site)
     (within-agent-vertical-reach
       holding-agent (base available-connector))
     (not (pickup-clear
@@ -208,7 +208,7 @@
            (holding occupancy-agent ?cargo)))
     (on box-rider occupied-box)
     (support-occupied occupied-box)
-    (reachable occupied-site occupied-site)
+    (reachable nil occupied-site occupied-site)
     (within-agent-vertical-reach
       occupancy-agent (base occupied-box))
     (pickup-clear

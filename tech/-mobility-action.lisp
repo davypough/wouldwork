@@ -12,24 +12,34 @@
 ;;; respond, and finds the route again.  If the destination is still reachable the route
 ;;; found then is used, possibly a longer one; otherwise the move is dropped.
 ;;;
+;;; During recorder playback a gate may be open to a ghost, as it was when recorded, and
+;;; closed to real objects.  A ghost carrying a real agent or object on its tray then goes
+;;; through without it (told by D, 2026-12-10).  What the gate stops is left at the last
+;;; location of the route before the gate, where it settles as a rider of a tray set down
+;;; there would (CARRY-ALONG-ROUTE!, -support-settling).
+;;;
 ;;; REQUIRES:
-;;;   nested   : -propagation; -mobility; -configuration-transition
+;;;   nested   : -propagation; -mobility; -configuration-transition; -gate
+;;;              (gate-open-for-object); -support-settling (settle-released-riders!)
 ;;;   driver   : propagate-changes! (master), called by MOVE's effect and nested above
 ;;;              rather than assumed from a peer
 ;;; PROVIDES:
 ;;;   queries  : movement-results, movement-results-in-state, action-movement-results,
-;;;              replay-movement-results, route-passes-gate, departure-route
-;;;   update   : depart!
+;;;              replay-movement-results, route-passes-gate, departure-route,
+;;;              gate-stopped-riders
+;;;   updates  : depart!, carry-along-route!
 ;;;   action   : move
 
 (include-tech -propagation)
 (include-tech -mobility)
 (include-tech -configuration-transition)
+(include-tech -gate)
+(include-tech -support-settling)
 
 (in-package :ww)
 
 
-(define-optional-types gate)
+(define-optional-types gate tray)
 
 
 (define-problem-helper grounded-movement-results-in-state
@@ -126,6 +136,51 @@
       (not (departing ?agent))))
 
 
+(define-update carry-along-route!
+    (?agent agent ?destination-configuration ?route)
+  ;; Move ?AGENT by ?ROUTE to ?DESTINATION-CONFIGURATION, with whatever its tray carries,
+  ;; except what a gate on the way stops.
+  (do (assign $left-behind nil)
+      (if (and (bind (holding ?agent $held))
+               (tray $held))
+        (ww-loop for $segment in ?route
+          do (assign $riders (gate-stopped-riders ?agent $segment))
+             (if $riders
+               (do (assign $stop (second $segment))
+                   (if (listp $stop)
+                     (assign $stop (first $stop)))
+                   (bind (has-location ?agent $location))
+                   (if (not (eql $stop $location))
+                     (apply-agent-configuration! ?agent (list $stop 'ground)))
+                   (assign $entries nil)
+                   (ww-loop for $rider in $riders
+                     do (assign $base (base $rider))
+                        (push (list $rider $base) $entries)
+                        (bind (on $rider $support))
+                        (not (on $rider $support)))
+                   (push (list $stop $entries) $left-behind)))))
+      (apply-agent-configuration! ?agent ?destination-configuration)
+      (ww-loop for $group in $left-behind
+        do (settle-released-riders! (second $group) (first $group)))))
+
+
+(define-query gate-stopped-riders (?agent agent ?segment)
+  ;; What ?AGENT carries on its tray that a gate on ?SEGMENT stops, though it lets through
+  ;; whatever that object rests on.
+  (do (assign $riders nil)
+      (assign $carried (support-group ?agent))
+      (ww-loop for $gate in (third ?segment)
+        when (gate $gate)
+          do (ww-loop for $object in $carried
+               do (if (and (not (eql $object ?agent))
+                           (not (member $object $riders))
+                           (bind (on $object $support))
+                           (gate-open-for-object $support $gate)
+                           (not (gate-open-for-object $object $gate)))
+                    (push $object $riders))))
+      $riders))
+
+
 (define-action move
   1
   (?agent agent)
@@ -143,7 +198,7 @@
                       (assign $route
                               (departure-route ?agent $destination-configuration))))
                 (if $route
-                  (apply-agent-configuration!
-                    ?agent $destination-configuration)
+                  (carry-along-route!
+                    ?agent $destination-configuration $route)
                   (inconsistent-state))
                 (finally (propagate-changes!)))))

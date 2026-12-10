@@ -193,7 +193,7 @@
   (?agent agent ?connector connector ?location location)
   (and (holding ?agent ?connector)
        (bind (has-location ?agent $a-location))
-       (reachable ?location $a-location)
+       (reachable ?agent ?location $a-location)
        (assign $places (placement-options ?agent ?location ?connector)))
   (">" ?agent "puts" ?connector "on" $place "at" ?location)
   (ww-loop for $placement-option in $places

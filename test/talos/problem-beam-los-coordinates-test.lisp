@@ -302,10 +302,12 @@
     (not (beam-visible boundary-right 5 boundary-left 5))
     (beam-visible boundary-right 6 boundary-left 6)
 
-    ;; Gate midpoint/self-segment handling and the jammer-specific exclusions:
-    ;; intervening locations do not enter target-gate or gun occluder lists.
-    (bind (los-via target-site $target-occluders target-gate))
-    (null $target-occluders)
+    ;; Gate self-segment handling and the jammer-specific exclusions: a clear view of some
+    ;; part of the target gate is recorded as one line crossing nothing, and intervening
+    ;; locations do not enter the gun's occluder list.
+    (bind (gate-sightlines> target-site $target-sightlines target-gate))
+    (equal $target-sightlines '(nil))
+    (not (bind (los-via target-site $target-occluders target-gate)))
     (visible target-site target-gate)
     (not (open target-gate))
 

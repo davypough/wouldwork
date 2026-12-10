@@ -30,8 +30,10 @@
 ;;; corner, since the neighboring wall already covers that point; a beam endpoint that lies
 ;;; exactly on a wall or gate, corner or interior, is an authoring error (see BEAM-
 ;;; COORDINATES-OBSTACLE-INTERSECTION-PARAMETER).  A gate has no APPARATUS-COORDS> of its
-;;; own -- it is authored as an extended segment, not a point endpoint -- so its LOS-VIA
-;;; entries use BEAM-COORDINATES-GATE-MIDPOINT as a single reference point instead.  When the
+;;; own -- it is authored as an extended segment, not a point endpoint -- and any visible
+;;; part of it can be jammed (told by D, 2026-12-09), so a location's view of a gate is not
+;;; one LOS-VIA sightline but a GATE-SIGHTLINES> fact: the barriers crossed by a line to each
+;;; of several points along the gate, one to every *GATE-AIM-SPACING*.  When the
 ;;; problem also asserts BOUNDARY-WALL -- a closed polygon whose final point explicitly
 ;;; repeats its first -- each consecutive polygon edge contributes its own retained crossing.
 ;;; -walkability-coordinates.lisp's walking traverse-via derivation folds BOUNDARY-WALL in the same way
@@ -48,7 +50,7 @@
 ;;; parent technology).  A
 ;;; qualifying location is appended to the occluder list as a bare location name, exactly like
 ;;; a qualifying gate; distances are compared squared throughout to stay in exact rational
-;;; arithmetic.  The location<->gate (LOS-VIA) and location<->gun branches deliberately
+;;; arithmetic.  The location<->gate and location<->gun branches deliberately
 ;;; do not gain this test -- nothing but jam-target ever reads either, and a jammer's line to
 ;;; its target is not blocked by intervening objects, by design.
 ;;;
@@ -69,7 +71,7 @@
 ;;;   types     : location  --  declared by the problem; transmitter, receiver, repeater, gun
 ;;;               declared optional by -visibility/-beam-substrate, sibling nested
 ;;;               includes of the parent techs
-;;;   relations : los-via, los-barrier-crossings>  --  declared by
+;;;   relations : los-via, los-barrier-crossings>, gate-sightlines>  --  declared by
 ;;;               visibility.lisp, this file's primary parent; a beam-crossing problem
 ;;;               reaching this file through -beam-crossing-coordinates must still include
 ;;;               visibility for these relations to exist
@@ -78,12 +80,14 @@
 ;;;               a location's coordinates are entered once regardless of which
 ;;;               capabilities the problem uses)
 ;;;   parameter : *beam-occlusion-tolerance*, default 1/2 -- a technology-owned geometric
-;;;               tolerance; a problem may override it with DEFPARAMETER after inclusion
+;;;               tolerance; a problem may override it with DEFPARAMETER after inclusion.
+;;;               *gate-aim-spacing*, default 1/2 -- how closely points along a gate are tried
+;;;               when asking whether any part of it is in sight, and how much must show
 ;;;   types     : los-endpoint (either transmitter receiver floor-repeater wall-repeater
 ;;;               gun location);
 ;;;               jammer and gun
 ;;;               declared optional here only to gate DERIVE-LOS-FROM-SEGMENTS's
-;;;               LOS-VIA derivations below, so a problem with
+;;;               gate and gun derivations below, so a problem with
 ;;;               no jammer never gets location<->gate or location<->gun sightlines
 ;;;               nothing can consume
 ;;;   nested    : -apparatus-coordinates (apparatus-coords>, formerly declared here);
@@ -119,6 +123,12 @@
   "Maximum perpendicular distance from a beam line at which a location can occlude it.")
 
 
+(defparameter *gate-aim-spacing* 1/2
+  "Spacing of the points along a gate tried when asking whether any part of it is in sight,
+   and the least height of it that must show there.  Anything smaller can come from where a
+   diagram happens to draw its lines, and is not counted.")
+
+
 (define-optional-types jammer gun floor-repeater wall-repeater)
 
 
@@ -152,22 +162,43 @@
       (error "No position is defined for beam endpoint ~A." endpoint)))
 
 
-(defun beam-coordinates-gate-midpoint (gate-record)
-  ;; Returns GATE-RECORD's own (x y) midpoint -- a gate has no APPARATUS-COORDS> of its own,
-  ;; since it is authored as an extended segment rather than a point endpoint, so its
-  ;; LOS-VIA entries (DERIVE-LOS-FROM-SEGMENTS, below) use this single reference
-  ;; point in its place.
-  (list (/ (+ (second gate-record) (fourth gate-record)) 2)
-        (/ (+ (third gate-record) (fifth gate-record)) 2)))
+(defun beam-coordinates-gate-aim-points (gate-record)
+  "Points (x y) spread evenly along a gate's span, one to every *GATE-AIM-SPACING*, where a
+   jam line may reach it.  Each lies mid-way along its own stretch, so never on a gate post."
+  (destructuring-bind (x1 y1 x2 y2) (rest gate-record)
+    (let* ((span (+ (abs (- x2 x1)) (abs (- y2 y1))))  ;segments are axis-aligned
+           (count (max 1 (floor span *gate-aim-spacing*))))
+      (loop for index from 0 below count
+            for along = (/ (+ index 1/2) count)
+            collect (list (+ x1 (* along (- x2 x1)))
+                          (+ y1 (* along (- y2 y1))))))))
 
 
-(defun beam-coordinates-gate-positions (gates)
-  ;; Returns an alist of (gate-name x y), one per GATES record, keyed by name exactly like
-  ;; BEAM-COORDINATES-ENDPOINT-POSITIONS's own entries, so it can extend that table for a
-  ;; beam whose first endpoint is a gate.  Values come from BEAM-COORDINATES-GATE-MIDPOINT.
-  (mapcar (lambda (gate-record)
-            (cons (first gate-record) (beam-coordinates-gate-midpoint gate-record)))
-          gates))
+(defun beam-coordinates-gate-sightlines
+    (location gate-record positions walls edges boundary-segments gates)
+  "The barrier crossings of the lines from LOCATION to the aim points on the gate, as a list
+   of crossing lists, shortest first.  Just (NIL) when some line crosses nothing, since that
+   part of the gate is then always in sight.  A stretch of the gate behind the same barriers
+   throughout keeps only the lines to its two ends, where the most shows over or under them."
+  (let* ((gate (first gate-record))
+         (sightlines
+           (loop for point in (beam-coordinates-gate-aim-points gate-record)
+                 collect (beam-coordinates-barrier-crossings
+                           (list location gate) (acons gate point positions)
+                           walls edges boundary-segments gates)))
+         (barrier-lists
+           (loop for crossings in sightlines
+                 collect (mapcar #'second crossings))))
+    (if (member nil sightlines)
+      (list nil)
+      (sort (loop for crossings in sightlines
+                  for barriers in barrier-lists
+                  for previous in (cons :none barrier-lists)
+                  for next in (append (rest barrier-lists) '(:none))
+                  unless (and (equal barriers previous)
+                              (equal barriers next))
+                    collect crossings)
+            #'< :key #'length))))
 
 
 (defun beam-coordinates-boundary-segments (boundary-points)
@@ -409,10 +440,9 @@
   ;; The gate and gun sightlines are both gated on (exists (?j
   ;; jammer) t): nothing but jam-target ever consumes a location<->gate or location<->gun
   ;; sightline, so a problem without a jammer (like corner-topo) skips both derivations
-  ;; entirely rather than asserting facts no query ever reads.  A gate's own LOS-VIA
-  ;; entries use BEAM-COORDINATES-GATE-MIDPOINT as their reference point, since a gate is
-  ;; authored as an extended segment rather than
-  ;; a point endpoint.  When the problem also asserts BOUNDARY-WALL, each polygon edge
+  ;; entirely rather than asserting facts no query ever reads.  A gate gets
+  ;; GATE-SIGHTLINES> in place of LOS-VIA, since it is authored as an extended segment
+  ;; rather than a point endpoint.  When the problem also asserts BOUNDARY-WALL, each polygon edge
   ;; (BEAM-COORDINATES-BOUNDARY-SEGMENTS) is retained alongside internal wall, edge, and gate
   ;; crossings.  Ordinary sight treats solid crossings as opaque; beam and elevated-jammer
   ;; sight evaluates their vertical span at runtime.  This init-action runs before the
@@ -448,8 +478,6 @@
                 (if (bind (boundary-wall $boundary-points))
                   (beam-coordinates-boundary-segments $boundary-points)))
         (assign $positions (beam-coordinates-endpoint-positions))
-        (assign $target-positions
-                (append (beam-coordinates-gate-positions $gates) $positions))
         (assign $locations (gethash 'location *types*))
         (doall (?location location)
           (doall (?transmitter transmitter)
@@ -496,15 +524,12 @@
         (if (exists (?j jammer) t)
           (do (doall (?location location)
                 (doall (?gate gate)
-                  (do (assign $beam (list ?location ?gate))
-                      (assign $crossings
-                              (beam-coordinates-barrier-crossings
-                                $beam $target-positions $walls $edges
-                                $boundary-segments $gates))
-                      (los-via ?location
-                                     (beam-coordinates-gate-occluders $crossings)
-                                     ?gate)
-                      (los-barrier-crossings> ?location $crossings ?gate))))
+                  (if (assoc ?gate $gates)
+                    (do (assign $sightlines
+                                (beam-coordinates-gate-sightlines
+                                  ?location (assoc ?gate $gates) $positions $walls $edges
+                                  $boundary-segments $gates))
+                        (gate-sightlines> ?location $sightlines ?gate)))))
               (doall (?location location)
                 (doall (?gun gun)
                   (do (assign $beam (list ?location ?gun))

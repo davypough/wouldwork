@@ -8,7 +8,7 @@
 ;;;;   2. put the already-held PLATE-BOX on PUT-PLATE, depressing the plate.
 ;;;;
 ;;;; The goal also characterizes action applicability without adding plan steps:
-;;;; an occupied box cannot be picked up, a clear box just above vertical reach
+;;;; a box with an agent on it cannot be picked up, a clear box just above vertical reach
 ;;;; cannot be picked up, an agent with a full hand cannot pick up another box,
 ;;;; and placement offers ground plus a clear box while excluding an occupied
 ;;;; box and an over-height location.
@@ -57,7 +57,7 @@
   (holding plate-agent plate-box)
   (has-position put-plate plate-site)
 
-  ;; Occupied-support negative pickup scenario.
+  ;; Negative pickup scenario: an agent on the box.
   (has-location occupied-agent occupied-site)
   (has-height occupied-agent 2)
   (has-location blocked-box occupied-site)
@@ -130,8 +130,8 @@
       (depressed put-plate)
       (support-occupied put-plate)
 
-      ;; BLOCKED-BOX is geometrically reachable, but its rider makes the box
-      ;; itself unavailable to PICKUP-BOX.
+      ;; BLOCKED-BOX is geometrically reachable, but the agent on it makes it
+      ;; unavailable to PICKUP-BOX.
       (support-occupied blocked-box)
       (pickup-clear occupied-agent occupied-site blocked-box occupied-site)
       (not (box-action-applicable-p
@@ -155,7 +155,7 @@
              state 'pickup-box '(holding-agent loose-box)))
 
       ;; Placement exposes exactly the intended reach/occupancy boundaries.
-      (reachable probe-site probe-origin)
+      (reachable nil probe-site probe-origin)
       (member 'ground
               (placement-options probe-agent probe-site probe-box))
       (member 'clear-probe-support
@@ -164,7 +164,7 @@
                    (placement-options probe-agent probe-site probe-box)))
       (box-action-applicable-p
         state 'put-box '(probe-agent probe-box probe-site))
-      (reachable too-high-site probe-origin)
+      (reachable nil too-high-site probe-origin)
       (= (location-elevation too-high-site) 2)
       (not (within-agent-vertical-reach probe-agent 2))
       (not (placement-options probe-agent too-high-site probe-box))

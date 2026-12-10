@@ -407,7 +407,7 @@
 
 
 (defparameter *topo-derived-relations*
-  '(traverse-via traverse-via> los-via los-barrier-crossings>
+  '(traverse-via traverse-via> los-via los-barrier-crossings> gate-sightlines>
     beam-crossing> crossings-along-beam> beam-crossings-before-gate> crossings-coincide>
     reach-via)
   "The relations the coordinate derivations produce.  Every one is derived rather than

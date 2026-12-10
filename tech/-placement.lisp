@@ -6,7 +6,13 @@
 ;;; placement reach, which bounds how far
 ;;; above the agent a resting place may be but never how far below it.  A support already
 ;;; carrying an occupant of the other recorder layer still counts as clear: the layers are
-;;; superimposed, so a live box may be set down on a plate a ghost box already stands on.  A fan qualifies as
+;;; superimposed, so a live box may be set down on a plate a ghost box already stands on.
+;;; The one same-layer occupant that does not stand in the way is the agent itself: standing
+;;; on a box, a pedestal, a pressure plate or a tray another agent holds, it may set an
+;;; object down there, and drops to the ground at its location (told by D, 2026-12-09; the
+;;; pedestal as a fixed box).  The plate is never released.  This is one placement among
+;;; the others: the object may still go on the ground or another support, the agent staying
+;;; where it is.  A fan qualifies as
 ;;; a support only while mounted on gears: a loose fan is mere cargo, like a connector, and
 ;;; a wall-mounted fan has no has-location.  A fixed floor/angled blower exposes the same
 ;;; flush support surface through its fixed position.  A tray qualifies as a support only
@@ -31,8 +37,13 @@
 ;;;               placements at a location, excluding a given object (?self) as a
 ;;;               candidate support; only a floor-mounted fan and only a currently-held
 ;;;               tray are ever offered
+;;;               placement-top-clear -- cleartop, discounting the agent itself on a box,
+;;;               pedestal, pressure plate or held tray
 ;;;               placement-elevation -- the resting base elevation produced by an option
-;;;   update    : place-held-object! -- releases the object at the chosen destination.
+;;;   expander  : dropped-agent-variants -- for backward search, guesses the agent back on
+;;;               the top it gave up
+;;;   update    : place-held-object! -- releases the object at the chosen destination,
+;;;               dropping the agent to the ground if it was standing there.
 ;;;               Local tray releases settle riders through -support-settling before
 ;;;               propagation; remote releases retain relocation and ground unloading.
 ;;;   nested    : -support-motion via -configuration-transition, shared surface
@@ -51,7 +62,7 @@
 (in-package :ww)
 
 
-(define-optional-types fan floor-blower angled-blower)
+(define-optional-types box tray pedestal fan floor-blower angled-blower)
 
 
 (define-query placement-choice-allowed (?agent agent ?object cargo ?place)
@@ -67,7 +78,7 @@
       (assign $surfaces (physical-supports-at ?location t))
       (ww-loop for $surface in $surfaces
         do (if (and (not (support-dependent-p $surface ?self nil))
-                    (cleartop $surface ?self)
+                    (placement-top-clear ?agent $surface ?self)
                     (placement-choice-allowed ?agent ?self $surface)
                     (within-agent-placement-reach ?agent (top $surface)))
              (push $surface $places)))
@@ -75,6 +86,23 @@
                (within-agent-placement-reach ?agent (location-elevation ?location)))
         (push 'ground $places))
       $places))
+
+
+(define-query placement-top-clear (?agent agent ?surface support ?object cargo)
+  ;; Whether ?AGENT can set ?OBJECT down on top of ?SURFACE: the top is clear, or only
+  ;; ?AGENT itself is in the way, standing on a box, pedestal, pressure plate or held tray
+  ;; it then leaves.
+  (or (cleartop ?surface ?object)
+      (and (on ?agent ?surface)
+           (or (box ?surface)
+               (pedestal ?surface)
+               (pressure-plate ?surface)
+               (tray ?surface))
+           (not (exists (?other support-occupant)
+                  (and (different ?other ?object)
+                       (different ?other ?agent)
+                       (on ?other ?surface)
+                       (support-occupancy-conflict-p ?object ?other)))))))
 
 
 (define-query placement-elevation (?location location ?place)
@@ -103,6 +131,49 @@
         (ww-loop for $entry in $riders
           do (assign $rider (first $entry))
              (not (on $rider ?object)))
-        (if (not (eql ?place 'ground)) (on ?object ?place))
+        (if (not (eql ?place 'ground))
+          (do (if (on ?agent ?place)
+                (not (on ?agent ?place)))
+              (on ?object ?place)))
         (if $local (settle-released-riders! $riders ?location)))
     (inconsistent-state)))
+
+
+(define-problem-helper dropped-agent-variants (state)
+  "Predecessor-leaf expander for the actions that set an object down.  STATE is a guessed
+   predecessor; the agent it copies from the state after may have dropped off the top it
+   put the object on.  For each agent on the ground holding something, one variant per box,
+   pedestal, pressure plate or tray another agent holds, at its location, with the agent back ON it.
+   Returns fresh copies; STATE is unchanged."
+  (let ((locations (make-hash-table :test #'eq))
+        (supported nil)
+        (holders (make-hash-table :test #'eq))  ;held object -> holder
+        (variants nil))
+    (dolist (proposition (append (list-database (problem-state.idb state))
+                                 (list-static-db)))
+      (case (car proposition)
+        ((has-location has-position)
+          (setf (gethash (second proposition) locations) (third proposition)))
+        (on
+          (push (second proposition) supported))
+        (otherwise
+          (when (equal (gethash (car proposition) *bijective-canonical*) '(holding . 1))
+            (setf (gethash (third proposition) holders) (second proposition))))))
+    (dolist (agent (set-difference (alexandria:hash-table-values holders) supported)
+                   variants)
+      (dolist (type '(box pedestal pressure-plate tray))
+        (dolist (support (gethash type *types*))
+          (when (and (eql (gethash support locations) (gethash agent locations))
+                     (not (eql (gethash support holders) agent)))
+            (let ((variant (copy-problem-state state)))
+              (add-proposition (list 'on agent support) (problem-state.idb variant))
+              (invalidate-problem-state-hash variant)
+              (push variant variants))))))))
+
+
+(register-predecessor-leaf-expander 'put-box 'dropped-agent-variants)
+(register-predecessor-leaf-expander 'put-jammer 'dropped-agent-variants)
+(register-predecessor-leaf-expander 'jam-target 'dropped-agent-variants)
+(register-predecessor-leaf-expander 'put-connector 'dropped-agent-variants)
+(register-predecessor-leaf-expander 'put-fan 'dropped-agent-variants)
+(register-predecessor-leaf-expander 'put-tray 'dropped-agent-variants)

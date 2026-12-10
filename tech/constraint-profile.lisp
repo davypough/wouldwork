@@ -4855,16 +4855,16 @@ counted as layer-blind roots."
     ("floor-blower" :contract "also S1" report-floor-blower-instances
      "its CONTROLS entry; turning == the control aggregate while no jammer jams it (S1 device state axiom), read in each object's own view"
      "an agent or box resting ON the blower, with its stack, to the AIMED-AT destination while the blower turns in its view; anything else resting on it is pushed aside onto the ground at the source"
-     "an occupant ON the blower (an agent mounts it by step); when no floor drive aimed at the destination turns in its view, an occupant there not ON a support falls back to the blower's location -- keep the lift by leaving through an exit arc, or standing on a support there, before the stream stops")
+     "an occupant ON the blower (an agent mounts it by step); when no floor drive aimed at the destination turns in its view, an occupant there not ON a support falls back onto the blower -- keep the lift by leaving through an exit arc, or standing on a support there, before the stream stops")
     ("floor-gears" :contract "also S1 CC; EQ scenario" report-floor-gears-instances
      "the gears' CONTROLS aggregate (uncontrolled default on) unless jammed; TURNING is that state. A stream exists only while a fan is mounted and the gears turn: turning gears with no fan lift nothing, and a fan on stopped gears is inert"
-     "an agent or box resting ON the mounted fan, with its stack, to AIMED-AT; when no floor drive aimed there has a fan and turns, an occupant there not ON a support drops back to the gears' location. Anything else resting on a mounted fan is pushed aside onto the ground at the source"
+     "an agent or box resting ON the mounted fan, with its stack, to AIMED-AT; when no floor drive aimed there has a fan and turns, an occupant there not ON a support drops back onto the fan, or to the gears' location if none is mounted. Anything else resting on a mounted fan is pushed aside onto the ground at the source"
      "removal by PICKUP-FAN: empty hands, REACHABLE, vertical reach to the fan, and a clear top (an occupied fan cannot be lifted). MOUNT-FAN: holding the fan, manipulation allowed, the gears' location REACHABLE, no fan already mounted there, vertical reach to the working height; turning gears accept it. A floor-mounted fan is a flush steppable support at the gears' location; a fan on the ground or a box is not steppable. Boarding is a STEP from the ground there onto the clear fan, support use allowed. One fan occupies one mount at a time; any gears type accepts it. Recorder problems reject floor gears")
     ("gate" :extractors "S1 S3 S4")
     ("jammer" :contract "also S1" report-jammer-instances
      "a placed jam overrides a gate open, a blower drive stopped or a gun safe; picking up the jammer removes its jam and support"
      "carried cargo; PUT-JAMMER places inertly, JAM-TARGET places and jams; placement on a pressure plate can also supply weight"
-     "holding a jammer, reachable placement, no directional JAM-DISALLOWED> exclusion, legal placement/support/view and target sightline from the placed jammer's top. Ground/plate/box sightline rows are candidates only; gate bits are hypotheses")
+     "holding a jammer, reachable placement, no directional JAM-DISALLOWED> exclusion, legal placement/support/view and target sightlines from the agent's top and the placed jammer's top. The agent's is not surveyed. Ground/plate/box sightline rows are candidates only; gate bits are hypotheses")
     ("jump" :contract "also S3 S5" report-jump-instances
      "nothing; a jump has no CONTROLS entry and no state"
      "an agent across a jump-kind clause -- one naming an edge, a wall or a floor drive, or in a bare-level problem naming none across a level difference -- (symmetric, or one way when directed), landing on the floor or on a box or held-tray top at the far end; locally, onto a box or held-tray top at its own location, and down from one"
@@ -5268,7 +5268,7 @@ counted as layer-blind roots."
 (defun equipment-reach-sites (position state)
   "Every location from which the engine's REACHABLE reaches POSITION in STATE."
   (remove-if-not (lambda (location)
-                   (funcall (symbol-function 'reachable) state position location))
+                   (funcall (symbol-function 'reachable) state nil position location))
                  (keeper-sorted-set (census-type-instances 'location))))
 
 
@@ -5316,7 +5316,7 @@ counted as layer-blind roots."
           position)
   (format t "      boarding: STEP from the ground at ~(~A~) onto the fan, top clear, support use allowed; while the gears turn, an agent or box ON it is launched with its stack to ~(~A~) (level ~A)~%"
           position destination (funcall (symbol-function 'location-elevation) state destination))
-  (format t "      landing: kept only while some floor drive aimed at ~(~A~) has a fan and turns; otherwise an occupant not ON a support drops back to ~(~A~) -- stand on a support there or leave by an exit first~%"
+  (format t "      landing: kept only while some floor drive aimed at ~(~A~) has a fan and turns; otherwise an occupant not ON a support drops back to ~(~A~), onto the fan if it is still there -- stand on a support there or leave by an exit first~%"
           destination position)
   (report-mechanic-exits destination arcs))
 
@@ -5818,7 +5818,7 @@ counted as layer-blind roots."
         (occupant (equipment-mounted-fan gears facts)))
     (append (unless (equipment-call 'object-manipulation-allowed state agent fan)
               (list "MANIPULATION NOT ALLOWED"))
-            (unless (equipment-call 'reachable state position location) (list "OUT OF REACH"))
+            (unless (equipment-call 'reachable state agent position location) (list "OUT OF REACH"))
             (when occupant (list (format nil "OCCUPIED by ~(~A~)" occupant)))
             (unless (equipment-call 'within-agent-vertical-reach state agent
                                     (equipment-call 'blower-elevation state gears))
@@ -5848,7 +5848,7 @@ counted as layer-blind roots."
     (append (unless (equipment-call 'object-manipulation-allowed state agent fan)
               (list "MANIPULATION NOT ALLOWED"))
             (when (keeper-fact-value 'holding agent facts) (list "HANDS FULL"))
-            (unless (equipment-call 'reachable state target location) (list "OUT OF REACH"))
+            (unless (equipment-call 'reachable state agent target location) (list "OUT OF REACH"))
             (unless (if hung
                       (equipment-call 'within-agent-vertical-reach state agent height)
                       (<= (- *vertical-reach-limit*)
@@ -7454,13 +7454,13 @@ counted as layer-blind roots."
       (keeper-sorted-set (mapcar #'first (funcall (symbol-function 'mobility-results-in-state) state agent location))))))
 
 
-(defun service-state-retrieval (state facts mobility)
-  "(object location retrievable) for every unheld mobile object other than an agent."
+(defun service-state-retrieval (state agent facts mobility)
+  "(object location retrievable by AGENT) for every unheld mobile object other than an agent."
   (loop for object in (keeper-sorted-set (census-type-instances 'mobile-object))
         for location = (keeper-fact-value 'has-location object facts)
         when (and location (not (member object (census-type-instances 'agent))))
           collect (list object location
-                        (and (some (lambda (from) (equipment-call 'reachable state location from))
+                        (and (some (lambda (from) (equipment-call 'reachable state agent location from))
                                    mobility)
                              t))))
 
@@ -7476,7 +7476,7 @@ counted as layer-blind roots."
                       when (fourth arc)
                         collect (cons arc (service-arc-passable-p state agent arc)))
           :mobility mobility
-          :retrieval (service-state-retrieval state facts mobility))))
+          :retrieval (service-state-retrieval state agent facts mobility))))
 
 
 (defun service-change (old new)
@@ -7907,7 +7907,7 @@ counted as layer-blind roots."
    AGENT there for HELD, ground first; NIL when there are none."
   (let ((targets (loop for location in (sort (copy-list (census-type-instances 'location))
                                              #'string< :key #'symbol-name)
-                       for places = (when (funcall (symbol-function 'reachable) state location here)
+                       for places = (when (funcall (symbol-function 'reachable) state agent location here)
                                       (funcall (symbol-function 'placement-options)
                                                state agent location held))
                        when places

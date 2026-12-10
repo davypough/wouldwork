@@ -11,7 +11,7 @@
 ;;; PROVIDES:
 ;;;   relation : recording-active
 ;;;   update   : update-recording-receiver-status!
-;;;   lifecycle: reset clause for recording-active
+;;;   lifecycle: reset and seed clauses for recording-active
 
 (include-tech -recorder-core)
 (include-tech -beam-substrate)
@@ -44,4 +44,9 @@
   'receiver
   ;; Reset: clear receiver facts inherited from the preceding recording cycle.
   '(doall (?receiver receiver)
-     (not (recording-active ?receiver))))
+     (not (recording-active ?receiver)))
+  ;; Seed: a receiver starts as it stands, along with the gates (-recorder-gate-shadow), so
+  ;; that neither puts out the other whichever is updated first.
+  '(doall (?receiver receiver)
+     (if (active ?receiver)
+       (recording-active ?receiver))))

@@ -8,7 +8,7 @@
 ;;;   2. A loose fan resting on another uncontrolled fixed blower is not launched; it is
 ;;;      pushed aside onto the source location's ground instead.
 ;;;   3. A plate-controlled fixed blower starts off, so an unsupported box at its
-;;;      destination drops back to the blower's source.
+;;;      destination drops back onto the blower.
 ;;;   4. A connector by itself on a blower is pushed aside like the fan (D, 2026-12-09).
 ;;;
 ;;; The zero-action goal also characterizes fixed-unit identity: each floor-blower is its
@@ -140,6 +140,7 @@
     (not (blowing off-blower))
     (not (has-location box3 loft3))
     (has-location box3 base3)
+    (on box3 off-blower)
 
     ;; The connector is pushed aside, not launched.
     (blowing connector-blower)

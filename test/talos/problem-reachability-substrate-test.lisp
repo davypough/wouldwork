@@ -52,17 +52,17 @@
 (define-query reachability-substrate-scenarios-valid ()
   (and
     ;; Identity is the complete positive behavior.
-    (reachable first-site first-site)
-    (reachable second-site second-site)
-    (reachable isolated-site isolated-site)
+    (reachable nil first-site first-site)
+    (reachable nil second-site second-site)
+    (reachable nil isolated-site isolated-site)
 
     ;; Every ordered pair of distinct locations remains outside manual reach.
-    (not (reachable first-site second-site))
-    (not (reachable second-site first-site))
-    (not (reachable first-site isolated-site))
-    (not (reachable isolated-site first-site))
-    (not (reachable second-site isolated-site))
-    (not (reachable isolated-site second-site))))
+    (not (reachable nil first-site second-site))
+    (not (reachable nil second-site first-site))
+    (not (reachable nil first-site isolated-site))
+    (not (reachable nil isolated-site first-site))
+    (not (reachable nil second-site isolated-site))
+    (not (reachable nil isolated-site second-site))))
 
 
 (define-goal

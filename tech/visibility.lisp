@@ -25,6 +25,9 @@
 ;;; a point apparatus (transmitter, receiver, repeater, gun), a gate that a jammer aims at,
 ;;; or another location.  A gears jam target instead resolves through its HAS-POSITION
 ;;; location's own sightline, since gears hang at a location rather than along a segment.  A
+;;; gate in a coordinate-derived problem is in sight when any part of it is, at any point
+;;; along its span and any height (told by D, 2026-12-09); its GATE-SIGHTLINES> fact then
+;;; decides in place of LOS-VIA, and the far elevation goes unread.  A
 ;;; connector-to-connector pairing likewise resolves through each connector's location.
 ;;;
 ;;; THE THREE POLICIES.  What the old VISIBLE, ELEVATION-VISIBLE-FOR-OBJECT and BEAM-VISIBLE
@@ -76,11 +79,15 @@
 ;;;   relations : (los-via visibility-object $list visibility-object)  --  symmetric;
 ;;;               $list items are gate or location names,
 ;;;               (los-barrier-crossings> los-endpoint $list visibility-object) -- oriented
-;;;               static wall/edge/gate/boundary crossing records, including fixed couplings
+;;;               static wall/edge/gate/boundary crossing records, including fixed couplings;
+;;;               (gate-sightlines> location $list gate) -- a location's coordinate-derived
+;;;               view of a gate, which takes the place of LOS-VIA
 ;;;   queries   : los-clear-for-object (the one sightline test, under a policy); visible,
 ;;;               visible-for-object, potentially-visible, beam-visible,
 ;;;               beam-visible-for-object, elevation-visible-for-object (all overriding
-;;;               -visibility's null defaults); visible-clear
+;;;               -visibility's null defaults); visible-clear;
+;;;               gate-part-visible-for-object, barrier-span
+;;;   function  : interval-uncovered-p
 
 (include-tech -visibility)
 (include-tech -gate)
@@ -104,7 +111,10 @@
   ;; Directed, oriented records: (:kind identity parameter x1 y1 x2 y2).  An empty list
   ;; marks a coordinate-derived sightline with no segment crossings; absence means the LOS
   ;; fact was hand-authored and retains its legacy gate-only behavior.
-  (los-barrier-crossings> los-endpoint $list visibility-object))
+  (los-barrier-crossings> los-endpoint $list visibility-object)
+  ;; A coordinate-derived view of a gate, any visible part of which counts: one list of
+  ;; barrier-crossing records for a line to each of several points along the gate.
+  (gate-sightlines> location $list gate))
 
 
 (define-init-check visibility-init-check (literals)
@@ -165,13 +175,55 @@
   ;; selects recording-side gate transparency and excludes mapped live blockers.
   ;; ?NEAR-ELEVATION and ?FAR-ELEVATION are computed Lisp values with no Wouldwork object
   ;; type, and go unread under :SIGHT.
-  (and (bind (los-via ?location $occluders ?object))
-       (assign $crossings (los-barrier-crossings ?location ?object))
-       (los-crossings-clear-for-object
-         ?view $crossings ?near-elevation ?far-elevation ?policy)
-       (los-occluders-clear-for-object
-         ?view $occluders $crossings ?location ?near-elevation ?object ?far-elevation
-         ?policy)))
+  ;; A gate in a coordinate-derived problem has GATE-SIGHTLINES> and no LOS-VIA.
+  (or (and (gate ?object)
+           (bind (gate-sightlines> ?location $sightlines ?object))
+           (ww-loop for $gate-crossings in $sightlines
+                    thereis (gate-part-visible-for-object
+                              ?view $gate-crossings ?near-elevation ?object ?policy)))
+      (and (bind (los-via ?location $occluders ?object))
+           (assign $crossings (los-barrier-crossings ?location ?object))
+           (los-crossings-clear-for-object
+             ?view $crossings ?near-elevation ?far-elevation ?policy)
+           (los-occluders-clear-for-object
+             ?view $occluders $crossings ?location ?near-elevation ?object ?far-elevation
+             ?policy))))
+
+
+(define-query gate-part-visible-for-object
+    (?view ?crossings ?near-elevation ?gate gate ?policy)
+  ;; Whether some height of ?GATE, at the point along it whose line from the viewer crosses
+  ;; the barriers in ?CROSSINGS, is in sight from ?NEAR-ELEVATION.  Under :SIGHT every
+  ;; crossing must be an open gate.  Otherwise each barrier on the way hides the heights of
+  ;; ?GATE whose lines meet it between its base and top, and *GATE-AIM-SPACING* of height
+  ;; must be left showing.
+  (if (eql ?policy :sight)
+    (ww-loop for $crossing in ?crossings
+             always (and (eql (first $crossing) :gate)
+                         (gate-open-for-object ?view (second $crossing))))
+    (do (assign $hidden nil)
+        (ww-loop for $crossing in ?crossings
+                 do (if (not (and (eql (first $crossing) :gate)
+                                  (gate-open-for-object ?view (second $crossing))))
+                      (do (mv-assign ($base $top) (barrier-span $crossing))
+                          (assign $parameter (third $crossing))
+                          (push (list (+ ?near-elevation
+                                         (/ (- $base ?near-elevation) $parameter))
+                                      (+ ?near-elevation
+                                         (/ (- $top ?near-elevation) $parameter)))
+                                $hidden))))
+        (interval-uncovered-p (base ?gate) (top ?gate) $hidden *gate-aim-spacing*))))
+
+
+(defun interval-uncovered-p (low high intervals least)
+  "Whether some stretch between LOW and HIGH, at least LEAST long, lies in none of
+   INTERVALS, each (low high)."
+  (let ((covered low))
+    (loop for (interval-low interval-high) in (sort (copy-list intervals) #'< :key #'first)
+          when (<= (+ covered least) (min interval-low high))
+            do (return-from interval-uncovered-p t)
+          do (setf covered (max covered interval-high)))
+    (<= (+ covered least) high)))
 
 
 (define-query los-crossings-clear-for-object
@@ -245,23 +297,22 @@
               (+ ?near-elevation
                  (* $parameter (- ?far-elevation ?near-elevation))))
       ;; An open gate has no vertical span.  All other segment barriers use an inclusive
-      ;; base-to-top blocking interval: equality with either boundary still blocks.  The
-      ;; boundary polygon is the one barrier with no named object, so its base and height
-      ;; come from the ground and from -segment-geometry's *BOUNDARY-WALL-HEIGHT* rather
-      ;; than from -vertical's per-type table.
+      ;; base-to-top blocking interval: equality with either boundary still blocks.
       (if (and (eql $kind :gate)
                (gate-open-for-object ?view $barrier))
         t
-        (do (assign $base-elevation
-                    (if (eql $kind :boundary)
-                      0
-                      (base $barrier)))
-            (assign $top-elevation
-                    (if (eql $kind :boundary)
-                      *boundary-wall-height*
-                      (top $barrier)))
+        (do (mv-assign ($base-elevation $top-elevation) (barrier-span ?crossing))
             (or (< $crossing-elevation $base-elevation)
                 (> $crossing-elevation $top-elevation))))))
+
+
+(define-query barrier-span (?crossing)
+  ;; (values base top) of the barrier in a crossing record.  The boundary polygon is the one
+  ;; barrier with no named object, so its base and height come from the ground and from
+  ;; -segment-geometry's *BOUNDARY-WALL-HEIGHT* rather than from -vertical's per-type table.
+  (if (eql (first ?crossing) :boundary)
+    (values 0 *boundary-wall-height*)
+    (values (base (second ?crossing)) (top (second ?crossing)))))
 
 
 (define-query beam-elevation-at-location
@@ -331,6 +382,7 @@
   ;; policies above.  Gates are ignored, open or closed, since a closed gate can open later,
   ;; and bodies never block.  A wall, edge or boundary segment blocks unless a beam between
   ;; the two elevations clears it.  A hand-authored LOS fact keeps its gate-only behavior.
+  ;; A gate with GATE-SIGHTLINES> is never asked about here; it is no relay terminus.
   (do (assign $visible nil)
       (if (bind (los-via ?location $occluders ?object))
         (do (assign $crossings (los-barrier-crossings ?location ?object))

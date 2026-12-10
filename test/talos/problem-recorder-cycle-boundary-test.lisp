@@ -4,8 +4,8 @@
 ;;; a latched, ghost-occupied toggle plate, one powered receiver/gate/gears lane, and one
 ;;; unpowered lane.  A synthetic STOP boundary removes that ghost state, then the fixture
 ;;; inverts every recording-shadow fact.  Preparation must leave the boundary untouched,
-;;; copy it, seed the plate's stateful edge memory from the live baseline, and derive the
-;;; remaining shadow.
+;;; copy it, seed plates, switches, receivers and gates from the live baseline, and settle
+;;; the whole shadow.
 ;;; Expected minimum path length: zero.
 
 (in-package :ww)
@@ -135,7 +135,7 @@
          '(and (always-true) (recorder-cycle-ended)))
   (equal (mapcar (lambda (lifecycle) (list (first lifecycle) (not (null (third lifecycle)))))
                  *recorder-shadow-lifecycles*)
-         '((plate t) (receiver nil) (switch t) (gate nil) (blower-drive nil)))
+         '((plate t) (receiver t) (switch t) (gate t) (blower-drive nil)))
   (let* ((open-state (open-recorder-cycle-boundary))
          (before (list-database (problem-state.idb open-state))))
     (and (not (recorder-cycle-boundary-closed-p open-state))

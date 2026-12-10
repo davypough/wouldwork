@@ -17,7 +17,7 @@
 ;;; -INTERACTION-POLICY supplies: with only one layer in play every pair of distinct
 ;;; occupants contends, and a support carrying one occupant is closed to every other.  The
 ;;; one exception the query itself guarantees is that an object never blocks itself, which
-;;; is what lets PICKUP-BOX name the box being lifted as its own reference occupant.  The
+;;; is what lets PICKUP-FAN name the fan being lifted as its own reference occupant.  The
 ;;; live/ghost exception to contention belongs to the recorder and is characterized by
 ;;; problem-recorder-occupancy-test.
 ;;;
@@ -192,8 +192,8 @@
     (support-occupied occupied-fan)
     (not (cleartop occupied-fan lifecycle-agent))
 
-    ;; An object never blocks itself, which is the case PICKUP-BOX relies on when it
-    ;; asks whether a box's own top is free of contending weight.
+    ;; An object never blocks itself, which is the case PICKUP-FAN relies on when it
+    ;; asks whether a fan's own top is free of contending weight.
     (cleartop occupied-plate plate-jammer)
     (cleartop occupied-box box-connector)
     (cleartop occupied-fan fan-rider)))

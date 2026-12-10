@@ -29,10 +29,10 @@
                   (and (ghost-recording-object ?agent)
                        (recording-in-progress)))
               (bind (has-location ?agent $agent-location))
-              (reachable ?switch $agent-location)
+              (reachable ?agent ?switch $agent-location)
               (within-agent-vertical-reach ?agent (base ?switch)))
         '(and (bind (has-location ?agent $agent-location))
-              (reachable ?switch $agent-location)
+              (reachable ?agent ?switch $agent-location)
               (within-agent-vertical-reach ?agent (base ?switch))))
       '(">" ?agent "toggles" ?switch)
       (if recording-switch-state-p

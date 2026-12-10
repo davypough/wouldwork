@@ -47,10 +47,10 @@
     (move agent1 ((step (location4 ground) nil (location4 blower1))))
     (toggle-switch agent1 switch1)
     (put-box agent1 box1 tray1* location5)
-    (toggle-switch agent1 switch1)
-    ;; agent1 fetches connector1 from plate1, selects repeater1 at location9 and receiver1
-    ;; at location12, and puts connector1 onto box1 from location20
-    (move agent1 ((walk location4 (gate1) location2)))
+    ;; agent1 leaves blower1 running and jumps down to location5, fetches connector1 from
+    ;; plate1, selects repeater1 at location9 and receiver1 at location12, and puts
+    ;; connector1 onto box1 from location20
+    (move agent1 ((jump location20 (blower1) location5) (walk location5 (gate1) location2)))
     (pickup-connector agent1 connector1 location2)
     (move agent1 ((walk location2 (gate1 gate3) location9)))
     (select-termini > agent1 selects (repeater1) for connector1 at location9)
@@ -58,14 +58,12 @@
     (select-termini > agent1 selects (receiver1) for connector1 at location12)
     (move agent1 ((walk location12 (gate3 gate5) location4)))
     (move agent1 ((step (location4 ground) nil (location4 blower1))))
-    (toggle-switch agent1 switch1)
     (put-connector > agent1 puts connector1 on box1 at location5)
-    (toggle-switch agent1 switch1)
     ;; ghost carries the load into location12 and stands on plate5
     (move agent1* ((walk location5 (gate3 gate5) location12)))
     (move agent1* ((step (location12 ground) nil (location12 plate5))))
-    ;; agent1 brings tray1 in, flips switch2, takes the load
-    (move agent1 ((walk location4 nil location7)))
+    ;; agent1 jumps down again, brings tray1 in, flips switch2, takes the load
+    (move agent1 ((jump location20 (blower1) location5) (walk location5 nil location7)))
     (pickup-tray agent1 tray1 location7 location7)
     (move agent1 ((walk location7 (gate3 gate5) location13)))
     (put-tray agent1 tray1 plate4 location13)

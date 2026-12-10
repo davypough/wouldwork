@@ -12,7 +12,7 @@
 ;;;   relation : recording-open
 ;;;   query    : recording-shadow-gate-open override
 ;;;   update   : update-recording-gate-status!
-;;;   lifecycle: reset clause for recording-open
+;;;   lifecycle: reset and seed clauses for recording-open
 
 (include-tech -recorder-controls-shadow)
 (include-tech -recorder-jamming-shadow)
@@ -53,4 +53,9 @@
   'gate
   ;; Reset: clear gate facts inherited from the preceding recording cycle.
   '(doall (?gate gate)
-     (not (recording-open ?gate))))
+     (not (recording-open ?gate)))
+  ;; Seed: the recorder copies each gate as it stands.  Worked out from scratch, a gate held
+  ;; open only by a beam through it would start closed and stay so.
+  '(doall (?gate gate)
+     (if (open ?gate)
+       (recording-open ?gate))))

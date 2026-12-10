@@ -1,5 +1,5 @@
 ;;; Focused crelay-topo replay regressions: the recorder route replay and the
-;;; 87-action plain/phrase-form replay. Load after Quickloading Wouldwork.
+;;; 81-action plain/phrase-form replay. Load after Quickloading Wouldwork.
 (in-package :ww)
 (stage crelay-topo)
 (defparameter *crelay-replay-test-actions* '(  (START-RECORDER AGENT1)
@@ -79,7 +79,7 @@
 
 
 (defun test-crelay-action-phrase-replay ()
-  "After staging crelay-topo, replay all 87 actions in plain and printed form. No solve."
+  "After staging crelay-topo, replay all 81 actions in plain and printed form. No solve."
   (let* ((*package* (find-package :ww))
          ;; STAGE uninterns generated goal symbols; do not retain a read-time symbol.
          (goal-test (symbol-function (find-symbol "GOAL-FN" :ww)))
@@ -91,7 +91,7 @@
          (long (validate-action-sequence *start-state* phrases :goal-test goal-test))
          (plain-state (action-sequence-validation-final-state plain))
          (long-state (action-sequence-validation-final-state long)))
-    (assert (= 87 (length actions)))
+    (assert (= 81 (length actions)))
     (assert (action-sequence-validation-success-p plain))
     (assert (action-sequence-validation-goal-satisfied-p plain))
     (assert (action-sequence-validation-success-p long))
@@ -111,7 +111,7 @@
                                   (find-symbol "PRINT-RECORDER-REPORT-SEQUENCE" :ww))
                                 "Replay" path stream))))
         (assert (search "picks up TRAY1 at LOCATION13 from LOCATION13" printed))))
-    (format t "~&CRELAY-ACTION-PHRASES: PASS (87 actions, both forms, goal and recorder)~%"))
+    (format t "~&CRELAY-ACTION-PHRASES: PASS (81 actions, both forms, goal and recorder)~%"))
   t)
 
 

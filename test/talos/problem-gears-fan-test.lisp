@@ -351,7 +351,7 @@
 
     ;; The remote gears are vertically usable but disconnected.
     (= (blower-elevation remote-gears) 0)
-    (not (reachable remote-site floor-pickup-site))
+    (not (reachable nil remote-site floor-pickup-site))
     (not (fan-action-applicable-p
            state 'mount-fan
            '(floor-pickup-agent floor-pickup-fan remote-gears)))))
@@ -368,7 +368,7 @@
   (and (holding ?agent ?fan)
        (bind (has-location ?agent $a-location))
        (bind (has-position ?gears $g-location))
-       (reachable $g-location $a-location)
+       (reachable ?agent $g-location $a-location)
        (within-agent-vertical-reach ?agent (blower-elevation ?gears)))
   "Drops MOUNT-FAN's vacancy guard.  The occupied-gears probe must then make
    this characterization fail.")

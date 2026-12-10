@@ -72,7 +72,7 @@
   (?agent agent ?tray tray ?location location)
   (and (holding ?agent ?tray)
        (bind (has-location ?agent $a-location))
-       (reachable ?location $a-location)
+       (reachable ?agent ?location $a-location)
        (assign $places (placement-options ?agent ?location ?tray)))
   (">" ?agent "puts" ?tray "on" $place "at" ?location)
   (ww-loop for $placement-option in $places
@@ -82,3 +82,4 @@
 
 
 (register-predecessor-leaf-expander 'put-tray 'released-tray-rider-variants)
+(register-predecessor-leaf-expander 'move 'gate-stopped-rider-variants)

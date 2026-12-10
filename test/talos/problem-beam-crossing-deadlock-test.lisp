@@ -1,23 +1,18 @@
 ;;; Filename: problem-beam-crossing-deadlock-test.lisp
 
-;;; Dedicated zero-action regression for the one cascade shape ARBITRATE-BEAM-CROSSINGS can
-;;; never resolve: three beams that block each other in a closed loop rather than a
-;;; chain.  Compare problem-beam-crossing-cascade-test.lisp's four-beam loop, which
-;;; resolves cleanly -- the difference is not priority or tie-breaking but the loop's
-;;; length.  Checking every one of the eight possible active/inactive combinations by
-;;; hand for this three-beam loop confirms none of them is self-consistent: whichever
-;;; crossing a combination keeps active always turns out to block, or be blocked by,
-;;; another member of the same combination.  That is a structural fact about an odd
-;;; cascade, independent of which beam has priority, so no tie-break rule could fix it.
+;;; Dedicated zero-action regression for three beams that block each other in a closed loop,
+;;; a cascade ARBITRATE-BEAM-CROSSINGS can never resolve.  Compare
+;;; problem-beam-crossing-cascade-test.lisp's four-beam loop, which resolves cleanly -- the
+;;; difference is not priority or tie-breaking but the loop's length.  Checking every one of
+;;; the eight possible active/inactive combinations by hand for this three-beam loop confirms
+;;; none of them is self-consistent: whichever crossing a combination keeps active always
+;;; turns out to block, or be blocked by, another member of the same combination.
 ;;;
-;;; Because a genuine three-way deadlock leaves the state permanently INCONSISTENT-STATE
-;;; and no ordinary action or later propagation pass can undo that, this problem never
-;;; runs PROPAGATE-CHANGES! on the real planner state at all -- doing so would
-;;; poison the one state the planner needs to stay valid, exactly as
-;;; problem-propagation-convergence-limit-test.lisp avoids corrupting its own real start
-;;; state.  Instead the characterization helper copies the state, runs
-;;; PROPAGATE-CHANGES! only on that copy, and confirms the copy alone becomes
-;;; inconsistent while the real planner state is untouched.
+;;; In the game such beams go dark in turn without end, and nothing at their ends ever lights
+;;; (told by D, 2026-12-09), so ENDLESS-BEAM-CROSSINGS keeps the state with all three
+;;; crossings active and every beam cut.  The characterization claim runs PROPAGATE-CHANGES!
+;;; on a copy of the start state and confirms that.  problem-beam-rotation-test.lisp covers
+;;; the same loop among relay beams, and a loop that is still discarded.
 ;;;
 ;;; Geometry: transmitter-a/receiver-a run from (10,10) to (0,0); transmitter-b/
 ;;; receiver-b from (10,0) to (0,10); transmitter-c/receiver-c from (-5,3) to (15,3).
@@ -93,9 +88,12 @@
          (trial (copy-problem-state *start-state*)))
     (funcall 'propagate-changes! trial)
     (and
-      (state-is-inconsistent trial)
-      (equal (database *start-state*) before)
-      (not (state-is-inconsistent *start-state*))))
+      (not (state-is-inconsistent trial))
+      (= (length (funcall 'current-crossing-set trial)) 3)
+      (notany (lambda (receiver)
+                (member (list 'active receiver) (database trial) :test #'equal))
+              '(receiver-a receiver-b receiver-c))
+      (equal (database *start-state*) before)))
   (expect-registrations :action '()))
 
 

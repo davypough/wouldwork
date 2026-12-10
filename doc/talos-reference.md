@@ -153,7 +153,8 @@ From symmetric `reach-via`, directional `reach-via>` (reacher first), and `reach
 - The barrier list is a **flat conjunction**: every gate in it must be open, with no
   alternative clauses. Writing it as DNF does not mean what it looks like.
 - `reach-via` is symmetric, `reach-via>` directional, and reach is **not transitive**.
-- Reach is **agent-independent**, so carrying does not matter. `reachable` is trivially true
+- Reach does not depend on what the agent carries. It depends on the agent only in that a ghost
+  reaches through gates as they were when recorded, as it walks. `reachable` is trivially true
   for identical endpoints.
 - In a coordinate-derived spec, reach passes an `open-window` but not a `grated-window`.
 - `reachable-clear` admits a barrier only if it is a gate and open. A closed gate blocks, and
@@ -173,6 +174,10 @@ groups in the current representation; each entry is one endpoint pair.
   through `has-position`.
 - Coordinate derivation retains walls, edges, gates, and boundary segments in oriented
   `los-barrier-crossings>` records, separate from the `los-via` occluder list.
+- In a coordinate-derived spec, a gate is in a jammer's sight when any part of it is: at some
+  point along its span, at some height. `gate-sightlines>` then takes the place of `los-via`.
+- To jam a target, the agent must see it from where it stands, and the jammer from where it is
+  set down. When those are two locations, an authored spec needs a sightline from each.
 - Ordinary `visible` sight never clears a solid crossing by height and requires gate
   occluders to be open. Beam and elevated-jammer sight can clear finite barriers above their
   inclusive tops; only beam sight also treats a location occluder as blocked when an
@@ -181,7 +186,8 @@ groups in the current representation; each entry is one endpoint pair.
 ### 1.7 Three differences to keep in mind
 
 1. **Walking is agent-dependent; reach and sight are not.** A path walkable empty-handed may
-   be impassable while carrying a resource. `reachable` and `visible` take no agent argument.
+   be impassable while carrying a resource. `reachable` takes the agent only to choose a ghost's
+   or a live agent's view of the gates; `visible` takes no agent argument.
 2. **Reach clears only through open gates** (1.5), unlike the same obstacle on a walking edge.
 3. **Traversal edges are disjunctive; reach edges are conjunctive.** A `traverse-via` list
    offers alternative routes; a `reach-via` list is a set of gates that must *all* be open.
@@ -268,7 +274,10 @@ one relay link per layer.
   themselves in place, the one that came first stays, and the same positions can be two
   different states. If that start settles nothing, the iteration starts again from no
   crossings, and an oscillating set is arbitrated by keeping first the crossing whose farther
-  beam source is nearer the transmitters. An unresolvable set marks the state inconsistent.
+  beam source is nearer the transmitters.
+- **Beams that go dark in turn:** three beams crossing in a triangle never settle, but each is
+  always cut at one of its crossings, so the state is kept with all three cut. A loop that
+  switches a relay on and off marks the state inconsistent.
 - **Switching arrangements:** the agent must stop in the beam that holds the present one.
   Walking across it on the way somewhere else has no effect.
 

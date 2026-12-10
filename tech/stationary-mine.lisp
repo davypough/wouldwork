@@ -29,10 +29,12 @@
 ;;;      through MINE-ENDANGERS.  A mine is deactivated exactly while a jammer jamming it
 ;;;      sees its current position, so a mine blown out of the jammer's sight reactivates,
 ;;;      and deactivates again on returning into sight.  The JAMMING fact itself persists.
-;;;   3. The ride.  An active mine also kills an agent at its level within range of the
-;;;      ride's straight path, with a clear line to the nearest point of that path, on the
-;;;      way out or back.  Outward legs follow the chain; a return runs straight from where
-;;;      the mine was to where it now rests.  A deactivated mine kills nobody.
+;;;   3. The ride.  A mine also kills an agent at its level on the way out or back, if
+;;;      anywhere on the ride's straight path it is within range, with a clear line, and no
+;;;      jammer jamming it sees it there.  So a jammed mine is deadly on a stretch out of its
+;;;      jammers' sight, and harmless again past it (told by D, 2026-12-07).  Outward legs
+;;;      follow the chain; a return runs straight from where the mine was to where it now
+;;;      rests.
 ;;;   4. Body.  A mine is one unit high, so a 1 m stream strikes it, and its body blocks a
 ;;;      beam (BEAM-BLOCKER).  It never blocks walking or another object through its
 ;;;      location.  Only a box may rest on it (-support-occupancy's CLEARTOP); the box rides
@@ -59,7 +61,8 @@
 ;;; meeting closed gates in two successive streams;
 ;;; floor and angled blowers carrying a mine; danger along a walking route between
 ;;; locations (as for gun, only an agent's location is checked).  Ride sight needs segment
-;;; geometry: with none, every line to the path counts as clear.
+;;; geometry: with none, every line from an agent to the path counts as clear, and a jammer
+;;; sees the mine all along a leg whose two ends it sees, and on no other.
 ;;;
 ;;; REQUIRES:
 ;;;   types     : agent, location, jammer (optional here)
@@ -70,7 +73,7 @@
 ;;;               -gears-fan (has-position, aimed-at, screen-stop, blower-elevation,
 ;;;               blower-active-for-object); -visibility (visible-for-object,
 ;;;               elevation-visible-for-object defaults); -gate (gate-open-for-object);
-;;;               -segment-geometry (segment records, boundary-wall);
+;;;               -segment-geometry (segment records, boundary-wall, *boundary-wall-height*);
 ;;;               -beam-los-coordinates (beam-coordinates-segment-intersection-parameters,
 ;;;               beam-coordinates-boundary-segments; nests -location-coordinates);
 ;;;               -stream-passability (wall-stream-first-screen and
@@ -168,7 +171,8 @@
   (doall (?mine stationary-mine)
     (if (exists (?j jammer)
           (and (jamming ?j ?mine)
-               (stationary-mine-jammer-sees ?j ?mine)))
+               (bind (has-location ?mine $location))
+               (stationary-mine-jammer-sees ?j $location (top ?mine))))
       (not (lethal ?mine))
       (lethal ?mine))))
 
@@ -178,9 +182,9 @@
   ;; just left) first moves onto it, and rides no further this pass.  Otherwise move each
   ;; mine to the end of its stream chain when it is not already there: off any support,
   ;; with a box riding on it -- left at the first screen stop of an outward ride -- landing
-  ;; on a clear flush support at the destination.  An
-  ;; active mine's ride first kills any exposed agent at its level.  A chain that loops
-  ;; never settles, so its state is inconsistent.
+  ;; on a clear flush support at the destination.  The ride first kills any agent at its
+  ;; level exposed to the mine where no jammer sees it.  A chain that loops never settles, so
+  ;; its state is inconsistent.
   (doall (?mine stationary-mine)
     (do (bind (has-location ?mine $current))
         (assign $vacated nil)
@@ -195,9 +199,7 @@
                                      ?mine $current $chain))
                     (assign $destination (first (last $chain)))
                     (if (not (eql $current $destination))
-                      (do (if (and (lethal ?mine)
-                                   (stationary-mine-ride-kills
-                                     ?mine $current $destination $chain))
+                      (do (if (stationary-mine-ride-kills ?mine $current $destination $chain)
                             (inconsistent-state))
                           (if (bind (on ?mine $support))
                             (not (on ?mine $support)))
@@ -232,14 +234,14 @@
                (visible-for-object nil ?location $mine-location)))))
 
 
-(define-query stationary-mine-jammer-sees (?jammer jammer ?mine stationary-mine)
-  ;; A jammer's sight of the mine's current position: sharing its location, or a clear
-  ;; elevation-aware line from the jammer's top to the mine's top.
+(define-query stationary-mine-jammer-sees
+    (?jammer jammer ?location location ?elevation)
+  ;; A jammer's sight of a mine at ?location, its top at ?elevation: sharing the location, or
+  ;; a clear elevation-aware line from the jammer's top.
   (and (bind (has-location ?jammer $j-location))
-       (bind (has-location ?mine $m-location))
-       (or (eql $j-location $m-location)
+       (or (eql $j-location ?location)
            (elevation-visible-for-object
-             nil $j-location (top ?jammer) $m-location (top ?mine)))))
+             nil $j-location (top ?jammer) ?location ?elevation))))
 
 
 (define-query stationary-mine-chain (?mine stationary-mine)
@@ -326,72 +328,179 @@
       (first $drives)))
 
 
-(defun stationary-mine-path-exposed-p (x y legs range blockers)
-  "Whether the point (X Y) lies within RANGE of some leg (x1 y1 x2 y2) of a mine's ride
-   with a clear line to that leg's nearest point: no blocker segment (x1 y1 x2 y2),
-   endpoints included, crosses the open line between them.  Exact rational arithmetic."
-  (loop for (x1 y1 x2 y2) in legs
-        thereis (let* ((dx (- x2 x1))
-                       (dy (- y2 y1))
-                       (length2 (+ (* dx dx) (* dy dy)))
-                       (s (if (zerop length2)
-                            0
-                            (max 0 (min 1 (/ (+ (* (- x x1) dx) (* (- y y1) dy))
-                                             length2)))))
-                       (px (+ x1 (* s dx)))
-                       (py (+ y1 (* s dy)))
-                       (ex (- px x))
-                       (ey (- py y)))
-                  (and (<= (+ (* ex ex) (* ey ey)) (* range range))
-                       (notany (lambda (blocker)
-                                 (destructuring-bind (bx1 by1 bx2 by2) blocker
-                                   (multiple-value-bind (along across)
-                                       (beam-coordinates-segment-intersection-parameters
-                                         x y px py bx1 by1 bx2 by2)
-                                     (and along (< 0 along 1) (<= 0 across 1)))))
-                               blockers)))))
+;;;; THE RIDE'S KILLS ;;;;
 
 
 (define-query stationary-mine-ride-kills
     (?mine stationary-mine ?current location ?destination location ?chain)
-  ;; Whether an agent at the mine's level -- live or ghost -- stands within range of the
-  ;; ride's path with a clear line, in playback state, to the path's nearest point (rule
-  ;; 5).  Outward legs follow ?CHAIN from ?CURRENT; a return runs straight from ?CURRENT to
-  ;; ?DESTINATION.
-  (do (assign $legs nil)
-      (assign $from (member ?current ?chain))
-      (if $from
-        (ww-loop while (rest $from)
-                 do (assign $start (first $from))
-                    (assign $end (second $from))
-                    (bind (location-coords> $start $x1 $y1))
-                    (bind (location-coords> $end $x2 $y2))
-                    (push (list $x1 $y1 $x2 $y2) $legs)
-                    (assign $from (rest $from)))
-        (do (bind (location-coords> ?current $x1 $y1))
-            (bind (location-coords> ?destination $x2 $y2))
-            (push (list $x1 $y1 $x2 $y2) $legs)))
+  ;; Whether the ride kills an agent, live or ghost (rule 3).  Outward legs follow ?CHAIN
+  ;; from ?CURRENT; a return runs straight from ?CURRENT to ?DESTINATION.
+  (do (assign $route (member ?current ?chain))
+      (if (null $route)
+        (assign $route (list ?current ?destination)))
+      (assign $blockers (stationary-mine-sight-blockers))
+      (ww-loop for ($start $end) on $route
+               while $end
+               thereis (stationary-mine-leg-kills ?mine $start $end $blockers))))
+
+
+(define-query stationary-mine-leg-kills
+    (?mine stationary-mine ?start location ?end location ?blockers)
+  ;; Whether an agent at the mine's level is somewhere on this leg of the ride within the
+  ;; mine's range and sight, where no jammer jamming the mine sees it.
+  (do (bind (location-coords> ?start $x1 $y1))
+      (bind (location-coords> ?end $x2 $y2))
+      (assign $leg (list $x1 $y1 $x2 $y2))
       (assign $range (if (bind (detection-range ?mine $override)) $override 5))
-      (assign $level (base ?mine))
+      (assign $jammers-hidden nil)
+      (doall (?jammer jammer)
+        (if (and (jamming ?jammer ?mine)
+                 (bind (has-location ?jammer $j-location)))
+          (do (assign $spans (stationary-mine-jammer-hidden-spans
+                               ?jammer ?mine ?start ?end $leg ?blockers))
+              (push $spans $jammers-hidden))))
       (exists (?agent agent)
-        (and (= (base ?agent) $level)
+        (and (= (base ?agent) (base ?mine))
              (bind (has-location ?agent $a-location))
              (bind (location-coords> $a-location $ax $ay))
-             (stationary-mine-path-exposed-p
-               $ax $ay $legs $range (stationary-mine-sight-blockers nil))))))
+             (stationary-mine-leg-dangerous-p
+               $ax $ay $leg $range
+               (stationary-mine-hidden-spans $ax $ay nil $leg nil ?blockers)
+               $jammers-hidden)))))
 
 
-(define-query stationary-mine-sight-blockers (?view)
-  ;; Planar (x1 y1 x2 y2) segments that stop a mine's sight in ?VIEW: walls, edges, the
-  ;; boundary polygon, and gates closed in that view.  Windows and screens pass.
+(define-query stationary-mine-jammer-hidden-spans
+    (?jammer jammer ?mine stationary-mine ?start location ?end location ?leg ?blockers)
+  ;; The stretches of ?LEG, as fractions of its length, where ?jammer does not see the mine.
+  ;; Hand-authored sightlines say nothing of points along the way: there, a jammer that sees
+  ;; both ends sees the whole leg, and any other none of it.
+  (if (or (wall-segment-records)
+          (edge-segment-records)
+          (bind (boundary-wall $points)))
+    (do (bind (has-location ?jammer $j-location))
+        (bind (location-coords> $j-location $x $y))
+        (stationary-mine-hidden-spans $x $y (top ?jammer) ?leg (top ?mine) ?blockers))
+    (if (and (stationary-mine-jammer-sees ?jammer ?start (top ?mine))
+             (stationary-mine-jammer-sees ?jammer ?end (top ?mine)))
+      nil
+      (list (list 0 1)))))
+
+
+(define-query stationary-mine-sight-blockers ()
+  ;; (x1 y1 x2 y2 base top) of each segment that stops a mine's sight, or a jammer's of it, in
+  ;; playback state: walls, edges, the boundary polygon, and closed gates.  Windows and
+  ;; screens pass.
   (do (assign $blockers nil)
       (ww-loop for $record in (append (wall-segment-records) (edge-segment-records))
-               do (push (rest $record) $blockers))
+               do (assign $base (base (first $record)))
+                  (assign $top (top (first $record)))
+                  (push (append (rest $record) (list $base $top)) $blockers))
       (if (bind (boundary-wall $points))
         (ww-loop for $record in (beam-coordinates-boundary-segments $points)
-                 do (push (rest $record) $blockers)))
+                 do (push (append (rest $record) (list 0 *boundary-wall-height*))
+                          $blockers)))
       (doall (?gate gate)
         (if (and (bind (gate-segment> ?gate $gx1 $gy1 $gx2 $gy2 $gz))
-                 (not (gate-open-for-object ?view ?gate)))
-          (push (list $gx1 $gy1 $gx2 $gy2) $blockers)))
+                 (not (gate-open-for-object nil ?gate)))
+          (do (assign $base (base ?gate))
+              (assign $top (top ?gate))
+              (push (list $gx1 $gy1 $gx2 $gy2 $base $top) $blockers))))
       $blockers))
+
+
+(defun stationary-mine-leg-dangerous-p (x y leg range agent-hidden jammers-hidden)
+  "Whether a mine riding LEG (x1 y1 x2 y2) kills an agent at (X Y): somewhere on it the mine
+   is within RANGE and lies in no span of AGENT-HIDDEN, where the agent is out of its sight,
+   but in a span of every element of JAMMERS-HIDDEN, one list of spans for each jammer
+   jamming it.  A span (from to) is a stretch of LEG in fractions of its length."
+  (loop for (from to)
+          on (sort (remove-duplicates
+                     (list* 0 1 (append (apply #'append agent-hidden)
+                                        (apply #'append (apply #'append jammers-hidden)))))
+                   #'<)
+        while to
+        thereis (let ((middle (/ (+ from to) 2)))
+                  (and (notany (lambda (span)
+                                 (< (first span) middle (second span)))
+                               agent-hidden)
+                       (every (lambda (spans)
+                                (some (lambda (span)
+                                        (< (first span) middle (second span)))
+                                      spans))
+                              jammers-hidden)
+                       (stationary-mine-stretch-in-range-p x y leg from to range)))))
+
+
+(defun stationary-mine-stretch-in-range-p (x y leg from to range)
+  "Whether the stretch of LEG between fractions FROM and TO comes within RANGE of (X Y)."
+  (destructuring-bind (x1 y1 x2 y2) leg
+    (let* ((dx (- x2 x1))
+           (dy (- y2 y1))
+           (nearest (max from
+                         (min to
+                              (/ (+ (* (- x x1) dx) (* (- y y1) dy))
+                                 (+ (* dx dx) (* dy dy))))))
+           (ex (- (+ x1 (* nearest dx)) x))
+           (ey (- (+ y1 (* nearest dy)) y)))
+      (<= (+ (* ex ex) (* ey ey)) (* range range)))))
+
+
+(defun stationary-mine-hidden-spans (x y z leg mine-top blockers)
+  "The spans of LEG where one of BLOCKERS (x1 y1 x2 y2 base top) hides a mine, its top at
+   MINE-TOP, from a viewer Z high at (X Y).  With Z nil, a blocker hides at any height.
+   Whether a given blocker hides the mine can change only at its cuts, so the middle of each
+   span between them decides for the whole of it.  Exact rational arithmetic."
+  (loop for blocker in blockers
+        append (loop for (from to)
+                       on (stationary-mine-sight-cuts x y z leg mine-top blocker)
+                     while to
+                     when (stationary-mine-hidden-at-p
+                            x y z leg mine-top blocker (/ (+ from to) 2))
+                       collect (list from to))))
+
+
+(defun stationary-mine-sight-cuts (x y z leg mine-top blocker)
+  "The fractions of LEG, in order and with 0 and 1, where BLOCKER may start or stop hiding
+   the mine: where the line from the viewer passes an end of BLOCKER, and where it meets
+   BLOCKER at the mine itself or at BLOCKER's base or top.  A line of sight from Z to
+   MINE-TOP is level with the base or top a fixed fraction of the way along, so it meets
+   BLOCKER there when the mine is on BLOCKER scaled up from the viewer by that fraction."
+  (destructuring-bind (x1 y1 x2 y2 base top) blocker
+    (let* ((level-fractions
+             (when (and z (/= z mine-top))
+               (list (/ (- base z) (- mine-top z))
+                     (/ (- top z) (- mine-top z)))))
+           (lines
+             (list* (list x y x1 y1)
+                    (list x y x2 y2)
+                    (loop for fraction in (cons 1 level-fractions)
+                          when (plusp fraction)
+                            collect (list (+ x (/ (- x1 x) fraction))
+                                          (+ y (/ (- y1 y) fraction))
+                                          (+ x (/ (- x2 x) fraction))
+                                          (+ y (/ (- y2 y) fraction)))))))
+      (sort (remove-duplicates
+              (list* 0 1
+                     (loop for line in lines
+                           for cut = (apply #'beam-coordinates-segment-intersection-parameters
+                                            (append leg line))
+                           when (and cut (< 0 cut 1))
+                             collect cut)))
+            #'<))))
+
+
+(defun stationary-mine-hidden-at-p (x y z leg mine-top blocker fraction)
+  "Whether BLOCKER, its ends included, hides a mine that is FRACTION of the way along LEG."
+  (destructuring-bind (leg-x1 leg-y1 leg-x2 leg-y2) leg
+    (destructuring-bind (x1 y1 x2 y2 base top) blocker
+      (multiple-value-bind (along across)
+          (beam-coordinates-segment-intersection-parameters
+            x y
+            (+ leg-x1 (* fraction (- leg-x2 leg-x1)))
+            (+ leg-y1 (* fraction (- leg-y2 leg-y1)))
+            x1 y1 x2 y2)
+        (and along
+             (< 0 along 1)
+             (<= 0 across 1)
+             (or (null z)
+                 (<= base (+ z (* along (- mine-top z))) top)))))))
