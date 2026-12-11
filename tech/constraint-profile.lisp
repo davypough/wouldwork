@@ -2440,9 +2440,14 @@
 
 (defun keeper-reach-sites (controller facts names)
   "Manipulation candidates (location region barriers); directed reach is reacher -> target.
-   These are not legal toggle witnesses: no vertical reach or actor state is evaluated."
+   These are not legal toggle witnesses: no vertical reach or actor state is evaluated, nor
+   what the actor stands on to reach over a wall."
   (let ((sites nil))
-    (dolist (fact facts)
+    (dolist (fact (mapcar (lambda (fact)
+                            (if (eq (first fact) 'reach-over)
+                              (list 'reach-via (second fact) (fourth fact) (fifth fact))
+                              fact))
+                          facts))
       (let ((location nil))
         (cond ((and (member (first fact) '(reach-via reach-via>))
                     (eq (fourth fact) controller))
@@ -4848,7 +4853,7 @@ counted as layer-blind roots."
      "BEAM-VIA present; recorded walls/edges/boundaries and closed gates clear at interpolated endpoint heights; unrecorded authored gates open; authored location occupants not spanning beam height. Views may differ; other beam mechanisms can activate the receiver")
     ("beam-relay" :contract "also S6 RC; RL scenario" report-beam-relay-instances
      "the derived COLOR of every relay (connector or repeater), recomputed in each propagation after the crossing set, and each receiver's ACTIVE fact (RECORDING-ACTIVE in the recording view)"
-     "connectors only: PICKUP-CONNECTOR lifts one and deletes every PAIRED fact it owns and every one naming it; PICKUP-CONNECTOR-RETAINING-PAIRINGS keeps them, but a held connector has no location and neither receives nor sends a beam; PICKUP-CONNECTOR also clears every SELECTED fact naming the picked connector; SELECT-TERMINI, while a connector is held, stores SELECTED facts for 1 or more termini structurally visible (gates ignored) from the agent's current location, never past *max-connector-pairings* links on the connector or on a connector terminus (PAIRED and SELECTED facts on both sides and retained links count), and never for a terminus it is already linked to or has selected; selections survive later moves; PUT-CONNECTOR places the held connector at a location the agent reaches and converts every selection into a PAIRED fact, never at the location of a selected connector terminus; without selections it places without pairing"
+     "connectors only: PICKUP-CONNECTOR lifts one and deletes every PAIRED fact it owns and every one naming it; PICKUP-CONNECTOR-RETAINING-PAIRINGS keeps them, but a held connector has no location and neither receives nor sends a beam; PICKUP-CONNECTOR also clears every SELECTED fact naming the picked connector; SELECT-TERMINI, while a connector is held, stores SELECTED facts for 1 or more termini structurally visible (gates ignored) from the agent's own top at its current location, never past *max-connector-pairings* links on the connector or on a connector terminus (PAIRED and SELECTED facts on both sides and retained links count), and never for a terminus it is already linked to or has selected; selections survive later moves; PUT-CONNECTOR places the held connector at a location the agent reaches and converts every selection into a PAIRED fact, never at the location of a selected connector terminus; without selections it places without pairing"
      "lighting runs in propagation layers from every transmitter (layer 0). A relay settles in the first layer in which any clear link from a lit source reaches it: one hue lights it; two or more hues in that layer leave it dark, and a dark relay feeds nothing; a hue arriving in a later layer is ignored. A connector is also dark when a connector at its location is already lit. Clear link: a stored PAIRED fact in either direction (COUPLED for fixed apparatus), a live sightline in the reading view, and no cut by an active crossing (physical view only). Pairings persist while their beam is blocked or cut; only pickup clears them. Capacity counts every link and pending selection naming a connector, either direction, retained links included. A receiver is reached only by a relay of its hue whose own outgoing pairing (or coupling) names it, visible and uncut; beam-direct may reach it independently. PUT-CONNECTOR with selections needs no lit connector of the same recorder layer at the placement location. Layers are propagation order, not travel time or action order")
     ("box" :extractors "S2 S5")
     ("elevation" :infrastructure "authors levels; read by S5")
@@ -4867,7 +4872,7 @@ counted as layer-blind roots."
      "holding a jammer, reachable placement, no directional JAM-DISALLOWED> exclusion, legal placement/support/view and target sightlines from the agent's top and the placed jammer's top. The agent's is not surveyed. Ground/plate/box sightline rows are candidates only; gate bits are hypotheses")
     ("jump" :contract "also S3 S5" report-jump-instances
      "nothing; a jump has no CONTROLS entry and no state"
-     "an agent across a jump-kind clause -- one naming an edge, a wall or a floor drive, or in a bare-level problem naming none across a level difference -- (symmetric, or one way when directed), landing on the floor or on a box or held-tray top at the far end; locally, onto a box or held-tray top at its own location, and down from one"
+     "an agent across a jump-kind clause -- one naming an edge, a wall or a floor drive, or in a bare-level problem naming none across a level difference -- (symmetric, or one way when directed), landing on the floor or on a box or held-tray top at the far end; locally, onto a box or held-tray top at its own location, and down from one; and, with coordinates, across open floor onto a box, pedestal or held-tray top at a location joined by a JUMP-VIA fact, every gate and screen in it passable (not listed below)"
      "the landing at most *vertical-reach-limit* above the launch elevation (the floor, or the top of the support the agent stands on); edges and floor drives are static and always passable; every other clause member a gate, screen or wall, and each one not passable (a closed gate, a non-passable screen, every wall) with its top at most that limit above the launch; a safe destination.  Downward and level landings are unrestricted; a grounded tray is no landing, nor the agent's own held tray")
     ("ladder" :contract "also S3" report-ladder-instances
      "nothing; a ladder has no CONTROLS entry and no state"

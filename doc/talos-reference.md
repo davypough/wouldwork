@@ -132,13 +132,18 @@ climb, jump), and within a kind the clauses in canonical order.
 - A **gate** passes when open, but not when only the moving agent's own body, blocking a beam,
   holds it open: it closes as the agent leaves. A **screen** or **ladder** passes only when the agent is
   empty-handed; a **stream device** (gears or fixed blower) follows its current blowing
-  state; a jump's gates, screens, and walls are path features to pass or clear.
+  state, and a stream that only the moving agent's body holds off runs as the agent leaves;
+  a jump's gates, screens, and walls are path features to pass or clear.
 - Jump feasibility uses the hypothetical source location's floor elevation, the destination
   floor elevation, and the highest non-passable feature top. Every usable climbing clause
   must contain a ladder positioned exactly at the segment source; the selected ladder
   appears first in the route witness. Support-changing jumps and steps are explicit
   one-transition boundaries rather than mobility segments, but the central action presents
   both kinds of result as `move`.
+- A jump **across open floor to another top** (a box, pedestal or held tray) needs no traversal
+  clause in a coordinate-driven spec: derived `jump-via` facts pair the locations near enough,
+  at one level with no wall, edge, window or wall stream between, and list the gates and screens
+  to pass. An agent on a plate, fan or blower must step off first.
 - **Air streams** are derived, not authored: each wall drive's band runs from the solid
   backstop behind its blower, through its `has-position` swept location, to its `aimed-at`
   destination, 3 units wide unless `stream-width` overrides. A drive is either mountable
@@ -154,8 +159,10 @@ From symmetric `reach-via`, directional `reach-via>` (reacher first), and `reach
   alternative clauses. Writing it as DNF does not mean what it looks like.
 - `reach-via` is symmetric, `reach-via>` directional, and reach is **not transitive**.
 - Reach does not depend on what the agent carries. It depends on the agent only in that a ghost
-  reaches through gates as they were when recorded, as it walks. `reachable` is trivially true
-  for identical endpoints.
+  reaches through gates as they were when recorded, as it walks, and in what the agent stands
+  on. `reachable` is trivially true for identical endpoints.
+- In a coordinate-derived spec, an agent on a box or other top reaches over a wall or edge no
+  higher than what it stands on (`reach-over`, which gives that height and the gates to pass).
 - In a coordinate-derived spec, reach passes an `open-window` but not a `grated-window`.
 - `reachable-clear` admits a barrier only if it is a gate and open. A closed gate blocks, and
   **non-gate barriers are rejected during initialization**: screens and ladders cannot be
@@ -187,7 +194,7 @@ groups in the current representation; each entry is one endpoint pair.
 
 1. **Walking is agent-dependent; reach and sight are not.** A path walkable empty-handed may
    be impassable while carrying a resource. `reachable` takes the agent only to choose a ghost's
-   or a live agent's view of the gates; `visible` takes no agent argument.
+   or a live agent's view of the gates, and for what it stands on; `visible` takes no agent argument.
 2. **Reach clears only through open gates** (1.5), unlike the same obstacle on a walking edge.
 3. **Traversal edges are disjunctive; reach edges are conjunctive.** A `traverse-via` list
    offers alternative routes; a `reach-via` list is a set of gates that must *all* be open.
@@ -221,9 +228,10 @@ action.
   a nonempty subset of the eligible termini. Lighting is unaffected.
   - **Termini:** a terminus qualifies when it is structurally visible (`potentially-visible`)
     from the agent's current location: gates (open or closed) and bodies are ignored, but a
-    wall, edge or boundary segment blocks unless a beam from the connector's ground height
-    there to the terminus clears it. Whether the beam actually carries a hue is decided
-    later by live beam visibility from the placement.
+    wall, edge or boundary segment blocks unless a line from the agent's own top there (3/2
+    above whatever it stands on) to the terminus clears it. A connector standing at the
+    agent's own location always qualifies. Whether the beam actually carries a hue is
+    decided later by live beam visibility from the placement.
   - **Persistence:** a selection survives later loss of sight and later one-way moves
     (jump drops, blowers).
   - **Capacity:** `connector-link-count` counts `paired` and `selected` facts on either

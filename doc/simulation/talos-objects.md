@@ -18,7 +18,8 @@ partly French and unreliable for colour: use the class.
   for height); top height also adds the translation's Z.  Pivot at the centre, length along
   local Y; pieces join end to end on the 100 cm grid.  Holds for `DB_WallSegments` and
   `DB_Meshes` pieces (*confirmed*, gate1 and receiver1 walls of intersect, about 15 cm).
-  Blocks walking, reach and beams.
+  Blocks walking, reach and beams.  An agent on a box reaches over one no higher than the box
+  (*told*, D, 2026-12-10).
 - **Pillar** (`Wall 0 5xH`): a 0.5 m piece.  Not drawn; runs join through it.
 - **Column** (`Column 0 ...`, often `Scale3D` 2): a round stone column standing at a
   wall-piece joint, or at the end of an opening (*confirmed*).  No size in the file.  Treat
@@ -85,7 +86,8 @@ partly French and unreliable for colour: use the class.
 - **Connector** (`EditorEnergyConnector`): an orange tripod (*confirmed*, connector 798).  Starting
   place from the file.  A `Stationary` class cannot be moved.  Placed or carried, its body
   blocks beams; carried, it keeps its pairings but sends no beam (see `operations.md`,
-  *Game behaviour*).
+  *Game behaviour*).  An agent on a box can select whatever it sees from up there, over a low
+  wall (*told*, D, 2026-12-10).
 - **Pressure plate** (`PressurePlate`): place from the file (*file*).  It holds one object at a
   time, unlike a location: an object on it must be removed before another can take its place
   (*told*, D, 2026-12-07).

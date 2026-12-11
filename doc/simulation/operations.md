@@ -155,6 +155,8 @@ Keep only the final version of a problem and its solution; lessons stay in the B
   2026-12-09.  The engine closes the gate at once.)
 - **Bodies block beams.**  The agent and placed connectors stop a beam that passes through
   them, which is both a tool and a hazard when choosing where to stand or place.
+- **Jumping from top to top.**  The agent can jump straight from one box (or other top) to another
+  across open floor, wherever the landing is within reach, across and up (D, 2026-12-10).
 - **Carried connectors** keep their pairings but send no beam until put down.
 - **Windows** pass beams but not the agent, reach or objects.
 - **Closed gates** block beams but not selection.

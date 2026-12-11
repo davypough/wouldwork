@@ -17,8 +17,9 @@
 ;;; PROVIDES:
 ;;;   types     : screen, ladder, the three gears leaves, and the three fixed-blower leaves -- declared
 ;;;               optional, populated for real only when a problem declares those leaves
-;;;   queries   : obstacle-clear, all-clear, and an actor-aware null-object default for
-;;;               stream-obstacle-clear (overridden by -stream-passability)
+;;;   queries   : obstacle-clear, all-clear, and actor-aware null-object defaults for
+;;;               stream-obstacle-clear, stream-misses-walker and stream-ride-landing
+;;;               (overridden by -stream-passability)
 ;;;   functions : canonical-enabling-means
 
 (include-tech -holding)
@@ -80,3 +81,17 @@
      ?obstacle (either floor-gears wall-gears angled-gears
                        floor-blower wall-blower angled-blower))
   (do ?agent ?obstacle t))
+
+
+(define-query stream-misses-walker (?agent agent ?obstacle ?level)
+  ;; Whether ?OBSTACLE is a stream that passes wholly above or below ?AGENT walking at
+  ;; ?LEVEL, so that it bars no walk.  Overridden by -stream-passability, where wall streams
+  ;; exist; until then nothing is missed.
+  (do ?agent ?obstacle ?level nil))
+
+
+(define-query stream-ride-landing (?agent agent ?destination ?level)
+  ;; The clear flush support that a running stream ending at ?DESTINATION would land ?AGENT
+  ;; on, stepping into it at ?LEVEL; NIL when there is none.  Overridden by
+  ;; -stream-passability, where wall streams exist.
+  (do ?agent ?destination ?level nil))

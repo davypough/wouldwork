@@ -7,11 +7,11 @@
 ;;; layer carries one hue.  Conflicting hues leave it unlit.
 ;;;
 ;;; Connectors retain their pickup/placement/pairing actions.  Pairing is split as in the
-;;; game: SELECT-TERMINI records SELECTED facts while the connector is held, from wherever
-;;; the agent stands, and PUT-CONNECTOR converts every selection into a PAIRED fact at
-;;; put-down.  Repeaters have no HAS-LOCATION and no actions; repeater.lisp assembles
-;;; this peer with beam-direct and visibility so fixed corridors and apparatus sightlines
-;;; are live.
+;;; game: SELECT-TERMINI records SELECTED facts while the connector is held, of whatever the
+;;; agent sees from its own top where it stands, including a connector beside it at that
+;;; location, and PUT-CONNECTOR converts every selection into a PAIRED fact at put-down.
+;;; Repeaters have no HAS-LOCATION and no actions; repeater.lisp assembles this peer with
+;;; beam-direct and visibility so fixed corridors and apparatus sightlines are live.
 ;;;
 ;;; State invariant: no location may hold two active connectors on the same recording
 ;;; side.  A model location is an idealized point standing for a small region; in the game
@@ -574,13 +574,17 @@
      ?connector connector
      ?terminus terminus)
   ;; Selection uses structural sight (gates ignored, walls blocking) from the agent's
-  ;; current location, at the height the connector would have set down on the ground there.
-  ;; Selections accumulate across viewpoints.  Exact placement and live visibility later
-  ;; decide whether the beam carries color.
+  ;; current location, at the agent's own top: an agent on a box sees over a low wall (told
+  ;; by D, 2026-12-10), as it does when aiming a jammer.  Selections accumulate across
+  ;; viewpoints.  Exact placement and live visibility later decide whether the beam carries
+  ;; color.
   ;; A terminus already linked to or selected by the connector is not offered again.
   ;; A connector terminus must stand somewhere (not held) and have room under
-  ;; *max-connector-pairings*.  A same-location connector pair can carry a beam only
-  ;; with both connectors active there, which the state invariant discards.
+  ;; *max-connector-pairings*.  One standing at the agent's own location is beside it and
+  ;; always seen, though a location has no sightline to itself.  The held connector can
+  ;; then be carried on and put down elsewhere; put down at the same location, the pair
+  ;; carries a beam only with both connectors active there, which the state invariant
+  ;; discards.
   (and (connector-pairing-allowed ?agent ?connector ?terminus)
        (not (paired ?connector ?terminus))
        (not (selected ?connector ?terminus))
@@ -588,16 +592,15 @@
                     (receiver ?terminus)
                     (repeater ?terminus))
                 (potentially-visible
-                  ?vantage (+ (location-elevation ?vantage) (object-height ?connector))
-                  ?terminus (top ?terminus)))
+                  ?vantage (top ?agent) ?terminus (top ?terminus)))
            (and (connector ?terminus)
                 (different ?terminus ?connector)
                 (not (paired ?terminus ?connector))
                 (< (connector-link-count ?terminus) *max-connector-pairings*)
                 (bind (has-location ?terminus $terminus-location))
-                (potentially-visible
-                  ?vantage (+ (location-elevation ?vantage) (object-height ?connector))
-                  $terminus-location (top ?terminus))))))
+                (or (eql $terminus-location ?vantage)
+                    (potentially-visible
+                      ?vantage (top ?agent) $terminus-location (top ?terminus)))))))
 
 
 (define-query connector-link-count (?connector connector)

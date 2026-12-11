@@ -20,7 +20,9 @@
 ;;;      rests on the floor there; the moment the plate is vacated the stream pushes the
 ;;;      mine onto it, before the plate's release can stop the blower.  The update models
 ;;;      that by moving a mine resting on the floor onto a clear flush support at its own
-;;;      location ahead of any ride; the next pass then sees the plate pressed again.
+;;;      location ahead of any ride; the next pass then sees the plate pressed again.  At
+;;;      its anchor no stream holds the mine, so it stays on the floor beside a plate there
+;;;      (told by D: a mine moves only when blown).
 ;;;   2. Lethality.  An active mine is LETHAL, a THREAT whose danger follows its current
 ;;;      position rather than authored THREATENS facts: an agent standing at the mine's own
 ;;;      level (equal bases) within its range (DETECTION-RANGE, default 5) of its
@@ -44,13 +46,18 @@
 ;;;      chain that has one, and the mine rides on without it.  A drive whose stream
 ;;;      crosses a screen may name no stop; a box riding into such a stream is an error.
 ;;;   5. Ghosts.  The recorder does not copy a mine: one real mine serves both recorder
-;;;      layers.  During playback it treats a ghost agent exactly as the live agent (told by
+;;;      layers, so a plate it presses is down in the ghost's view too
+;;;      (-recorder-plate-shadow's RECORDING-PLATE-OCCUPIED).  During playback it treats a ghost agent exactly as the live agent (told by
 ;;;      D, 2026-12-07): -threat's backstop and the ride check above range over every agent,
 ;;;      ghosts included, and a killed ghost makes the state inconsistent, pruning every
 ;;;      continuation.  The mine's sight is physical, so both checks read gates in ordinary
 ;;;      playback state (the NIL view), never in the ghost's recording view: a gate the live
 ;;;      agent has closed since the recording shields the ghost.  The isolated recording
 ;;;      replay checks the recorded agent's own survival through the same rules.
+;;;   6. A blown agent.  An agent that a wall stream carries past an active mine is killed
+;;;      if anywhere on the way it is at the mine's level, within range and in clear sight
+;;;      (told by D: at rest or passing).  It rides at the level the stream struck it at.
+;;;      wall-blower's CARRY-ON-STREAM! asks STATIONARY-MINE-KILLS-BLOWN-AGENT.
 ;;;
 ;;; Not modelled: dropping a box onto a mine mid-ride (the ride happens within one step);
 ;;; a recording-side mine -- in the isolated recording replay, a live jammer still at its
@@ -90,6 +97,7 @@
 ;;;   relations : (anchored-at stationary-mine $location) -- static; the starting place
 ;;;               (detection-range stationary-mine $rational) -- static, optional; default 5
 ;;;   queries   : mine-endangers -- read by -threat's SAFE-FOR-AGENT;
+;;;               stationary-mine-kills-blown-agent -- read by wall-blower's sweep;
 ;;;               stationary-mine-ride-screen-stop -- where a riding box stays behind
 ;;;   updates   : update-stationary-mine-status! (lethal), update-stationary-mine-position!
 ;;;               (the ride, its kills, and the return)
@@ -179,7 +187,9 @@
 
 (define-update update-stationary-mine-position! ()
   ;; A mine resting on the floor beside a vacated flush support (a plate another object
-  ;; just left) first moves onto it, and rides no further this pass.  Otherwise move each
+  ;; just left) first moves onto it, and rides no further this pass -- but only away from
+  ;; its anchor, where a stream holds it: at its anchor nothing pushes it, and a mine moves
+  ;; only when blown (Differs 15 of the technology review).  Otherwise move each
   ;; mine to the end of its stream chain when it is not already there: off any support,
   ;; with a box riding on it -- left at the first screen stop of an outward ride -- landing
   ;; on a clear flush support at the destination.  The ride first kills any agent at its
@@ -187,8 +197,10 @@
   ;; its state is inconsistent.
   (doall (?mine stationary-mine)
     (do (bind (has-location ?mine $current))
+        (bind (anchored-at ?mine $anchor))
         (assign $vacated nil)
-        (if (not (bind (on ?mine $resting-support)))
+        (if (and (not (bind (on ?mine $resting-support)))
+                 (different $current $anchor))
           (assign $vacated (landing-support $current ?mine (location-elevation $current))))
         (if $vacated
           (on ?mine $vacated)
@@ -217,16 +229,16 @@
                                             (location-elevation $destination)))))))))))
 
 
-(define-query mine-endangers (?mine stationary-mine ?location location ?agent)
-  ;; Whether ?mine, where it is now, reaches an agent at ?location: one standing at the
-  ;; mine's level -- ?agent's base, or ?location's floor when ?agent is NIL, the level every
-  ;; move arrives at -- within its range, with a clear line in playback state (the mine's
-  ;; physical sight, for a ghost too; see rule 5).  Lethality is the caller's test.
+(define-query mine-endangers (?mine stationary-mine ?location location ?level)
+  ;; Whether ?mine, where it is now, reaches an agent at ?location: one at the mine's level
+  ;; -- ?level, an agent's base or the top it lands on, or ?location's floor when ?level is
+  ;; NIL -- within its range, with a clear line in playback state (the mine's physical
+  ;; sight, for a ghost too; see rule 5).  Lethality is the caller's test.
   (do (bind (has-location ?mine $mine-location))
       (bind (location-coords> $mine-location $mx $my))
       (bind (location-coords> ?location $x $y))
       (assign $range (if (bind (detection-range ?mine $override)) $override 5))
-      (assign $level (if ?agent (base ?agent) (location-elevation ?location)))
+      (assign $level (if ?level ?level (location-elevation ?location)))
       (and (= $level (base ?mine))
            (<= (+ (* (- $x $mx) (- $x $mx)) (* (- $y $my) (- $y $my)))
                (* $range $range))
@@ -367,6 +379,29 @@
                $ax $ay $leg $range
                (stationary-mine-hidden-spans $ax $ay nil $leg nil ?blockers)
                $jammers-hidden)))))
+
+
+(define-query stationary-mine-kills-blown-agent
+    (?mine stationary-mine ?agent agent ?start location ?end location)
+  ;; Whether ?mine, where it rests, kills ?agent as a wall stream carries it straight from
+  ;; ?START to ?END (rule 6): the agent rides at the level it was struck at, and dies if at
+  ;; that level the mine is active and somewhere on the way within range with a clear line.
+  ;; Active is asked here rather than read from LETHAL, which a later update re-derives.
+  ;; Sight as for the mine's own ride, in playback state.
+  (do (bind (has-location ?mine $mine-location))
+      (bind (location-coords> $mine-location $mx $my))
+      (bind (location-coords> ?start $x1 $y1))
+      (bind (location-coords> ?end $x2 $y2))
+      (assign $leg (list $x1 $y1 $x2 $y2))
+      (assign $range (if (bind (detection-range ?mine $override)) $override 5))
+      (and (= (base ?agent) (base ?mine))
+           (not (exists (?jammer jammer)
+                  (and (jamming ?jammer ?mine)
+                       (stationary-mine-jammer-sees ?jammer $mine-location (top ?mine)))))
+           (stationary-mine-leg-dangerous-p
+             $mx $my $leg $range
+             (stationary-mine-hidden-spans $mx $my nil $leg nil (stationary-mine-sight-blockers))
+             nil))))
 
 
 (define-query stationary-mine-jammer-hidden-spans

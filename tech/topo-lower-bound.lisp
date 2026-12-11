@@ -539,7 +539,13 @@ drops it back, so each pair is a gate-free relaxed route in both directions."
             (progn
               (topo-relaxed-add-reach-clause reaches left right barriers)
               (topo-relaxed-add-reach-clause reaches right left barriers))
-            (topo-relaxed-add-reach-clause reaches left right barriers)))))
+            (topo-relaxed-add-reach-clause reaches left right barriers))))
+      ;; Reach over a wall, whatever its height, which the relaxation ignores.
+      (when (eq (first record) 'reach-over)
+        (destructuring-bind (left height barriers right) (rest record)
+          (declare (ignore height))
+          (topo-relaxed-add-reach-clause reaches left right barriers)
+          (topo-relaxed-add-reach-clause reaches right left barriers))))
     reaches))
 
 

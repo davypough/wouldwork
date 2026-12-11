@@ -1,9 +1,9 @@
 ;;; Filename: walkability.lisp
 
-;;; Walking traversal kind.  A clause naming no kind's marker -- only gates, screens and
-;;; gears, or nothing -- is a walk, and this file registers the one predicate that decides
-;;; it: the two endpoints must sit at the same level, and the clause's doors must be
-;;; passable.  Everything else -- the relation, kind inference, the iteration over
+;;; Walking traversal kind.  A clause naming no kind's marker -- only gates, screens, gears
+;;; and fixed blowers, or nothing -- is a walk, and this file registers the one predicate
+;;; that decides it: the two endpoints must sit at the same level, and the clause's doors
+;;; must be passable.  Everything else -- the relation, kind inference, the iteration over
 ;;; destinations, the choice among a family's clauses -- belongs to -traversal, which every
 ;;; kind shares.  Walking registers no markers and no static separators.
 ;;;
@@ -22,7 +22,7 @@
 ;;;               -mobility-action
 ;;; PROVIDES:
 ;;;   kind      : walk, registered with -traversal
-;;;   queries   : one-step-walkable
+;;;   queries   : one-step-walkable, walk-into-stream-end-allowed
 ;;;   init      : automatic terrain edge-span validation during walking derivation
 ;;;   action    : move (from -mobility-action)
 
@@ -44,16 +44,40 @@
     (state agent source destination clause)
   "Return a normalized WALK segment when CLAUSE's doors are all passable and the endpoints
    share a level.  An empty clause is the direct, unguarded case: ALL-CLEAR reads it as
-   clear, so the level test alone decides."
-  (when (and (= (funcall (symbol-function 'location-elevation) state source)
-                (funcall (symbol-function 'location-elevation) state destination))
-             (funcall (symbol-function 'all-clear) state agent clause)
-             (funcall (symbol-function 'safe) state destination))
-    (list 'walk source clause destination)))
+   clear, so the level test alone decides.  A stream passing wholly above or below the
+   walker at that level bars nothing (Differs 18 of the technology review), so it is left
+   out of the test, though the segment's witness still names it.  A walk that reaches a
+   stream's end only by riding the stream lands on a clear plate or fan there, if there is
+   one, so it is no walk to the ground (Differs 19): wall-blower offers that landing."
+  (let ((level (funcall (symbol-function 'location-elevation) state source)))
+    (when (and (= level
+                  (funcall (symbol-function 'location-elevation) state destination))
+               (funcall (symbol-function 'all-clear) state agent
+                        (remove-if (lambda (item)
+                                     (funcall (symbol-function 'stream-misses-walker)
+                                              state agent item level))
+                                   clause))
+               (funcall (symbol-function 'walk-into-stream-end-allowed)
+                        state agent source destination clause level)
+               (funcall (symbol-function 'safe) state destination))
+      (list 'walk source clause destination))))
+
+
+(define-query walk-into-stream-end-allowed
+    (?agent agent ?source location ?destination location ?clause ?level)
+  ;; False only for a walk into a stream's end by a clause that reaches it by riding alone,
+  ;; while the stream would land ?AGENT on a clear flush support there (RIDE-VIA>,
+  ;; -walkability-coordinates; STREAM-RIDE-LANDING).  A clause that walking alone also
+  ;; offers, as round the stream, still ends on the ground.
+  (or (not (bind (ride-via> ?source $ride $base ?destination)))
+      (member ?clause (traversal-canonical-family $base) :test #'equal)
+      (not (stream-ride-landing ?agent ?destination ?level))))
 
 
 (register-traversal-kind 'walk 'walking-segment-for-clause
-                         nil nil '(gate screen gears))
+                         nil nil '(gate screen
+                                   floor-gears wall-gears angled-gears
+                                   floor-blower wall-blower angled-blower))
 
 
 (define-query one-step-walkable (?agent agent ?from location ?to location)

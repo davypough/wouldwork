@@ -25,6 +25,12 @@
 ;;; currently held by another agent (mounting and dismounting flush supports
 ;;; like plates and gears-mounted fans belongs to the step technology; a fan resting on a
 ;;; box top is not a jump landing).  A grounded tray remains inert.
+;;; A jump across open floor to another top -- a box, pedestal or held tray at a location
+;;; near enough -- needs no clause (told by D, 2026-12-10).  -jump-coordinates finds which
+;;; locations are near enough, so only a problem with coordinates has such jumps.  Every
+;;; gate and screen on the way must be passable.  They are not offered from a plate, fan or
+;;; blower: stepping off those is its own action, so that what the agent was holding open
+;;; has closed before it goes on.
 ;;; Open gates and passable screens impose no clearance requirement.  Closed gates,
 ;;; non-passable screens, and walls contribute their top elevations; a multi-feature jump
 ;;; must clear the highest feature that is not currently passable.
@@ -42,7 +48,8 @@
 ;;;               -support-elevation (support occupancy and *vertical-reach-limit*, which
 ;;;               this file reuses rather than defining its own jump-specific parameter);
 ;;;               -passability (holding and
-;;;               obstacle-clear); -threat (safe); -traversal; -mobility-action
+;;;               obstacle-clear, all-clear); -threat (safe-at-level); -traversal;
+;;;               -mobility-action; -jump-coordinates (jump-via)
 ;;; PROVIDES:
 ;;;   types     : box, tray, pedestal, wall, edge, floor-blower, floor-gears  --  declared
 ;;;               optional; jumping remains usable without them; jump-landing-support
@@ -54,7 +61,7 @@
 ;;;               jump-barrier-top-elevation, vaultable-object-list,
 ;;;               jump-required-clearance-height, jump-path-clear,
 ;;;               jump-landing-support-at, jump-crossing-transition,
-;;;               jump-configuration-transitions
+;;;               jump-open-floor-transition, jump-configuration-transitions
 ;;;   provider  : jump-configuration-transitions registered with
 ;;;               -configuration-transition
 ;;;   action    : move (grounded routes and support changes)
@@ -65,6 +72,7 @@
 (include-tech -threat)
 (include-tech -traversal)
 (include-tech -mobility-action)
+(include-tech -jump-coordinates)
 
 (in-package :ww)
 
@@ -152,7 +160,8 @@
 (define-problem-helper jump-crossing-mode
     (state agent source-elevation destination target-elevation clause)
   "Return VAULT or JUMP when CLAUSE's features can be cleared from SOURCE-ELEVATION, the
-   landing at TARGET-ELEVATION is within reach, and DESTINATION is safe, else NIL.  The
+   landing at TARGET-ELEVATION is within reach, and DESTINATION is safe at that level --
+   an agent landing on a top is above a floor mine's reach -- else NIL.  The
    label is VAULT when some feature genuinely required clearance for this agent, else JUMP.
    The features are the clause without its edges."
   (let ((features (canonical-enabling-means (second (traversal-clause-profile clause)))))
@@ -161,7 +170,7 @@
                      state agent source-elevation features)
             (funcall (symbol-function 'jump-elevation-reachable)
                      state agent source-elevation target-elevation)
-            (funcall (symbol-function 'safe) state destination))
+            (funcall (symbol-function 'safe-at-level) state destination target-elevation))
       (if (funcall (symbol-function 'jump-required-clearance-height)
                    state agent features)
         'vault
@@ -255,6 +264,20 @@
                     ?destination-configuration))))))
 
 
+(define-query jump-open-floor-transition
+    (?agent agent ?source-configuration ?source location ?source-elevation
+     ?destination-configuration ?destination location ?target-elevation)
+  ;; The transition straight across open floor to a top at ?DESTINATION, or NIL.
+  (do (assign $source-place (second ?source-configuration))
+      (if (and (or (eql $source-place 'ground)
+                   (jump-landing-support $source-place))
+               (bind (jump-via ?source $barriers ?destination))
+               (all-clear ?agent $barriers)
+               (jump-elevation-reachable ?agent ?source-elevation ?target-elevation)
+               (safe-at-level ?destination ?target-elevation))
+        (list 'jump ?source-configuration $barriers ?destination-configuration))))
+
+
 (define-query jump-configuration-transitions
     (?agent agent ?source-configuration)
   ;; The source location is read from HAS-LOCATION rather than the configuration, so that
@@ -297,7 +320,7 @@
 
       ;; Remote clear-support landings are configuration transitions whether the launch is
       ;; grounded or supported.  For a tray, the destination remains legal only while a
-      ;; different agent holds it.
+      ;; different agent holds it.  A written jump is preferred to one across open floor.
       (doall (?landing-support jump-landing-support)
         (if (and (if (pedestal ?landing-support)
                    (bind (has-position ?landing-support $destination))
@@ -307,11 +330,15 @@
                    ?agent ?landing-support $destination)
                  (cleartop ?landing-support ?agent)
                  (support-use-allowed ?agent ?landing-support))
-          (do (assign $transition
-                      (jump-crossing-transition
-                        ?agent ?source-configuration $source-location $source-elevation
-                        (list $destination ?landing-support) $destination
-                        (top ?landing-support)))
+          (do (assign $landing (list $destination ?landing-support))
+              (assign $landing-elevation (top ?landing-support))
+              (assign $transition
+                      (or (jump-crossing-transition
+                            ?agent ?source-configuration $source-location $source-elevation
+                            $landing $destination $landing-elevation)
+                          (jump-open-floor-transition
+                            ?agent ?source-configuration $source-location $source-elevation
+                            $landing $destination $landing-elevation)))
               (if $transition
                 (assign $transitions (cons $transition $transitions))))))
 

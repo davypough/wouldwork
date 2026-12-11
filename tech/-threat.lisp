@@ -23,10 +23,11 @@
 ;;;
 ;;; A stationary mine (stationary-mine.lisp) is a threat whose danger follows its current
 ;;; position and the agent's level instead of authored THREATENS facts, so SAFE-FOR-AGENT
-;;; also asks MINE-ENDANGERS of every lethal mine.  SAFE is SAFE-FOR-AGENT with no agent,
-;;; testing an agent standing on the location's own floor -- the level every walking,
-;;; stairs, ladder, and jump move arrives at -- while the backstop passes the agent itself,
-;;; so its real base decides (an agent on a box is above a mine's reach).  The backstop
+;;; also asks MINE-ENDANGERS of every lethal mine.  SAFE tests an agent standing on the
+;;; location's own floor -- the level every walking, stairs, ladder, and grounded jump move
+;;; arrives at; SAFE-AT-LEVEL tests one arriving at a given level, as a jump onto a top
+;;; does; and the backstop passes the agent itself, so its real base decides (an agent on a
+;;; box is above a mine's reach).  The backstop
 ;;; ranges over every agent, recorder ghosts included, so a ghost killed during playback
 ;;; also makes the state inconsistent.
 ;;;
@@ -42,7 +43,7 @@
 ;;;               instance endangers while lethal
 ;;;               (lethal threat)  --  dynamic; asserted only by each threat technology's
 ;;;               own status update
-;;;   queries   : safe, safe-for-agent
+;;;   queries   : safe, safe-for-agent, safe-at-level
 ;;;   update    : enforce-threat-safety!  --  the general inconsistent-state backstop
 ;;;   conditional queries:
 ;;;               mine-endangers (stationary-mine), guarded by an exists over
@@ -71,18 +72,31 @@
 
 (define-query safe (?location location)
   ;; Safe for an agent arriving on ?location's own floor.
-  (safe-for-agent nil ?location))
+  (safe-at-level ?location nil))
 
 
-(define-query safe-for-agent (?agent ?location location)
+(define-query safe-for-agent (?agent agent ?location location)
   ;; True unless some currently-lethal threat has a THREATENS fact for ?location, or some
-  ;; lethal mine reaches ?agent there (?agent NIL: an agent on ?location's floor).
+  ;; lethal mine reaches ?agent there at its own base.  The base is asked only of a problem
+  ;; with mines, which stationary-mine.lisp gives -vertical.
   (not (or (exists (?t threat)
              (and (lethal ?t)
                   (threatens ?t ?location)))
            (exists (?m stationary-mine)
              (and (lethal ?m)
-                  (mine-endangers ?m ?location ?agent))))))
+                  (mine-endangers ?m ?location (base ?agent)))))))
+
+
+(define-query safe-at-level (?location location ?level)
+  ;; Safe for an agent arriving at ?location at ?level, as on a box top it jumps to (Differs
+  ;; 13 of the technology review); ?level NIL is ?location's own floor.  A THREATENS fact
+  ;; holds at every level.
+  (not (or (exists (?t threat)
+             (and (lethal ?t)
+                  (threatens ?t ?location)))
+           (exists (?m stationary-mine)
+             (and (lethal ?m)
+                  (mine-endangers ?m ?location ?level))))))
 
 
 (define-update enforce-threat-safety! ()

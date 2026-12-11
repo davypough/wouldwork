@@ -175,7 +175,8 @@
 (define-query-mutation gate-stops-every-rider gate-stopped-riders
   (?agent agent ?segment)
   (do (assign $riders nil)
-      (if (route-passes-gate (list ?segment))
+      (if (ww-loop for $item in (third ?segment)
+                   thereis (gate $item))
         (ww-loop for $object in (support-group ?agent)
           do (if (and (not (eql $object ?agent))
                       (bind (on $object $support))

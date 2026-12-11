@@ -37,7 +37,11 @@
 ;;; platform it is standing on, and an actor on the ground does not reach through that same
 ;;; face.  This is the same shape as -walkability-coordinates' supported-doorway rule, and
 ;;; for the same reason -- a planar footprint says nothing on its own about which side of it
-;;; the arm passes.  A gate or screen is judged by span overlap instead: one sitting entirely
+;;; the arm passes.  An actor on top of something at either location reaches over more: a
+;;; wall or edge no higher than what it stands on (told by D, 2026-12-10).  A pair parted only
+;;; by walls and edges therefore gets a REACH-OVER fact, with the greatest of their tops, and
+;;; REACHABLE compares that with where the actor stands at the time.  A grated window and the
+;;; boundary are never reached over.  A gate or screen is judged by span overlap instead: one sitting entirely
 ;;; above or below the reach line's own level range is simply not in the way.
 ;;;
 ;;; The derivation is additive.  A pair the problem has already authored, in REACH-VIA or in
@@ -72,6 +76,7 @@
 ;;;               override it with DEFPARAMETER after including its parent tech.
 ;;;   relations : (reach-via reach-target $list reach-target),
 ;;;               (reach-via> location $list reach-target),
+;;;               (reach-over reach-target $rational $list reach-target),
 ;;;               (reach-disallowed> reach-target reach-target)
 ;;;   queries   : reachability-coordinates-target-points, -solid-records, -gate-records,
 ;;;               -screen-records, -authored, -emittable, -unused-disallowals
@@ -94,6 +99,7 @@
 (define-static-relations
   (reach-via reach-target $list reach-target)  ;symmetric manipulation reach; barriers must be open
   (reach-via> location $list reach-target)  ;directional reach, reacher's location first
+  (reach-over reach-target $rational $list reach-target)  ;symmetric reach for an actor standing at least this high; derived only
   (reach-disallowed> reach-target reach-target))  ;authored suppression of one derived pair
 
 
@@ -103,36 +109,46 @@
 
 
 (defun reachability-coordinates-pair-spec (point-a point-b solids screens gates limit)
-  "Return (:reach BARRIERS) when a manipulation reach runs between POINT-A and POINT-B, or
+  "Return (:reach BARRIERS) when a manipulation reach runs between POINT-A and POINT-B,
+   (:over HEIGHT BARRIERS) when one does only for an actor standing at HEIGHT or above, or
    NIL when none does.  Each point is a (name x y level) record from
    REACHABILITY-COORDINATES-TARGET-POINTS; SOLIDS, SCREENS and GATES are
    (name x1 y1 x2 y2 base top) records.  BARRIERS is the gate names the line crosses, sorted
    by name so the derived fact set is deterministic and diffable.
-   A solid blocks only when it rises above the higher endpoint -- see the file header on the
-   ledge exception -- while a screen or gate must additionally have its own vertical span
-   meet the range the two endpoints bracket."
-  (let ((x1 (second point-a))
-        (y1 (third point-a))
-        (x2 (second point-b))
-        (y2 (third point-b))
-        (high (max (fourth point-a) (fourth point-b)))
-        (low (min (fourth point-a) (fourth point-b))))
+   A solid is in the way only when it rises above the higher endpoint -- see the file header
+   on the ledge exception -- and HEIGHT is the top of the highest such.  One as high as
+   *BOUNDARY-WALL-HEIGHT*, as a grated window and the boundary are recorded, is never reached
+   over.  A screen or gate must additionally have its own vertical span meet the range from
+   the lower endpoint up to the higher, or up to HEIGHT."
+  (let* ((x1 (second point-a))
+         (y1 (third point-a))
+         (x2 (second point-b))
+         (y2 (third point-b))
+         (high (max (fourth point-a) (fourth point-b)))
+         (low (min (fourth point-a) (fourth point-b)))
+         (blocking (remove-if-not
+                     (lambda (solid)
+                       (and (> (seventh solid) high)
+                            (reachability-coordinates-crosses-p x1 y1 x2 y2 solid t)))
+                     solids))
+         (height (reduce #'max (mapcar #'seventh blocking) :initial-value high)))
     (when (and (reachability-coordinates-within-limit-p x1 y1 x2 y2 limit)
-               (notany (lambda (solid)
-                         (and (> (seventh solid) high)
-                              (reachability-coordinates-crosses-p x1 y1 x2 y2 solid t)))
-                       solids)
+               (or (null blocking)
+                   (< height *boundary-wall-height*))
                (notany (lambda (screen)
-                         (and (reachability-coordinates-span-meets-p screen low high)
+                         (and (reachability-coordinates-span-meets-p screen low height)
                               (reachability-coordinates-crosses-p x1 y1 x2 y2 screen nil)))
                        screens))
-      (list :reach
-            (sort (loop for gate in gates
-                        when (and (reachability-coordinates-span-meets-p gate low high)
-                                  (reachability-coordinates-crosses-p x1 y1 x2 y2 gate nil))
-                          collect (first gate))
-                  #'string<
-                  :key #'symbol-name)))))
+      (let ((barriers
+              (sort (loop for gate in gates
+                          when (and (reachability-coordinates-span-meets-p gate low height)
+                                    (reachability-coordinates-crosses-p x1 y1 x2 y2 gate nil))
+                            collect (first gate))
+                    #'string<
+                    :key #'symbol-name)))
+        (if blocking
+          (list :over height barriers)
+          (list :reach barriers))))))
 
 
 (defun reachability-coordinates-within-limit-p (x1 y1 x2 y2 limit)
@@ -359,8 +375,8 @@
 
 
 (define-init-action derive-reach-from-segments
-  ;; Derives the symmetric REACH-VIA manipulation edges from the problem's raw segment
-  ;; geometry -- see the file header for the line-of-sight reading, the ledge exception, and
+  ;; Derives the symmetric REACH-VIA and REACH-OVER manipulation edges from the problem's raw
+  ;; segment geometry -- see the file header for the line-of-sight reading, the ledge exception, and
   ;; why REACH-VIA> is not derived.  Runs only when the problem has asserted WALL-SEGMENT>,
   ;; EDGE-SEGMENT>, or BOUNDARY-WALL, the same trigger -WALKABILITY-COORDINATES and
   ;; -BEAM-LOS-COORDINATES use -- inert otherwise, so a problem that hand-authors its own
@@ -398,7 +414,9 @@
                                   $solids $screens $gates *horizontal-reach-limit*))
                   (if $spec
                     (if (reachability-coordinates-emittable ?source ?target)
-                      (reach-via ?source (second $spec) ?target)))))))
+                      (if (eql (first $spec) :reach)
+                        (reach-via ?source (second $spec) ?target)
+                        (reach-over ?source (second $spec) (third $spec) ?target))))))))
         (doall (?location location)
           (doall (?switch switch)
             (do (assign $switch-spec (reachability-coordinates-pair-spec
@@ -407,7 +425,10 @@
                                        $solids $screens $gates *horizontal-reach-limit*))
                 (if $switch-spec
                   (if (reachability-coordinates-emittable ?location ?switch)
-                    (reach-via ?location (second $switch-spec) ?switch))))))
+                    (if (eql (first $switch-spec) :reach)
+                      (reach-via ?location (second $switch-spec) ?switch)
+                      (reach-over ?location (second $switch-spec) (third $switch-spec)
+                                  ?switch)))))))
         (assign $unused (reachability-coordinates-unused-disallowals
                           $points $solids $screens $gates))
         (if $unused

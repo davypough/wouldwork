@@ -33,6 +33,10 @@
 ;;;   relations : (stream-width (either wall-gears wall-blower) $rational) -- optional override
 ;;;               of the 3-unit default stream width
 ;;;   queries   : stream-obstacle-clear  --  overrides -passability's null default;
+;;;               stream-misses-walker  --  overrides -passability's null default: a wall
+;;;               stream wholly above or below a walker bars no walk;
+;;;               stream-ride-landing  --  overrides -passability's null default: where a
+;;;               wall stream ridden in from the side lands the agent;
 ;;;               walkability-coordinates-stream-specs  --  redefinition gathering
 ;;;               one spec per wall drive;
 ;;;               wall-stream-first-screen  --  the first screen a wall drive's stream
@@ -60,6 +64,35 @@
                        floor-blower wall-blower angled-blower))
   ;; A removable or fixed blower bars this actor exactly when active in that view.
   (not (blower-active-for-object ?agent ?obstacle)))
+
+
+(define-query stream-misses-walker (?agent agent ?obstacle ?level)
+  ;; Whether ?OBSTACLE is a wall drive whose stream passes wholly above or below ?AGENT
+  ;; standing at ?LEVEL: it strikes an agent there iff ?LEVEL < stream <= ?LEVEL + the
+  ;; agent's height, as the sweep strikes a body.  Anything below a stream passes freely
+  ;; (told by D, 2026-12-10; Differs 18 of the technology review).
+  (and (or (wall-gears ?obstacle)
+           (wall-blower ?obstacle))
+       (do (assign $stream (blower-elevation ?obstacle))
+           (not (and (< ?level $stream)
+                     (<= $stream (+ ?level (object-height ?agent))))))))
+
+
+(define-query stream-ride-landing (?agent agent ?destination ?level)
+  ;; The clear flush support -- a plate, or a fan on the floor -- that a wall stream ending at
+  ;; ?DESTINATION lands ?AGENT on, when the stream runs for the agent and would strike it
+  ;; stepping in at ?LEVEL; NIL otherwise.  An agent riding in from the side lands there as
+  ;; one swept from in front does (told by D, 2026-12-10; Differs 19 of the technology
+  ;; review).
+  (do (assign $landing nil)
+      (doall (?drive (either wall-gears wall-blower))
+        (if (and (bind (aimed-at ?drive $end))
+                 (eql $end ?destination)
+                 (blower-active-for-object ?agent ?drive)
+                 (not (stream-misses-walker ?agent ?drive ?level)))
+          (assign $landing (landing-support ?destination ?agent
+                                            (location-elevation ?destination)))))
+      $landing))
 
 
 (define-query walkability-coordinates-stream-specs ()

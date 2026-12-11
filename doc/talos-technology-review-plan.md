@@ -1,6 +1,6 @@
 # Plan for the Talos technology review
 
-Revised 2026-12-10.  **Next: Stage 3 step 7, Differs 23.**
+Revised 2026-12-10.  **Next: Stage 4 step 2, once D agrees the route proposal.**
 
 ## Purpose
 
@@ -21,8 +21,8 @@ planned in detail, since its findings may change the stages after it.
 |---|---|---|---|
 | 1 | Check the stated game rules against `tech/` | List of contradictions, missing rules and questions | Done 2026-12-09; every question answered and every error confirmed by the answers fixed |
 | 2 | Test the grid on an earlier version of `tech/` | Decision to keep or revise the grid | Done 2026-12-09: 11 of 12 known gaps raised, so the grid was revised, with the user's agreement (`doc/talos-grid-test.md`) |
-| 3 | Fill in the grid for the current `tech/` | Remaining gaps and questions | Steps 1-5 done 2026-12-09 (12 errors, 3 missing, 15 questions); step 6 done 2026-12-10, adding 8 errors; step 7 begun: 26, 10, 22, 20, 12, 28 and 21 fixed |
-| 4 | Fix what Stage 3 finds | Corrected and tested `tech/` | Outline |
+| 3 | Fill in the grid for the current `tech/` | Remaining gaps and questions | Done 2026-12-10: steps 1-5 (12 errors, 3 missing, 15 questions); step 6, adding 8 errors; step 7, Differs 9 to 28 all fixed, 18 and 19 after D's rulings.  The full `(test-talos)` passed afterward (D) |
+| 4 | Fix what Stage 3 finds | Corrected and tested `tech/` | Planned 2026-12-10: group A, the leap items, chosen by D |
 | 5 | Keep the review current | Short additions to existing procedures | Outline |
 
 Rules for every stage:
@@ -205,21 +205,60 @@ carry out Stage 3.  Stop for discussion after step 5.*
    a new session when the context grows long.  Of Stage 2's eight, issues 15, 36, 40 and 41 go
    against a rule D has stated, and 30 needs no ruling; 17, 27 and 65 need an answer first.
    With the four that Stage 3 found and the eight from step 6's answers, these are Differs 9 to 28
-   in the review.  All but 18 and 19 are settled.  Order:
+   in the review.  All but 18 and 19 were settled; D ruled on those on 2026-12-10, and both
+   are fixed.  Order:
    - First, those that bear on leap-of-faith: 26, 10, 22, 20 and 12 (all fixed).
-   - Then those that change other modelled puzzles: 28 and 21 (fixed),
-     23, 24, 25, 11, 27.
-   - Last, those no puzzle meets yet: 9, 14, 13, 15, 16, 17.
+   - Then those that change other modelled puzzles: 28, 21, 23, 24, 25, 11 and 27 (all fixed).
+   - Last, those no puzzle meets yet: 9, 14, 13, 15, 16 and 17 (all fixed).
 
 **Finished when** all 91 cells have a mark, every Differs, Missing and Ask is in the review, and
 the user has answered the consequential questions.  Errors still uncorrected go to Stage 4.
 
 
-## Stage 4: fixes  (outline)
+## Stage 4: fixes
 
-Errors are now corrected as they are met, so this stage takes whatever Stage 3 leaves.
-Present the findings, let the user choose which to fix, and deal with one at a time, each with
-a focused test.
+**Question:** of what Stage 3 leaves -- the Missing items, the Unconfirmed list and the questions
+waiting under *Ask* -- which must be modelled before leap-of-faith is solved?  Every Differs is
+fixed.  D chose (2026-12-10) to take group A below now, leap first; groups B and C, and the rest
+of the Unconfirmed list, wait until a puzzle meets them.
+
+Do this in a **new session**.  Start it with: *Read doc/talos-technology-review-plan.md and
+doc/talos-technology-review.md, and carry out Stage 4 step 1.  Fix it with a focused test, then
+stop so I can review it before the next one.*
+
+Rules, as in Stage 3 step 7: one item at a time, each with a focused test and, where the change
+lies in a query or update, a mutation that restores the old behaviour; read the current source
+first; ask where the game rule is not settled; record each fix in the review under its Missing
+item; validate the accepted plans of the modelled puzzles the change could touch; do not run
+the full `(test-talos)`, which D runs.
+
+**Steps (group A, in this order)**
+
+1. **The ghost, and a plate the mine presses** (Missing 5; fixed and reviewed 2026-12-10, closed).  `RECORDING-PLATE-OCCUPIED`
+   (`-recorder-plate-shadow`) counts only ghosts, so a plate held down by the mine stays up in the
+   ghost's view, and its gates closed.  First confirm it in a scratch run, since it was read from
+   source only.  Settled: one real mine serves both layers (`stationary-mine` rule 5), so its
+   weight should count in both.
+2. **Walking past a mine** (Missing 5).  Settled: a mine kills a passing agent.  First propose
+   what path a derived walk is tested along -- its route through the zones is not a straight
+   line -- and agree it with D before coding.  leap's plan review now checks this by hand.
+3. **Places inside a stream** (Missing 7).  The derived walking refuses a location part way along
+   a stream, including where a gate or a screen stops things, so `GATE-STOP` and `SCREEN-STOP`
+   work only in a spec written by hand.  leap's screen4 crosses a stream.  Propose how such a
+   place joins the arrangement before coding.
+4. **The recorder-impassable screen** (Missing 1).  leap's screen4: the recording stops at once
+   if the ghost or the agent passes through it.  Ask D what stopping means for the plan -- the
+   state dropped, or the recording cut short -- before coding.
+
+After step 4, update the Status column and discuss with D whether anything else must come before
+leap.
+
+**Waiting** (groups B and C): Missing 5's other limits (a floor or angled blower carrying a mine;
+a box riding the mine meeting a screen on the way back; dropping a box on a mine as it passes);
+Missing 8 (a gate held by what is on the agent's tray); the Unconfirmed floor-blower placement,
+likely wrong after Ask 6; Missing 1's other objects; Missing 2, 3, 4 and 6.
+
+**Finished when** steps 1-4 are fixed and tested, or set aside with D's agreement.
 
 
 ## Stage 5: keep the review current  (outline)

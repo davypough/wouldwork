@@ -79,16 +79,20 @@
 ;;;   driver    : the master propagate-consequences! must call
 ;;;               update-wall-blower-status! after update-blower-status! and any
 ;;;               recording-side gears derivation
-;;;   optional  : stationary-mine -- skipped by the sweep; stationary-mine.lisp moves it;
+;;;   optional  : stationary-mine -- skipped by the sweep; stationary-mine.lisp moves it,
+;;;               and its STATIONARY-MINE-KILLS-BLOWN-AGENT tests a struck agent's ride;
 ;;;               tray -- a held tray dropped at a screen stop unloads its riders
 ;;; PROVIDES:
 ;;;   updates   : update-wall-blower-status!, sweep-occupants-away!,
 ;;;               carry-on-stream!, drop-held-cargo-at!
+;;;   provider  : stream-ride-transitions, registered with -configuration-transition: a
+;;;               ride in from the stream's side onto the clear plate or fan at its end
 
 (include-tech -propagation)
 (include-tech -vertical)
 (include-tech -gears-fan)
 (include-tech -stream-passability)
+(include-tech -configuration-transition)
 
 (in-package :ww)
 
@@ -126,7 +130,8 @@
   ;; matches, so it is never landed on here -- or leaves it on bare ground if none is
   ;; flush; two flush matches of the same kind are an error.  A fan is zero-thickness, so no fan (loose or mounted) is ever struck;
   ;; occupants standing below or above the stream stay put.  A stationary mine is skipped:
-  ;; stationary-mine.lisp moves it, owning its ride and return.  An armed gun (or other
+  ;; stationary-mine.lisp moves it, owning its ride and return.  An active mine that sees a
+  ;; struck agent within range on the way kills it (CARRY-ON-STREAM!).  An armed gun (or other
   ;; threat) at the destination is not this file's concern: -threat's
   ;; enforce-threat-safety! backstop drops the whole resulting state if the sweep lands
   ;; the agent somewhere unsafe, so the physics here stay unconditional.
@@ -175,10 +180,50 @@
                       (carry-on-stream! ?x $end)))))))))
 
 
+(define-query stream-ride-transitions (?agent agent ?source-configuration)
+  ;; From the ground, a ride into a running wall stream from its side, onto the clear plate
+  ;; or floor fan at its end: an agent riding in lands there as one swept from in front does,
+  ;; unless another object is already on it (told by D, 2026-12-10; Differs 19 of the
+  ;; technology review).  RIDE-VIA> (-walkability-coordinates) gives the ride's clauses, and
+  ;; the first whose gates and screens the agent can pass is the witness.  Walking refuses the
+  ;; same arrival on the ground (WALK-INTO-STREAM-END-ALLOWED).  Danger on the way, as on any
+  ;; walk, is not tested; -threat's backstop tests the landing.
+  (do (assign $transitions nil)
+      (if (eql (second ?source-configuration) 'ground)
+        (do (bind (has-location ?agent $source))
+            (assign $level (location-elevation $source))
+            (doall (?destination location)
+              (if (bind (ride-via> $source $ride $base ?destination))
+                (do (assign $landing (stream-ride-landing ?agent ?destination $level))
+                    (assign $found nil)
+                    (assign $witness nil)
+                    (if $landing
+                      (ww-loop for $clause in (traversal-canonical-family $ride)
+                               do (if (and (not $found)
+                                           (all-clear ?agent $clause))
+                                    (do (assign $found t)
+                                        (assign $witness $clause)))))
+                    (if $found
+                      (push (list 'ride ?source-configuration $witness
+                                  (list ?destination $landing))
+                            $transitions)))))))
+      (reverse $transitions)))
+
+
+(register-configuration-transition-provider 'stream-ride-transitions)
+
+
 (define-update carry-on-stream! (?object support-occupant ?end location)
   ;; Tear ?OBJECT off whatever it rests on and leave it, with its riders, at ?END, on a
-  ;; flush support there or the ground.
-  (do (if (bind (on ?object $support))
+  ;; flush support there or the ground.  An active mine kills an agent it sees within range
+  ;; anywhere on the way, not only where the agent lands (Differs 14 of the technology
+  ;; review); the mine's own test is stationary-mine.lisp's.
+  (do (if (and (agent ?object)
+               (bind (has-location ?object $start))
+               (exists (?mine stationary-mine)
+                 (stationary-mine-kills-blown-agent ?mine ?object $start ?end)))
+        (inconsistent-state))
+      (if (bind (on ?object $support))
         (not (on ?object $support)))
       (relocate-stack! ?object ?end)
       (land-on-support! ?object ?end (location-elevation ?end))))

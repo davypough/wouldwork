@@ -3,7 +3,10 @@
 ;;; Recording-side plate state.  Shared ON facts carry both playback and recording
 ;;; occupants.  An open cycle reads mapped ghosts; a closed cycle reads their live
 ;;; counterparts, which seed the stable recording pressure/toggle state for the next
-;;; start.  The resulting shadow remains distinct from ordinary plate state.
+;;; start.  An unmapped occupant -- a stationary mine, the only mobile object a recorder
+;;; problem leaves unmapped -- is one real object serving both layers (stationary-mine.lisp,
+;;; rule 5), so it presses a plate in both views.  The resulting shadow remains distinct
+;;; from ordinary plate state.
 ;;;
 ;;; REQUIRES:
 ;;;   nested      : -recorder-core (ghost identity); -support-occupancy (plate types, ON);
@@ -38,7 +41,9 @@
          (or (and (recorder-cycle-closed)
                   (live-recording-object ?occupant))
              (and (not (recorder-cycle-closed))
-                  (ghost-recording-object ?occupant))))))
+                  (ghost-recording-object ?occupant))
+             (not (or (live-recording-object ?occupant)
+                      (ghost-recording-object ?occupant)))))))
 
 
 (define-update update-recording-plate-status! ()

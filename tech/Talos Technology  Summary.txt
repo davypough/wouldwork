@@ -130,12 +130,14 @@ window (either open-window grated-window)
 (jam-disallowed> location location target)
 (shielded target)  ;immune to jamming: jam-target never offers it
 (jam-dominates-put jammer)  ;problem-proved reduction: put-jammer offers only placements where jam-target offers no target
+(jump-via location $list location)  ;coordinate-derived: near enough, across open floor, to jump to a top; $list is the gates and screens to pass
 (location-coords> location $rational $rational $rational)  ;third is the location's own level, optional, default 0
 (los-via visibility-object $list visibility-object)  ;symmetric sightline; $list is a flat conjunction of gate and location occluders, all of which must be transparent
 (gate-sightlines> location $list gate)  ;coordinate-derived view of a gate: barrier crossings of a line to each of several points along it
 (los-barrier-crossings> los-endpoint $list visibility-object)  ;directed records (:kind identity parameter x1 y1 x2 y2), including fixed couplings and gate targets
 (occluder-parameter> location los-endpoint los-endpoint $rational)  ;an occluding location's position along the beam, each way
 (reach-disallowed> reach-target reach-target)  ;authored suppression of one derived reach pair
+(reach-over reach-target $rational $list reach-target)  ;coordinate-derived: reach over a wall for an agent standing at least that high; $list is the gates to pass
 (reach-via reach-target $list reach-target)  ;authorizes manipulation, including from a location to switch apparatus; not movement
 (reach-via> location $list reach-target)  ;directional reach, reacher first; for a one-way opening only, never for a height difference
 (recording-copy> $mobile-object $mobile-object :bijective)  ;indexed one-to-one live -> ghost mapping
@@ -226,7 +228,7 @@ Technology-owned default (DEFPARAMETER after INCLUDE-TECH to override):
 *gate-aim-spacing* 1/2  ;tech/-beam-los-coordinates.lisp; spacing of the points along a gate tried as jam targets, and the least height that must show
 *beam-occlusion-tolerance* 1/2  ;tech/-beam-los-coordinates.lisp; max perpendicular distance a location may sit off a beam's line and still count as a candidate occluder
 *boundary-wall-height* 6  ;tech/-segment-geometry.lisp; boundary polygon LOS height
-*horizontal-reach-limit* 5/2  ;tech/-reachability-coordinates.lisp; greatest horizontal separation for a derived reach-via edge
+*horizontal-reach-limit* 5/2  ;tech/-reachability-coordinates.lisp; greatest horizontal separation for a derived reach-via, reach-over or jump-via edge
 *pickup-reach-limit* 3/2  ;tech/-support-elevation.lisp; max elevation above the agent's own at which it may pick cargo up, except off a held tray (*vertical-reach-limit*)
 *vertical-reach-limit* 1  ;tech/-support-elevation.lisp; max elevation gap for other manipulation (setting down, picking up below, switches), landing, and barrier clearance
 

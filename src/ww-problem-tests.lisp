@@ -409,7 +409,7 @@
 (defparameter *topo-derived-relations*
   '(traverse-via traverse-via> los-via los-barrier-crossings> gate-sightlines>
     beam-crossing> crossings-along-beam> beam-crossings-before-gate> crossings-coincide>
-    reach-via)
+    reach-via reach-over jump-via)
   "The relations the coordinate derivations produce.  Every one is derived rather than
    authored, so anything that moves in them means a derivation moved -- which is the thing
    the topo problems have no other guard against, since none of them is in (TEST-TALOS).

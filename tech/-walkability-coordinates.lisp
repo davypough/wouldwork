@@ -60,8 +60,10 @@
 ;;; destination's inbound direction additionally unions that zone's own family --
 ;;; while blowing, stepping laterally into the flow carries the walker to the
 ;;; destination; while off, the same trip is an ordinary walk across the dead band; so
-;;; the unconditional edge is correct in both regimes, and such pairs are emitted as
-;;; directional traverse-via> facts (rides widen inbound, never outbound).  The front
+;;; the edge free of the gears is correct in both regimes, and such pairs are emitted as
+;;; directional traverse-via> facts (rides widen inbound, never outbound).  A gate or
+;;; screen across the band between the entry and the destination stops the ride as it
+;;; would the walk, so the ride's clause names it either way.  The front
 ;;; curtain grants no ride -- walking in against the flow is barred like any other
 ;;; gears-gated crossing.  Any other location inside a
 ;;; band, on a covered solid interval, inside a gate/screen doorway, at a corner whose
@@ -109,7 +111,12 @@
 ;;;   relations : wall-segment>, edge-segment>, gate-segment>, window-segment>,
 ;;;               screen-segment>, boundary-wall  --  default to no facts; a problem
 ;;;               that asserts wall-segment>, edge-segment>, or boundary-wall gets its
-;;;               walk-kind traversal facts derived automatically rather than authored
+;;;               walk-kind traversal facts derived automatically rather than authored;
+;;;               (ride-via> location $list $list location)  --  derived: for a stream
+;;;               destination ridden to from the source, the family that reaches it by
+;;;               riding and the family that reaches it by walking alone, both raw --
+;;;               (()) direct, NIL unreachable.  An agent riding in lands on a clear
+;;;               flush support there (Differs 19; walkability, wall-blower)
 ;;;   queries   : walkability-coordinates-stream-specs  --  default no streams;
 ;;;               redefined by -stream-passability where wall blowers exist;
 ;;;               walkability-coordinates-supported-door-solid-pairs -- vertical
@@ -125,6 +132,10 @@
 (include-tech -vertical)
 
 (in-package :ww)
+
+
+(define-static-relations
+  (ride-via> location $list $list location))  ;derived; source, ride family, walk-alone family, stream destination
 
 
 ;;;; DERIVATION CORE ;;;;
@@ -158,7 +169,9 @@
                          (mapcar (lambda (segment) (list :window segment)) windows)
                          (mapcar (lambda (segment) (list :boundary segment))
                                  (walkability-coordinates-boundary-segments boundary-points))))
-         (bands (mapcar (lambda (spec) (walkability-coordinates-stream-band spec solids))
+         (bands (mapcar (lambda (spec)
+                          (walkability-coordinates-stream-band
+                            spec solids (append gates screens)))
                         stream-specs))
          (tagged (append solids
                          (mapcar (lambda (segment) (list :gate segment)) gates)
@@ -206,9 +219,11 @@
             (setf base (traversal-family-union base fam))))))
     (when connected
       (let ((into-b (walkability-coordinates-ride-augmented-family
-                      base (second entry-a) (third entry-b) families))
+                      base (walkability-coordinates-ride-family
+                             (second entry-a) (third entry-b) families)))
             (into-a (walkability-coordinates-ride-augmented-family
-                      base (second entry-b) (third entry-a) families)))
+                      base (walkability-coordinates-ride-family
+                             (second entry-b) (third entry-a) families))))
         (if (equal into-a into-b)
           (list :sym (traversal-normalize-family into-a))
           (list :dir
@@ -216,29 +231,63 @@
                 (traversal-normalize-family into-a)))))))
 
 
-(defun walkability-coordinates-ride-augmented-family (base source-zones ride-zones families)
-  ;; The inbound family into a location: BASE plus, when the location is some stream's
-  ;; destination, the families from every source zone to each of its ride zones --
-  ;; reaching a zone flanking the band's side curtains suffices, because stepping
-  ;; laterally into the blowing stream carries the walker to the destination, and
-  ;; walking across the stopped band covers the same trip while it is off.
-  (let ((family base))
+(defun walkability-coordinates-ride-augmented-family (base ride)
+  ;; The inbound family into a location: BASE, widened by the RIDE family into it when it
+  ;; is some stream's destination.
+  (if ride
+    (traversal-family-union base ride)
+    base))
+
+
+(defun walkability-coordinates-pair-ride (arrangement loc-a loc-b)
+  ;; (ride base) when LOC-B is a stream's destination that can be ridden to from LOC-A:
+  ;; RIDE the family that reaches it by riding, BASE the family that reaches it by walking
+  ;; alone.  Both are raw families -- (()) direct, NIL unreachable -- so that RIDE-VIA>
+  ;; keeps the two apart.  NIL when no ride reaches LOC-B from LOC-A.
+  (let* ((memberships (getf arrangement :memberships))
+         (families (getf arrangement :families))
+         (entry-a (assoc loc-a memberships))
+         (entry-b (assoc loc-b memberships))
+         (ride (walkability-coordinates-ride-family
+                 (second entry-a) (third entry-b) families))
+         (base nil))
+    (when ride
+      (dolist (za (second entry-a))
+        (dolist (zb (second entry-b))
+          (let ((fam (gethash (list za zb) families)))
+            (when fam
+              (setf base (traversal-family-union base fam))))))
+      (list ride base))))
+
+
+(defun walkability-coordinates-ride-family (source-zones ride-zones families)
+  ;; The family into a stream's destination by riding it: from every source zone to each of
+  ;; its ride zones, each RIDE-ZONES entry a (zone . clause) -- reaching a zone flanking the
+  ;; band's side curtains suffices, because stepping laterally into the blowing stream
+  ;; carries the walker to the destination, and walking along the stopped band covers the
+  ;; same trip while it is off.  Either way the trip crosses every gate or screen across the
+  ;; band between that entry and the destination, so the entry's CLAUSE joins each route
+  ;; (Differs 9 of the technology review).  NIL when no ride zone is reached.
+  (let ((family nil))
     (dolist (source-zone source-zones)
-      (dolist (ride-zone ride-zones)
-        (let ((fam (gethash (list source-zone ride-zone) families)))
+      (dolist (ride ride-zones)
+        (let ((fam (gethash (list source-zone (car ride)) families)))
           (when fam
-            (setf family (traversal-family-union family fam))))))
+            (setf family (traversal-family-union
+                           family
+                           (traversal-family-add-obstacles fam (cdr ride))))))))
     family))
 
 
 ;;;; STREAM BANDS ;;;;
-;;;; A band is (gears swept-location destination x-lo x-hi y-lo y-hi curtains): the
-;;;; stream's barred rectangle and its perimeter curtain segments, each curtain a
-;;;; (:stream (gears x1 y1 x2 y2)) tagged segment.  The front curtain (at the
+;;;; A band is (gears swept-location destination x-lo x-hi y-lo y-hi curtains
+;;;; crossings): the stream's barred rectangle, its perimeter curtain segments, each
+;;;; curtain a (:stream (gears x1 y1 x2 y2)) tagged segment, and the gates and screens
+;;;; across it, each a (name . coordinate along the stream).  The front curtain (at the
 ;;;; destination) is always first in the curtain list; the two sides follow.
 
 
-(defun walkability-coordinates-stream-band (spec solids)
+(defun walkability-coordinates-stream-band (spec solids doors)
   ;; SPEC is (gears swept-location destination sx sy dx dy width): the gears' own
   ;; position, the AIMED-AT destination and its position, and the stream's width.  The
   ;; center line must be axis-aligned; it extends backward from the swept location, away
@@ -263,7 +312,8 @@
         (list gears swept-location destination x-lo x-hi y-lo y-hi
               (list (list :stream (list gears dx y-lo dx y-hi))
                     (list :stream (list gears x-lo y-lo x-hi y-lo))
-                    (list :stream (list gears x-lo y-hi x-hi y-hi)))))
+                    (list :stream (list gears x-lo y-hi x-hi y-hi)))
+              (walkability-coordinates-stream-crossings doors :vertical sy x-lo x-hi)))
       (let* ((backstop (walkability-coordinates-stream-backstop
                          gears sx sy :horizontal (> dy sy) solids))
              (y-lo (min backstop dy))
@@ -273,7 +323,8 @@
         (list gears swept-location destination x-lo x-hi y-lo y-hi
               (list (list :stream (list gears x-lo dy x-hi dy))
                     (list :stream (list gears x-lo y-lo x-lo y-hi))
-                    (list :stream (list gears x-hi y-lo x-hi y-hi))))))))
+                    (list :stream (list gears x-hi y-lo x-hi y-hi)))
+              (walkability-coordinates-stream-crossings doors :horizontal sx y-lo y-hi))))))
 
 
 (defun walkability-coordinates-stream-backstop (gears sx sy transversal-orientation destination-above-p solids)
@@ -302,6 +353,21 @@
     best))
 
 
+(defun walkability-coordinates-stream-crossings (doors orientation center lo hi)
+  ;; Every gate or screen of DOORS, each (name x1 y1 x2 y2), lying across a stream's
+  ;; center line strictly between the band's ends LO and HI, as (name . coordinate).
+  ;; ORIENTATION is that of a crossing door, :vertical for a stream along x; CENTER is
+  ;; the center line's fixed coordinate, a door's own endpoints counting as crossing it,
+  ;; as in STREAM-FIRST-SEGMENT-CROSSED, which wall-blower reads.
+  (loop for door in doors
+        for coordinate = (if (eql orientation :vertical) (second door) (third door))
+        for range = (walkability-coordinates-along-range door orientation)
+        when (and (eql (walkability-coordinates-orientation door) orientation)
+                  (< lo coordinate hi)
+                  (<= (car range) center (cdr range)))
+          collect (cons (first door) coordinate)))
+
+
 (defun walkability-coordinates-along-range (segment orientation)
   ;; SEGMENT's own extent along its line's direction, as a sorted (low . high) pair: Y
   ;; for a :vertical segment, X for a :horizontal one.
@@ -316,7 +382,8 @@
 (defun walkability-coordinates-memberships (positions xs ys classified zones boundary-points bands)
   ;; One (location zone-list ride-zones) entry per location: the zones the location
   ;; belongs to, and -- when it is some stream's AIMED-AT destination -- the zones from
-  ;; which that stream can be ridden to it (the zones across its band's side curtains).
+  ;; which that stream can be ridden to it (the zones across its band's side curtains),
+  ;; each as (zone . clause), the clause naming the doors the ride crosses.
   ;; With a declared boundary, the unbounded corner cell's zone is the outside; a
   ;; location landing there is an authoring mistake caught here.
   (let ((outside (when boundary-points (aref zones 0 0))))
@@ -330,7 +397,7 @@
                     (when (and outside (member outside zone-list))
                       (error "Location ~A (~A ~A) lies outside the boundary wall."
                              location x y))
-                    (list location zone-list (remove-duplicates ride-zones))))))
+                    (list location zone-list (remove-duplicates ride-zones :test #'equal))))))
 
 
 (defun walkability-coordinates-resolve-location (location x y xs ys classified zones bands)
@@ -413,8 +480,10 @@
 (defun walkability-coordinates-band-side-zones (band xs ys classified zones)
   ;; Every zone lying just across one of BAND's unclipped SIDE curtain intervals -- the
   ;; zones a walker can ride BAND's stream from: stepping laterally into the flow
-  ;; carries them to the destination.  The front curtain (always first in the curtain
-  ;; list) never grants a ride: entering against the flow is barred.
+  ;; carries them to the destination.  Each is returned as (zone . clause), the clause
+  ;; naming the gates and screens across the band between that interval and the
+  ;; destination.  The front curtain (always first in the curtain list) never grants a
+  ;; ride: entering against the flow is barred.
   (let ((neighbors nil))
     (dolist (curtain (rest (eighth band)))
       (dolist (key (walkability-coordinates-segment-interval-keys (second curtain) xs ys))
@@ -422,13 +491,32 @@
           (when (and (listp class)
                      (eql (first class) :door)
                      (member (first band) (second class)))
-            (destructuring-bind (axis line cross) key
-              (if (eql axis :v)
-                (progn (push (aref zones line cross) neighbors)
-                       (push (aref zones (1+ line) cross) neighbors))
-                (progn (push (aref zones cross line) neighbors)
-                       (push (aref zones cross (1+ line)) neighbors))))))))
-    (remove-duplicates neighbors)))
+            (let ((clause (walkability-coordinates-ride-clause band key xs ys)))
+              (destructuring-bind (axis line cross) key
+                (if (eql axis :v)
+                  (progn (push (cons (aref zones line cross) clause) neighbors)
+                         (push (cons (aref zones (1+ line) cross) clause) neighbors))
+                  (progn (push (cons (aref zones cross line) clause) neighbors)
+                         (push (cons (aref zones cross (1+ line)) clause) neighbors)))))))))
+    (remove-duplicates neighbors :test #'equal)))
+
+
+(defun walkability-coordinates-ride-clause (band key xs ys)
+  ;; The names of BAND's crossings between the side curtain interval KEY and the front
+  ;; curtain: those the ride from that interval meets on its way.  A side interval of a
+  ;; stream along x is a horizontal one, (:h line column), spanning XS; one along y is
+  ;; vertical, (:v line row), spanning YS.  The front's coordinate along the stream is
+  ;; read from the front curtain, first in the curtain list.
+  (destructuring-bind (axis line cross) key
+    (declare (ignore line))
+    (let* ((coordinates (if (eql axis :h) xs ys))
+           (lo (aref coordinates (1- cross)))
+           (hi (aref coordinates cross))
+           (front-segment (second (first (eighth band))))
+           (front (if (eql axis :h) (second front-segment) (third front-segment))))
+      (loop for (name . along) in (ninth band)
+            when (if (> front hi) (>= along hi) (<= along lo))
+              collect name))))
 
 
 ;;;; MINIMAL DOOR-SET FAMILIES ;;;;
@@ -802,5 +890,13 @@
                             (assign $backward (walkability-coordinates-merge-family
                                                 $authored-backward $backward)))
                           (traverse-via> ?source $forward ?destination)
-                          (traverse-via> ?destination $backward ?source))))))))
+                          (traverse-via> ?destination $backward ?source))))
+                  (assign $ride (walkability-coordinates-pair-ride
+                                  $arrangement ?source ?destination))
+                  (if $ride
+                    (ride-via> ?source (first $ride) (second $ride) ?destination))
+                  (assign $ride (walkability-coordinates-pair-ride
+                                  $arrangement ?destination ?source))
+                  (if $ride
+                    (ride-via> ?destination (first $ride) (second $ride) ?source))))))
         (convert-databases-to-integers))))

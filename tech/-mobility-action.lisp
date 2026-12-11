@@ -7,10 +7,15 @@
 ;;;
 ;;; A gate closes as soon as whatever holds it open is lost (D, 2026-12-09), so a gate open
 ;;; only because the moving agent's own body blocks a beam is closed before the agent can
-;;; reach it.  Routes are first found in the state the agent leaves.  For a route through a
-;;; gate, MOVE then takes the agent's body out of the beams (DEPART!), lets every device
-;;; respond, and finds the route again.  If the destination is still reachable the route
-;;; found then is used, possibly a longer one; otherwise the move is dropped.
+;;; reach it.  Likewise a blower starts as soon as its receiver lights (D, 2026-12-10), so a
+;;; stream held off only by the agent's body runs before the agent can cross its path.  And
+;;; a gate closes as soon as the agent leaves the plate holding it open (told by D), whether
+;;; it steps off or jumps or climbs straight from the plate (Differs 16 of the technology
+;;; review).  Routes are first found in the state the agent leaves.  For a route through a
+;;; gate or across a stream, MOVE then takes the agent's body out of the beams and off a
+;;; plate it stands on (DEPART!), lets every device respond, and finds the route again.  If
+;;; the destination is still reachable the route found then is used, possibly a longer one;
+;;; otherwise the move is dropped.
 ;;;
 ;;; During recorder playback a gate may be open to a ghost, as it was when recorded, and
 ;;; closed to real objects.  A ghost carrying a real agent or object on its tray then goes
@@ -25,7 +30,7 @@
 ;;;              rather than assumed from a peer
 ;;; PROVIDES:
 ;;;   queries  : movement-results, movement-results-in-state, action-movement-results,
-;;;              replay-movement-results, route-passes-gate, departure-route,
+;;;              replay-movement-results, route-crosses-gate-or-stream, departure-route,
 ;;;              gate-stopped-riders
 ;;;   updates  : depart!, carry-along-route!
 ;;;   action   : move
@@ -39,7 +44,9 @@
 (in-package :ww)
 
 
-(define-optional-types gate tray)
+(define-optional-types
+  gate tray floor-gears wall-gears angled-gears floor-blower wall-blower angled-blower
+  pressure-plate toggle-plate)
 
 
 (define-problem-helper grounded-movement-results-in-state
@@ -115,11 +122,18 @@
         $results)))
 
 
-(define-query route-passes-gate (?route)
-  ;; Whether some segment of ?ROUTE names a gate among what it crosses.
+(define-query route-crosses-gate-or-stream (?route)
+  ;; Whether some segment of ?ROUTE names a gate or a stream's drive among what it crosses:
+  ;; either may be held open, or held off, by a beam that the moving agent's body blocks.
   (ww-loop for $segment in ?route
            thereis (ww-loop for $item in (third $segment)
-                            thereis (gate $item))))
+                            thereis (or (gate $item)
+                                        (floor-gears $item)
+                                        (wall-gears $item)
+                                        (angled-gears $item)
+                                        (floor-blower $item)
+                                        (wall-blower $item)
+                                        (angled-blower $item)))))
 
 
 (define-query departure-route (?agent agent ?destination-configuration)
@@ -130,9 +144,19 @@
 
 
 (define-update depart! (?agent agent)
-  ;; Take ?AGENT's body out of the beams, where it stands, and let every device respond.
+  ;; Take ?AGENT's body out of the beams, where it stands, and off a plate it stands on, and
+  ;; let every device respond.  It is then put back on the plate, so that the route is found
+  ;; again from where it starts, and the move itself takes it off.
   (do (departing ?agent)
+      (assign $plate nil)
+      (if (and (bind (on ?agent $support))
+               (or (pressure-plate $support)
+                   (toggle-plate $support)))
+        (do (assign $plate $support)
+            (not (on ?agent $support))))
       (propagate-changes!)
+      (if $plate
+        (on ?agent $plate))
       (not (departing ?agent))))
 
 
@@ -193,7 +217,7 @@
            do (assert
                 (assign $destination-configuration (first $result))
                 (assign $route (second $result))
-                (if (route-passes-gate $route)
+                (if (route-crosses-gate-or-stream $route)
                   (do (depart! ?agent)
                       (assign $route
                               (departure-route ?agent $destination-configuration))))

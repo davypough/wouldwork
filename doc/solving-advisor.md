@@ -797,10 +797,10 @@ Their contracts are in `doc/talos-diagnostics.md`.
 
 A grounded agent cannot place onto a held tray (top 3/2, placement reach 1);
 use a raised location. SELECT-TERMINI chooses termini while the connector is held,
-by structural sight from the agent's current location (gates and bodies ignored, walls
-block); selections accumulate across viewpoints, and a selection survives later
-moves, including one-way drops. PUT-CONNECTOR sets the connector down and pairs every
-selection; without selections it pairs nothing. Generated termini are reversed
+by structural sight from the agent's own top where it stands (gates and bodies ignored,
+walls block, but an agent on a box sees over a low one); selections accumulate across
+viewpoints, and a selection survives later moves, including one-way drops. PUT-CONNECTOR
+sets the connector down and pairs every selection; without selections it pairs nothing. Generated termini are reversed
 (e.g. repeater then receiver): hand-written termini must follow reverse declaration
 order (connectors, receivers, transmitters, each descending), since the validator
 compares them strictly. HOLDING is bijective, printed HOLDING1/HOLDING2.
