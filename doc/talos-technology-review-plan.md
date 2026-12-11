@@ -20,7 +20,7 @@ planned in detail, since its findings may change the stages after it.
 | Stage | Work | Result | Status |
 |---|---|---|---|
 | 1 | Check the stated game rules against `tech/` | List of contradictions, missing rules and questions | Done 2026-12-09; every question answered and every error confirmed by the answers fixed |
-| 2 | Test the grid on an earlier version of `tech/` | Decision to keep or revise the grid | Done 2026-12-09: 11 of 12 known gaps raised, so the grid was revised, with the user's agreement (`doc/talos-grid-test.md`) |
+| 2 | Test the grid on an earlier version of `tech/` | Decision to keep or revise the grid | Done 2026-12-09: 11 of 12 known gaps raised, so the grid was revised, with the user's agreement (`doc/talos-grid-test.md`; it and its answer key were removed 2026-12-11 and are in git history at commit `1e330c5`) |
 | 3 | Fill in the grid for the current `tech/` | Remaining gaps and questions | Done 2026-12-10: steps 1-5 (12 errors, 3 missing, 15 questions); step 6, adding 8 errors; step 7, Differs 9 to 28 all fixed, 18 and 19 after D's rulings.  The full `(test-talos)` passed afterward (D) |
 | 4 | Fix what Stage 3 finds | Corrected and tested `tech/` | Done 2026-12-11: group A (the leap items, chosen by D), steps 1-4 fixed and accepted.  D: nothing else must come before leap; its found-plan review checks by hand for a stream carrying the agent or ghost through screen4 while recording, and for Missing 8.  Groups B and C wait |
 | 5 | Keep the review current | Short additions to existing procedures | Done 2026-12-11: grid moved into the review; steps added to `tech/README.html`, `doc/diagram-advisor.md`, `doc/solving-advisor.md` and `doc/simulation/operations.md` |

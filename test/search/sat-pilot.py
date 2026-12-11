@@ -1,4 +1,4 @@
-"""Compare bounded Talos planning with propositional SAT. See doc/sat-pilot.md."""
+"""Compare bounded Talos planning with propositional SAT. Its notes, doc/sat-pilot.md, were removed 2026-12-11 and are in git history at commit 1e330c5."""
 import argparse
 from dataclasses import dataclass
 import os
