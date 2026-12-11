@@ -124,6 +124,7 @@ window (either open-window grated-window)
 (current-beam-crossings $list)  ;the crossing pool itself, in crossing1, crossing2, ... order
 (detection-range stationary-mine $rational)  ;optional; default 5 units, measured between location coordinates
 (edge-segment> edge $rational $rational $rational $rational $rational)  ;x1 y1 x2 y2 base-z; base-z optional, default 0
+(fence wall)  ;a wall of iron bars: a wall in every respect, except that terminus selection sees through it
 (gate-segment> gate $rational $rational $rational $rational $rational)  ;x1 y1 x2 y2 base-z; base-z optional, default 0
 (has-chroma (either transmitter receiver) $hue)
 (has-elevation elevated-object $rational)

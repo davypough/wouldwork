@@ -11,14 +11,19 @@ lists spans settled as open by inspection, so their gaps are not reported again;
 maps ActorIDs to a note, and those facings and unknown objects are not reported again.
 Axis scales in diagram metres run along the bottom (x) and left (y) edges, a tick every metre
 (longer every 5 m) and a number every metre; the drawio grid (20 px) falls on the metres.
-Walls and iron fences are one kind, walls: a fence differs only in look (talos-objects.md).  A low
-fence piece (top 1.5 m or less) with a fence hung upside down above it is a window instead, named
-window<n> in the same order as the wall runs, numbered after any window the names file names.  Wall runs
-(straight, one height; pieces of one height on a line merge even when others are stacked on them) are
-named wall1, wall2, ... in order of their north-west ends, north to south, then west to east (an
-east-west run before a north-south one at a shared corner), name and top in the tooltip.  A run lying
-within a taller run on its line is not drawn.  A black diamond marks each point where two named runs
-meet or overlap along a line (a change of height), its tooltip naming both.
+An iron fence is a wall that selection sees through, but not beams, jamming, the agent or reach
+(told, D, 2026-12-11; talos-objects.md).  A low fence piece (top 1.5 m or less) with a fence hung
+upside down above it is a window instead, named window<n> in the same order as the wall runs, numbered
+after any window the names file names.  Wall runs (straight, one height; pieces of one height on a line
+merge even when others are stacked on them) are named wall1, wall2, ... in order of their north-west
+ends, north to south, then west to east (an east-west run before a north-south one at a shared corner),
+name and top in the tooltip.  Fence runs (straight, one base and one top) are named fence1, fence2, ...
+in the same order, drawn as a thin dotted brown line, base and top in the tooltip; a fence on top of a
+wall is its own run, with the wall's top as its base, drawn over the wall's line.  A wall run lying
+within a taller wall run on its line is not drawn, nor a fence run within a taller fence run of the
+same base or within a wall run at least as tall.  A black diamond marks each point where two named wall
+runs meet or overlap along a line (a change of height), its tooltip naming both.  The check list
+reports each fence run that meets or overlaps a wall run on its line, to confirm the split.
 A gate or screen end that stops short of the wall or opening it spans, by under 1 m, is drawn out to
 it over the post there (a post acts as a wall); the style key posts=a,b gives the post lengths in m at
 the source and target ends, so talos-level-locations.py keeps them opaque.  Windows and lowering fences
@@ -115,40 +120,46 @@ for x in a:
     kind='fence' if m.group(1)=='Fence' else 'wall'
     r=tr.get('Rotation') or [0,0,0,1]
     if kind=='fence' and math.hypot(r[0],r[1])>0.7: kind,h='hung',t[2]/100   # upside down: hangs from its translation
-    segs.append([kind,p,q,h,x['ActorID']])
-for g in segs:   # a fence is a wall, except a low fence with a fence hung above it: a window (told, leap-of-faith)
+    segs.append([kind,p,q,h,x['ActorID'],t[2]/100])   # last: base, read only for a fence
+for g in segs:   # a low fence with a fence hung above it is a window (told, leap-of-faith); any other fence stays one
     if g[0]!='fence': continue
     axis=0 if abs(g[1][0]-g[2][0])<5 else 1
     lo,hi=sorted((g[1][1-axis],g[2][1-axis]))
-    g[0]='window' if g[3]<=1.5 and any(u[0]=='hung' and abs(u[1][axis]-u[2][axis])<5 and abs(u[1][axis]-g[1][axis])<30 and min(u[1][1-axis],u[2][1-axis])<=lo+1 and max(u[1][1-axis],u[2][1-axis])>=hi-1 for u in segs) else 'wall'
+    g[0]='window' if g[3]<=1.5 and any(u[0]=='hung' and abs(u[1][axis]-u[2][axis])<5 and abs(u[1][axis]-g[1][axis])<30 and min(u[1][1-axis],u[2][1-axis])<=lo+1 and max(u[1][1-axis],u[2][1-axis])>=hi-1 for u in segs) else 'fence'
 def runs(segs):
     out=[]
-    for kind in ('wall','window'):
+    for kind in ('wall','fence','window'):
         for axis in (0,1):
             s=[g for g in segs if g[0]==kind and abs(g[1][axis]-g[2][axis])<5]
-            s=[(round((g[1][axis]+g[2][axis])/2/10)*10,min(g[1][1-axis],g[2][1-axis]),max(g[1][1-axis],g[2][1-axis]),g[3]) for g in s]
-            s.sort(key=lambda g:(g[0],round(g[3],1),g[1],g[2]))   # by height before position, so stacked pieces still merge
+            s=[(round((g[1][axis]+g[2][axis])/2/10)*10,min(g[1][1-axis],g[2][1-axis]),max(g[1][1-axis],g[2][1-axis]),g[3],g[5] if kind=='fence' else 0) for g in s]
+            s.sort(key=lambda g:(g[0],round(g[4],1),round(g[3],1),g[1],g[2]))   # by base and height before position, so stacked pieces still merge
             cur=None
-            for c,lo,hi,h in s:
-                if cur and cur[0]==c and lo<=cur[2]+60 and abs(h-cur[3])<0.1:
+            for c,lo,hi,h,b in s:
+                if cur and cur[0]==c and lo<=cur[2]+60 and abs(h-cur[3])<0.1 and abs(b-cur[4])<0.1:
                     cur[2]=max(cur[2],hi)
                 else:
                     if cur: out.append((kind,axis)+tuple(cur))
-                    cur=[c,lo,hi,h]
+                    cur=[c,lo,hi,h,b]
             if cur: out.append((kind,axis)+tuple(cur))
     return out
 rr=[]
-for kind,axis,c,lo,hi,h in runs(segs):
+for kind,axis,c,lo,hi,h,b in runs(segs):
     lo,hi=max(lo,(GY0 if axis==0 else GX0)),min(hi,(GY1 if axis==0 else GX1))
-    if hi-lo>=30: rr.append((kind,axis,c,lo,hi,round(h,1)))
+    if hi-lo>=30: rr.append((kind,axis,c,lo,hi,round(h,1),round(b,1)))
 named=[]   # (name,axis,c,lo,hi,h) of each drawn wall run, for the junction markers
+fences=[]  # the same for each drawn fence run, for the fence-wall checks
 nwin=[max([int(m[1]) for v in names.values() if isinstance(v,str) for m in [re.match(r'window(\d+)$',v)] if m]+[0])]   # fence windows continue the names file's window numbers
-for kind,axis,c,lo,hi,h in sorted(rr,key=lambda r:(-round((r[2] if r[1]==0 else r[4])/10),round((r[3] if r[1]==0 else r[2])/10),r[1])):   # by north-west end: north to south, then west to east
+for kind,axis,c,lo,hi,h,b in sorted(rr,key=lambda r:(-round((r[2] if r[1]==0 else r[4])/10),round((r[3] if r[1]==0 else r[2])/10),r[1])):   # by north-west end: north to south, then west to east
     p=(c,lo) if axis==0 else (lo,c); q=(c,hi) if axis==0 else (hi,c)
     (m1,m2),(m3,m4)=mtr(*p),mtr(*q)
     if kind=='window':
         nwin[0]+=1; wn='window%d'%nwin[0]
         edge(p,q,'endArrow=none;html=1;strokeWidth=3;strokeColor=#00AACC;dashed=1;fontSize=9;labelBackgroundColor=#FFFFFF;',wn,f'{wn}: ({m1:.1f},{m2:.1f})-({m3:.1f},{m4:.1f}) m, low fence to {h:g} m with a fence hung above; passes beams, not the agent or reach')
+        lines.append((p,q)); continue
+    if kind=='fence':
+        if any(r[1]==axis and abs(r[2]-c)<30 and r[3]<=lo+1 and r[4]>=hi-1 and ((r[0]=='fence' and r[6]==b and r[5]>h) or (r[0]=='wall' and r[5]>=h)) for r in rr): continue   # a taller fence of its base, or a wall as tall, spans it
+        name='fence%d'%(len(fences)+1); fences.append((name,axis,c,lo,hi,h))
+        edge(p,q,'endArrow=none;html=1;strokeWidth=2;strokeColor=#8B4513;dashed=1;dashPattern=1 2;fontSize=8;fontColor=#8B4513;labelBackgroundColor=#FFFFFF;','',f'{name}: ({m1:.1f},{m2:.1f})-({m3:.1f},{m4:.1f}) m, base {b:g} m, top {h:g} m; iron fence: passes selection sight, not beams, jamming, the agent or reach')
         lines.append((p,q)); continue
     if any(r[0]=='wall' and r[1]==axis and abs(r[2]-c)<30 and r[3]<=lo+1 and r[4]>=hi-1 and r[5]>h for r in rr): continue   # a taller run on the same line spans it
     name='wall%d'%(len(named)+1); named.append((name,axis,c,lo,hi,h))
@@ -160,6 +171,12 @@ for i,(n1,a1,c1,lo1,hi1,h1) in enumerate(named):   # junctions: two named runs m
         s=(max(lo1,lo2)+min(hi1,hi2))/2   # middle of the gap or overlap between them
         t=((c1+c2)/2,s) if a1==0 else (s,(c1+c2)/2); jx,jy=mtr(*t)
         vertex(t[0],t[1],7,7,'rhombus;fillColor=#000000;strokeColor=#000000;','',f'junction of {n1} (top {h1:g} m) and {n2} (top {h2:g} m) at ({jx:.1f},{jy:.1f}) m')
+for n1,a1,c1,lo1,hi1,h1 in fences:   # a fence meeting a wall on its line: on top of it, or beside it?
+    for n2,a2,c2,lo2,hi2,h2 in named:
+        if a1!=a2 or abs(c1-c2)>=30 or lo2>hi1+60 or lo1>hi2+60: continue
+        s0,s1=max(lo1,lo2),min(hi1,hi2)
+        p,q=((c1,s0),(c1,s1)) if a1==0 else ((s0,c1),(s1,c1))
+        checks.append(f"fence and wall: {n1} (top {h1:g} m) {'overlaps' if s1>s0 else 'meets'} {n2} (top {h2:g} m) at {at(p,q) if s1>s0 else at(p)}.  A fence on top of the wall, or beside it?  Selection sees through a fence's height, not the wall's.  Check: photo-mode camera.")
 # ---- devices
 wallsegs=[(g[1],g[2]) for g in segs]
 def facing(t):  # -> (unit vector away from the nearest wall, its distance, distance of the nearest wall in another direction)

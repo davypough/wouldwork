@@ -14,7 +14,10 @@ those of 0.1 m or more (smaller ones are seams at the diagram's 5 cm resolution)
 drawn over its end posts (style posts=a,b, the post lengths in m) is read as its field with a wall
 post at each end.
 Sightlines: blocked by walls, fences, lowering fences, unsettled spans and posts; windows and
-screens pass; a sightline through a gate is tagged (visible while the gate is open).  A
+screens pass; a sightline through a gate is tagged (visible while the gate is open).  Selection
+sight alone passes a fence (told, D, 2026-12-11): what a location sees, the fixture coverage
+below and the locations it sees are read with fences passing, tagged "through fence<n>"; beams
+(the gated-transmitter and fed-receiver rules) and jamming stop at fences.  A
 fixture is seen only from its facing side.  A sightline passing within 0.3 m of a barrier
 end is flagged.  Fixture coordinates for the spec: wall line (whole metre, as walls stand on
 the 100 cm grid) plus 1/10 on the facing side.
@@ -57,12 +60,15 @@ def main():
     walk=lv['segs']+posts
     opaque=[s for s in walk if s[0] in OPAQUE]
     clear=[s for s in walk if s[0] not in OPAQUE]
+    sel_opaque=[s for s in opaque if s[0]!='fence']   # selection sees through a fence; beams and jamming do not
+    sel_clear=clear+[s for s in opaque if s[0]=='fence']
     hz=hazards(walk)
     pts=grid(lv['W'],lv['H'],walk)
     area,groups=flood(pts,walk)
     out=outside(lv,pts,area)
     fix=fixtures_for_spec(lv['fixtures'])
-    vis={k:{f['name']:r for f in fix for r in [sight((k[0]/2,k[1]/2),f['spec'],opaque,clear,hz,f['faces'])] if r} for k in pts}
+    vis={k:{f['name']:r for f in fix for r in [sight((k[0]/2,k[1]/2),f['spec'],sel_opaque,sel_clear,hz,f['faces'])] if r} for k in pts}
+    bvis={k:{f['name']:r for f in fix for r in [sight((k[0]/2,k[1]/2),f['spec'],opaque,clear,hz,f['faces'])] if r} for k in pts}
     locs=anchors(lv,pts,area,opaque,out)
     jam=None
     if any(o['kind']=='jammer' for o in lv['objs']) and not any(o['kind']=='connector' for o in lv['objs']):
@@ -75,13 +81,13 @@ def main():
     else:
         tra={f['name'] for f in fix if f['kind']=='transmitter'}
         for a,g in enumerate(groups):
-            if len(g)>=8 and a not in out: cover(a,g,pts,vis,locs,tra)
-        feed(groups,pts,vis,locs,fix,opaque,clear,hz,out)
+            if len(g)>=8 and a not in out: cover(a,g,pts,vis,bvis,locs,tra)
+        feed(groups,pts,bvis,locs,fix,opaque,clear,hz,out)
     for n,L in enumerate(locs,1): L['name']='location%d'%n
     for L in locs:
         for f,k in L.get('fed',[]):
             L['why'].append(f"fed {f} (by {'itself' if k==L['key'] else next(F['name'] for F in locs if F['key']==k)})")
-    write_report(path,names,lv,posts,pts,area,groups,fix,vis,locs,opaque,clear,hz,out,jam)
+    write_report(path,names,lv,posts,pts,area,groups,fix,vis,locs,sel_opaque,sel_clear,hz,out,jam)
     overlaps=write_drawio(path,lv,locs,vis,jam)
     if overlaps:
         open(re.sub(r'\.drawio$','',path)+'-locations.txt','a').write(f"\nLabel overlaps left in the diagram (layout only): {'; '.join(overlaps)}.\n")
@@ -98,9 +104,10 @@ def outside(lv,pts,area):
     return out
 
 
-def cover(a,g,pts,vis,locs,tra):
-    """Add grid points of area a until every fixture it sees directly, and every transmitter it
-    sees through exactly one gate (by that gate), is seen from one of them."""
+def cover(a,g,pts,vis,bvis,locs,tra):
+    """Add grid points of area a until every fixture it sees directly (vis, selection sight), and
+    every transmitter whose beam reaches it through exactly one gate (bvis, beam sight; by that
+    gate), is seen from one of them."""
     cx=sum(k[0] for k in g)/len(g); cy=sum(k[1] for k in g)/len(g)
     pool=[k for k in g if pts[k]>=0.5] or g
     need={f for k in g for f,r in vis[k].items() if not gated(r)}
@@ -114,17 +121,17 @@ def cover(a,g,pts,vis,locs,tra):
         k=min(pool,key=score)
         if score(k)[0]==0: break
         locs.append({'key':k,'area':a,'why':['sees '+', '.join(sorted(f for f,r in vis[k].items() if f in left and not gated(r)))]})
-    need={route(f,r) for k in g for f,r in vis[k].items() if f in tra and len(route(f,r)[1])==1}
+    need={route(f,r) for k in g for f,r in bvis[k].items() if f in tra and len(route(f,r)[1])==1}
     while True:
-        have={route(f,r) for L in locs if L['area']==a for f,r in vis[L['key']].items()}
+        have={route(f,r) for L in locs if L['area']==a for f,r in bvis[L['key']].items()}
         left=need-have
         if not left: break
         def score(k):
-            new=[r for f,r in vis[k].items() if route(f,r) in left]
+            new=[r for f,r in bvis[k].items() if route(f,r) in left]
             return (-len(new),sum(1 for r in new if r[1]),0 if k[0]%2==0 and k[1]%2==0 else 1,0 if pts[k]>=1 else 1,(k[0]-cx)**2+(k[1]-cy)**2)
         k=min(pool,key=score)
         if score(k)[0]==0: break
-        why='sees '+', '.join(sorted(f+' via '+gs[0] for f,gs in (route(f,r) for f,r in vis[k].items()) if (f,gs) in left))
+        why='sees '+', '.join(sorted(f+' via '+gs[0] for f,gs in (route(f,r) for f,r in bvis[k].items()) if (f,gs) in left))
         old=next((L for L in locs if L['key']==k),None)
         if old: old['why'].append(why)
         else: locs.append({'key':k,'area':a,'why':[why]})

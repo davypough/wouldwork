@@ -832,9 +832,9 @@ independently. A receiver needs a relay of its hue whose own pairing names it.
 ## Supporting files
 
 `doc/talos-diagnostics.md` describes the Talos diagnostics, and `doc/open-issues.txt`
-records schema gaps and development needs. Problem records, including the triangle pilot
-(`triangle-xyz-6`), are in `doc/problems/<problem-name>/`. Older `Analysis.txt` files retain
-their recorded status; they are not required coordination records.
+records schema gaps and development needs. Problem records are in
+`doc/problems/<problem-name>/`. Older `Analysis.txt` files retain their recorded status; they
+are not required coordination records.
 
 The diagnostics' development history (task records T6-T46, the crelay-topo experiment
 register, plans and evidence) is in git history only. Old paths in verbatim quotations and
@@ -842,7 +842,6 @@ dated entries are kept as written; map them as follows:
 `doc/constraint-led-solving/Extractor-Specifications.md` to `doc/talos-diagnostics.md`;
 `doc/constraint-led-solving/Schema-Gaps.txt` to `doc/open-issues.txt`;
 `doc/constraint-method/` and `doc/constraint-led-solving/` (both retired);
-`doc/constraint-led-solving/problems/` to `doc/problems/`; the triangle pilot
-(`doc/constraint-pilot/`, later `doc/constraint-led-solving/constraint-pilot/`) to
-`doc/problems/triangle-xyz-6/`; `Problem-Solving-Guide.md` to `doc/solving-advisor.md`.
+`doc/constraint-led-solving/problems/` to `doc/problems/`; `Problem-Solving-Guide.md` to
+`doc/solving-advisor.md`.
 These mappings restore no deleted file.

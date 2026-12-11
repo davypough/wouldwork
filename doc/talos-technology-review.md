@@ -475,6 +475,28 @@ Short names for the sources: *objects* = `doc/simulation/talos-objects.md`; *gho
   floor-gears-test extended.  crelay-topo's accepted plan now has 81 actions: agent1 leaves
   blower1 running and jumps down beside it after each ride (D).  phobia-topo's still validates.
 
+### 29. Selecting through a fence
+
+- **Rule:** a fence is not a wall: sightlines pass it, beams do not (*told*, D, 2026-12-11).  For
+  sight it acts as a closed gate, so only selection passes it; for walking, reach and jumps it acts
+  as a wall, and its default height is a wall's (D, same day).
+- **Source:** fences were modelled as walls (objects, Iron fence), so `POTENTIALLY-VISIBLE`
+  (`visibility`) tested them by height.
+- **Example:** rumin-topo.  Since commit eea88ff counted walls in selection sight, no location can
+  select transmitter1: from location2 the line grazes the top of wall10, a fence 3/2 high, and
+  from location4 it crosses the boundary.  The accepted plan has failed at action 7 since; actions
+  39 and 64 select from location4 as well, and action 90 grazes wall12, another fence.
+- **Missed by:** fences were members of no role but as walls, and *Similar things* compared what
+  stops walking, reach, beams, jamming and blown objects, not selection.  Selection is now in it.
+- **Fixed** 2026-12-11: a static `(fence wall)` (`-segment-geometry`) marks a wall as a fence, and
+  `POTENTIALLY-VISIBLE` ignores a fence's crossing, as it ignores a gate's.  Nothing else reads the
+  mark, so walking, reach, jumps, beams, jamming and a mine's sight treat a fence as a wall.  Test:
+  fence-selection-test, with mutations that stop selection at fences and that let every sight
+  through them.  raised-selection-test and beside-selection-test pass with their mutations, and
+  `(test-topo)` passes.  rumin-topo now marks wall10 to wall13 as fences.  Its accepted plan
+  selects transmitter1 at location2, and connector2 separately at location4, and validates again
+  with 114 actions (Handoff, *Open items*).
+
 
 ## Missing
 
@@ -483,14 +505,14 @@ Short names for the sources: *objects* = `doc/simulation/talos-objects.md`; *gho
 | Object | Rule | What tech/ offers now |
 |---|---|---|
 | Target opened by a hit | when hit, its gate opens for about 0.5 s (*told*, trigger) | nothing |
-| Lowering fence | sinks when its controller is active; raised, acts as an iron fence (*confirmed*, objects) | a gate comes close, but a raised fence blocks selection and a closed gate does not |
+| Lowering fence | sinks when its controller is active; raised, acts as an iron fence (*confirmed*, objects) | a gate: raised, a fence passes selection and nothing else, as a closed gate does (Differs 29); whether it can be jammed waits |
 | Sigil or star as a controller | collecting it lowers a fence (*file*, leap, corner-topo, intersect) | nothing; so far it has come only after the goal |
 | Buzzer | passes screens (*told*, objects) | nothing |
 | Patrolling mine | follows its path markers (*file*, objects) | only a mine that stays put |
 | Recorder-impassable screen | specially marked; the recording stops at once if the ghost or the agent passes through it.  A deviation from the rules, not a normal screen (*told*, leap screen4, 2026-12-09) | only the normal screen, which leaves the recording running |
 | Stationary connector | cannot be moved (*file*, objects) | a repeater comes close, but a repeater's fixed couplings are not chosen in play |
 
-Not counted here: iron fences and columns (modelled as walls), platforms (as pedestals or
+Not counted here: iron fences (walls marked `fence`, Differs 29) and columns (modelled as walls), platforms (as pedestals or
 edges), time recorders, transmitters and receivers all have a model.
 
 **Recorder-impassable screen fixed** 2026-12-11.  D: passing it ends the recording.  A screen
@@ -859,7 +881,7 @@ whether a lowering fence can be jammed; what a buzzer does.
 
 | Rule | Known | Settled by |
 |---|---|---|
-| Walls and fences block walking, reach, beams and jamming | told | `-walkability-coordinates`, `-reachability-coordinates`, `visibility` |
+| Walls and fences block walking, reach, beams and jamming; a fence passes selection | told | `-walkability-coordinates`, `-reachability-coordinates`, `visibility` `POTENTIALLY-VISIBLE` (Differs 29) |
 | Windows pass beams and jamming, not the agent | told | same; a window's height is ignored, as told |
 | Closed gate blocks walking, reach, beams and jamming, not selection | confirmed | `-passability`, `reachability`, `visibility` `POTENTIALLY-VISIBLE` |
 | A gate with no controller opens only by jamming | told | `gate` `UPDATE-GATE-STATUS!` |
@@ -923,10 +945,10 @@ members rechecked that day.
 | Carried object | box, jammer, connector, fan, tray | `-holding` |
 | Resting object | agent, box, jammer, connector, fan, tray, stationary-mine | `-support-occupancy` |
 | Support | pressure-plate, toggle-plate, box, fan, tray, floor-blower, angled-blower, stationary-mine, pedestal | `-support-occupancy` |
-| Passage barrier | gate, screen (a recording barrier also ends an open recording), wall, edge, boundary wall, open and grated window, ladder, blowing stream | `-passability`, `-segment-geometry`, `-recorder-core` |
+| Passage barrier | gate, screen (a recording barrier also ends an open recording), wall (a fence included), edge, boundary wall, open and grated window, ladder, blowing stream | `-passability`, `-segment-geometry`, `-recorder-core` |
 | Stream | floor, wall and angled gears with a fan; floor, wall and angled blowers | `-gears-fan` |
 | Beam part | transmitter, connector, floor-repeater, wall-repeater, receiver | `-beam-substrate`, `beam-relay` |
-| Beam blocker | agent, box, jammer, connector, stationary-mine, pedestal; also walls, edges, the boundary wall and closed gates | `-beam-occlusion`, `visibility` |
+| Beam blocker | agent, box, jammer, connector, stationary-mine, pedestal; also walls (fences included), edges, the boundary wall and closed gates | `-beam-occlusion`, `visibility` |
 | Jam target | gate; floor, wall and angled gears; floor, wall and angled blowers; gun; stationary-mine; none if shielded | `jammer` |
 | Controller | receiver, pressure-plate, toggle-plate, switch | `-controls` |
 | Controlled device | gate; floor, wall and angled gears; floor, wall and angled blowers; gun | `-controls` |
@@ -957,7 +979,7 @@ reason.  Compare the members of each group and explain every difference:
 - the actions that set something down: box, jammer, connector, fan, tray
 - aiming a jammer and selecting connector termini
 - floor, wall and angled blowers, with a mounted fan and without
-- everything that stops walking, reach, beams, jamming or a blown object
+- everything that stops walking, reach, beams, jamming, selection or a blown object
 - everything that can be stood on
 - plates, switches and receivers as controllers
 - guns and mines
@@ -1032,7 +1054,7 @@ Totals: Differs 12, Missing 15, Ask 14, Unconfirmed 11, Covered 37, Not possible
 |---|---|---|
 | passage barrier | Covered | Two doors in one place must both open; a door above a wall: `-walkability-coordinates` |
 | stream | Differs | Differs 9, 17; Missing 7 |
-| beam part | Unconfirmed | Beams pass screens |
+| beam part | Unconfirmed | Beams pass screens.  A fence passes selection, not beams (Differs 29) |
 | beam blocker | Covered | The same walls and gates stop both: `-segment-geometry` |
 | jam target | Covered | An open gate can be jammed (Ask 19).  Any visible part will do: `GATE-PART-VISIBLE-FOR-OBJECT` |
 | controller | Covered | A switch is reached as anything else is: `reachability` |

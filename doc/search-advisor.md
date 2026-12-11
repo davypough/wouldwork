@@ -509,8 +509,8 @@ same approaches with their entry points.
    transformed state.  In peg solitaire, undoing a jump is a jump on the board with pegs and
    holes swapped, so a backward search from a last peg at p is a forward search from a single
    hole at p; backward search alone gains nothing for any N, only the end position changes
-   its cost (340,038 boards backward from 33 against 291,987 forward from the hole at 11;
-   `doc/problems/triangle-xyz-6/search-analysis.txt`).  Where such a mirror holds, split the
+   its cost (340,038 boards backward from 33 against 291,987 forward from the hole at 11).
+   Where such a mirror holds, split the
    depth (C3) instead.
 7. **Milestones.**  The lessons on choosing milestones (crelay-topo, 2026-10-06) moved to
    the solving advisor, *Choosing a subgoal*, on 2026-10-15.
@@ -1051,7 +1051,7 @@ directions are the same search from different starts and backward search alone g
 goal not reached at that depth, and compare how **Total states processed** grows per level.
 When every plan has the same length, one `min-length` run at that length per spec expands
 nearly the whole reachable space, and its program cycles give the total in one run
-(triangle-xyz-6: 340,027 cycles against 340,038 reachable backward boards).  Backward search alone pays only when the backward growth
+(peg solitaire, N = 6: 340,027 cycles against 340,038 reachable backward boards).  Backward search alone pays only when the backward growth
 is clearly smaller over the whole depth; otherwise split the depth (C3), giving the backward
 search the depth its growth affords.  For the enumerator (C4), the backward growth is the size
 of each new layer that `find-predecessors` reports, against the forward growth per level

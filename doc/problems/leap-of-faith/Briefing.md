@@ -31,8 +31,8 @@ proposals.
   west, both 1.0 m high; gate2 (x 22, y 19.4-22.9) between them opens on pressure-plate1.  South half:
   sigil1 (16.3,17.0); lowering-fence1 (y 15, x 20-24) out to the central area, lowered by
   sigil1.
-- Plate corridor (x 18-20, y 23-33): from the box's north half (gap at y 23, on the check
-  list) to screen4.  Its sides are a 1.1 m fence with a 1 m fence hung upside down above it
+- Plate corridor (x 18-20, y 23-33): from the box's north half (gap at y 23, open:
+  in-game check 3) to screen4.  Its sides are a 1.1 m fence with a 1 m fence hung upside down above it
   (2.1-3.1 m), so an open band 1.1-2.1 m high; pressure-plate1 at (19,24).
 - wall-blower1 on the north wall at (19,48.8), 1 m high, on pressure-plate1 alone; stream 24 m (Stream Size
   2400 x 148 x 148 cm), push speed 900, launch air control 0.4, oscillates vertically.  It
@@ -107,6 +107,16 @@ diagram (19.4, 2.5) facing north, so the frame is confirmed).
 11. Told by D (2026-12-07): wall-blower1 cannot be jammed in this puzzle.  Modelled with the
    new static property `(shielded wall-blower1)` in `jammer.lisp` (A's proposal, approved by
    D); its name stays wall-blower1.
+12. Told by D (2026-12-09 and 2026-12-11): screen4 is specially marked recorder-impassable:
+   the recording stops at once if the ghost or the agent passes through it -- by the ghost,
+   as its stop; by the live agent, as a cancellation of playback.  The other screens leave
+   the recording running.  Modelled as `(recording-barrier screen4)` (`-recorder-core`;
+   technology review, Missing 1, fixed 2026-12-11).
+13. Told by D (2026-12-09, technology review Ask 1): an agent standing on the ground cannot
+   put an object on a tray the ghost is holding; it must be raised -- on pedestal1, or on
+   the held tray itself, dropping to the ground after placing (Differs 4).
+14. Told by D (2026-12-11): one recording was only a default; this puzzle allows two
+   (problem-analysis.txt: one cannot solve it).
 
 ## Goal (told, 2026-12-06)
 The agent collects sigil1 by standing at its location, location13 (16.5,17).  lowering-fence1,
@@ -171,7 +181,7 @@ are no-ops in the puzzle, kept for reference only (*told*, D, 2026-12-06).
   `(anchored-at stationary-mine1 location11)` with its starting `has-location`; the range
   defaults to 5 m and needs `location-coords>` on every location and the visibility technology.
   The mine moves itself (wall-blower1's sweep skips it); not modelled: dropping a box onto it
-  mid-ride, and its danger along a walking route between locations.
+  mid-ride.  Its danger along a walking route is modelled since 2026-12-11 (Missing 5).
 - **lowering-fence1** (`EditorLoweringFence`, ActorID 1759): sinks while its controller,
   sigil1, is active; raised, it acts as an iron fence (*file*, *told*).  A no-op, for reference.
 - **pedestal1** (`EditorPlatform`): a pedestal about 0.8 m high that holds tray1 (*told*).  Told

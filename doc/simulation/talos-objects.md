@@ -25,10 +25,14 @@ partly French and unreliable for colour: use the class.
   wall-piece joint, or at the end of an opening (*confirmed*).  No size in the file.  Treat
   as solid where it stands; an opening between two columns is open.
 - **Iron fence** (`Fence_LxH`): vertical iron bars on a stone sill.  Same geometry as a
-  wall.  Blocks walking and reach, and stops beams like a wall (*told*).  An arch over a
-  fence is just a fence (*told*).  So the scripts draw and name a fence as a wall (wall1, ...),
-  and a wall with a fence on top as one wall of the stack's height.  Sizeless `Fence` meshes
-  (no `LxH`) are trim and are not drawn.
+  wall.  It is not a wall: sightlines pass it, beams do not (*told*, D, 2026-12-11).  For
+  sight it acts as a closed gate, so terminus selection sees through it, while jamming and a
+  mine's sight stop at it.  For walking, reach and jumps it acts as a wall, and its height
+  defaults as a wall's (*told*, same day).  An arch over a fence is just a fence (*told*).
+  The scripts draw a fence as its own run (fence1, ...), and a wall with a fence on top as a
+  wall run and a fence run whose base is the wall's top; the check list asks which it is where
+  a fence meets a wall.  A spec declares a fence as a wall and marks it `(fence <wall>)`.
+  Sizeless `Fence` meshes (no `LxH`) are trim and are not drawn.
 - **Window from fences** (a low `Fence_2x1`, top 1.1 m, with a second `Fence_2x1` hung upside
   down above it, 2.1-3.1 m): passes beams and jamming signals, not the agent or reach (*told*,
   leap-of-faith plate corridor).  A flipped piece has a large X/Y part in its rotation and hangs

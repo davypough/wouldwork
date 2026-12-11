@@ -151,6 +151,11 @@
   (wall-segment> wall14 33 8 35 8)
   (wall-segment> wall15 33 4 33 8)
   (wall-segment> wall16 30 4 33 4)
+  ;; wall10 to wall13 are iron fences: walls that selection sees through (D, 2026-12-11).
+  (fence wall10)
+  (fence wall11)
+  (fence wall12)
+  (fence wall13)
   (edge-segment> edge1 7 8 7 11)
   (edge-segment> edge2 10 11 12 11)
   (edge-segment> edge3 7 8 12 8)

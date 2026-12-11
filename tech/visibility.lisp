@@ -380,8 +380,10 @@
     (?location location ?near-elevation ?object visibility-object ?far-elevation)
   ;; Structural sight, used by relay terminus selection; operational sight uses one of the
   ;; policies above.  Gates are ignored, open or closed, since a closed gate can open later,
-  ;; and bodies never block.  A wall, edge or boundary segment blocks unless a beam between
-  ;; the two elevations clears it.  A hand-authored LOS fact keeps its gate-only behavior.
+  ;; and bodies never block.  A fence (-segment-geometry) is ignored too: selection sees
+  ;; through its bars (told by D, 2026-12-11).  Any other wall, edge or boundary segment
+  ;; blocks unless a beam between the two elevations clears it.  A hand-authored LOS fact
+  ;; keeps its gate-only behavior.
   ;; A gate with GATE-SIGHTLINES> is never asked about here; it is no relay terminus.
   (do (assign $visible nil)
       (if (bind (los-via ?location $occluders ?object))
@@ -390,6 +392,9 @@
                     (or (eql $crossings :unrecorded)
                         (ww-loop for $crossing in $crossings
                                  always (or (eql (first $crossing) :gate)
+                                            (do (assign $barrier (second $crossing))
+                                                (and (eql (first $crossing) :wall)
+                                                     (fence $barrier)))
                                             (barrier-crossing-clear-for-object
                                               nil $crossing ?near-elevation ?far-elevation)))))))
       $visible))

@@ -178,11 +178,13 @@ python3 talos-level-drawio.py full.json <problem-name>-level.drawio gx0 gx1 gy0 
 
 with the output and names file in the problem directory.  It writes the diagram and, beside
 it, the check list `<problem-name>-level-checks.txt` (Section 5).  The script:
-- treats iron fences as walls (they differ only in look; a low fence with a fence hung above
-  it is a window), merges walls into straight runs of one height, a stack such as a wall with
-  a fence on top counting as one run of the stack's height, names each run (wall1, wall2,
-  ...) in a fixed order, and marks each point where the height changes along a line, so
-  segments of different heights can carry different capabilities;
+- merges walls into straight runs of one height, names each run (wall1, wall2, ...) in a
+  fixed order, and marks each point where the height changes along a line, so segments of
+  different heights can carry different capabilities;
+- keeps iron fences apart from walls, since selection sees through a fence but nothing else
+  does (D, 2026-12-11): fence runs of one base and top are named fence1, fence2, ... in the
+  same order, and a wall with a fence on top becomes a wall run and a fence run whose base is
+  the wall's top.  A low fence with a fence hung above it is a window;
 - derives each fixture's facing from its nearest wall;
 - extends a gate or screen over a gap under 1 m at either end, out to the wall it spans, so
   no separate post is drawn (a post acts as a wall, and the gate or screen now covers it; the
@@ -214,8 +216,9 @@ by whom (A or D), how, and when, for example
 
 **Names.**  An object is named by its base type in `tech/Talos Technology  Summary.txt`
 followed by a number, in full: gate1, transmitter2, screen3, pressure-plate1, toggle-plate1,
-wall-blower1, recorder1.  Wall runs are wall1, wall2, ... (an iron fence is a wall), and windows made of fences are numbered
-in the same order after any window the names file names.
+wall-blower1, recorder1.  Wall runs are wall1, wall2, ..., fence runs fence1, fence2, ..., and windows made of fences are
+numbered in the same order after any window the names file names.  A fence is a wall in the spec:
+it is listed among the `wall` instances, has a `wall-segment>`, and is marked `(fence fence1)`.
 These are the names the spec and the later advisors use, so no renaming is needed downstream.
 A proposes the names, and the Briefing marks them as proposals until D confirms or renames
 them.  An object with no tech type gets a plain descriptive name in the same pattern (as
@@ -232,8 +235,8 @@ is the model.
 
 **The check list.**  `<problem-name>-level-checks.txt` lists what the file leaves unsettled,
 each item with its place and a check method: a fixture whose facing is in doubt (more than
-50 cm from a wall, or a second wall within 1 m), a gap in a wall line, an object of a class
-not met before, a span in the names file's `unknown`, and a frame that breaks the rule of
+50 cm from a wall, or a second wall within 1 m), a gap in a wall line, a fence run that meets or overlaps a wall
+run on its line (a fence on top of the wall, or beside it), an object of a class not met before, a span in the names file's `unknown`, and a frame that breaks the rule of
 Section 4.  The in-game work is limited to this list, plus one confirmation of the frame.
 
 A also adds two kinds of question for D, settled by asking rather than in game: for each
@@ -337,8 +340,10 @@ fences, windows, gates, raised lowering fences, screens and unsettled spans bloc
 An area south of the entrance lies outside the puzzle and gets no locations.  The report
 lists each area, what it contains, and what joins it to others.  A sightline is blocked by
 walls, fences, raised lowering fences and unsettled spans, and passes windows and screens; a
-sightline through a gate is tagged, since it exists only while the gate is open.  A fixture is
-seen only from the side it faces.  A sightline passing within 0.3 m of a barrier end is
+sightline through a gate is tagged, since it exists only while the gate is open.  A fence
+passes selection sight only (D, 2026-12-11): what a location sees, the fixture coverage and the
+locations it sees are read through fences, tagged "through fence<n>", while the gated-transmitter
+and fed-receiver rules use beam sight, which a fence stops, as it stops jamming.  A fixture is seen only from the side it faces.  A sightline passing within 0.3 m of a barrier end is
 flagged for D to confirm.
 
 **Anchors.**  Some places must be locations whatever the coverage rules say, because an
@@ -452,7 +457,8 @@ floor tiles and puts the result in the same frame as a level-file diagram.
 - Name each item as it is met (Section 4, *Names*).  A takes a screenshot of it, D confirms or
   renames it, and D explains how it works when A does not know.
 - Record a run of whatever the agent cannot pass and beams cannot cross (masonry, columns,
-  arches, grates, fences) as one wall; a span that passes beams is a window.
+  arches, grates) as one wall, and a run of iron bars as a fence, which selection sees through;
+  a span that passes beams is a window.
 - Mark an area behind a closed gate as unknown, not empty, and survey it when it opens.
 
 **The diagram.**  A draws the diagram by hand in the conventions of Section 9, using the cell
@@ -481,7 +487,8 @@ The scripts follow them; a diagram drawn by hand (Section 8) follows them too.
 
 | object | drawn as |
 |---|---|
-| wall run (iron fences included) | solid dark grey line; its name (wall1, ...) and height in the tooltip |
+| wall run | solid dark grey line; its name (wall1, ...) and height in the tooltip |
+| fence run | thin dotted brown line, over the wall's line when it stands on a wall; its name (fence1, ...), base and top in the tooltip |
 | height change along a line | a small black diamond between the two named runs |
 | window | dashed cyan line, labelled with its name |
 | gate | thick blue line on the span it closes, extended over any end gap under 1 m; the tooltip says what opens it |

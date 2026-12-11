@@ -14,6 +14,9 @@
 ;;; A window blocks walking and passes sight and beams.  An OPEN-WINDOW also passes reach;
 ;;; a GRATED-WINDOW does not (told by D, 2026-12-09).  A problem declares its windows as one
 ;;; or the other; WINDOW is their union.
+;;; A fence is a wall marked (FENCE <wall>): iron bars, which act as a wall in every respect,
+;;; its default height included, except that terminus selection sees through it, as through
+;;; a gate (told by D, 2026-12-11).  Only visibility's POTENTIALLY-VISIBLE reads the mark.
 
 
 (in-package :ww)
@@ -36,6 +39,7 @@
   (gate-segment> gate $rational $rational $rational $rational $rational)
   (window-segment> window $rational $rational $rational $rational $rational)
   (screen-segment> screen $rational $rational $rational $rational $rational)
+  (fence wall)  ;a wall of iron bars, which selection sees through
   (boundary-wall $list))  ;closed polygon ((x1 y1) ... (x1 y1)); final point must repeat first
 
 
