@@ -121,7 +121,9 @@ The problem spec itself, when one is written, is `probs/problem-<problem-name>.l
 
 What does not go in the problem's directory:
 - differences between the game and the Wouldwork engine: entered as needs in
-  `doc/open-issues.txt` (implementation only with D's approval);
+  `doc/open-issues.txt` (implementation only with D's approval), and in
+  `doc/talos-technology-review.md` with the grid cell or stated rule that should have raised
+  each one, or *none* (then propose to D a change to the grid that would have);
 - method lessons that apply to other puzzles: added to this file, to `doc/diagram-advisor.md`
   when they concern mapping, or to `doc/solving-advisor.md` when they concern engine-based
   solving.

@@ -1,5 +1,15 @@
 # Talos technology review
 
+The standing record of where `tech/` departs from the stated game rules: the findings (Differs,
+Missing, Ask, Unconfirmed, Covered), the grid of role interactions that finds them, and the
+questions to ask when a puzzle first meets them.  It is kept current by three steps in other
+procedures (Stage 5 of the plan, 2026-12-11): a technology change refills its grid rows
+(`tech/README.html`, *Integration checklist*); mapping a new puzzle asks about objects that
+behave differently, and about the *Waiting* questions (`doc/diagram-advisor.md`, Section 5);
+and a surprise in a new problem is entered here with the cell or rule that should have raised
+it (`doc/solving-advisor.md`, Subgoal dialogue step 5; `doc/simulation/operations.md`).
+Deferred technology needs are filed in `doc/open-issues.txt`.
+
 Stage 1 of `doc/talos-technology-review-plan.md`, 2026-12-09: the stated game rules checked
 against `tech/`.  Marks are defined in the plan.  The findings were read from source at commit
 58188ba, with nothing run.  D then asked that errors be corrected as they are met; a finding
@@ -903,8 +913,60 @@ Ghost-text rules 1, 2, 10 and 18 state the sequence or planning advice and need 
 
 ## The grid
 
+The grid pairs every role with every role, including itself: 13 roles, 91 cells.  Recheck the
+members against the declaring files before use.  Moved here from the plan (Stage 5, 2026-12-11);
+members rechecked that day.
+
+| Role | Members | Declared in |
+|---|---|---|
+| Agent | agent | problem |
+| Carried object | box, jammer, connector, fan, tray | `-holding` |
+| Resting object | agent, box, jammer, connector, fan, tray, stationary-mine | `-support-occupancy` |
+| Support | pressure-plate, toggle-plate, box, fan, tray, floor-blower, angled-blower, stationary-mine, pedestal | `-support-occupancy` |
+| Passage barrier | gate, screen (a recording barrier also ends an open recording), wall, edge, boundary wall, open and grated window, ladder, blowing stream | `-passability`, `-segment-geometry`, `-recorder-core` |
+| Stream | floor, wall and angled gears with a fan; floor, wall and angled blowers | `-gears-fan` |
+| Beam part | transmitter, connector, floor-repeater, wall-repeater, receiver | `-beam-substrate`, `beam-relay` |
+| Beam blocker | agent, box, jammer, connector, stationary-mine, pedestal; also walls, edges, the boundary wall and closed gates | `-beam-occlusion`, `visibility` |
+| Jam target | gate; floor, wall and angled gears; floor, wall and angled blowers; gun; stationary-mine; none if shielded | `jammer` |
+| Controller | receiver, pressure-plate, toggle-plate, switch | `-controls` |
+| Controlled device | gate; floor, wall and angled gears; floor, wall and angled blowers; gun | `-controls` |
+| Threat | gun, stationary-mine | `-threat` |
+| Ghost copy | recorded agent and cargo; not mines | `-recorder-core` |
+
+For each cell, ask what happens when an object in one role meets an object in the other, or
+when one object has both roles:
+
+1. Does every member of both roles behave the same way here?  If not, what explains the
+   difference?
+2. Must each condition hold only at the moment of the action, or also afterward?
+3. What if one of the two is moved, carried, blown, picked up or removed?
+4. Is it the same for live and ghost objects?
+5. Is it the same in the initial state as after an action?
+6. What if the agent acting is itself on, in or holding one of the two, for example standing
+   on the support, held up by the stream, or blocking the beam?
+
+A cell is Covered only when every member of both roles is accounted for.  Leave no cell blank:
+a blank is an oversight, and Ask is an answer.
+
+### Similar things
+
+Objects or actions that resemble each other should follow the same rule unless there is a
+reason.  Compare the members of each group and explain every difference:
+
+- everything a jammer can target, and everything it cannot
+- the actions that set something down: box, jammer, connector, fan, tray
+- aiming a jammer and selecting connector termini
+- floor, wall and angled blowers, with a mounted fan and without
+- everything that stops walking, reach, beams, jamming or a blown object
+- everything that can be stood on
+- plates, switches and receivers as controllers
+- guns and mines
+- each ghost-side rule and its live counterpart
+
+### The cells
+
 The 91 cells, with the mark and findings of each.  A cell takes its most serious mark.  The
-roles are listed in the plan, under *The grid*.  *Waiting* is the second list under *Ask*.
+roles are those of the table above.  *Waiting* is the second list under *Ask*.
 
 Totals: Differs 12, Missing 15, Ask 14, Unconfirmed 11, Covered 37, Not possible 2.
 

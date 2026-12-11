@@ -1,6 +1,6 @@
 # Plan for the Talos technology review
 
-Revised 2026-12-11.  **Next: commit, after D runs the full `(test-talos)`; then record the waiting items as NEEDs, and write out Stage 5.**
+Revised 2026-12-11.  **All five stages done.**  The review (`doc/talos-technology-review.md`) is now kept current by the steps of Stage 5; the deferred items are NEEDs in `doc/open-issues.txt`.  The real test is the next new puzzle.  Stage 4 is committed after a full `(test-talos)` (D); its waiting items are filed in `doc/open-issues.txt` as NEEDs.
 
 ## Purpose
 
@@ -23,7 +23,7 @@ planned in detail, since its findings may change the stages after it.
 | 2 | Test the grid on an earlier version of `tech/` | Decision to keep or revise the grid | Done 2026-12-09: 11 of 12 known gaps raised, so the grid was revised, with the user's agreement (`doc/talos-grid-test.md`) |
 | 3 | Fill in the grid for the current `tech/` | Remaining gaps and questions | Done 2026-12-10: steps 1-5 (12 errors, 3 missing, 15 questions); step 6, adding 8 errors; step 7, Differs 9 to 28 all fixed, 18 and 19 after D's rulings.  The full `(test-talos)` passed afterward (D) |
 | 4 | Fix what Stage 3 finds | Corrected and tested `tech/` | Done 2026-12-11: group A (the leap items, chosen by D), steps 1-4 fixed and accepted.  D: nothing else must come before leap; its found-plan review checks by hand for a stream carrying the agent or ghost through screen4 while recording, and for Missing 8.  Groups B and C wait |
-| 5 | Keep the review current | Short additions to existing procedures | Outline |
+| 5 | Keep the review current | Short additions to existing procedures | Done 2026-12-11: grid moved into the review; steps added to `tech/README.html`, `doc/diagram-advisor.md`, `doc/solving-advisor.md` and `doc/simulation/operations.md` |
 
 Rules for every stage:
 
@@ -253,7 +253,7 @@ the full `(test-talos)`, which D runs.
 After step 4, update the Status column and discuss with D whether anything else must come before
 leap.
 
-**Waiting** (groups B and C): Missing 5's other limits (a floor or angled blower carrying a mine;
+**Waiting** (groups B and C; filed 2026-12-11 as NEEDs in `doc/open-issues.txt`): Missing 5's other limits (a floor or angled blower carrying a mine;
 a box riding the mine meeting a screen on the way back; dropping a box on a mine as it passes);
 Missing 8 (a gate held by what is on the agent's tray); the Unconfirmed floor-blower placement,
 likely wrong after Ask 6; Missing 1's other objects; Missing 2, 3, 4 and 6.
@@ -261,63 +261,49 @@ likely wrong after Ask 6; Missing 1's other objects; Missing 2, 3, 4 and 6.
 **Finished when** steps 1-4 are fixed and tested, or set aside with D's agreement.
 
 
-## Stage 5: keep the review current  (outline)
+## Stage 5: keep the review current
 
-- When a technology is added or changed, refill its rows in the grid.  Add this step to the
-  *Integration checklist* in `tech/README.html`.
-- When mapping a new puzzle, ask the user whether any object there behaves differently from
-  others of its kind.  Add this question to `doc/problem-advisor.md`.
-- When a new problem exposes a gap, record which rule or grid cell should have raised it, and
-  revise the grid if none would have.
+**Question:** how does the review stay true as `tech/` and the puzzles change?  Stages 1 to 4
+were a one-time sweep.  Stage 5 adds three short steps to procedures that already run, so
+each later change refills the grid where it touches, and each surprise improves the grid.
+Change no code in this stage.
+
+**Steps**
+
+1. **Make the review the standing reference.**  Move *The grid* section of this plan (the
+   roles table, the six questions and *Similar things*) into `doc/talos-technology-review.md`,
+   just above its filled-in grid, and leave a pointer here.  The plan is a working record; the
+   review is what later procedures read.  Recheck the roles table against the declaring files
+   as it moves: this session added `screen` to the recorder's optional types and the
+   `recording-barrier` property, `in-stream>` places, and `mine-position`.
+2. **Technology changes refill their rows.**  In `tech/README.html`'s *Integration
+   checklist*, add an item before *Test via REPL*: for a new object type, or a technology whose
+   rules change, update its members in the review's roles table, fill in the grid cells of
+   every role it belongs to with the six questions and *Similar things*, and enter any new
+   Differs, Missing, Ask or Unconfirmed item in the review.  A deliberate limit goes in as
+   Missing, with a NEED in `doc/open-issues.txt` once D confirms it.
+3. **Mapping a new puzzle asks about special objects.**  In `doc/diagram-advisor.md`,
+   Section 5 (the check list), add two kinds of item: for each object of a class already
+   modelled, whether it behaves differently from others of its kind (leap's screen4 ends a
+   recording, which no other screen does); and each question on the review's *Ask* list,
+   *Waiting until first met in a puzzle*, that concerns an object in the puzzle.  D's answers
+   are marked *told* in the Briefing as now, and each one that changes a rule goes into the
+   review.
+4. **A surprise names the cell that should have raised it.**  In `doc/solving-advisor.md`,
+   Subgoal dialogue step 5, and in `doc/simulation/operations.md`, *What does not go in the
+   problem's directory*, add: when a new problem exposes a gap in `tech/`, record in the
+   review which grid cell or stated rule should have raised it, or *none*.  For *none*,
+   propose to D a change to the questions or *Similar things* that would have, as Stage 2
+   step 8 did.
+5. **Close.**  Update the Status column and the review's opening paragraph, which says what
+   the review is for and how it is kept current.
+
+**Finished** 2026-12-11: the four documents carry their steps, as agreed with D.  The
+real test is the next new puzzle (Stage 2's closing note): how many gaps it still exposes, and
+whether step 4 then finds the cell that should have raised each one.
 
 
 ## The grid
 
-The grid pairs every role with every role, including itself: 13 roles, 91 cells.  Recheck the
-members against the declaring files before use.
-
-| Role | Members | Declared in |
-|---|---|---|
-| Agent | agent | problem |
-| Carried object | box, jammer, connector, fan, tray | `-holding` |
-| Resting object | agent, box, jammer, connector, fan, tray, stationary-mine | `-support-occupancy` |
-| Support | pressure-plate, toggle-plate, box, fan, tray, floor-blower, angled-blower, stationary-mine, pedestal | `-support-occupancy` |
-| Passage barrier | gate, screen, wall, edge, boundary wall, open and grated window, ladder, blowing stream | `-passability`, `-segment-geometry` |
-| Stream | floor, wall and angled gears with a fan; floor, wall and angled blowers | `-gears-fan` |
-| Beam part | transmitter, connector, floor-repeater, wall-repeater, receiver | `-beam-substrate`, `beam-relay` |
-| Beam blocker | agent, box, jammer, connector, stationary-mine, pedestal; also walls, edges, the boundary wall and closed gates | `-beam-occlusion`, `visibility` |
-| Jam target | gate; floor, wall and angled gears; floor, wall and angled blowers; gun; stationary-mine; none if shielded | `jammer` |
-| Controller | receiver, pressure-plate, toggle-plate, switch | `-controls` |
-| Controlled device | gate; floor, wall and angled gears; floor, wall and angled blowers; gun | `-controls` |
-| Threat | gun, stationary-mine | `-threat` |
-| Ghost copy | recorded agent and cargo; not mines | `-recorder-core` |
-
-For each cell, ask what happens when an object in one role meets an object in the other, or
-when one object has both roles:
-
-1. Does every member of both roles behave the same way here?  If not, what explains the
-   difference?
-2. Must each condition hold only at the moment of the action, or also afterward?
-3. What if one of the two is moved, carried, blown, picked up or removed?
-4. Is it the same for live and ghost objects?
-5. Is it the same in the initial state as after an action?
-6. What if the agent acting is itself on, in or holding one of the two, for example standing
-   on the support, held up by the stream, or blocking the beam?
-
-A cell is Covered only when every member of both roles is accounted for.  Leave no cell blank:
-a blank is an oversight, and Ask is an answer.
-
-### Similar things
-
-Objects or actions that resemble each other should follow the same rule unless there is a
-reason.  Compare the members of each group and explain every difference:
-
-- everything a jammer can target, and everything it cannot
-- the actions that set something down: box, jammer, connector, fan, tray
-- aiming a jammer and selecting connector termini
-- floor, wall and angled blowers, with a mounted fan and without
-- everything that stops walking, reach, beams, jamming or a blown object
-- everything that can be stood on
-- plates, switches and receivers as controllers
-- guns and mines
-- each ghost-side rule and its live counterpart
+Moved 2026-12-11 (Stage 5 step 1) to `doc/talos-technology-review.md`, *The grid*: the roles
+table, the six questions and *Similar things*, beside the filled-in cells.

@@ -148,3 +148,137 @@ Dependencies src/ww-converter.lisp (object indices, convert-to-integer);
 Acceptance   intersect stages with all 11 locations and the accepted 41
              actions still replay to the goal; test-topo and test-talos pass.
 Status       Open; not approved for implementation.
+
+The nine NEEDs below were deferred by the Talos technology review, Stage 4
+(doc/talos-technology-review-plan.md; details and examples in
+doc/talos-technology-review.md, under the Missing or Unconfirmed item
+named).  D chose (2026-12-10) to leave each until a puzzle meets it.
+
+NEED -- Mine cases not modelled (2026-12-11)
+-------------------------------------------
+Origin       Talos technology review, Stage 3, 2026-12-10; Missing 5.
+Need         A floor or angled blower under a mine leaves it in place (D: its
+             stream carries it).  A box riding the mine is not stopped by a
+             screen on the way back.  A box dropped onto the mine as it passes
+             is not modelled.  Danger on the way is tested for derived walks
+             only: not along a walk authored by hand, a walk that rides a
+             stream, stairs, a ladder or a jump.
+Scope        tech/stationary-mine.lisp (the ride and its kills, rule 7's walk
+             test); tech/floor-blower.lisp, tech/angled-blower.lisp.
+Dependencies The floor- and angled-blower launch rules (Ask 6).
+Acceptance   A focused test per case, each with a mutation restoring the old
+             behaviour; test-talos passes.
+Status       Open; deferred until a puzzle meets it.
+
+NEED -- A gate held open by what the agent carries on its tray (2026-12-11)
+---------------------------------------------------------------------------
+Origin       Talos technology review, Stage 3, 2026-12-10; Missing 8.
+Need         MOVE takes the agent's own body out of the beams before
+             crossing, but leaves its tray's load where it was, so a connector,
+             box or jammer on the tray that holds a gate open keeps it open
+             all the way.  In the game the gate closes when the load's beam or
+             jam is lost on the way (Ask 12).
+Scope        tech/-mobility-action.lisp (DEPART!, the route found again).
+Dependencies None.
+Acceptance   A focused test in which a tray-borne connector's beam is cut
+             before the gate, with a mutation; crelay-topo's accepted plan
+             still validates (it does this, and passes by hand, Ask 12).
+Status       Open; deferred.  leap-of-faith's found-plan review checks it by
+             hand (tray1 can carry jammer1).
+
+NEED -- Talos objects with no type (2026-12-11)
+----------------------------------------------
+Origin       Talos technology review, Stage 1, 2026-12-09; Missing 1.
+Need         No type for: a target whose gate opens about 0.5 s when hit; a
+             lowering fence (raised, it blocks selection, unlike a closed
+             gate); a sigil or star as a controller; a buzzer (passes
+             screens); a patrolling mine (follows path markers); a stationary
+             connector (cannot be moved, its pairings chosen in play).  The
+             recording barrier of the same list was done 2026-12-11.
+Scope        One technology each, when first needed.
+Dependencies The target needs time (the NEED below).
+Acceptance   Per object: a focused test from the game rule, and the puzzle
+             that first needs it.
+Status       Open; deferred.  Ask D the object's rules when first met.
+
+NEED -- Anything that depends on time (2026-12-11)
+-------------------------------------------------
+Origin       Talos technology review, Stage 1, 2026-12-09; Missing 2.
+Need         tech/ has no clock, so a race cannot be expressed: a target's
+             gate open about 0.5 s (holding-the-trigger), a recording of at
+             most 5 minutes (ghost text, rule 4).
+Scope        Engine-level (durations on actions, or happenings) and the
+             affected technologies.
+Dependencies None known.
+Acceptance   A problem in which the agent reaches a timed gate in time only
+             by the shorter route.
+Status       Open; deferred.
+
+NEED -- What happens during a flight (2026-12-11)
+------------------------------------------------
+Origin       Talos technology review, Stage 1, 2026-12-09; Missing 3.
+Need         A launch is instantaneous, to the one AIMED-AT location.  In the
+             game the agent on a launched box can jump off in mid-air, forward
+             or onto a nearby top, and a connector on the box keeps its beam
+             in flight (holding-the-trigger rules 3 and 5).
+Scope        tech/floor-blower.lisp, tech/angled-blower.lisp, tech/jump.lisp.
+Dependencies None known.
+Acceptance   holding-the-trigger's jump off the box in flight is offered.
+Status       Open; deferred.
+
+NEED -- Pausing a ghost object in mid-motion (2026-12-11)
+--------------------------------------------------------
+Origin       Talos technology review, Stage 1, 2026-12-09; Missing 4.
+Need         Every motion finishes within one action, so a pause set while
+             a ghost object falls or rides a stream cannot hold it part way
+             (ghost text, rule 7).
+Scope        The recorder and the motion technologies.
+Dependencies Possibly the time NEED above.
+Acceptance   A ghost box paused part way along a stream blocks a beam there.
+Status       Open; deferred.
+
+NEED -- What a recorder puzzle may not contain (2026-12-11)
+----------------------------------------------------------
+Origin       Talos technology review, Stage 1, 2026-12-09; Missing 6.
+Need         tech/-recorder-init-checks.lisp refuses crossing beams, blowers
+             run by a receiver, floor gears, angled gears and blowers, guns,
+             and removable wall fans in a recorder problem.  The game allows
+             them: ghost objects work as real ones, the ghost can be killed,
+             and fans it turns on move it (ghost text, rules 15, 16, 21).
+             rumin-topo leaves crossing out; whether two of its beams cross
+             in its accepted plan has not been checked.
+Scope        The recorder shadows of each refused technology.
+Dependencies None.
+Acceptance   Per technology: a recorder test using it; rumin-topo checked for
+             crossing beams.
+Status       Open; deferred.
+
+NEED -- Setting an object down while held up by a floor blower (2026-12-11)
+--------------------------------------------------------------------------
+Origin       Talos technology review, Stage 3, 2026-12-10; Unconfirmed
+             (floor blower), likely wrong after Ask 6.
+Need         An agent held in the air by a floor blower can set an object down
+             there, and it too stays in the air.  Since only an agent or a box
+             catches the stream (Ask 6), anything else should fall.
+Scope        tech/floor-blower.lisp, tech/-placement.lisp.
+Dependencies Ask D the rule first.
+Acceptance   A focused test from D's answer, with a mutation.
+Status       Open; deferred, rule unconfirmed.
+
+NEED -- Stream rides at a recording barrier and a gate stop (2026-12-11)
+-----------------------------------------------------------------------
+Origin       Talos technology review, Stage 4 steps 3 and 4, 2026-12-11.
+Need         A stream that carries the agent or the ghost through a recording
+             barrier while a recording is open would end the recording; the
+             state is dropped instead (wall-blower's
+             STREAM-CARRY-ENDS-RECORDING), so a plan that needs it is lost.
+             And riding into a stream from the side ends only at the stream's
+             end, never at a GATE-STOP while its gate is closed.
+Scope        tech/wall-blower.lisp, tech/-recorder-session.lisp,
+             tech/-recorder-solution.lisp (an ending made inside propagation),
+             tech/-walkability-coordinates.lisp (ride-via> to a stop).
+Dependencies None.
+Acceptance   Focused tests with mutations; leap-of-faith's accepted plan, once
+             it has one, still validates.
+Status       Open; deferred by D.  leap-of-faith's found-plan review checks
+             the barrier case by hand (screen4 crosses wall-blower1's stream).

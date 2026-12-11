@@ -160,6 +160,10 @@ questions.
    there with origin, need, proposed scope, dependencies and acceptance criteria;
    recording a need is not implementation approval. Record any blocker and next
    step in the affected problem's Handoff, and agree new work with D separately.
+   When the surprise is a gap in Talos `tech/`, also record in
+   `doc/talos-technology-review.md` which grid cell or stated rule should have raised it,
+   or *none*; for *none*, propose to D a change to the grid's questions or *Similar
+   things* that would have.
 
 ### Choosing a subgoal
 

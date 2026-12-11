@@ -235,6 +235,13 @@ each item with its place and a check method: a fixture whose facing is in doubt 
 50 cm from a wall, or a second wall within 1 m), a gap in a wall line, an object of a class
 not met before, a span in the names file's `unknown`, and a frame that breaks the rule of
 Section 4.  The in-game work is limited to this list, plus one confirmation of the frame.
+
+A also adds two kinds of question for D, settled by asking rather than in game: for each
+object of a class already modelled, whether it behaves differently from others of its kind
+(leap-of-faith's screen4 ends a recording, which no other screen does); and each question
+under *Ask*, *Waiting until first met in a puzzle*, in `doc/talos-technology-review.md` that
+concerns an object in the puzzle.  The answers are marked *told* in the Briefing, and each
+one that changes a rule is entered in the review.
 A groups the items by place and settles as many as possible in one pass.  Intersect's first
 list had four items, all settled in one pass.
 
