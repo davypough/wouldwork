@@ -48,7 +48,9 @@
    walker at that level bars nothing (Differs 18 of the technology review), so it is left
    out of the test, though the segment's witness still names it.  A walk that reaches a
    stream's end only by riding the stream lands on a clear plate or fan there, if there is
-   one, so it is no walk to the ground (Differs 19): wall-blower offers that landing."
+   one, so it is no walk to the ground (Differs 19): wall-blower offers that landing.
+   Besides its destination, a walk is refused when every route it could take passes
+   through a lethal mine's reach (WALK-ROUTE-SAFE, Missing 5)."
   (let ((level (funcall (symbol-function 'location-elevation) state source)))
     (when (and (= level
                   (funcall (symbol-function 'location-elevation) state destination))
@@ -59,7 +61,8 @@
                                    clause))
                (funcall (symbol-function 'walk-into-stream-end-allowed)
                         state agent source destination clause level)
-               (funcall (symbol-function 'safe) state destination))
+               (funcall (symbol-function 'safe) state destination)
+               (funcall (symbol-function 'walk-route-safe) state source destination clause))
       (list 'walk source clause destination))))
 
 

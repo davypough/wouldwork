@@ -23,15 +23,23 @@
 ;;; location of the route before the gate, where it settles as a rider of a tray set down
 ;;; there would (CARRY-ALONG-ROUTE!, -support-settling).
 ;;;
+;;; A route that passes a recording barrier while a recording is open ends the recording
+;;; (told by D, 2026-12-11; Missing 1 of the technology review): ROUTE-ENDS-RECORDING asks
+;;; -interaction-policy's PASSAGE-ENDS-RECORDING of each item the route crosses, and MOVE
+;;; then follows its propagation with the recorder's END-RECORDING-AT-BARRIER!.
+;;;
 ;;; REQUIRES:
 ;;;   nested   : -propagation; -mobility; -configuration-transition; -gate
-;;;              (gate-open-for-object); -support-settling (settle-released-riders!)
+;;;              (gate-open-for-object); -support-settling (settle-released-riders!);
+;;;              -interaction-policy (passage-ends-recording)
+;;;   soft     : end-recording-at-barrier!, installed by the recorder; called only when
+;;;              PASSAGE-ENDS-RECORDING, which only the recorder makes true, holds
 ;;;   driver   : propagate-changes! (master), called by MOVE's effect and nested above
 ;;;              rather than assumed from a peer
 ;;; PROVIDES:
 ;;;   queries  : movement-results, movement-results-in-state, action-movement-results,
 ;;;              replay-movement-results, route-crosses-gate-or-stream, departure-route,
-;;;              gate-stopped-riders
+;;;              gate-stopped-riders, route-ends-recording
 ;;;   updates  : depart!, carry-along-route!
 ;;;   action   : move
 
@@ -40,6 +48,7 @@
 (include-tech -configuration-transition)
 (include-tech -gate)
 (include-tech -support-settling)
+(include-tech -interaction-policy)
 
 (in-package :ww)
 
@@ -136,6 +145,14 @@
                                         (angled-blower $item)))))
 
 
+(define-query route-ends-recording (?agent agent ?route)
+  ;; Whether some segment of ?ROUTE crosses an item whose passage by ?AGENT ends an open
+  ;; recording.
+  (ww-loop for $segment in ?route
+           thereis (ww-loop for $item in (third $segment)
+                            thereis (passage-ends-recording ?agent $item))))
+
+
 (define-query departure-route (?agent agent ?destination-configuration)
   ;; The route to ?DESTINATION-CONFIGURATION in the current state, or NIL.
   (do (assign $source-configuration (agent-configuration ?agent))
@@ -225,4 +242,6 @@
                   (carry-along-route!
                     ?agent $destination-configuration $route)
                   (inconsistent-state))
-                (finally (propagate-changes!)))))
+                (finally (propagate-changes!))
+                (if (route-ends-recording ?agent $route)
+                  (finally (end-recording-at-barrier! ?agent))))))

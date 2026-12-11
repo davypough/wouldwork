@@ -29,7 +29,10 @@
 ;;; does; and the backstop passes the agent itself, so its real base decides (an agent on a
 ;;; box is above a mine's reach).  The backstop
 ;;; ranges over every agent, recorder ghosts included, so a ghost killed during playback
-;;; also makes the state inconsistent.
+;;; also makes the state inconsistent.  A walk is also tested on the way: WALK-ROUTE-SAFE
+;;; refuses one whose every route passes through a lethal mine's reach
+;;; (STATIONARY-MINE-CUTS-WALK).  A THREATENS fact names locations, not routes, so a gun is
+;;; still read only where an agent stops.
 ;;;
 ;;; REQUIRES:
 ;;;   types     : agent, location
@@ -43,12 +46,12 @@
 ;;;               instance endangers while lethal
 ;;;               (lethal threat)  --  dynamic; asserted only by each threat technology's
 ;;;               own status update
-;;;   queries   : safe, safe-for-agent, safe-at-level
+;;;   queries   : safe, safe-for-agent, safe-at-level, walk-route-safe
 ;;;   update    : enforce-threat-safety!  --  the general inconsistent-state backstop
 ;;;   conditional queries:
-;;;               mine-endangers (stationary-mine), guarded by an exists over
-;;;               stationary-mine -- stationary-mine.lisp is required only when the problem
-;;;               declares any mines
+;;;               mine-endangers and stationary-mine-cuts-walk (stationary-mine), guarded
+;;;               by an exists over stationary-mine -- stationary-mine.lisp is required only
+;;;               when the problem declares any mines
 
 (include-tech -propagation)
 
@@ -97,6 +100,15 @@
            (exists (?m stationary-mine)
              (and (lethal ?m)
                   (mine-endangers ?m ?location ?level))))))
+
+
+(define-query walk-route-safe (?source location ?destination location ?clause)
+  ;; Whether a walk from ?SOURCE to ?DESTINATION through ?CLAUSE's doors has some route that
+  ;; stays out of every lethal mine's reach (Missing 5 of the technology review).  Its two
+  ;; ends are SAFE's to test.
+  (not (exists (?m stationary-mine)
+         (and (lethal ?m)
+              (stationary-mine-cuts-walk ?m ?source ?destination ?clause)))))
 
 
 (define-update enforce-threat-safety! ()

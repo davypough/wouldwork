@@ -1,6 +1,6 @@
 # Plan for the Talos technology review
 
-Revised 2026-12-10.  **Next: Stage 4 step 2, once D agrees the route proposal.**
+Revised 2026-12-11.  **Next: commit, after D runs the full `(test-talos)`; then record the waiting items as NEEDs, and write out Stage 5.**
 
 ## Purpose
 
@@ -22,7 +22,7 @@ planned in detail, since its findings may change the stages after it.
 | 1 | Check the stated game rules against `tech/` | List of contradictions, missing rules and questions | Done 2026-12-09; every question answered and every error confirmed by the answers fixed |
 | 2 | Test the grid on an earlier version of `tech/` | Decision to keep or revise the grid | Done 2026-12-09: 11 of 12 known gaps raised, so the grid was revised, with the user's agreement (`doc/talos-grid-test.md`) |
 | 3 | Fill in the grid for the current `tech/` | Remaining gaps and questions | Done 2026-12-10: steps 1-5 (12 errors, 3 missing, 15 questions); step 6, adding 8 errors; step 7, Differs 9 to 28 all fixed, 18 and 19 after D's rulings.  The full `(test-talos)` passed afterward (D) |
-| 4 | Fix what Stage 3 finds | Corrected and tested `tech/` | Planned 2026-12-10: group A, the leap items, chosen by D |
+| 4 | Fix what Stage 3 finds | Corrected and tested `tech/` | Done 2026-12-11: group A (the leap items, chosen by D), steps 1-4 fixed and accepted.  D: nothing else must come before leap; its found-plan review checks by hand for a stream carrying the agent or ghost through screen4 while recording, and for Missing 8.  Groups B and C wait |
 | 5 | Keep the review current | Short additions to existing procedures | Outline |
 
 Rules for every stage:
@@ -239,14 +239,14 @@ the full `(test-talos)`, which D runs.
    ghost's view, and its gates closed.  First confirm it in a scratch run, since it was read from
    source only.  Settled: one real mine serves both layers (`stationary-mine` rule 5), so its
    weight should count in both.
-2. **Walking past a mine** (Missing 5).  Settled: a mine kills a passing agent.  First propose
+2. **Walking past a mine** (Missing 5; route test agreed and fixed 2026-12-11, closed).  Settled: a mine kills a passing agent.  First propose
    what path a derived walk is tested along -- its route through the zones is not a straight
    line -- and agree it with D before coding.  leap's plan review now checks this by hand.
-3. **Places inside a stream** (Missing 7).  The derived walking refuses a location part way along
+3. **Places inside a stream** (Missing 7; proposal agreed and fixed 2026-12-11, closed).  The derived walking refuses a location part way along
    a stream, including where a gate or a screen stops things, so `GATE-STOP` and `SCREEN-STOP`
    work only in a spec written by hand.  leap's screen4 crosses a stream.  Propose how such a
    place joins the arrangement before coding.
-4. **The recorder-impassable screen** (Missing 1).  leap's screen4: the recording stops at once
+4. **The recorder-impassable screen** (Missing 1; D: the recording ends; fixed 2026-12-11, closed).  leap's screen4: the recording stops at once
    if the ghost or the agent passes through it.  Ask D what stopping means for the plan -- the
    state dropped, or the recording cut short -- before coding.
 

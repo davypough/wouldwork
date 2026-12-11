@@ -177,7 +177,7 @@
              (null trailing)
              (= (length cycles) 1)
              (recorder-cycle-cancellation-p
-               (recorder-path-cycle.ending (first cycles))))))))
+               *start-state* (recorder-path-cycle.ending (first cycles))))))))
 
 
 (define-test-claim recorder-cancel-reforks-and-retains-no-progress-check

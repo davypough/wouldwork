@@ -52,10 +52,13 @@
 ;;;
 ;;; A location on a stream curtain -- the AIMED-AT destination's normal situation,
 ;;; mid-interval on the front curtain -- belongs to the zone OUTSIDE the band only, and
-;;; the swept location in the band's interior belongs to the band's own zone only, so
-;;; every walking edge to or from either spot's band side carries the gears in each
-;;; clause automatically: the flowing stream is a wall, and its interior is standable
-;;; exactly while it is off.  Riding the stream is instead a property of the
+;;; a location in the band's interior -- the swept location, or any other place in the
+;;; stream, such as one in front of a gate or screen across it -- belongs to the band's
+;;; own zone there only, so every walking edge to or from either spot's band side carries
+;;; the gears in each clause automatically: the flowing stream is a wall, and its interior
+;;; is standable exactly while it is off (Missing 7 of the technology review).  Each place
+;;; in a band is recorded with IN-STREAM>, so the drive's sweep can strike what stands
+;;; there.  Riding the stream is instead a property of the
 ;;; destination: from every zone flanking the band across a SIDE curtain, the
 ;;; destination's inbound direction additionally unions that zone's own family --
 ;;; while blowing, stepping laterally into the flow carries the walker to the
@@ -65,9 +68,9 @@
 ;;; screen across the band between the entry and the destination stops the ride as it
 ;;; would the walk, so the ride's clause names it either way.  The front
 ;;; curtain grants no ride -- walking in against the flow is barred like any other
-;;; gears-gated crossing.  Any other location inside a
-;;; band, on a covered solid interval, inside a gate/screen doorway, at a corner whose
-;;; surrounding cells span several zones, or outside a declared boundary, errors.
+;;; gears-gated crossing.  A location inside two bands, on a covered solid interval,
+;;; inside a gate/screen doorway, at a corner whose surrounding cells span several
+;;; zones, or outside a declared boundary, errors.
 ;;; Location coordinates never induce grid lines -- they are points looked up in the
 ;;; arrangement afterward, so fractional authoring offsets need no grid alignment.
 ;;;
@@ -96,6 +99,10 @@
 ;;; consumer, and streams none at
 ;;; all -- they affect walking only, never a sightline.
 ;;;
+;;; The arrangement is kept after initialization in *WALKING-ARRANGEMENT*, read-only, for
+;;; a consumer that must ask where a derived walk can go: stationary-mine's test of a walk
+;;; past a mine (Missing 5 of the technology review).
+;;;
 ;;; Self-contained; spliced by (include-tech -walkability-coordinates), nested from
 ;;; walkability and from -stream-passability.
 ;;;
@@ -116,7 +123,9 @@
 ;;;               destination ridden to from the source, the family that reaches it by
 ;;;               riding and the family that reaches it by walking alone, both raw --
 ;;;               (()) direct, NIL unreachable.  An agent riding in lands on a clear
-;;;               flush support there (Differs 19; walkability, wall-blower)
+;;;               flush support there (Differs 19; walkability, wall-blower);
+;;;               (in-stream> location $symbol)  --  derived: a location strictly inside
+;;;               the band of the named drive's stream, read by wall-blower's sweep
 ;;;   queries   : walkability-coordinates-stream-specs  --  default no streams;
 ;;;               redefined by -stream-passability where wall blowers exist;
 ;;;               walkability-coordinates-supported-door-solid-pairs -- vertical
@@ -124,6 +133,8 @@
 ;;;               terrain-complaints  --  default no complaints; redefined by
 ;;;               -terrain-consistency, which nests this file and -vertical, to
 ;;;               check the universal edge-span invariant against the arrangement below
+;;;   variable  : *walking-arrangement*  --  the arrangement of the last derivation, NIL
+;;;               for a problem that authors its walking by hand
 ;;;   init      : derive-walking-from-segments
 
 (include-tech -traversal)
@@ -135,7 +146,14 @@
 
 
 (define-static-relations
-  (ride-via> location $list $list location))  ;derived; source, ride family, walk-alone family, stream destination
+  (ride-via> location $list $list location)  ;derived; source, ride family, walk-alone family, stream destination
+  (in-stream> location $symbol))  ;derived; a location inside the band of a wall drive's stream: the drive
+
+
+(defparameter *walking-arrangement* nil
+  "The arrangement DERIVE-WALKING-FROM-SEGMENTS built, kept for later read-only questions
+   about where a walk can go.  DEFPARAMETER so it is NIL again for each staged problem, and
+   stays so for one whose walking is authored by hand.")
 
 
 ;;;; DERIVATION CORE ;;;;
@@ -191,9 +209,12 @@
          (families (walkability-coordinates-family-table edges sources)))
     ;; XS, YS, and ZONES are carried alongside the pairwise results so a consumer can
     ;; ask which zones flank a given segment interval, as -terrain-consistency does;
-    ;; WALKABILITY-COORDINATES-PAIR-SPEC reads only the first two keys.
+    ;; WALKABILITY-COORDINATES-PAIR-SPEC reads only the first two keys.  POSITIONS,
+    ;; CLASSIFIED, and EDGES let stationary-mine retrace a walk's routes; BANDS give the
+    ;; places in each stream.
     (list :memberships memberships :families families
-          :xs xs :ys ys :zones zones)))
+          :xs xs :ys ys :zones zones
+          :positions positions :classified classified :edges edges :bands bands)))
 
 
 (defun walkability-coordinates-pair-spec (arrangement loc-a loc-b)
@@ -277,6 +298,23 @@
                            family
                            (traversal-family-add-obstacles fam (cdr ride))))))))
     family))
+
+
+(defun walkability-coordinates-stream-places (arrangement)
+  ;; One (location drive) entry per location strictly inside a stream band of
+  ;; ARRANGEMENT: the swept location, or any other place in the stream.  A location
+  ;; inside two bands is an error, since the model cannot say which stream it is in.
+  (loop for (location x y) in (getf arrangement :positions)
+        for containing = (remove-if-not
+                           (lambda (band)
+                             (and (< (fourth band) x (fifth band))
+                                  (< (sixth band) y (seventh band))))
+                           (getf arrangement :bands))
+        when (rest containing)
+          do (error "Location ~A (~A ~A) lies inside the air stream bands of ~{~A~^ and ~}."
+                    location x y (mapcar #'first containing))
+        when containing
+          collect (list location (first (first containing)))))
 
 
 ;;;; STREAM BANDS ;;;;
@@ -401,9 +439,8 @@
 
 
 (defun walkability-coordinates-resolve-location (location x y xs ys classified zones bands)
-  ;; A location's zone membership list: its cell's zone when strictly inside a cell (an
-  ;; error for any location inside a band other than the band's own swept location);
-  ;; either flanking cell's zone (they are one zone through that very interval) when on
+  ;; A location's zone membership list: its cell's zone when strictly inside a cell, in
+  ;; a stream band or not; either flanking cell's zone (they are one zone through that very interval) when on
   ;; an uncovered grid-line interval; the zone outside the band when on a stream-curtain
   ;; interval; the surrounding cells' shared zone when at a grid vertex.  Inside a
   ;; solid, inside a gate/screen doorway, or at a corner whose surrounding cells
@@ -413,8 +450,10 @@
         (col (walkability-coordinates-interval-index x xs))
         (row (walkability-coordinates-interval-index y ys)))
     (cond ((and (null xi) (null yi))
-           (walkability-coordinates-resolve-in-cell
-             location x y (aref zones col row) bands))
+           ;; Inside a stream band the cell's zone is the band's own zone there, so every
+           ;; walking edge to or from it carries the band's gears in each clause: it is
+           ;; standable and enterable exactly while the stream is off (Missing 7).
+           (list (aref zones col row)))
           ((null yi)
            (walkability-coordinates-resolve-on-line
              location x y :v (gethash (list :v xi row) classified)
@@ -432,25 +471,6 @@
                        cells span ~D zones; its zone is ambiguous."
                       location x y (length corner-zones)))
              corner-zones)))))
-
-
-(defun walkability-coordinates-resolve-in-cell (location x y zone bands)
-  ;; Membership for a location strictly inside a cell.  Inside a stream band, only the
-  ;; band's own swept location may stand, and it belongs to the band's zone alone --
-  ;; every walking edge to or from it then carries the band's gears in each clause
-  ;; automatically, so it is standable and enterable exactly while the stream is off.
-  (let ((containing (remove-if-not
-                      (lambda (band)
-                        (and (< (fourth band) x (fifth band))
-                             (< (sixth band) y (seventh band))))
-                      bands)))
-    (cond ((null containing)
-           (list zone))
-          ((and (null (rest containing))
-                (eql location (second (first containing))))
-           (list zone))
-          (t (error "Location ~A (~A ~A) lies inside the air stream band of ~A."
-                    location x y (first (first containing)))))))
 
 
 (defun walkability-coordinates-resolve-on-line (location x y axis cover near-zone far-zone bands)
@@ -821,6 +841,12 @@
          complaints))
 
 
+(defun walkability-coordinates-keep-arrangement (arrangement)
+  "Keep ARRANGEMENT for read-only questions asked during search; see *WALKING-ARRANGEMENT*."
+  (reject-worker-read-write 'walkability-coordinates-keep-arrangement)
+  (setf *walking-arrangement* arrangement))
+
+
 ;;;; INITIALIZATION ;;;;
 
 
@@ -867,6 +893,9 @@
         (assign $terrain-complaints (terrain-complaints $arrangement))
         (if $terrain-complaints
           (report-terrain-complaints $terrain-complaints))
+        (walkability-coordinates-keep-arrangement $arrangement)
+        (ww-loop for ($place $drive) in (walkability-coordinates-stream-places $arrangement)
+                 do (in-stream> $place $drive))
         (doall (?source location)
           (doall (?destination location)
             (if (and (member ?destination
@@ -900,3 +929,6 @@
                   (if $ride
                     (ride-via> ?destination (first $ride) (second $ride) ?source))))))
         (convert-databases-to-integers))))
+
+
+(register-worker-read-configuration '*walking-arrangement*)

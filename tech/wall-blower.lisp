@@ -52,6 +52,16 @@
 ;;; drive does not name is an error.  Not modelled: a drive with both a SCREEN-STOP and a
 ;;; GATE-STOP, or a stream that reaches a second closed gate.
 ;;;
+;;; Places in the stream (Missing 7 of the technology review, 2026-12-11): a running stream
+;;; strikes what stands anywhere in its band, not only at the faced location.  Where the
+;;; walking is derived from segment geometry, -walkability-coordinates records each
+;;; location inside a band with IN-STREAM>; a hand-written spec has only the faced
+;;; location and the GATE-STOP.  A struck object goes downstream from where it stands to
+;;; the first thing that stops it, as from the faced location: a closed gate's GATE-STOP,
+;;; for an object other than an agent a screen's SCREEN-STOP, else the aimed-at location.
+;;; One already there stays while that stop holds it; one beyond the gate or screen goes
+;;; on to the end.
+;;;
 ;;; Authoring obligations: every drive names its faced/swept location with HAS-POSITION
 ;;; and its delivery location with AIMED-AT; -gears-fan's shared init check rejects either
 ;;; missing endpoint.  Coordinate-known endpoints are axis-aligned on one floor level: the
@@ -85,6 +95,8 @@
 ;;; PROVIDES:
 ;;;   updates   : update-wall-blower-status!, sweep-occupants-away!,
 ;;;               carry-on-stream!, drop-held-cargo-at!
+;;;   query     : stream-carry-ends-recording -- a carried agent passes a recording barrier
+;;;               while a recording is open, which is not modelled: the state is dropped
 ;;;   provider  : stream-ride-transitions, registered with -configuration-transition: a
 ;;;               ride in from the stream's side onto the clear plate or fan at its end
 
@@ -93,6 +105,7 @@
 (include-tech -gears-fan)
 (include-tech -stream-passability)
 (include-tech -configuration-transition)
+(include-tech -interaction-policy)
 
 (in-package :ww)
 
@@ -114,13 +127,15 @@
 
 
 (define-update sweep-occupants-away! (?drive (either wall-gears wall-blower))
-  ;; Blow every occupant of ?drive's faced location, or of its GATE-STOP once that gate is
-  ;; open, whose body the stream strikes -- an
+  ;; Blow every occupant of a place in ?drive's stream -- its faced location, its
+  ;; GATE-STOP, or any location IN-STREAM> of it -- whose body the stream strikes -- an
   ;; object standing at elevation $standing is blown iff
-  ;; $standing < stream <= its TOP -- to the aimed-at destination, or for an object other
-  ;; than an agent to the drive's SCREEN-STOP when it has one; a struck agent's held cargo
-  ;; is dropped at the screen stop before the agent moves on.  While its GATE-STOP's gate is
-  ;; closed, everything struck ends at the GATE-STOP instead.  A blown
+  ;; $standing < stream <= its TOP -- downstream from where it stands: to the GATE-STOP
+  ;; while that gate is closed ahead of it, else to the aimed-at destination, or for an
+  ;; object other than an agent to the drive's SCREEN-STOP when a screen lies ahead of it; a
+  ;; struck agent's held cargo is dropped at the screen stop before the agent moves on.
+  ;; What is already at its stop stays there.  Ahead is read from coordinates; without
+  ;; them, the faced location has every stop ahead and the GATE-STOP its gate.  A blown
   ;; object is torn off whatever support it rests on (plate, box, fan) and relocates via
   ;; relocate-stack!, its own stacked riders traveling still stacked; jamming and
   ;; connector-pairing facts persist through the ride, their effects re-derived by
@@ -151,32 +166,41 @@
                  (not (stationary-mine ?x))  ;a mine's ride is stationary-mine.lisp's
                  (bind (has-location ?x $x-location))
                  (or (eql $x-location $swept)
-                     (eql $x-location $gate-location))
+                     (eql $x-location $gate-location)
+                     (and (bind (in-stream> $x-location $band-drive))
+                          (eql $band-drive ?drive)))
                  (blower-active-for-object ?x ?drive))
           (do (assign $standing (base ?x))
               (if (and (< $standing $stream)
                        (<= $stream (top ?x)))
-                (if (and $stopping-gate
-                         (not (gate-open-for-object ?x $stopping-gate)))
-                  (if (eql $x-location $swept)
-                    (carry-on-stream! ?x $gate-location))
-                  (do (assign $end $destination)
-                      (assign $closed-gate (wall-stream-first-closed-gate ?drive ?x))
-                      (if $closed-gate
+                (do (assign $end $destination)
+                    (if (and $stopping-gate
+                             (not (gate-open-for-object ?x $stopping-gate))
+                             (or (eql $x-location $swept)
+                                 (eql $x-location $gate-location)))
+                      (assign $closed-gate $stopping-gate)
+                      (assign $closed-gate
+                              (wall-stream-first-closed-gate ?drive $x-location ?x)))
+                    (if $closed-gate
+                      (if (eql $closed-gate $stopping-gate)
+                        (assign $end $gate-location)
                         (error "The stream of ~A carries ~A toward closed gate ~A, but ~A ~
                                 names no GATE-STOP for that gate to stop it at."
                                ?drive ?x $closed-gate ?drive))
-                      (if $stop
-                        (if (agent ?x)
-                          (drop-held-cargo-at! ?x $stop)
-                          (assign $end $stop))
-                        (if (or (not (agent ?x))
-                                (bind (holding ?x $cargo)))
-                          (do (assign $screen (wall-stream-first-screen ?drive))
-                              (if $screen
+                      (do (if (and $stop (eql $x-location $swept))
+                            (assign $screen $stop)
+                            (assign $screen (wall-stream-first-screen ?drive $x-location)))
+                          (if $screen
+                            (if $stop
+                              (if (agent ?x)
+                                (drop-held-cargo-at! ?x $stop)
+                                (assign $end $stop))
+                              (if (or (not (agent ?x))
+                                      (bind (holding ?x $cargo)))
                                 (error "The stream of ~A carries ~A toward screen ~A, but ~A ~
                                         names no SCREEN-STOP for the screen to stop it at."
-                                       ?drive ?x $screen ?drive)))))
+                                       ?drive ?x $screen ?drive))))))
+                    (if (different $end $x-location)
                       (carry-on-stream! ?x $end)))))))))
 
 
@@ -217,16 +241,32 @@
   ;; Tear ?OBJECT off whatever it rests on and leave it, with its riders, at ?END, on a
   ;; flush support there or the ground.  An active mine kills an agent it sees within range
   ;; anywhere on the way, not only where the agent lands (Differs 14 of the technology
-  ;; review); the mine's own test is stationary-mine.lisp's.
+  ;; review); the mine's own test is stationary-mine.lisp's.  An agent carried through a
+  ;; recording barrier while a recording is open would end it there, which is not modelled
+  ;; (agreed with D, 2026-12-11): the state is dropped.
   (do (if (and (agent ?object)
                (bind (has-location ?object $start))
-               (exists (?mine stationary-mine)
-                 (stationary-mine-kills-blown-agent ?mine ?object $start ?end)))
+               (or (exists (?mine stationary-mine)
+                     (stationary-mine-kills-blown-agent ?mine ?object $start ?end))
+                   (stream-carry-ends-recording ?object $start ?end)))
         (inconsistent-state))
       (if (bind (on ?object $support))
         (not (on ?object $support)))
       (relocate-stack! ?object ?end)
       (land-on-support! ?object ?end (location-elevation ?end))))
+
+
+(define-query stream-carry-ends-recording (?agent agent ?start location ?end location)
+  ;; Whether a stream carrying ?AGENT straight from ?START to ?END passes a screen whose
+  ;; passage by ?AGENT ends an open recording.  NIL without segment geometry.
+  (do (assign $barriers nil)
+      (ww-loop for $record in (screen-segment-records)
+               do (if (passage-ends-recording ?agent (first $record))
+                    (push $record $barriers)))
+      (and $barriers
+           (bind (location-coords> ?start $x1 $y1))
+           (bind (location-coords> ?end $x2 $y2))
+           (stream-first-segment-crossed $x1 $y1 $x2 $y2 $barriers))))
 
 
 (define-update drop-held-cargo-at! (?agent agent ?location location)

@@ -58,6 +58,17 @@
 ;;;      if anywhere on the way it is at the mine's level, within range and in clear sight
 ;;;      (told by D: at rest or passing).  It rides at the level the stream struck it at.
 ;;;      wall-blower's CARRY-ON-STREAM! asks STATIONARY-MINE-KILLS-BLOWN-AGENT.
+;;;   7. A walk.  An agent walking past an active mine is killed if anywhere on the way it is
+;;;      at the mine's level, within range and in clear sight (told by D: at rest or
+;;;      passing).  The player steers, so a walk is refused only when every route it could
+;;;      take through its clause's doors passes through that reach (D, 2026-12-11).  The
+;;;      routes are retraced in the walking arrangement that -walkability-coordinates keeps:
+;;;      its cells within the mine's range are split into squares *STATIONARY-MINE-WALK-STEP*
+;;;      wide, and a square is deadly only when every point inside it is within range and in
+;;;      sight, so no walk the game allows is refused; a strip under one square wide at the
+;;;      edge of the reach counts as passable.  -threat's WALK-ROUTE-SAFE asks
+;;;      STATIONARY-MINE-CUTS-WALK.  MINE-POSITION repeats the mine's location so that
+;;;      -traversal's segment cache sees the mine move.
 ;;;
 ;;; Not modelled: dropping a box onto a mine mid-ride (the ride happens within one step);
 ;;; a recording-side mine -- in the isolated recording replay, a live jammer still at its
@@ -66,8 +77,9 @@
 ;;; possible only when a live object's standing effect on a gate diverges from its ghost's);
 ;;; a riding box meeting a screen, or the mine a closed gate, on a return ride; a ride
 ;;; meeting closed gates in two successive streams;
-;;; floor and angled blowers carrying a mine; danger along a walking route between
-;;; locations (as for gun, only an agent's location is checked).  Ride sight needs segment
+;;; floor and angled blowers carrying a mine; danger along a walk authored by hand, which
+;;; has no arrangement to retrace, along a walk that rides a stream, or along stairs, a
+;;; ladder or a jump (only where the agent stops is checked).  Ride sight needs segment
 ;;; geometry: with none, every line from an agent to the path counts as clear, and a jammer
 ;;; sees the mine all along a leg whose two ends it sees, and on no other.
 ;;;
@@ -84,7 +96,10 @@
 ;;;               -beam-los-coordinates (beam-coordinates-segment-intersection-parameters,
 ;;;               beam-coordinates-boundary-segments; nests -location-coordinates);
 ;;;               -stream-passability (wall-stream-first-screen and
-;;;               wall-stream-first-closed-gate, for a missing screen or gate stop)
+;;;               wall-stream-first-closed-gate, for a missing screen or gate stop);
+;;;               -walkability-coordinates (*walking-arrangement*,
+;;;               walkability-coordinates-flood-fill, walkability-coordinates-door-edges,
+;;;               walkability-coordinates-interval-index)
 ;;;   soft      : visibility (the public technology) -- required when a problem has mines;
 ;;;               the init check rejects a mine problem without it
 ;;;   conditional relations:
@@ -96,7 +111,9 @@
 ;;;               (-beam-occlusion), heighted-object (-height), vertical-object (-vertical)
 ;;;   relations : (anchored-at stationary-mine $location) -- static; the starting place
 ;;;               (detection-range stationary-mine $rational) -- static, optional; default 5
+;;;               (mine-position stationary-mine $location) -- derived; where the mine is
 ;;;   queries   : mine-endangers -- read by -threat's SAFE-FOR-AGENT;
+;;;               stationary-mine-cuts-walk -- read by -threat's WALK-ROUTE-SAFE;
 ;;;               stationary-mine-kills-blown-agent -- read by wall-blower's sweep;
 ;;;               stationary-mine-ride-screen-stop -- where a riding box stays behind
 ;;;   updates   : update-stationary-mine-status! (lethal), update-stationary-mine-position!
@@ -114,6 +131,7 @@
 (include-tech -segment-geometry)
 (include-tech -beam-los-coordinates)
 (include-tech -stream-passability)
+(include-tech -walkability-coordinates)
 
 (in-package :ww)
 
@@ -126,8 +144,25 @@
   (detection-range stationary-mine $rational))  ;optional; 5 units unless overridden
 
 
+(define-dynamic-relations
+  (mine-position stationary-mine $location))  ;derived; the mine's location, for caching
+
+
 (define-derived-relations
-  lethal)
+  lethal
+  mine-position)
+
+
+(defparameter *stationary-mine-walk-step* 1/2
+  "The width of the squares a walk's cells are split into near a mine (rule 7).  A strip of
+   the mine's reach under this wide, along its edge, counts as passable.")
+
+
+(defparameter *stationary-mine-walk-cache*
+  (make-hash-table :test #'equal :synchronized t)
+  "Maps a mine's position, range and the sight blockers standing to the safe part of the
+   walking arrangement around it (rule 7).  DEFPARAMETER so it empties for each staged
+   problem; synchronized, since workers share it.")
 
 
 (define-init-check stationary-mine-init-check (literals)
@@ -226,7 +261,9 @@
                                                       (location-elevation $stop))))))
                           (relocate-stack! ?mine $destination)
                           (land-on-support! ?mine $destination
-                                            (location-elevation $destination)))))))))))
+                                            (location-elevation $destination))))))))
+        (bind (has-location ?mine $resting))
+        (mine-position ?mine $resting))))
 
 
 (define-query mine-endangers (?mine stationary-mine ?location location ?level)
@@ -287,7 +324,8 @@
                     (if (and (bind (gate-stop $drive $gate $in-front))
                              (not (gate-open-for-object ?mine $gate)))
                       (assign $gate-location $in-front)
-                      (do (assign $closed-gate (wall-stream-first-closed-gate $drive ?mine))
+                      (do (assign $closed-gate (wall-stream-first-closed-gate
+                                                 $drive (first $remaining) ?mine))
                           (if $closed-gate
                             (error "~A meets closed gate ~A in the stream of ~A, which names ~
                                     no GATE-STOP for it."
@@ -313,7 +351,7 @@
                     (assign $stop $screened)
                     (if (exists (?box box)
                           (on ?box ?mine))
-                      (do (assign $screen (wall-stream-first-screen $drive))
+                      (do (assign $screen (wall-stream-first-screen $drive (first $from)))
                           (if $screen
                             (error "A box riding ~A meets screen ~A in the stream of ~A, ~
                                     which names no SCREEN-STOP."
@@ -539,3 +577,264 @@
              (<= 0 across 1)
              (or (null z)
                  (<= base (+ z (* along (- mine-top z))) top)))))))
+
+
+
+;;;; A WALK PAST THE MINE ;;;;
+;;;; Rule 7.  The walking arrangement's grid is split near the mine and its deadly squares
+;;;; walled off; a walk is cut when its clause's doors join its two ends in the arrangement,
+;;;; but not in what is left of it.
+
+
+(define-query stationary-mine-cuts-walk
+    (?mine stationary-mine ?source location ?destination location ?clause)
+  ;; Whether every route of a walk at the mine's level from ?SOURCE to ?DESTINATION through
+  ;; ?CLAUSE's doors passes through ?MINE's reach, with sight read in playback state as for
+  ;; its ride.  Lethality is the caller's test.
+  (do (bind (has-location ?mine $mine-location))
+      (bind (location-coords> $mine-location $mx $my))
+      (assign $range (if (bind (detection-range ?mine $override)) $override 5))
+      (and (= (location-elevation ?source) (base ?mine))
+           (stationary-mine-walk-cut-p $mx $my $range (stationary-mine-sight-blockers)
+                                       ?source ?destination ?clause))))
+
+
+(defun stationary-mine-walk-cut-p (mx my range blockers source destination clause)
+  "Whether a walk from SOURCE to DESTINATION through CLAUSE's doors has a route in the kept
+   walking arrangement, but none that avoids every square wholly within RANGE of a mine at
+   (MX MY) and in its sight past BLOCKERS.  With no arrangement (walking authored by hand),
+   or no route in it even ignoring the mine (a walk that rides a stream), it is not cut."
+  (let ((arrangement *walking-arrangement*))
+    (when arrangement
+      (let ((source-end (stationary-mine-walk-end arrangement source))
+            (destination-end (stationary-mine-walk-end arrangement destination)))
+        (when (and source-end
+                   destination-end
+                   (stationary-mine-graph-reaches-p (getf arrangement :edges)
+                                                    (third source-end)
+                                                    (third destination-end)
+                                                    clause))
+          (let ((safe-map (stationary-mine-safe-map arrangement mx my range blockers)))
+            (and safe-map
+                 (not (stationary-mine-graph-reaches-p
+                        (getf safe-map :edges)
+                        (stationary-mine-attached-zones safe-map arrangement source-end)
+                        (stationary-mine-attached-zones safe-map arrangement destination-end)
+                        clause)))))))))
+
+
+(defun stationary-mine-walk-end (arrangement location)
+  "LOCATION's (x y zone-list) in ARRANGEMENT, or NIL when it has none there."
+  (let ((position (assoc location (getf arrangement :positions)))
+        (membership (assoc location (getf arrangement :memberships))))
+    (when (and position membership)
+      (list (second position) (third position) (second membership)))))
+
+
+(defun stationary-mine-graph-reaches-p (edges starts goals clause)
+  "Whether a zone in STARTS joins one in GOALS through EDGES, each (zone-a zone-b doors),
+   using only those whose doors are all in CLAUSE."
+  (let ((reached (copy-list starts))
+        (grown t))
+    (loop while grown
+          do (setf grown nil)
+             (dolist (edge edges)
+               (destructuring-bind (zone-a zone-b doors) edge
+                 (when (and (subsetp doors clause)
+                            (not (eq (and (member zone-a reached) t)
+                                     (and (member zone-b reached) t))))
+                   (pushnew zone-a reached)
+                   (pushnew zone-b reached)
+                   (setf grown t)))))
+    (some (lambda (zone) (member zone reached)) goals)))
+
+
+(defun stationary-mine-safe-map (arrangement mx my range blockers)
+  "What a mine at (MX MY) leaves of ARRANGEMENT: a plist of the refined grid lines :XS and
+   :YS, the :DEADLY squares, the :ZONES, in which each deadly square is walled off alone,
+   and their door :EDGES.  NIL when no square is deadly.  Built once per position, range
+   and set of blockers."
+  (let ((key (list mx my range blockers)))
+    (multiple-value-bind (cached present) (gethash key *stationary-mine-walk-cache*)
+      (if present
+        cached
+        (setf (gethash key *stationary-mine-walk-cache*)
+              (stationary-mine-build-safe-map arrangement mx my range blockers))))))
+
+
+(defun stationary-mine-build-safe-map (arrangement mx my range blockers)
+  "See STATIONARY-MINE-SAFE-MAP.  The grid gains lines every *STATIONARY-MINE-WALK-STEP*
+   within RANGE of the mine.  An interval on an original line keeps that interval's class,
+   one on a new line is open, and one beside a deadly square is solid, so the walking
+   arrangement's own flood fill and door edges serve unchanged."
+  (let* ((xs (getf arrangement :xs))
+         (ys (getf arrangement :ys))
+         (rxs (stationary-mine-refined-lines xs mx range))
+         (rys (stationary-mine-refined-lines ys my range))
+         (nx (length rxs))
+         (ny (length rys))
+         (deadly (make-array (list (1+ nx) (1+ ny)) :initial-element nil))
+         (any-deadly nil))
+    (loop for i from 1 below nx
+          do (loop for j from 1 below ny
+                   when (stationary-mine-square-deadly-p
+                          (aref rxs (1- i)) (aref rys (1- j)) (aref rxs i) (aref rys j)
+                          mx my range blockers)
+                     do (setf (aref deadly i j) t
+                              any-deadly t)))
+    (when any-deadly
+      (let* ((classes (stationary-mine-refined-classes
+                        rxs rys xs ys (getf arrangement :classified) deadly))
+             (zones (walkability-coordinates-flood-fill nx ny classes)))
+        (list :xs rxs :ys rys :deadly deadly :zones zones
+              :edges (walkability-coordinates-door-edges classes zones))))))
+
+
+(defun stationary-mine-refined-lines (coordinates center range)
+  "COORDINATES, a sorted vector, with lines added every *STATIONARY-MINE-WALK-STEP* from
+   CENTER, strictly within RANGE of it."
+  (let* ((step *stationary-mine-walk-step*)
+         (reach (1- (ceiling range step))))
+    (coerce (sort (remove-duplicates
+                    (append (coerce coordinates 'list)
+                            (loop for k from (- reach) to reach
+                                  collect (+ center (* k step))))
+                    :test #'=)
+                  #'<)
+            'vector)))
+
+
+(defun stationary-mine-refined-classes (rxs rys xs ys classified deadly)
+  "The classified intervals of the grid RXS x RYS, keyed as in CLASSIFIED: one on a line of
+   XS or YS takes the class of the CLASSIFIED interval it lies in, and one beside a DEADLY
+   square is :SOLID."
+  (let ((classes (make-hash-table :test 'equal))
+        (nx (length rxs))
+        (ny (length rys)))
+    (dotimes (k nx)
+      (let ((line (position (aref rxs k) xs :test #'=)))
+        (dotimes (row (1+ ny))
+          (let ((class (if (or (aref deadly k row) (aref deadly (1+ k) row))
+                         :solid
+                         (when line
+                           (gethash (list :v line (stationary-mine-original-index row rys ys))
+                                    classified)))))
+            (when class
+              (setf (gethash (list :v k row) classes) class))))))
+    (dotimes (m ny)
+      (let ((line (position (aref rys m) ys :test #'=)))
+        (dotimes (column (1+ nx))
+          (let ((class (if (or (aref deadly column m) (aref deadly column (1+ m)))
+                         :solid
+                         (when line
+                           (gethash (list :h line (stationary-mine-original-index
+                                                    column rxs xs))
+                                    classified)))))
+            (when class
+              (setf (gethash (list :h m column) classes) class))))))
+    classes))
+
+
+(defun stationary-mine-attached-zones (safe-map arrangement end)
+  "The zones of SAFE-MAP by which a walk leaves or enters END, an (x y zone-list): those of
+   the squares beside END's point that are not deadly and lie in one of its original zones."
+  (destructuring-bind (x y zone-list) end
+    (let ((rxs (getf safe-map :xs))
+          (rys (getf safe-map :ys))
+          (attached nil))
+      (dolist (i (stationary-mine-flanking-indices x rxs))
+        (dolist (j (stationary-mine-flanking-indices y rys))
+          (when (and (not (aref (getf safe-map :deadly) i j))
+                     (member (aref (getf arrangement :zones)
+                                   (stationary-mine-original-index i rxs (getf arrangement :xs))
+                                   (stationary-mine-original-index j rys (getf arrangement :ys)))
+                             zone-list))
+            (pushnew (aref (getf safe-map :zones) i j) attached))))
+      attached)))
+
+
+(defun stationary-mine-flanking-indices (value coordinates)
+  "The indices of the intervals of COORDINATES whose closure holds VALUE: the one it lies
+   in, or the two on either side of a coordinate it equals."
+  (let ((line (position value coordinates :test #'=)))
+    (if line
+      (list line (1+ line))
+      (list (walkability-coordinates-interval-index value coordinates)))))
+
+
+(defun stationary-mine-original-index (index refined original)
+  "The interval of ORIGINAL that interval INDEX of REFINED lies in.  REFINED holds every
+   coordinate of ORIGINAL, so each of its intervals lies in one of ORIGINAL's."
+  (cond ((zerop index) 0)
+        ((= index (length refined)) (length original))
+        (t (walkability-coordinates-interval-index
+             (/ (+ (aref refined (1- index)) (aref refined index)) 2)
+             original))))
+
+
+(defun stationary-mine-square-deadly-p (x1 y1 x2 y2 mx my range blockers)
+  "Whether every point inside the square [X1,X2] x [Y1,Y2] is within RANGE of a mine at
+   (MX MY) and in its sight.  Its corners in range put all of it in range.  No segment
+   crosses a square, so BLOCKERS hide some point inside it exactly when one of them meets
+   the inside of the convex hull of the mine and the square."
+  (let ((corners (list (list x1 y1) (list x2 y1) (list x2 y2) (list x1 y2))))
+    (and (every (lambda (corner)
+                  (<= (+ (expt (- (first corner) mx) 2) (expt (- (second corner) my) 2))
+                      (* range range)))
+                corners)
+         (let ((hull (stationary-mine-convex-hull (cons (list mx my) corners))))
+           (notany (lambda (blocker)
+                     (stationary-mine-segment-meets-inside-p
+                       (first blocker) (second blocker) (third blocker) (fourth blocker)
+                       hull))
+                   blockers)))))
+
+
+(defun stationary-mine-convex-hull (points)
+  "The convex hull of POINTS, each (x y), counterclockwise, without collinear points
+   (Andrew's monotone chain)."
+  (let ((sorted (sort (copy-list points)
+                      (lambda (a b)
+                        (or (< (first a) (first b))
+                            (and (= (first a) (first b)) (< (second a) (second b))))))))
+    (append (stationary-mine-hull-chain sorted)
+            (stationary-mine-hull-chain (reverse sorted)))))
+
+
+(defun stationary-mine-hull-chain (points)
+  "One half of Andrew's monotone hull over POINTS, in order along it, without its last
+   point, which begins the other half."
+  (let ((chain nil))
+    (dolist (point points)
+      ;; Pop while the last two points and POINT fail to turn left (their cross product).
+      (loop while (and (rest chain)
+                       (let ((origin (second chain))
+                             (a (first chain)))
+                         (<= (- (* (- (first a) (first origin)) (- (second point) (second origin)))
+                                (* (- (second a) (second origin)) (- (first point) (first origin))))
+                             0)))
+            do (pop chain))
+      (push point chain))
+    (butlast (reverse chain))))
+
+
+(defun stationary-mine-segment-meets-inside-p (x1 y1 x2 y2 hull)
+  "Whether the segment from (X1 Y1) to (X2 Y2) meets the inside of HULL, a counterclockwise
+   convex polygon.  Each edge bounds the segment's parameter strictly to its inner side;
+   the segment's own ends are closed bounds."
+  (let ((low 0)
+        (high 1))
+    (loop for (p q) on (append hull (list (first hull)))
+          while q
+          do (let* ((ex (- (first q) (first p)))
+                    (ey (- (second q) (second p)))
+                    (a (- (* ex (- y1 (second p))) (* ey (- x1 (first p)))))
+                    (b (- (* ex (- y2 y1)) (* ey (- x2 x1)))))
+               (cond ((plusp b) (setf low (max low (/ (- a) b))))
+                     ((minusp b) (setf high (min high (/ (- a) b))))
+                     ((not (plusp a)) (setf high -1)))))
+    (< low high)))
+
+
+(register-worker-read-memo '*stationary-mine-walk-cache* :empty-table)
+(register-worker-read-configuration '*stationary-mine-walk-step*)

@@ -322,7 +322,8 @@
     mounted-on               ;-gears-fan, through BLOWER-PRESENT
     turning recording-turning ;-gears-fan / -recorder-blower-shadow, through
                               ;BLOWER-TURNING-FOR-OBJECT
-    lethal)                  ;-threat, through SAFE
+    lethal                   ;-threat, through SAFE and WALK-ROUTE-SAFE
+    mine-position)           ;stationary-mine, through SAFE and WALK-ROUTE-SAFE
   "The dynamic relations a traversal builder can read.  Each is commented with the
    technology that owns it and the query that reaches it.  A problem lacking that
    technology simply never stores facts under the relation, so an entry costs nothing.")

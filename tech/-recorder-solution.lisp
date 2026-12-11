@@ -17,7 +17,9 @@
 ;;; genuinely closed session) RECORDING-IN-PROGRESS, which is session lifecycle state, not
 ;;; one of the per-apparatus shadow views above.
 ;;;
-;;; Every intermediate recording is physically ended by STOP-RECORDER or CANCEL-PLAYBACK.
+;;; Every intermediate recording is physically ended by STOP-RECORDER or CANCEL-PLAYBACK,
+;;; or by a MOVE that crosses a recording barrier while the cycle is open: the ghost's such
+;;; move reads as a normal stop, the live agent's as a cancellation.
 ;;; The parser also
 ;;; admits a final open cycle when the problem goal is reached first; its isolated recording
 ;;; must be executable, but physical closure is not added to that goal.  A problem that wants
@@ -186,7 +188,9 @@
     (when (or (member (first first-action)
                       '(start-recorder stop-recorder cancel-playback))
               (member (first second-action)
-                      '(start-recorder stop-recorder cancel-playback)))
+                      '(start-recorder stop-recorder cancel-playback))
+              (recorder-barrier-move-p state first-move)
+              (recorder-barrier-move-p state second-move))
       (return-from recorder-interleaving-inversion-p nil))
     (let ((first-side (recorder-interleaving-action-side state first-move))
           (second-side (recorder-interleaving-action-side state second-move)))
@@ -303,14 +307,28 @@
   (member action '(stop-recorder cancel-playback)))
 
 
-(defun recorder-cycle-normal-stop-p (move)
-  "Whether MOVE is the recording-side normal STOP-RECORDER boundary."
-  (eql (recorder-move-action-name move) 'stop-recorder))
+(defun recorder-barrier-move-p (state move)
+  "Whether MOVE is a MOVE whose route crosses a recording barrier, which ends a cycle open
+   when it is made (-recorder-session)."
+  (and (eql (recorder-move-action-name move) 'move)
+       (funcall (symbol-function 'route-crosses-recording-barrier)
+                state (third (second move)))))
 
 
-(defun recorder-cycle-cancellation-p (move)
-  "Whether MOVE is the live-side CANCEL-PLAYBACK boundary."
-  (eql (recorder-move-action-name move) 'cancel-playback))
+(defun recorder-cycle-normal-stop-p (state move)
+  "Whether MOVE is the recording-side normal ending: STOP-RECORDER, or the ghost passing a
+   recording barrier."
+  (or (eql (recorder-move-action-name move) 'stop-recorder)
+      (and (recorder-barrier-move-p state move)
+           (eql (recorder-interleaving-action-side state move) :ghost))))
+
+
+(defun recorder-cycle-cancellation-p (state move)
+  "Whether MOVE is the live-side early ending: CANCEL-PLAYBACK, or the live agent passing a
+   recording barrier."
+  (or (eql (recorder-move-action-name move) 'cancel-playback)
+      (and (recorder-barrier-move-p state move)
+           (eql (recorder-interleaving-action-side state move) :live))))
 
 
 (defstruct (recorder-path-cycle (:conc-name recorder-path-cycle.))
@@ -353,7 +371,9 @@ state with RECORDING-IN-PROGRESS supplies one legacy implicit open cycle."
         (values nil nil
                 (recorder-boundary-error cycles-used :maximum-exceeded))))
     (dolist (move integrated-path)
-      (case (recorder-move-action-name move)
+      (case (if (and open-cycle (recorder-barrier-move-p start-state move))
+              'recorder-barrier-ending
+              (recorder-move-action-name move))
         (start-recorder
           (when open-cycle
             (return-from parse-recorder-path
@@ -376,7 +396,7 @@ state with RECORDING-IN-PROGRESS supplies one legacy implicit open cycle."
                   :moves nil
                   :ending nil)
                 setup-reversed nil))
-        ((stop-recorder cancel-playback)
+        ((stop-recorder cancel-playback recorder-barrier-ending)
           (unless open-cycle
             (return-from parse-recorder-path
               (values nil nil
@@ -498,7 +518,7 @@ real action was searched."
       (list (recorder-path-cycle.start cycle)))
     (recorder-path-moves-on-side
       state (recorder-path-cycle.moves cycle) :ghost)
-    (when (recorder-cycle-normal-stop-p (recorder-path-cycle.ending cycle))
+    (when (recorder-cycle-normal-stop-p state (recorder-path-cycle.ending cycle))
       (list (recorder-path-cycle.ending cycle)))))
 
 
@@ -748,8 +768,9 @@ directly, because its focused tests author the already-open recording state ther
 
 (defun recorder-ending-prefix-trigger-p (start-state newest-move current-state)
   "Whether NEWEST-MOVE ends a cycle and therefore needs mandatory validation."
-  (declare (ignore start-state current-state))
-  (recorder-cycle-ending-action-p (recorder-move-action-name newest-move)))
+  (declare (ignore current-state))
+  (or (recorder-cycle-ending-action-p (recorder-move-action-name newest-move))
+      (recorder-barrier-move-p start-state newest-move)))
 
 
 (defun recorder-recording-prefix-trigger-p
@@ -810,7 +831,12 @@ cannot alter a recording prefix already accepted at its preceding ghost move."
     (when diagnostic
       (return-from validate-recorder-cycle-boundary-prefix
         (values nil diagnostic)))
-    (let ((cycle (car (last cycles))))
+    (let ((cycle (car (last cycles)))
+          (newest-move (car (last integrated-path))))
+      ;; A barrier move ends a cycle only when one is open as it is made.
+      (when (and (recorder-barrier-move-p start-state newest-move)
+                 (not (and cycle (eq (recorder-path-cycle.ending cycle) newest-move))))
+        (return-from validate-recorder-cycle-boundary-prefix (values t nil)))
       (unless (and cycle (recorder-path-cycle.ending cycle))
         (return-from validate-recorder-cycle-boundary-prefix
           (values nil
@@ -907,8 +933,8 @@ cycle also receives whatever ghost return moves STATE can supply."
           (setf sequence (nconc sequence (list '(pause)))))))
     (nconc sequence
            (cond
-             ((recorder-cycle-normal-stop-p ending) (list ending))
-             ((recorder-cycle-cancellation-p ending) nil)
+             ((recorder-cycle-normal-stop-p state ending) (list ending))
+             ((recorder-cycle-cancellation-p state ending) nil)
              (t (nconc (recorder-return-moves state)
                        (list '(stop-recorder))))))))
 
@@ -942,7 +968,7 @@ one-to-one.  A live CANCEL-PLAYBACK is the final playback action."
         (when (second run)
           (setf sequence (nconc sequence (list '(resume)))))))
     (nconc sequence
-           (when (recorder-cycle-cancellation-p ending)
+           (when (recorder-cycle-cancellation-p state ending)
              (list ending)))))
 
 
@@ -956,7 +982,7 @@ is the recorded final act under rule 8, and a synthesized closing appends ghost 
 moves before its stop.  MOVES is freshly consed, so callers may NCONC it in place."
   (let ((runs nil)
         (ghost-follows
-          (not (recorder-cycle-cancellation-p (recorder-path-cycle.ending cycle)))))
+          (not (recorder-cycle-cancellation-p state (recorder-path-cycle.ending cycle)))))
     (dolist (move (reverse (recorder-path-cycle.moves cycle)) runs)
       (let ((side (recorder-report-move-side state move))
             (current (first runs)))
@@ -1018,7 +1044,7 @@ moves before its stop.  MOVES is freshly consed, so callers may NCONC it in plac
               :closure
               (cond
                 ((recorder-cycle-cancellation-p
-                   (recorder-path-cycle.ending cycle))
+                   start-state (recorder-path-cycle.ending cycle))
                  :cancelled)
                 ((recorder-path-cycle.ending cycle) :explicit)
                 (t :synthesized)))

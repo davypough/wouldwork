@@ -50,8 +50,20 @@
 ;;; a recorder, but the ghost need not have completed its recording or resolved its cargo:
 ;;; cancellation discards the unplayed remainder and every ghost dependency immediately.
 ;;;
+;;; A recording barrier (RECORDING-BARRIER, -recorder-core) ends the recording at once if
+;;; the ghost or the agent passes through it (told by D, 2026-12-11).  A MOVE whose route
+;;; crosses one while a cycle is open ends the cycle after the move, through
+;;; END-RECORDING-AT-BARRIER!: by the ghost as its STOP, its recording complete; by the live
+;;; agent as a cancellation of playback.  Neither need be at a recorder, and a screen already
+;;; leaves the passer empty-handed; whatever rests on a vanishing ghost object is left where
+;;; it is.  -recorder-solution reads such a move as the cycle's ending.  A stream that
+;;; carries an agent through a barrier while a cycle is open is not modelled: wall-blower
+;;; drops that state.
+;;;
 ;;; PROVIDES:
 ;;;   actions   : start-recorder, stop-recorder, cancel-playback
+;;;   update    : end-recording-at-barrier! (installed at INIT, after
+;;;               -recorder-cycle-boundary's close-recorder-cycle-state!)
 
 (include-tech -recorder-cycle-boundary)
 (include-tech -location)
@@ -160,3 +172,24 @@
           (recorder-cycle-closed)
           (recorder-cycle-stopped-by-ghost)
           (finally (close-recorder-cycle-state!))))
+
+
+(defun install-end-recording-at-barrier ()
+  "Install END-RECORDING-AT-BARRIER!, which ends the open cycle where ?AGENT passed a
+   recording barrier: as the ghost's stop, or as the live agent's cancellation.  Called
+   from INIT after -recorder-cycle-boundary installs CLOSE-RECORDER-CYCLE-STATE!, which it
+   calls."
+  (install-update
+    'end-recording-at-barrier!
+    '(?agent agent)
+    '(do (assign $cycles-used (recorder-cycle-count))
+         (not (recording-in-progress))
+         (recorder-cycles-used $cycles-used)
+         (recorder-cycle-closed)
+         (if (ghost-recording-object ?agent)
+           (recorder-cycle-stopped-by-ghost)
+           (not (recorder-cycle-stopped-by-ghost)))
+         (close-recorder-cycle-state!))))
+
+
+(register-deferred-action-installer 'install-end-recording-at-barrier)

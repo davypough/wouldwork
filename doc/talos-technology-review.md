@@ -483,6 +483,22 @@ Short names for the sources: *objects* = `doc/simulation/talos-objects.md`; *gho
 Not counted here: iron fences and columns (modelled as walls), platforms (as pedestals or
 edges), time recorders, transmitters and receivers all have a model.
 
+**Recorder-impassable screen fixed** 2026-12-11.  D: passing it ends the recording.  A screen
+marked `(recording-barrier screen)` (`-recorder-core`) is otherwise an ordinary screen.  A MOVE
+whose route crosses it while a cycle is open ends the cycle after the move
+(`END-RECORDING-AT-BARRIER!`, `-recorder-session`; the MOVE asks `ROUTE-ENDS-RECORDING`,
+`-mobility-action`): by the ghost as its stop, its recording complete; by the live agent as a
+cancellation, the agent going on to the far side.  Neither need be at the recorder.
+`-recorder-solution`'s parser, cycle validation and report read such a move as the cycle's
+ending; `RECORDER-CYCLE-NORMAL-STOP-P` and `RECORDER-CYCLE-CANCELLATION-P` now take a state.
+Left out, by D's agreement: a stream carrying the ghost or the agent through a barrier while a
+cycle is open drops the state (`STREAM-CARRY-ENDS-RECORDING`, `wall-blower`); check a found plan
+for it by hand.  Test: recorder-barrier-test, with a mutation that ignores the barrier.  The
+mine, walking, stream, traversal, terrain, threat, jump, blower, gate, recorder, tray, fan and
+departure tests pass with their mutations (recorder-cancel-test and recorder-two-cycle-test
+updated for the new arity), `(test-topo)` passes, and the accepted plans of claustro-topo,
+corner-topo, crelay-topo, intersect, phobia-topo and windtunnel-topo still validate.
+
 ### 2. Anything that depends on time
 
 - The target's gate stays open about 0.5 s (*told*, trigger).  trigger also says the blower starts
@@ -510,6 +526,20 @@ edges), time recorders, transmitters and receivers all have a model.
 - **Walking past one.**  It kills a passing agent (*told*); only the locations where the agent
   stops are tested.  Example: leap.  Every way to location13 passes pressure-plate1, with the
   mine resting on it.  leap's plan review already checks this by hand.
+  **Fixed** 2026-12-11: the player steers, so a walk is refused only when every route it could
+  take through its clause's doors passes within range and in clear sight of a lethal mine at
+  its level (D).  `-walkability-coordinates` keeps its walking arrangement; `stationary-mine`
+  (rule 7, `STATIONARY-MINE-CUTS-WALK`) splits the cells near the mine into half-metre squares,
+  walls off each square wholly in reach, and looks for a route through what is left.  Walking
+  asks it through `-threat`'s `WALK-ROUTE-SAFE`.  A strip under half a metre wide at the edge of
+  the reach counts as passable; no walk the game allows is refused.  A new derived relation,
+  `MINE-POSITION`, lets the traversal cache see the mine move (without it SAFE could also be
+  served a stale answer, for a mine left past a gate that has closed again; read from source).  Still not tested on the way: a walk written by
+  hand, a walk that rides a stream, stairs, ladders and jumps.  Test: mine-walk-route-test,
+  with a mutation that tests only where a walk stops.  The mine, walking, stream, traversal,
+  terrain, threat, jump and blower tests pass with their mutations, `(test-topo)` passes, and
+  the accepted plans of claustro-topo, corner-topo, crelay-topo, intersect, phobia-topo and
+  windtunnel-topo still validate.  No modelled puzzle has a mine.
 - **Dropping a box on one** as it passes (*told*).
 - **A floor or angled blower under one:** it stays put.  D: a blower's stream carries it.
 - **A screen on the way back:** a box riding the mine is not stopped.
@@ -544,6 +574,22 @@ edges), time recorders, transmitters and receivers all have a model.
   stream too (*run*).  So the fixes for Ask 9 and for screens work only in a spec whose walking
   is written by hand, or by luck where the place lines up with the end of some wall.
 - Also not modelled: a gate and a screen on one stream, or a second closed gate.
+- **Fixed** 2026-12-11 (D agreed the proposal): a location may lie anywhere inside a stream's
+  band, except on a gate or screen across it; it joins the band's zone there, so walking in or
+  out from beside the stream names the stream and is open only while it is off, as for the
+  faced location (`-walkability-coordinates`).  Each such place is recorded with
+  `IN-STREAM>`, and a running stream strikes what stands there (`SWEEP-OCCUPANTS-AWAY!`,
+  `wall-blower`): it is carried downstream from where it stands to the first stop ahead -- a
+  closed gate's GATE-STOP, a screen's SCREEN-STOP for anything but an agent, else the end.  What
+  is already at its stop stays; what is beyond the gate or screen goes on to the end.
+  `WALL-STREAM-FIRST-SCREEN` and `WALL-STREAM-FIRST-CLOSED-GATE` (`-stream-passability`) now
+  measure from a given place.  Left out, by D's agreement: riding in from the side to a gate
+  stop while the gate is closed (a ride still ends only at the stream's end; the agent walks
+  in while the stream is off instead).  Test: stream-places-test, with a mutation that sweeps
+  only the faced location and the gate stop.  The mine, walking, stream, traversal, terrain,
+  threat, jump, blower, gate, recorder, tray, fan and departure tests pass with their
+  mutations, `(test-topo)` passes, and the accepted plans of claustro-topo, corner-topo,
+  crelay-topo, intersect, phobia-topo and windtunnel-topo still validate.
 
 ### 8. A gate held open by what the agent carries on its tray
 

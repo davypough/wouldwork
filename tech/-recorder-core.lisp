@@ -46,6 +46,12 @@
 ;;;              object-manipulation-allowed, support-use-allowed,
 ;;;              support-occupancy-conflict-p, and connector-pairing-allowed
 ;;;   function : register-recorder-shadow-lifecycle
+;;;   relation : (recording-barrier screen) -- static: a screen that ends an open recording
+;;;              at once if the ghost or the agent passes through it (told by D, 2026-12-09
+;;;              and 2026-12-11; leap-of-faith's screen4; Missing 1 of the technology
+;;;              review); otherwise an ordinary screen
+;;;   queries  : overrides passage-ends-recording; route-crosses-recording-barrier, read by
+;;;              -recorder-solution's path parser
 
 (include-tech -location)
 (include-tech -holding)
@@ -56,11 +62,12 @@
 (in-package :ww)
 
 
-(define-optional-types recorder connector tray)
+(define-optional-types recorder connector tray screen)
 
 
 (define-static-relations
-  (recording-copy> $mobile-object $mobile-object :bijective))
+  (recording-copy> $mobile-object $mobile-object :bijective)
+  (recording-barrier screen))  ;a screen whose passage ends an open recording
 
 
 (define-dynamic-relations
@@ -255,3 +262,22 @@
   ;; and ghost copies may occupy the same physical location because their mobile supports,
   ;; manipulation, and pairings are independently isolated above.
   (same-recording-side ?connector ?other))
+
+
+(define-query passage-ends-recording (?agent ?item)
+  ;; Whether ?AGENT, live or ghost, passing ?ITEM ends the open recording: ?ITEM is a
+  ;; recording barrier.  -recorder-session's END-RECORDING-AT-BARRIER! then ends it.
+  (and (screen ?item)
+       (recording-barrier ?item)
+       (recording-in-progress)
+       (or (live-recording-object ?agent)
+           (ghost-recording-object ?agent))))
+
+
+(define-query route-crosses-recording-barrier (?route)
+  ;; Whether some segment of a MOVE's ?ROUTE crosses a recording barrier, in any state:
+  ;; -recorder-solution's reading of a path.
+  (ww-loop for $segment in ?route
+           thereis (ww-loop for $item in (third $segment)
+                            thereis (and (screen $item)
+                                         (recording-barrier $item)))))

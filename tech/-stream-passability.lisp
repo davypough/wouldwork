@@ -40,10 +40,10 @@
 ;;;               walkability-coordinates-stream-specs  --  redefinition gathering
 ;;;               one spec per wall drive;
 ;;;               wall-stream-first-screen  --  the first screen a wall drive's stream
-;;;               crosses, read by wall-blower and stationary-mine where a struck object
-;;;               would need a SCREEN-STOP the drive does not name
+;;;               crosses downstream of a place in it, read by wall-blower and
+;;;               stationary-mine to find where a struck object stops
 ;;;               wall-stream-first-closed-gate  --  likewise the first gate closed in
-;;;               an object's view, where one would need a GATE-STOP
+;;;               an object's view
 ;;;   function  : stream-first-segment-crossed (exact crossing arithmetic)
 
 (include-tech -passability)
@@ -119,37 +119,43 @@
       $specs))
 
 
-(define-query wall-stream-first-screen (?drive (either wall-gears wall-blower))
-  ;; The first screen ?drive's stream crosses on its open line from the swept location to
-  ;; the aimed-at location; NIL when it crosses none or an endpoint has no coordinates.
-  ;; SCREEN-STOP is optional (a model may know nothing it would stop can reach the
-  ;; stream), so the sweep and the mine's ride read this only when a struck object would
-  ;; need a stop the drive does not name, and error then.
+(define-query wall-stream-first-screen (?drive (either wall-gears wall-blower) ?from location)
+  ;; The first screen ?drive's stream crosses downstream of ?FROM, a place in it: on the
+  ;; open center line from ?FROM's point on it to the aimed-at location.  NIL when it
+  ;; crosses none, or a location has no coordinates.
   (do (assign $screen nil)
       (if (and (bind (has-position ?drive $swept))
                (bind (aimed-at ?drive $destination))
-               (bind (location-coords> $swept $x1 $y1))
+               (bind (location-coords> $swept $sx $sy))
+               (bind (location-coords> ?from $fx $fy))
                (bind (location-coords> $destination $x2 $y2)))
-        (assign $screen (stream-first-segment-crossed $x1 $y1 $x2 $y2
+        (assign $screen (stream-first-segment-crossed (if (= $sy $y2) $fx $sx)
+                                                      (if (= $sy $y2) $sy $fy)
+                                                      $x2 $y2
                                                       (screen-segment-records))))
       $screen))
 
 
-(define-query wall-stream-first-closed-gate (?drive (either wall-gears wall-blower) ?object)
-  ;; The first gate closed in ?OBJECT's view that ?drive's stream crosses between the
-  ;; swept and aimed-at locations; NIL when there is none or an endpoint has no
-  ;; coordinates.
+(define-query wall-stream-first-closed-gate
+    (?drive (either wall-gears wall-blower) ?from location ?object)
+  ;; The first gate closed in ?OBJECT's view that ?drive's stream crosses downstream of
+  ;; ?FROM, measured as for WALL-STREAM-FIRST-SCREEN.  NIL when there is none, or a location
+  ;; has no coordinates.
   (do (assign $closed-gate nil)
       (if (and (bind (has-position ?drive $swept))
                (bind (aimed-at ?drive $destination))
-               (bind (location-coords> $swept $x1 $y1))
+               (bind (location-coords> $swept $sx $sy))
+               (bind (location-coords> ?from $fx $fy))
                (bind (location-coords> $destination $x2 $y2)))
         (do (assign $records nil)
             (ww-loop for $record in (gate-segment-records)
                      do (if (not (gate-open-for-object ?object (first $record)))
                           (push $record $records)))
             (assign $closed-gate
-                    (stream-first-segment-crossed $x1 $y1 $x2 $y2 $records))))
+                    (stream-first-segment-crossed (if (= $sy $y2) $fx $sx)
+                                                  (if (= $sy $y2) $sy $fy)
+                                                  $x2 $y2
+                                                  $records))))
       $closed-gate))
 
 

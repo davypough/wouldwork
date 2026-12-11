@@ -85,6 +85,7 @@ window (either open-window grated-window)
 (jamming jammer $target)  ;an initial active jammer must be located and unheld; physical visibility also requires potential target topology
 (latched toggle-plate)
 (lethal threat)  ;a gun by its controls and jamming (a jam counts only while its jammer sees the gun); a mine unless a jammer jamming it sees its current position
+(mine-position stationary-mine $location)  ;derived copy of the mine's location, so cached walks see it move
 (mounted-on fan $gears)
 (on $support-occupant $support)  ;occupant-keyed; a support carries one occupant per recorder layer
 (open gate)
@@ -108,6 +109,7 @@ window (either open-window grated-window)
 (aimed-at (either floor-gears wall-gears angled-gears floor-blower wall-blower angled-blower) $location)
 (screen-stop (either wall-gears wall-blower) $location)  ;in front of the first screen a wall stream crosses
 (gate-stop (either wall-gears wall-blower) $gate $location)  ;the first gate a wall stream crosses, and the location in front of it
+(in-stream> location $symbol)  ;derived from segment geometry: a location inside the band of the named wall drive's stream, swept while it runs
 (anchored-at stationary-mine $location)  ;a mine's starting place, to which it returns when no wall stream holds it away
 (apparatus-coords> (either transmitter receiver floor-repeater wall-repeater gun switch) $rational $rational $rational)  ;third is the mounting level, optional, default 1; a floor-repeater does not read it
 (beam-crossing> crossing $los-endpoint $los-endpoint $los-endpoint $los-endpoint)
@@ -141,6 +143,7 @@ window (either open-window grated-window)
 (reach-via reach-target $list reach-target)  ;authorizes manipulation, including from a location to switch apparatus; not movement
 (reach-via> location $list reach-target)  ;directional reach, reacher first; for a one-way opening only, never for a height difference
 (recording-copy> $mobile-object $mobile-object :bijective)  ;indexed one-to-one live -> ghost mapping
+(recording-barrier screen)  ;a screen whose passage by the ghost or the agent ends an open recording
 (screen-segment> screen $rational $rational $rational $rational $rational)  ;x1 y1 x2 y2 base-z; base-z optional, default 0
 (stream-width (either wall-gears wall-blower) $rational)  ;default 3 units
 (threatens threat location)  ;guns only; a mine's danger follows its current position

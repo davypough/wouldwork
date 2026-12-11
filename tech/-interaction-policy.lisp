@@ -18,6 +18,8 @@
 ;;;             support-occupancy-conflict-p -- two occupants contend for one support top
 ;;;             connector-pairing-allowed    -- actor may pair connector to terminus
 ;;;             connector-location-conflict-p -- another lit connector blocks this placement
+;;;             passage-ends-recording       -- an agent passing this item ends an open
+;;;                                             recording (a recording barrier)
 
 (in-package :ww)
 
@@ -40,3 +42,7 @@
 
 (define-query connector-location-conflict-p (?connector ?other)
   (do ?connector ?other t))
+
+
+(define-query passage-ends-recording (?agent ?item)
+  (do ?agent ?item nil))
