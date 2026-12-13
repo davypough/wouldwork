@@ -119,6 +119,30 @@
       $specs))
 
 
+(defun stream-first-segment-crossed (x1 y1 x2 y2 records)
+  "The screen or gate of RECORDS, each (object x3 y3 x4 y4), that the open line from
+   (X1 Y1) to (X2 Y2) crosses first, a segment's own endpoints counting as crossed; NIL
+   when it crosses none.  The same test as -stream-passability-init-checks'
+   INIT-STREAM-FIRST-CROSSING.  Exact rational arithmetic."
+  (let ((first nil)
+        (first-along nil))
+    (loop for (object x3 y3 x4 y4) in records
+          do (let* ((dx1 (- x2 x1))
+                    (dy1 (- y2 y1))
+                    (dx2 (- x4 x3))
+                    (dy2 (- y4 y3))
+                    (denominator (- (* dx1 dy2) (* dy1 dx2))))
+               (unless (zerop denominator)
+                 (let ((along (/ (- (* (- x3 x1) dy2) (* (- y3 y1) dx2)) denominator))
+                       (across (/ (- (* (- x3 x1) dy1) (* (- y3 y1) dx1)) denominator)))
+                   (when (and (< 0 along 1)
+                              (<= 0 across 1)
+                              (or (null first-along) (< along first-along)))
+                     (setf first object
+                           first-along along))))))
+    first))
+
+
 (define-query wall-stream-first-screen (?drive (either wall-gears wall-blower) ?from location)
   ;; The first screen ?drive's stream crosses downstream of ?FROM, a place in it: on the
   ;; open center line from ?FROM's point on it to the aimed-at location.  NIL when it
@@ -157,27 +181,3 @@
                                                   $x2 $y2
                                                   $records))))
       $closed-gate))
-
-
-(defun stream-first-segment-crossed (x1 y1 x2 y2 records)
-  "The screen or gate of RECORDS, each (object x3 y3 x4 y4), that the open line from
-   (X1 Y1) to (X2 Y2) crosses first, a segment's own endpoints counting as crossed; NIL
-   when it crosses none.  The same test as -stream-passability-init-checks'
-   INIT-STREAM-FIRST-CROSSING.  Exact rational arithmetic."
-  (let ((first nil)
-        (first-along nil))
-    (loop for (object x3 y3 x4 y4) in records
-          do (let* ((dx1 (- x2 x1))
-                    (dy1 (- y2 y1))
-                    (dx2 (- x4 x3))
-                    (dy2 (- y4 y3))
-                    (denominator (- (* dx1 dy2) (* dy1 dx2))))
-               (unless (zerop denominator)
-                 (let ((along (/ (- (* (- x3 x1) dy2) (* (- y3 y1) dx2)) denominator))
-                       (across (/ (- (* (- x3 x1) dy1) (* (- y3 y1) dx1)) denominator)))
-                   (when (and (< 0 along 1)
-                              (<= 0 across 1)
-                              (or (null first-along) (< along first-along)))
-                     (setf first object
-                           first-along along))))))
-    first))

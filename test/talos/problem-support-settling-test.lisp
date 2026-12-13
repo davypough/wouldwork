@@ -212,7 +212,7 @@
 (define-test-claim settling-boundary-policy-unchanged
   (let ((state (settling-state '((holding live-holder live-tray)) nil)))
     (and (not (settling-query state 'recorder-cycle-boundary-safe))
-         (let ((next (settling-apply state '(cancel-playback live-holder))))
+         (let ((next (settling-apply state '(stop-playback live-holder))))
            (and (funcall (symbol-function 'recorder-closed-ghost-free) next)
                 (= (settling-query next 'base 'live-connector) 0)
                 (not (settling-query next 'on 'live-connector 'live-tray)))))))

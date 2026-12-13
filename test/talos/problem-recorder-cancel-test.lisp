@@ -69,6 +69,18 @@
           (not (has-location ghost-box recorder-site))))
 
 
+(define-action return-recording-ghost
+  1
+  (?agent agent)
+  (and (ghost-recording-object ?agent)
+       (recording-in-progress)
+       (has-location ?agent away-site))
+  (">" ?agent "sets its box down and returns to the recorder")
+  (assert (has-location ?agent recorder-site)
+          (not (holding ?agent ghost-box))
+          (has-location ghost-box away-site)))
+
+
 (define-test-helper recorder-cancel-fact-p (state proposition)
   (member proposition (database state) :test #'equal))
 
@@ -106,7 +118,7 @@
 (define-test-helper recorder-cancel-path ()
   '((1.0 (start-recorder live-agent))
     (2.0 (mark-cancel-progress live-agent))
-    (3.0 (cancel-playback live-agent))))
+    (3.0 (stop-playback live-agent))))
 
 
 (define-test-claim recorder-cancel-action-contract
@@ -118,7 +130,7 @@
     (add-proposition '(has-location live-box away-site) (problem-state.idb unfinished))
     (invalidate-problem-state-hash unfinished)
     (let ((cancelled
-            (recorder-cancel-apply unfinished '(cancel-playback live-agent))))
+            (recorder-cancel-apply unfinished '(stop-playback live-agent))))
       (and
         (funcall (symbol-function 'recorder-cycle-ended) cancelled)
         (not (funcall (symbol-function 'ghost-stops-recorder) cancelled))
@@ -141,13 +153,13 @@
       (invalidate-problem-state-hash away)
       (and
         (recorder-cancel-action-rejected-p
-          *start-state* '(cancel-playback live-agent))
+          *start-state* '(stop-playback live-agent))
         (recorder-cancel-action-rejected-p
-          opened '(cancel-playback ghost-agent))
+          opened '(stop-playback ghost-agent))
         (recorder-cancel-action-rejected-p
-          holding '(cancel-playback live-agent))
+          holding '(stop-playback live-agent))
         (recorder-cancel-action-rejected-p
-          away '(cancel-playback live-agent))))))
+          away '(stop-playback live-agent))))))
 
 
 (define-test-claim recorder-normal-stop-remains-strict
@@ -167,10 +179,10 @@
       (= (getf report :cycle-count) 1)
       (eql (getf cycle :closure) :cancelled)
       (equal (getf cycle :recording)
-             '((1.0 (start-recorder live-agent))))
+             '((1.0 (start-recorder live-agent)) (pause) (stop-recorder ghost-agent)))
       (equal (getf cycle :playback)
              '((2.0 (mark-cancel-progress live-agent))
-               (3.0 (cancel-playback live-agent))))
+               (3.0 (stop-playback live-agent))))
       (multiple-value-bind (cycles trailing diagnostic)
           (parse-recorder-path *start-state* (recorder-cancel-path))
         (and (null diagnostic)
@@ -180,13 +192,29 @@
                *start-state* (recorder-path-cycle.ending (first cycles))))))))
 
 
+(define-test-claim recorder-cancel-report-reaches-unreplayed-stop
+  ;; A cancelled cycle whose ghost ends away and loaded shows the recorded end it still
+  ;; needs -- set the box down and return, then stop -- unnumbered after a PAUSE.
+  (let* ((path '((1.0 (start-recorder live-agent))
+                 (2.0 (strand-recording-ghost ghost-agent))
+                 (3.0 (stop-playback live-agent))))
+         (cycle (first (getf (build-recorder-report (recorder-cancel-solution path))
+                             :cycles))))
+    (equal (getf cycle :recording)
+           '((1.0 (start-recorder live-agent))
+             (2.0 (strand-recording-ghost ghost-agent))
+             (pause)
+             (return-recording-ghost ghost-agent)
+             (stop-recorder ghost-agent)))))
+
+
 (define-test-claim recorder-cancel-reforks-and-retains-no-progress-check
   (let* ((first-cycle (recorder-cancel-path))
          (path
            (append
              first-cycle
              '((4.0 (start-recorder live-agent))
-               (5.0 (cancel-playback live-agent)))))
+               (5.0 (stop-playback live-agent)))))
          (validation (validate-action-sequence *start-state* path)))
     (and
       (action-sequence-validation-success-p validation)

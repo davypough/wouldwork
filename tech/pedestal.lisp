@@ -9,7 +9,11 @@
 ;;;     as a box top or an edge jump;
 ;;;   - -support-occupancy's SUPPORT, found by -support-motion's PHYSICAL-SUPPORTS-AT: any
 ;;;     object may be put on its top within placement reach and picked up from there (in
-;;;     leap-of-faith tray1 rests on pedestal1), and settling or landing sees its top;
+;;;     leap-of-faith tray1 rests on pedestal1), and settling or landing sees its top.
+;;;     Unlike a box top, the top is a platform holding any number of occupants at once:
+;;;     CLEARTOP never refuses a pedestal, and an agent standing on one that sets an object
+;;;     down there stays on it (told by D, 2026-12-12: the agent jumps onto pedestal1 with
+;;;     tray1 still on it);
 ;;;   - -beam-occlusion's BEAM-BLOCKER: its body blocks a beam passing its location below
 ;;;     its top;
 ;;;   - -position's FIXED-POSITION-OBJECT, -height's HEIGHTED-OBJECT, and -vertical's

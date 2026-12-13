@@ -1,11 +1,14 @@
 # leap-of-faith — Handoff
-Updated 2026-12-11.  Status: **Problem analysis complete and ready for the spec advisor**
-(`problem-analysis.txt`, consolidated 2026-12-08 and revised 2026-12-11 for the technology
-review, `doc/talos-technology-review.md`; D confirmed 2026-12-11).
+Updated 2026-12-12.  Status: **Specification complete and accepted** (D, 2026-12-12).
+`probs/problem-leap-of-faith.lisp` finds and proves a 26-action minimum (`*threads*` 16,
+`*depth-cutoff*` 26, 54.6 s), and D's in-game replay of that plan succeeded.  Records:
+`problem-analysis.txt` (revised 2026-12-11, corrected 2026-12-12), `spec-analysis.txt`
+(consolidated), `spec-analysis-route-checks.txt` (faults and how each was found),
+`spec-analysis-search-handoff.txt`.
 
 ## Next step
-The spec advisor's Step 1 (`doc/spec-advisor.md`) on `problem-analysis.txt` and the snapshot
-`problem-analysis-2026-12-11-before-spec.txt` (separately authorized).
+Optional: the search advisor (`doc/search-advisor.md`), first question the remaining-steps
+bound (not authorized).  The spec and its tech changes are not yet committed.
 
 ## State
 - Diagram: leap-of-faith-level.drawio (frame_yaw 45, rectangle 5517 10517 -710 3090) from
@@ -20,17 +23,14 @@ The spec advisor's Step 1 (`doc/spec-advisor.md`) on `problem-analysis.txt` and 
 - Analysis, key decisions (2026-12-11): two recordings (one cannot solve the puzzle); jump
   included, for the agent's ride on the ghost's tray from pedestal1 to location7; screen4 a
   recording barrier, so the plate is pressed with no cycle open; one jam from location9
-  covers the mine's ride.  A 24-action route is sketched (growth item 3), unverified by
-  search; *depth-cutoff* 30.
+  covers the mine's ride.  A 24-action route was sketched (growth item 3); with the two
+  step moves on the plate it is the proven 26-action minimum.
 - Game state: untouched (A used only the photo-mode camera); agent at the entrance,
   ShowDebug on.
 
 ## Open items
-- Spec obligations (problem-analysis.txt, VALIDATION PLAN): check 12 (the walk
-  location10 -> location13 while wall-blower1 runs must be offered), check 17 (the R4
-  prefix-pruning test), check 24 (jammer1 left at location9 still jamming when cycle 2
-  ends; untested); found-plan checks 19 (recording-side leniency) and 26 (tray-borne jam,
-  Missing 8).
+- Deferred (spec-analysis.txt, READINESS AND OPEN ISSUES): check 17, the R4
+  prefix-pruning test; a `*threads*` 2 test/talos problem with coordinate walking.
 - The locations script does not model wall-blower1's stream, stationary-mine1's 5 m
   radius, or where a jammer can be carried.
 - lowering-fence1 and sigil1 are no-ops, kept for reference (D); sigil1's location

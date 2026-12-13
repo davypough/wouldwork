@@ -42,7 +42,7 @@
 ;;;   -recorder-solution           : multi-window parsing, mandatory ending validation,
 ;;;                                  optional open-prefix validation, interleaving
 ;;;                                  audit/pruning, candidate validation, and report
-;;;   -recorder-session            : START-RECORDER / STOP-RECORDER / CANCEL-PLAYBACK
+;;;   -recorder-session            : START-RECORDER / STOP-RECORDER / STOP-PLAYBACK
 ;;;                                  actions and the
 ;;;                                  live-to-ghost state fork; nests -recorder-solution,
 ;;;                                  so its own list position is a readability choice, not

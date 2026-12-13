@@ -33,7 +33,10 @@
 ;;;              (gate-open-for-object); -support-settling (settle-released-riders!);
 ;;;              -interaction-policy (passage-ends-recording)
 ;;;   soft     : end-recording-at-barrier!, installed by the recorder; called only when
-;;;              PASSAGE-ENDS-RECORDING, which only the recorder makes true, holds
+;;;              PASSAGE-ENDS-RECORDING, which only the recorder makes true, holds.  Before
+;;;              it, the agent BARRIER-REPLACING-AGENT names (a ghost's live agent) takes the
+;;;              mover's destination configuration; if that agent holds anything the
+;;;              successor is inconsistent (the game's handling of its cargo is unknown)
 ;;;   driver   : propagate-changes! (master), called by MOVE's effect and nested above
 ;;;              rather than assumed from a peer
 ;;; PROVIDES:
@@ -242,6 +245,13 @@
                   (carry-along-route!
                     ?agent $destination-configuration $route)
                   (inconsistent-state))
+                (assign $ends-recording (route-ends-recording ?agent $route))
+                (if $ends-recording
+                  (do (assign $replacing (barrier-replacing-agent ?agent))
+                      (if $replacing
+                        (if (bind (holding $replacing $held))
+                          (inconsistent-state)  ;what the game does with its cargo is unknown
+                          (apply-agent-configuration! $replacing $destination-configuration)))))
                 (finally (propagate-changes!))
-                (if (route-ends-recording ?agent $route)
+                (if $ends-recording
                   (finally (end-recording-at-barrier! ?agent))))))

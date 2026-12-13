@@ -142,7 +142,7 @@
                                     '(start-recorder agent1)
                                     '(move agent1 ((walk home nil beam-site)))
                                     '(move agent1 ((walk beam-site nil home)))
-                                    '(cancel-playback agent1))))
+                                    '(stop-playback agent1))))
     (equal (held-gate-views (held-gate-after cancelled '(start-recorder agent1)))
            '(nil nil))))
 

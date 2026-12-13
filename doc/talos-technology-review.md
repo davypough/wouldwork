@@ -928,7 +928,7 @@ whether a lowering fence can be jammed; what a buzzer does.
 | Ghost objects have weight, block beams, work, cannot be moved by the agent | text 13, 15 | `-recorder-core` |
 | Agent may stand on or load a ghost-held tray, not the reverse; loading it needs a raised agent | text 19, told | `SUPPORT-USE-ALLOWED`, `WITHIN-AGENT-PLACEMENT-REACH` |
 | Agent may pair with a ghost connector | text 20 | `CONNECTOR-PAIRING-ALLOWED` |
-| Playback ends, ghosts vanish; early cancel; repeated cycles | text 23, 24, 24a, 25 | `STOP-RECORDER`, `CANCEL-PLAYBACK` |
+| Playback ends, ghosts vanish; early cancel; repeated cycles | text 23, 24, 24a, 25 | `STOP-RECORDER`, `STOP-PLAYBACK` |
 
 Ghost-text rules 1, 2, 10 and 18 state the sequence or planning advice and need no model.
 

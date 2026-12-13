@@ -22,7 +22,7 @@ ladder
 location
 mode
 open-window  ;passes reach
-pedestal  ;a fixed, box-like support at its HAS-POSITION location; jumped onto and placed on like a box top
+pedestal  ;a fixed, box-like support at its HAS-POSITION location; jumped onto and placed on like a box top, but its top holds any number of occupants
 pressure-plate
 receiver
 recorder
@@ -87,10 +87,10 @@ window (either open-window grated-window)
 (lethal threat)  ;a gun by its controls and jamming (a jam counts only while its jammer sees the gun); a mine unless a jammer jamming it sees its current position
 (mine-position stationary-mine $location)  ;derived copy of the mine's location, so cached walks see it move
 (mounted-on fan $gears)
-(on $support-occupant $support)  ;occupant-keyed; a support carries one occupant per recorder layer
+(on $support-occupant $support)  ;occupant-keyed; a support carries one occupant per recorder layer (a pedestal any number)
 (open gate)
 (paired connector terminus)  ;undirected; stored connector-first
-(recorder-cycle-closed)  ;set by a normalized stop-recorder or cancel-playback boundary
+(recorder-cycle-closed)  ;set by a normalized stop-recorder or stop-playback boundary
 (recorder-cycle-stopped-by-ghost)  ;distinguishes normal ghost STOP from live cancellation
 (recorder-cycles-used $fixnum)  ;planner-state count incremented by start-recorder
 (recording-active receiver)  ;derived recording-side shadow of active
@@ -176,7 +176,7 @@ window (either open-window grated-window)
 (start-recorder ">" ?agent "starts the recorder")
 (stop-recorder ">" ?agent "stops the recorder")
 (toggle-switch ">" ?agent "toggles" ?switch)
-(cancel-playback ">" ?agent "cancels recorder playback")
+(stop-playback ">" ?agent "stops playback")
 
 6. Vertical Type Constants (*vertical-type-constants*, tech/-vertical.lisp)
 

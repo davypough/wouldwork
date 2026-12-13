@@ -13,7 +13,7 @@
     (move agent1 ((walk location9 (gate1 gate3) location2)))
     (put-connector agent1 connector1 plate1 location2)
     (move agent1 ((walk location2 nil location1)))
-    (cancel-playback agent1)
+    (stop-playback agent1)
     ;; SG2 box1 on plate2; recorder cycle 2 closed (legs 2a, 2b)
     (start-recorder agent1)
     (move agent1 ((walk location1 (gate1) location4)))
@@ -33,7 +33,7 @@
     (pickup-box agent1 box1 location7 location7)
     (put-box agent1 box1 plate2 location7)
     (move agent1 ((walk location7 (gate1) location1)))
-    (cancel-playback agent1)
+    (stop-playback agent1)
     ;; SG3 candidate cycle 3: goal reached (agent1 at location19), recording open
     (start-recorder agent1)
     ;; ghost fetches its tray and waits at location5

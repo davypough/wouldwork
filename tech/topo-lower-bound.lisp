@@ -1333,7 +1333,7 @@ tasks."
         (plusp (topo-resource-bound-analysis.routing-cost resource-analysis)))
       ((pickup put-ground put-on-at)
         (topo-control-setup-task-object-p (third name) resource-analysis))
-      ((relaxed-start-recorder relaxed-stop-recorder relaxed-cancel-playback)
+      ((relaxed-start-recorder relaxed-stop-recorder relaxed-stop-playback)
         (plusp (topo-resource-bound-analysis.session-cost resource-analysis)))
       (otherwise nil))))
 
@@ -1404,7 +1404,7 @@ tasks."
         (list '(:topo-plate-change) '(:topo-receiver-change)))
       ((normal-controls-open relaxed-open-fallback plate-consequence)
         (list '(:topo-receiver-change)))
-      ((relaxed-start-recorder relaxed-stop-recorder relaxed-cancel-playback)
+      ((relaxed-start-recorder relaxed-stop-recorder relaxed-stop-playback)
         (list '(:topo-receiver-change)))
       (relaxed-any-action
         (copy-list *topo-control-typed-trigger-facts*))
@@ -2111,7 +2111,7 @@ not an admissible bound, until the concrete capability proves that separation."
         :effects (list '(:recorder-cycle-ended)
                        '(:ghost-stops-recorder)))
       (make-relaxed-hmax-operator
-        :name 'relaxed-cancel-playback
+        :name 'relaxed-stop-playback
         :preconditions (list '(:recording-in-progress))
         :effects (list '(:recorder-cycle-ended))))))
 

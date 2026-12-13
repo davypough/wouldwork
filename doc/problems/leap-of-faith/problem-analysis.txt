@@ -24,7 +24,8 @@ AGREED PROBLEM DESCRIPTION
      ghost) and the mine, never any other object, hence never an agent holding cargo.
      screen4 is also a recording barrier: passing it while a cycle is open ends the cycle
      -- as the ghost's stop, or as the live agent's cancellation (told, D, 2026-12-09 and
-     2026-12-11).
+     2026-12-11).  At the ghost's passage the live agent at once takes the ghost's place,
+     finishing its move, wherever it stood (told, D, 2026-12-12).
   3. Gate chain: gate1 opens while receiver1 is lit; receiver1 is lit only while gate2 is
      open (gate2 lies on transmitter1 -> receiver1); gate2 opens while pressure-plate1
      (location10) is pressed.  Blocking the beam could only close gate1: not modelled.
@@ -51,7 +52,8 @@ AGREED PROBLEM DESCRIPTION
      (2026-12-07): a jammer can be put on a tray any agent is holding; its jam holds while
      the tray is carried; a jammer stays active while out of sight of its target but does
      not jam until the target comes back into view; a window passes a jam as long as part
-     of the target can be seen through the window.
+     of the target can be seen through the window.  pedestal1's top holds any number of
+     objects (told, D, 2026-12-12; CORRECTIONS).
   10. Locations: 10 kept (location5, 7, 9, 10, 11, 12, 13, 14, 15, 18; LOCATION SELECTION).
   11. Scope: within Wouldwork as stated; no abstraction needed.
 
@@ -102,7 +104,8 @@ STRUCTURE AND GROWTH
     jamming the mine, and drops to the ground (Differs 4).
   - A two-recording route (deduction, unverified by search): cycle 1 -- the ghost jams
     gate4 with jammer1* at location12, the live agent carries jammer1 out; the cycle ends
-    (a ghost move through screen4 suffices).  Before cycle 2 the live agent leaves jammer1
+    (a ghost move through screen4 would also end it, but since 2026-12-12 it puts the live
+    agent in the ghost's place beyond screen4).  Before cycle 2 the live agent leaves jammer1
     at location9 jamming gate3; the fork copies the jam to jammer1*, so gate3 is open in
     both views.  Cycle 2 -- the ghost takes tray1* at location14; the live agent fetches
     jammer1 from location9 (gate3 stays open by jammer1*), rides the ghost's tray from
@@ -143,10 +146,11 @@ STRUCTURE AND GROWTH
   3. Plan length: the two-recording route (STRUCTURE AND GROWTH, hint) counts 24
      actions.  Cycle 1, 12: live -- walk to location15, start-recorder, walk to
      location12, pickup-jammer (gate4 held by jammer1*), walk through gate4 to location9,
-     jam gate3, walk to location15, cancel-playback, start-recorder (9); ghost -- walk to
-     location12, pickup-jammer, jam gate4 (3).  Cancel-playback is the cheapest ending:
+     jam gate3, walk to location15, stop-playback, start-recorder (9); ghost -- walk to
+     location12, pickup-jammer, jam gate4 (3).  Stop-playback is the cheapest ending:
      the agent must return to the recorder anyway; a ghost move through screen4 would
-     press the plate and be killed by the unjammed mine (state pruned).  Cycle 2, 12:
+     end it too but put the live agent at the ghost's destination beyond screen4
+     (2026-12-12; CORRECTIONS).  Cycle 2, 12:
      live -- walk to location9, pickup-jammer (gate3 held by jammer1*), walk to
      location14, jump onto pedestal1, jump onto tray1*, jam the mine at location7 from
      the tray (dropping to the ground), walk to location10 (cancelling at screen4,
@@ -218,7 +222,7 @@ JUSTIFIED DESIGN
      derived by propagation after each action from 1-5, never chosen.
   7. Recorder phase: before recording, or cycle open (both layers plus the recording-side
      facts; the ghost's actions are checked by replay from the snapshot).  Supplied by
-     the recorder tech.  A cycle ends by stop-recorder, cancel-playback, or a move through
+     the recorder tech.  A cycle ends by stop-recorder, stop-playback, or a move through
      screen4 (item 2).
   Not remembered: time, the 5-minute recording limit (plans this short stay far within
   it), history beyond the recording, sigil1, lowering-fence1 (always raised: a fixed
@@ -229,7 +233,7 @@ JUSTIFIED DESIGN
   safety at locations and along walks);
   pickup-jammer, jam-target (gate3, gate4, stationary-mine1; wall-blower1 shielded),
   put-jammer (unjammed, R1); pickup-tray, put-tray; start-recorder (location15,
-  empty-handed, two cycles); stop-recorder, cancel-playback (R2); jump (agent and ghost,
+  empty-handed, two cycles); stop-recorder, stop-playback (R2); jump (agent and ghost,
   2026-12-11): onto and off pedestal1, onto a tray another agent holds, riding it as its
   holder moves, and placing from on it, dropping to the ground (Differs 4).
   Jump included (agreed D, 2026-12-11): necessary for D's ride (STRUCTURE AND GROWTH).
@@ -254,7 +258,7 @@ JUSTIFIED DESIGN
   2026-12-08), and stationary-mine and gates count a jam only while in sight.
   Reconsider if a jam could harm (unshielded blower, gun, or a gate whose opening
   exposes an agent to the mine).
-  R2 (agreed D, 2026-12-08): no cut -- stop-recorder and cancel-playback stay generated.
+  R2 (agreed D, 2026-12-08): no cut -- stop-recorder and stop-playback stay generated.
   Ending a recording removes the ghost and its copies (two recordings since 2026-12-11:
   ending the first is needed before the second starts), so it often only removes help;
   but there is no clean proof that it never helps (e.g. a
@@ -549,8 +553,7 @@ AGREEMENT AND HANDOFF
   followed along its ride (Differs 10) and along walks (Missing 5); places inside a
   stream (Missing 7); the mine pressing a plate in the ghost's view (Missing 5).  No
   analysis blockers remain.
-  Spec-advisor handoff (reader: doc/spec-advisor.md; inputs: this record and the dated
-  pre-spec snapshot):
+  Spec-advisor handoff (reader: doc/spec-advisor.md; input: this record):
   Required behavior.
   - Objects: agent1 (start location5), jammer1 (location12), tray1 on pedestal1
     (location14), recorder1 (location15), stationary-mine1 (location11, anchored there),
@@ -567,7 +570,7 @@ AGREEMENT AND HANDOFF
   Action costs: every generated live or ghost action costs 1 (move -- a walk, a jump or a
   ride -- pickup-jammer,
   jam-target, put-jammer, pickup-tray, put-tray, start-recorder, stop-recorder,
-  cancel-playback).  Propagated device changes cost nothing.
+  stop-playback).  Propagated device changes cost nothing.
   Sufficient state: JUSTIFIED DESIGN state 1-7; device conditions derived, never chosen.
   Reduction obligations:
   - R1: author (jam-dominates-put jammer1) and (jam-dominates-put jammer1*); check 16.
@@ -588,10 +591,10 @@ AGREEMENT AND HANDOFF
   covering the whole puzzle as modelled; conditions are obligations, not blockers: the
   R4 test (check 17), the walk location10 -> location13 while the stream runs (check
   12), the jammer left at location9 when cycle 2 ends (check 24, untested), and the
-  found-plan checks 19 and 26.  Record saved here; snapshot
-  problem-analysis-2026-12-11-before-spec.txt.  (Readiness of 2026-12-08 withdrawn and
+  found-plan checks 19 and 26.  Record saved here.  (Readiness of 2026-12-08 withdrawn and
   restored 2026-12-11; CORRECTIONS.)
-  Next step (not authorized): the spec advisor's Step 1 on this record and the snapshot.
+  Next step: the spec advisor (done; specification accepted 2026-12-12,
+  spec-analysis.txt).
 
 DIALOGUE EVALUATION
   Friction observed: four tech gaps surfaced during definition (mine/ghost view, screen
@@ -601,9 +604,9 @@ DIALOGUE EVALUATION
   design to current Wouldwork support", now checks graph merging against validity read
   from the route (the R4 case) before a pruning setting is called optional.
   Comparison: not applicable (no existing spec).
-  Snapshot: problem-analysis-2026-12-11-before-spec.txt (agreed, D 2026-12-11), replacing
-  that of 2026-12-08 (deleted; in git commit 58188ba); kept unchanged; the spec advisor
-  deletes it at its wrap-up.
+  Snapshot: the 2026-12-11 pre-spec snapshot (agreed, D 2026-12-11), replacing that of
+  2026-12-08 (in git commit 58188ba), was deleted at the spec advisor's wrap-up
+  (2026-12-12; in git commit d06e0a8).
 
 CORRECTIONS
   2026-12-11: Missing 8 (a gate held open by a tray's load) was not in the record; added
@@ -640,7 +643,7 @@ CORRECTIONS
   screen1-3 stand.  Reopened: the hint (deferred), validation (22-24 added), handoff and
   readiness.  Evidence retained: the 2026-12-08 record (git commit 58188ba).
   2026-12-08 consolidation (A): removed from the active account the stale lines "Kept for
-  now: stop-recorder and cancel-playback; put-jammer possibly dominated" (settled by R2
+  now: stop-recorder and stop-playback; put-jammer possibly dominated" (settled by R2
   and R1), "Pending: consolidation, spec-advisor handoff", and the draft revision line;
   merged the jammer-reach deductions into one list; moved settled open issues (screen
   stop, gate jam sight, shielded wall-blower1) into WOULDWORK MAPPING as tech changes;
@@ -674,3 +677,20 @@ CORRECTIONS
   2026-12-07: A first claimed the mine tech had no ghost handling; on reading -threat and
   the recorder, the kill/prune rule already held for ghosts.  The real gaps were the sight
   view and the two recorder init checks (fixed).
+  2026-12-12 (D's in-game replay, spec phase): a ghost passing screen4 does not just vanish;
+  the live agent at once takes its place at the end of the ghost's move (item 2, Recorder-
+  ghost rule 22).  A walk ends on the ground at location10, not on pressure-plate1.
+  Superseded: growth item 3's "a ghost move through screen4 would press the plate and be
+  killed by the unjammed mine (state pruned)", and the route sketch's "(a ghost move
+  through screen4 suffices)".  Modelled in -mobility-action (spec-analysis route checks
+  B1).
+  2026-12-12 (D, spec phase): pedestal1 was modelled as a fixed box top, holding one
+  occupant per recorder layer, so live tray1 resting on it kept agent1 off it and the
+  route needed R1's tray detour (+3).  D: a pedestal's top holds any number of objects
+  (item 9; tech change, spec-analysis route checks O1).  Growth item 3's cycle 2 (agent
+  jumps onto pedestal1 without first moving tray1) stands as sketched.  Reopened: the
+  acceptance run and D's in-game replay.
+  2026-12-12 (spec advisor wrap-up): the pre-spec snapshot
+  problem-analysis-2026-12-11-before-spec.txt was deleted (in git commit d06e0a8) and its
+  references here removed; this record, with the corrections above, carries the agreed
+  account forward.

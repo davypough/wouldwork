@@ -8,9 +8,11 @@
 ;;; carrying an occupant of the other recorder layer still counts as clear: the layers are
 ;;; superimposed, so a live box may be set down on a plate a ghost box already stands on.
 ;;; The one same-layer occupant that does not stand in the way is the agent itself: standing
-;;; on a box, a pedestal, a pressure plate or a tray another agent holds, it may set an
-;;; object down there, and drops to the ground at its location (told by D, 2026-12-09; the
-;;; pedestal as a fixed box).  The plate is never released.  This is one placement among
+;;; on a box, a pressure plate or a tray another agent holds, it may set an object down
+;;; there, and drops to the ground at its location (told by D, 2026-12-09).  A pedestal's
+;;; top holds any number of occupants (-support-occupancy), so an agent standing on one
+;;; sets an object down beside itself and stays (told by D, 2026-12-12).  The plate is never
+;;; released.  This is one placement among
 ;;; the others: the object may still go on the ground or another support, the agent staying
 ;;; where it is.  A fan qualifies as
 ;;; a support only while mounted on gears: a loose fan is mere cargo, like a connector, and
@@ -38,7 +40,7 @@
 ;;;               candidate support; only a floor-mounted fan and only a currently-held
 ;;;               tray are ever offered
 ;;;               placement-top-clear -- cleartop, discounting the agent itself on a box,
-;;;               pedestal, pressure plate or held tray
+;;;               pressure plate or held tray
 ;;;               placement-elevation -- the resting base elevation produced by an option
 ;;;   expander  : dropped-agent-variants -- for backward search, guesses the agent back on
 ;;;               the top it gave up
@@ -90,12 +92,11 @@
 
 (define-query placement-top-clear (?agent agent ?surface support ?object cargo)
   ;; Whether ?AGENT can set ?OBJECT down on top of ?SURFACE: the top is clear, or only
-  ;; ?AGENT itself is in the way, standing on a box, pedestal, pressure plate or held tray
-  ;; it then leaves.
+  ;; ?AGENT itself is in the way, standing on a box, pressure plate or held tray it then
+  ;; leaves.  A pedestal's top is always clear (CLEARTOP).
   (or (cleartop ?surface ?object)
       (and (on ?agent ?surface)
            (or (box ?surface)
-               (pedestal ?surface)
                (pressure-plate ?surface)
                (tray ?surface))
            (not (exists (?other support-occupant)
@@ -132,7 +133,8 @@
           do (assign $rider (first $entry))
              (not (on $rider ?object)))
         (if (not (eql ?place 'ground))
-          (do (if (on ?agent ?place)
+          (do (if (and (on ?agent ?place)
+                       (not (pedestal ?place)))  ;a pedestal keeps the agent beside the object
                 (not (on ?agent ?place)))
               (on ?object ?place)))
         (if $local (settle-released-riders! $riders ?location)))
@@ -143,7 +145,8 @@
   "Predecessor-leaf expander for the actions that set an object down.  STATE is a guessed
    predecessor; the agent it copies from the state after may have dropped off the top it
    put the object on.  For each agent on the ground holding something, one variant per box,
-   pedestal, pressure plate or tray another agent holds, at its location, with the agent back ON it.
+   pressure plate or tray another agent holds, at its location, with the agent back ON it.
+   Not a pedestal: setting an object down there leaves the agent on it.
    Returns fresh copies; STATE is unchanged."
   (let ((locations (make-hash-table :test #'eq))
         (supported nil)
@@ -161,7 +164,7 @@
             (setf (gethash (third proposition) holders) (second proposition))))))
     (dolist (agent (set-difference (alexandria:hash-table-values holders) supported)
                    variants)
-      (dolist (type '(box pedestal pressure-plate tray))
+      (dolist (type '(box pressure-plate tray))
         (dolist (support (gethash type *types*))
           (when (and (eql (gethash support locations) (gethash agent locations))
                      (not (eql (gethash support holders) agent)))

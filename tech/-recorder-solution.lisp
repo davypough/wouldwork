@@ -17,7 +17,7 @@
 ;;; genuinely closed session) RECORDING-IN-PROGRESS, which is session lifecycle state, not
 ;;; one of the per-apparatus shadow views above.
 ;;;
-;;; Every intermediate recording is physically ended by STOP-RECORDER or CANCEL-PLAYBACK,
+;;; Every intermediate recording is physically ended by STOP-RECORDER or STOP-PLAYBACK,
 ;;; or by a MOVE that crosses a recording barrier while the cycle is open: the ghost's such
 ;;; move reads as a normal stop, the live agent's as a cancellation.
 ;;; The parser also
@@ -61,6 +61,11 @@
 (in-package :ww)
 
 
+(defparameter *recorder-report-closing-steps* 4
+  "The most ghost actions, the stop included, RECORDER-CANCELLED-CLOSING searches for a
+   cancelled cycle's unreplayed recorded end.")
+
+
 (define-query recording-agent-empty-handed (?agent agent)
   ;; Operating a recorder requires empty hands.  In particular, closing a recording session
   ;; -- either the strict GHOST-STOPS-RECORDER style below or the weaker
@@ -80,7 +85,7 @@
 
 (define-query ghost-stops-recorder ()
   ;; Retain the stricter condition for goals that specifically require the recorded ghost
-  ;; to reach its authored STOP rather than having the live agent cancel playback.
+  ;; to reach its authored STOP rather than having the live agent stop playback.
   (and (recorder-cycle-stopped-by-ghost)
        (recorder-cycle-ended)))
 
@@ -186,9 +191,9 @@
   (let ((first-action (second first-move))
         (second-action (second second-move)))
     (when (or (member (first first-action)
-                      '(start-recorder stop-recorder cancel-playback))
+                      '(start-recorder stop-recorder stop-playback))
               (member (first second-action)
-                      '(start-recorder stop-recorder cancel-playback))
+                      '(start-recorder stop-recorder stop-playback))
               (recorder-barrier-move-p state first-move)
               (recorder-barrier-move-p state second-move))
       (return-from recorder-interleaving-inversion-p nil))
@@ -304,7 +309,7 @@
 
 (defun recorder-cycle-ending-action-p (action)
   "Whether ACTION explicitly ends an open recorder cycle."
-  (member action '(stop-recorder cancel-playback)))
+  (member action '(stop-recorder stop-playback)))
 
 
 (defun recorder-barrier-move-p (state move)
@@ -324,9 +329,9 @@
 
 
 (defun recorder-cycle-cancellation-p (state move)
-  "Whether MOVE is the live-side early ending: CANCEL-PLAYBACK, or the live agent passing a
+  "Whether MOVE is the live-side early ending: STOP-PLAYBACK, or the live agent passing a
    recording barrier."
-  (or (eql (recorder-move-action-name move) 'cancel-playback)
+  (or (eql (recorder-move-action-name move) 'stop-playback)
       (and (recorder-barrier-move-p state move)
            (eql (recorder-interleaving-action-side state move) :live))))
 
@@ -396,7 +401,7 @@ state with RECORDING-IN-PROGRESS supplies one legacy implicit open cycle."
                   :moves nil
                   :ending nil)
                 setup-reversed nil))
-        ((stop-recorder cancel-playback recorder-barrier-ending)
+        ((stop-recorder stop-playback recorder-barrier-ending)
           (unless open-cycle
             (return-from parse-recorder-path
               (values nil nil
@@ -432,7 +437,7 @@ state with RECORDING-IN-PROGRESS supplies one legacy implicit open cycle."
 
 
 (defun recorder-explicit-ending (integrated-path)
-  "The real STOP-RECORDER or CANCEL-PLAYBACK move in INTEGRATED-PATH, if present."
+  "The real STOP-RECORDER or STOP-PLAYBACK move in INTEGRATED-PATH, if present."
   (find-if
     (lambda (move)
       (recorder-cycle-ending-action-p (recorder-move-action-name move)))
@@ -481,7 +486,7 @@ had no path-local edges at all."
 (defun recorder-recording-path (state integrated-path)
   "The path segment VALIDATE-RECORDER-SOLUTION treats as one recording: the real
 START-RECORDER move when the searched path contains one, every ghost move within the
-window it opens, and the real STOP-RECORDER move when present.  CANCEL-PLAYBACK belongs
+window it opens, and the real STOP-RECORDER move when present.  STOP-PLAYBACK belongs
 only to the live playback path.  A ghost action's own
 precondition now requires recording to be in progress, so the isolated replay needs
 START-RECORDER's fork included to be viable at all -- it is no longer purely a ghost-only
@@ -778,7 +783,7 @@ directly, because its focused tests author the already-open recording state ther
   "Whether NEWEST-MOVE can change the isolated recording sequence."
   (declare (ignore current-state))
   (let ((action (recorder-move-action-name newest-move)))
-    (or (member action '(start-recorder stop-recorder cancel-playback))
+    (or (member action '(start-recorder stop-recorder stop-playback))
         (some (lambda (agent)
                 (funcall (symbol-function 'ghost-recording-object)
                          start-state agent))
@@ -914,29 +919,80 @@ replays the whole path once and applies the problem goal."
       (values t nil))))
 
 
-(defun recorder-cycle-recording-sequence (state cycle)
+;;; Defined above its caller, RECORDER-CYCLE-RECORDING-SEQUENCE, so a reload in a running
+;;; image compiles the call against this definition rather than an older one.
+(defun recorder-cancelled-closing (start-state cycle)
+  "The recorded end that a cancelled CYCLE's playback never reaches, as report markers: the
+   ghost actions, at most *RECORDER-REPORT-CLOSING-STEPS* of them, that the recording alone
+   needs before STOP-RECORDER becomes possible (setting cargo down, walking back), then
+   that STOP-RECORDER.  START-STATE is the state before CYCLE's setup; the search starts
+   where CYCLE's recording, replayed alone from its snapshot, ends.  NIL when no stop is
+   found within the bound.  Markers carry no step number."
+  (let* ((snapshot (replay-recorder-report-segment
+                     start-state (recorder-path-cycle.setup cycle)
+                     (format nil "recorder cycle ~D snapshot" (recorder-path-cycle.number cycle))))
+         (frontier (list (list (replay-recorder-report-segment
+                                 snapshot (recorder-path-cycle-recording-path snapshot cycle)
+                                 (format nil "recorder cycle ~D recording"
+                                         (recorder-path-cycle.number cycle)))))))
+    (loop repeat *recorder-report-closing-steps*
+          do (let ((next nil))
+               (dolist (entry frontier)
+                 (dolist (child (recorder-ghost-children (first entry)))
+                   (let ((forms (cons (cons (problem-state.name child)
+                                            (problem-state.instantiations child))
+                                      (rest entry))))
+                     (when (eql (problem-state.name child) 'stop-recorder)
+                       (return-from recorder-cancelled-closing (reverse forms)))
+                     (push (cons child forms) next))))
+               (setf frontier (nreverse next))))
+    nil))
+
+
+(defun recorder-cycle-recording-sequence (state cycle cycle-start-state)
   "Build CYCLE's ghost-side presentation from its accepted path segment.
 
 Only the recorded ghost acts here, headed by the live agent's START-RECORDER.  A
 contiguous live run becomes one PAUSE marker exactly when ghost action still follows it,
-so every PAUSE is matched one-to-one by a RESUME in the playback sequence.  A normal or
-synthesized STOP-RECORDER counts as that remaining ghost action, since rule 8 makes the
+and every such PAUSE is matched one-to-one by a RESUME in the playback sequence.  A normal
+or synthesized STOP-RECORDER counts as that remaining ghost action, since rule 8 makes the
 stop the recorded final act.  Real boundary actions remain in place; a legacy implicit
 opening or final goal-terminated closing is synthesized only in the report, and an open
-cycle also receives whatever ghost return moves STATE can supply."
-  (let ((ending (recorder-path-cycle.ending cycle))
-        (sequence (list (or (recorder-path-cycle.start cycle) '(start-recorder)))))
-    (dolist (run (recorder-cycle-runs state cycle))
+cycle also receives whatever ghost return moves STATE can supply.  A cancelled cycle's
+recording still ended in a stop that playback never reaches; when RECORDER-CANCELLED-CLOSING
+finds it from CYCLE-START-STATE, the state before CYCLE's setup, it closes the sequence as
+report markers after a PAUSE, since the ghost must wait for the live agent's cancellation.
+That PAUSE has no RESUME: the live agent stops playback first."
+  (let* ((ending (recorder-path-cycle.ending cycle))
+         (runs (recorder-cycle-runs state cycle))
+         (cancelled (recorder-cycle-cancellation-p state ending))
+         (closing (cond
+                    ((recorder-cycle-normal-stop-p state ending) (list ending))
+                    (cancelled (recorder-cancelled-closing cycle-start-state cycle))
+                    (t (nconc (recorder-return-moves state)
+                              (list '(stop-recorder))))))
+         (sequence (list (or (recorder-path-cycle.start cycle) '(start-recorder)))))
+    (dolist (run runs)
       (if (eql (first run) :ghost)
         (setf sequence (nconc sequence (third run)))
         (when (second run)
           (setf sequence (nconc sequence (list '(pause)))))))
-    (nconc sequence
-           (cond
-             ((recorder-cycle-normal-stop-p state ending) (list ending))
-             ((recorder-cycle-cancellation-p state ending) nil)
-             (t (nconc (recorder-return-moves state)
-                       (list '(stop-recorder))))))))
+    (when (and cancelled closing)
+      (setf sequence (nconc sequence (list '(pause)))))
+    (nconc sequence closing)))
+
+
+(defun recorder-ghost-children (state)
+  "The children GENERATE-CHILDREN produces from STATE by a ghost's action, in its order."
+  (let ((*algorithm* 'depth-first)
+        (*symmetry-pruning* nil))
+    (remove-if-not
+      (lambda (child)
+        (eql (recorder-interleaving-action-side
+               state (list 0 (cons (problem-state.name child)
+                                   (problem-state.instantiations child))))
+             :ghost))
+      (generate-children (make-node :state state :depth 0)))))
 
 
 (defun recorder-return-moves (state)
@@ -958,8 +1014,9 @@ markers, not planner actions, and carry no step number for that reason."
 
 Only the live agent acts during playback, so ghost moves never appear here, and neither do
 setup, START-RECORDER, or a normal STOP-RECORDER.  A RESUME follows a live run exactly
-when the recording sequence gave that run a PAUSE, which makes the two markers stand
-one-to-one.  A live CANCEL-PLAYBACK is the final playback action."
+when the recording sequence gave that run a PAUSE in the loop over runs, which makes the
+two markers stand one-to-one; a cancelled cycle's closing PAUSE has none.  A live
+STOP-PLAYBACK is the final playback action."
   (let ((ending (recorder-path-cycle.ending cycle))
         (sequence nil))
     (dolist (run (recorder-cycle-runs state cycle))
@@ -1039,7 +1096,7 @@ moves before its stop.  MOVES is freshly consed, so callers may NCONC it in plac
         (list :number number
               :integrated path
               :setup (recorder-path-cycle.setup cycle)
-              :recording (recorder-cycle-recording-sequence end-state cycle)
+              :recording (recorder-cycle-recording-sequence end-state cycle start-state)
               :playback (recorder-cycle-playback-sequence end-state cycle)
               :closure
               (cond

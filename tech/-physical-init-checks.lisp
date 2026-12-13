@@ -5,7 +5,8 @@
 ;;; A support top holds at most one occupant per recorder layer, not at most one occupant:
 ;;; the live and ghost worlds are superimposed during playback, so a live object and a
 ;;; ghost object may rest on the same support.  With no recorder in the problem nothing is
-;;; on either layer, and the check reduces to the familiar single-occupant rule.  The
+;;; on either layer, and the check reduces to the familiar single-occupant rule.  A
+;;; pedestal's top holds any number of occupants (-support-occupancy).  The
 ;;; RECORDING-COPY> literals are already complete here -- DERIVE-RECORDING-COPY-LITERALS
 ;;; runs as an initialization literal generator, ahead of every init check -- so
 ;;; asterisk-named ghosts are classified alongside authored ones.
@@ -262,14 +263,16 @@
 
 (define-init-check-helper init-check-support-occupants-compatible
     (literal object support support-occupants live-objects ghost-objects)
-  (dolist (occupant (gethash support support-occupants))
+  (dolist (occupant (unless (init-type-member-p support 'pedestal)  ;a pedestal takes any number
+                      (gethash support support-occupants)))
     (unless (init-occupants-may-share-p object occupant live-objects ghost-objects)
       (fail-init-check nil "~%DEFINE-INIT places contending objects on the same support.~%~
               Literal:          ~S~%~
               Existing object:  ~S~%~
               New object:       ~S~%~
               Support:          ~S~%~
-              Only a live object and its recorder ghost may share a support top."
+              Only a live object and its recorder ghost may share a support top ~
+              (a pedestal's top takes any number)."
              literal occupant object support)))
   (push object (gethash support support-occupants)))
 

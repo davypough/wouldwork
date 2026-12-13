@@ -1,14 +1,15 @@
 ;;; Filename: problem-placement-drop-test.lisp
 
-;;; An agent standing on a box, a pedestal, a pressure plate or a tray another agent holds
-;;; may set the object it carries down there, and drops to the ground (told by D,
-;;; 2026-12-09).  Four isolated lanes:
+;;; An agent standing on a box, a pressure plate or a tray another agent holds may set the
+;;; object it carries down there, and drops to the ground (told by D, 2026-12-09).  On a
+;;; pedestal it stays: the top holds any number of occupants (told by D, 2026-12-12).  Four
+;;; isolated lanes:
 ;;;
 ;;;   1. box-agent, on box1, jams wall-gears1 over a wall 7/5 high.  The line must leave the
 ;;;      jammer's top at 2, on the box: from the ground, at 1, the wall hides the gears.
 ;;;   2. tray-agent, on tray1 in holder's hands, puts connector1 on the tray, which holder
 ;;;      keeps.
-;;;   3. pedestal-agent, on pedestal1, puts box2 on it.
+;;;   3. pedestal-agent, on pedestal1, puts box2 on it and stays there beside box2.
 ;;;   4. plate-agent, on plate1, puts box3 on it, so the plate stays pressed.  It could also
 ;;;      put box3 on the ground and stay on the plate.
 ;;;
@@ -143,8 +144,7 @@
 
     ;; Pedestal lane.
     (on box2 pedestal1)
-    (not (exists (?support support)
-           (on pedestal-agent ?support)))
+    (on pedestal-agent pedestal1)
 
     ;; Plate lane.
     (on box3 plate1)

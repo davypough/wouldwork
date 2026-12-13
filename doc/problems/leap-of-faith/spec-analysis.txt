@@ -1,0 +1,349 @@
+PROBLEM / REVISION / AUTHORIZED SCOPE
+  leap-of-faith (Talos Workshop puzzle Leap of Faith).  Active record of the spec advisor
+  (doc/spec-advisor.md), opened 2026-12-11, consolidated at Step 5 on 2026-12-12.
+  Specification: probs/problem-leap-of-faith.lisp, Path A (tech/ library), as of
+  2026-12-12.  Not yet in git; it depends on uncommitted tech changes in
+  -walkability-coordinates.lisp (L1 corner rule, A1), -stream-passability.lisp,
+  stationary-mine.lisp and visibility.lisp (defun order, 2026-12-12).
+  Approved scope (D, 2026-12-11): the spec section by section for D's approval; staging
+  and test runs in the Linux VM (A, alerting D); the route replay; validation items 1-16
+  and 22-25; subgoal searches only where reasoning could not close a leg.  Added
+  2026-12-12 (D): Step 4 disposition; Step 5 review; the bounded acceptance run (D,
+  Windows REPL); D's in-game replay (item 20); search-advisor handoff and wrap-up.  Not in
+  scope: item 17 (R4 test).
+  Route-first failures, with fault, cause, fix and how each closed:
+  spec-analysis-route-checks.txt (evidence for whether reasoning first, search second
+  should become the default).
+
+INPUT ANALYSIS AND OBJECTIVE
+  problem-analysis.txt (revision 2026-12-11, D confirmed).  Rules, reductions R1-R4,
+  growth, mapping, settings and validation plan: as there.  Two corrections to the
+  agreed requirements arose in the spec phase, both game rules told by D after comparing
+  a found plan with the game (2026-12-12): B1 (a ghost's screen4 passage puts the live
+  agent in its place) and O1 (a pedestal's top holds any number of objects); its
+  CORRECTIONS.
+  Objective: one plan of minimum length ending with agent1 at location13; every live and
+  ghost action costs 1; any plan of that length is acceptable.
+
+REPRESENTATION AND AUTHORING APPROACH
+  The level is given by coordinates: walls, gates, screens and windows as segments, and
+  the 10 kept locations as standing spots.  Walking, sight, jams and mine danger are
+  derived by the included techs; no route is authored.  A situation records where agent1,
+  the ghost agent1*, jammer1, tray1 and their copies are, who holds or stands on what, and
+  the recorder phase; plate, gates, receiver, blower and the mine's position are
+  propagated after every action.
+  Includes: walkability, visibility, beam-direct, gate, plate, step, jump, pedestal, tray,
+  jammer, wall-blower, stationary-mine, recorder.
+  Settings.  Required: planning, min-length, graph, *recorder-prefix-pruning* t (R4),
+  *max-recorder-cycles* 2 (item 8).  Provisional: *depth-cutoff* 26, the minimum plan
+  length (re-run 5, the acceptance search after the pedestal fix O1, 2026-12-12; was 29,
+  the minimum before O1).  *threads* is
+  left to the REPL (validation runs do not need it).  No *symmetry-pruning*: no
+  interchangeable objects.
+
+SECTION REVIEW AND REQUIREMENT MAPPING
+  Sections 1-4 written 2026-12-11 and approved by D 2026-12-11 (header, design notes and
+  settings; types and geometry; tech includes and marks; initial state, wiring, init action
+  and goal).
+  Geometry choices (section 2): gate and screen segments span their end posts (D's drawing
+  convention; no post walls); the entrance screen is omitted (nothing beyond it, the south
+  wall's gap stands for it); lowering-fence1 is a fixed wall 20-24 (never lowered); all
+  heights at their defaults (D, 2026-12-11; G1); windows are grated and have no height;
+  coordinates are the tooltips' whole metres.
+  Initial state (section 4): agent1 location5; jammer1 location12; tray1 on pedestal1 at
+  location14; stationary-mine1 at and anchored at location11.  Fixed: pedestal1
+  location14, recorder1 location15, pressure-plate1 location10, wall-blower1 at location11
+  aimed at location10, stream width 1.48 m (level file; L2).  Wiring: transmitter1 ->
+  receiver1 (coupled, beam-via); gate1 on receiver1; gate2 and wall-blower1 on
+  pressure-plate1; gate3, gate4 open only while jammed.  Marks: (shielded wall-blower1),
+  (recording-barrier screen4), (jam-dominates-put jammer1), (jam-dominates-put jammer1*).
+  Requirement trace (Step 5, 2026-12-12; agreed description items of problem-analysis):
+   1 answer and goal -> settings, define-goal; route; checks 19, 26.  Minimality: the
+     acceptance run.
+   2 areas, screens, screen4 barrier -> segments, recording-barrier mark; checks 13, 15,
+     22, 23.
+   3 gate chain -> controls, beam-via, coupled (gate2's beam crossing from coordinates);
+     checks 5, 12; route 27-29.
+   4 gate3/gate4 open only while jammed from their locations, gate1/gate2 never -> gate
+     tech, default heights; checks 1, 14.
+   5 plate and blower -> controls, aimed-at, stream-width; checks 12, 25; route 27-28.
+   6 mine range, sight, jam -> stationary-mine (range 5, anchored, walk danger rule 7);
+     checks 2, 14, 24, 25.
+   7 jammer1 confined, pickup ends jam, blower shielded -> init, shielded mark; checks 3,
+     4, 15.
+   8 recorder, two recordings, copies, ghost passes screens 1-3 -> *max-recorder-cycles*
+     2, starred objects, recorder tech; checks 13, 22; validate-recorder-solution.
+   9 tray on pedestal, jam on a held tray -> tray, pedestal, jump techs (a pedestal's top
+     holds any number, O1); check 6; route 16-21 (26-step route).
+  10 10 locations -> define-types, location-coords>.  11 no abstraction -> Path A.
+  R1 -> jam-dominates-put marks (checks 7, 16).  R2 -> nothing to write (both endings
+  offered; route step 14).  R3 -> graph search.  R4 -> *recorder-prefix-pruning* t (its
+  test, item 17, out of scope; source-checked deduction only).
+  No consequential requirement lacks an implementation.
+
+ENHANCEMENTS FOR THE LARGER FAMILY (Step 4, agreed D 2026-12-12)
+  Disposition: no enhancement beyond the basic model.  Nothing grows (problem-analysis
+  growth item 1: one fixed level, no instance family), so no general mechanism has a
+  dimension to serve.  Already integrated, not built twice: R1 (jam-dominates-put marks,
+  exercised by validations 7, 16), R2 (no cut), R3 (graph search), R4
+  (*recorder-prefix-pruning* t).  No interchangeable objects (each starred copy pairs with
+  its original), so no symmetry handling.
+  Search hooks: none written.  Search-advisor question: a remaining-steps bound
+  (min-steps-remaining?).  Only agent1 can press pressure-plate1 (cargo stays in the outer
+  areas; a ghost's cycle ends at screen4 first), so while the plate is unpressed at least
+  walk to location10, step on, step off, walk to location13 remain (3 if already at
+  location10).  Its pruning at depth 29 against its per-node cost (parallel search
+  evaluates it at every node) is a measurement, not a spec question.
+
+CHECKS AND EVIDENCE
+  Staging (A, Linux VM, SBCL 2.6.11).  First load 2026-12-11 failed in the walking
+  derivation (route checks L1, tech fix approved by D).  Staging warnings "Problem function
+  X is used before its DEFUN" (engine prescan; only in an image where X is not yet bound)
+  closed 2026-12-12 (D approved): order-only moves in stationary-mine.lisp
+  (-leg-dangerous-p and -hidden-spans above -leg-kills, -walk-cut-p above -cuts-walk),
+  visibility.lisp (interval-uncovered-p above gate-part-visible-for-object) and
+  -stream-passability.lisp (stream-first-segment-crossed above wall-stream-first-screen).
+  A scan of the spliced src/problem.lisp by the prescan's rule finds no forward defun;
+  leap-of-faith staged from a cold image with no warnings; stationary-mine, mine-ride-jam,
+  mine-walk-route, jammer, wall-blower-screen and stream-places tests pass.  The later A1
+  edit removed one top-level form and changed no function order.
+  Route replay (A, VM, 2026-12-11): 29 actions pass validate-action-sequence (goal test
+  agent1 at location13) and validate-recorder-solution (each cycle replayed alone, then
+  the whole).  The route and its fault record (L2, G1 spec fixes; R1, P1 route fixes):
+  spec-analysis-route-checks.txt.  Route exercises checks 10-13, 18, 23-25.
+  Found-plan checks by hand on the route (A): 19 (recording-side leniency) and 26
+  (tray-borne jam) hold.
+  Checks not covered by the route (A, VM, 2026-12-11; offer checks and short replays from
+  states on the route; scripts session-local):
+   1 holds: at location12 holding jammer1 with gate4 closed, no move is offered.
+   2 holds: no move to location11 is offered, live or ghost (start; cycle open).
+   3 holds: jam-target never offers wall-blower1 (location7, 12).
+   4 holds at location9 (not 14: on the route gate3 is also held there by jammer1*):
+     picking up jammer1 ends its jam and gate3 closes in that step.
+   5 holds: at location10 with the plate unpressed, no move to location13.
+   6 holds: ghost holding jammer1* and live holding tray1 at location9 -- no ghost
+     placement onto tray1 offered (only jam gate3 on the ground).
+   7 holds: no put-jammer at location12 or location9.
+   8 holds: (WALK LOCATION5 (SCREEN1 SCREEN3) LOCATION12) offered from the start.
+   9 holds: location12 holding jammer1 -> jams gate4 and the mine; location5 ->
+     put-jammer only.
+  13 holds: no start-recorder while cycle 1 is open, none after cycle 2 (limit 2); only at
+     location15 (none at location5; cargo cannot pass the screens into the central area,
+     so the agent is always empty-handed there).
+  14 holds for every listed jam: gate4 from location12, 18; gate3 from location9, 14; mine
+     at location11 from location7, 12; nothing from location5; wall-blower1 never.  Not
+     checked directly: the mine at location10 seen from location9 (covered indirectly by
+     check 25: the press at route step 27 kills no one).
+  15 holds: empty-handed from the start, location5, 7, 9, 10, 12, 15, 18 (not 13, 14);
+     holding jammer1 at location9 with gate3 and gate4 closed, only location5, 7, 18.
+  16 holds: put-jammer offered only at location5 among the jammer locations tested.
+  22 holds: after the ghost walks through screen4 the cycle has ended, the ghost is gone,
+     and no ghost action is offered.
+  Acceptance run (D, Windows REPL; graph / min-length, *threads* 16, *depth-cutoff* 29,
+  no states limit; stop: search exhausted to depth 29).
+   Attempt 1 (2026-12-12): stopped at worker start with "Unsupported worker read payload
+     type HASH-TABLE" before any search -- not a pass.  Tech fault (route checks A1);
+     fix approved by D and applied 2026-12-12.
+   Attempt 2 (2026-12-12, after the A1 fix): "DEPTH-FIRST search process completed
+     normally" -- exhausted to depth 29, no errors.  138.7 s; 6,216,070 states processed,
+     5,485,180 repeats pruned (88.2%); 137,593 depth-cutoff hits; 11,409 inconsistent states
+     abandoned; prefix validation pruned 46,425 states (15,937 cycle-boundary and 30,488
+     recording rejections); successor policies pruned 519,879; branching factor 12.7.  The
+     candidate solution passed the engine's solution validation.  Result: minimum length
+     29 under the model; no shorter plan exists.  Pass.
+   Found plan (29 actions; differs from the route).  Cycle 1 records no ghost action: the
+     agent jams gate4 with jammer1 at location12 before recording (steps 1-4); after
+     start-recorder, jammer1* (the copy made at the fork, Recorder-ghost rules 11, 18)
+     holds gate4 while the live agent carries jammer1 to location9, jams gate3, and cancels
+     at the recorder (5-11).  Cycle 2 as in the route, except the live agent takes tray1 off
+     pedestal1 in cycle 2 and sets it down at location9 (13-16).  Ghost: walk to location14,
+     pickup-tray, walk to location7 carrying the agent, walk to location9 (20, 21, 23, 25);
+     live: jump onto pedestal1 and onto tray1*, jam the mine from the tray at location7,
+     walk to location10 (cancelling at screen4), step on and off the plate, walk to
+     location13 (19, 22, 24, 26-29).  Full output: D's REPL transcript, 2026-12-12.
+   Re-run (D, 2026-12-12, after the report fix and rename; 146.0 s, 6,245,917 states):
+     again 29, a parallel-order variant: tray1 is set down at location14, not location9
+     (steps 13-16), and the ghost's first walk is step 17.  Checks 19, 26, 27 hold on it
+     too (same ghost moves; every gate passage held by a jammer on the ground).
+   Re-run 3 (D, 2026-12-12, after the reorder; 144.0 s, 6,218,164 states): again 29, a
+     third variant.  Cycle 1: the ghost jams gate4 with jammer1* (steps 3-5) and ends the
+     cycle by walking location12 -> location10 through screen3 and screen4 (step 11, the
+     recording barrier: closure explicit, no stop-recorder needed); the live agent carries
+     jammer1 to location9 and jams gate3 (6-10).  Cycle 2 as in re-run 2.  Checks 19, 26,
+     27 hold.  The step-11 walk crosses the central area with the mine active; the model
+     admits it only because some route stays out of its 5 m clear-sight reach (walk danger,
+     stationary-mine rule 7) -- to watch in D's replay.
+     Invalid since 2026-12-12 (route checks B1): at the ghost's screen4 passage agent1
+     takes its place at location10, so step 12 (start-recorder at location15) fails.
+     The acceptance run must be repeated with the B1 fix (done: re-run 4).
+   Found-plan checks on this plan (A, by hand): 19 holds (the ghost's moves are the
+     route's, over 12 m from the mine, which never rides in a cycle); 26 holds (every gate
+     passage, steps 8, 13, 15, 18, 20, 23, is held by a jammer resting on the ground --
+     jammer1* at location12, jammer1 or jammer1* at location9); 27 holds (no walk between
+     location10 and location15 after the press).
+   Re-run 4, the acceptance run after B1 (D, 2026-12-12; same settings): "DEPTH-FIRST
+     search process completed normally" -- exhausted to depth 29, no errors.  141.0 s;
+     6,182,499 states processed, 5,494,795 repeats pruned (88.9%); 139,759 depth-cutoff
+     hits; 88,111 inconsistent states abandoned (11,409 in attempt 2; B1's held-cargo
+     refusal is counted there, the rest of the rise not measured); prefix validation
+     pruned 43,335 states (13,061 cycle-boundary and 30,274 recording rejections);
+     successor policies pruned 493,763; branching factor 12.5.  The candidate solution
+     passed the engine's solution validation.  Result: minimum length still 29; B1 opens
+     no shorter plan.  *depth-cutoff* 29 kept.  Pass, but superseded by the pedestal fix
+     (O1, 2026-12-12): its steps 15-16 lift tray1 off pedestal1 only because the model
+     kept one occupant per layer there.
+   Acceptance plan (re-run 4; 29 actions): re-run 2's moves in another parallel order.
+     Cycle 1 as attempt 2 (empty recording; jammer1* holds gate4 while the live agent
+     jams gate3 at location9; stop-playback at the recorder; steps 1-11).  Cycle 2: the
+     live agent walks to location14 (13) and the ghost follows (14); the live agent sets
+     tray1 from pedestal1 on the ground there and walks to location9 (15-17); the ghost
+     picks up tray1* (18); the live agent takes jammer1 back to location14 and jumps onto
+     pedestal1, then onto tray1* (19-22); the ghost carries it to location7 (23); the
+     live agent jams the mine from the tray (24); the ghost walks to location9 (25); the
+     live agent walks to location10 through screen4, ending cycle 2 (26); step on and off
+     the plate, walk to location13 (27-29).  Report: cycle 2's recorded end shows
+     put-tray agent1* at location9, the walk to location15 and the stop (unnumbered).
+     Full output: D's REPL transcript, 2026-12-12.
+   Found-plan checks on the acceptance plan (A, by hand): 19 holds (the ghost's moves,
+     steps 14, 18, 23, 25, are the route's, over 12 m from the mine, which never rides in
+     a cycle); 26 holds (the gate passages at steps 8, 13, 14, 17, 20, 23 are each held by
+     a jammer resting on the ground: jammer1* at location12 for gate4, jammer1 or
+     jammer1* at location9 for gate3); 27 holds (after the press only the walk
+     location10 -> location13); the B1 check is vacuous (no ghost passes screen4: cycle 2
+     ends by the live agent's own walk at step 26, cycle 1 by stop-playback).
+
+   Re-run 5, the acceptance run after O1 (D, 2026-12-12; graph / min-length, *threads*
+     16, *depth-cutoff* 26, no states limit): "DEPTH-FIRST search process completed
+     normally" -- exhausted to depth 26, no errors.  54.6 s; 2,896,800 states processed,
+     2,549,441 repeats pruned (88.0%); 82,770 depth-cutoff hits; 40,390 inconsistent
+     states abandoned; prefix validation pruned 18,736 states (4,840 cycle-boundary and
+     13,896 recording rejections); successor policies pruned 229,763; branching factor
+     12.5.  The candidate solution passed the engine's solution validation.  Result:
+     minimum length 26 under the model, as predicted (route checks P2).  *depth-cutoff*
+     26 kept.  Pass; this is the acceptance run.
+   Acceptance plan (re-run 5; 26 actions; differs from the 26-step route in cycle 1).
+     Cycle 1 records nothing and the ghost closes it: agent1 jams gate4 at location12
+     (1-3) and walks to the recorder (4); start-recorder (5); while jammer1* holds gate4,
+     agent1 carries jammer1 to location9 (6-8); agent1*'s stop-recorder ends the cycle
+     (9, closure explicit; jammer1* and its jam vanish).  Setup: agent1 jams gate3 at
+     location9 and walks back (10-11).  Cycle 2: start-recorder (12); agent1 walks to
+     location9, takes jammer1 (gate3 held by jammer1*), walks to location14 and jumps
+     onto pedestal1 beside tray1 (13-16); the ghost walks to location14 and picks up
+     tray1* from pedestal1 while agent1 stands there (17-18); agent1 jumps onto tray1*
+     (19); the ghost carries it to location7 (20); agent1 jams the mine from the tray
+     (21); the ghost walks to location9 (22); agent1 walks to location10 through screen4,
+     ending cycle 2 (23); step on and off the plate, walk to location13 (24-26).  Report:
+     cycle 2's recorded end shows put-tray agent1* at location9, the walk to location15
+     and the stop (unnumbered).  Full output: D's REPL transcript, 2026-12-12.
+   Found-plan checks on the acceptance plan (A, by hand): 19 holds (the ghost's moves,
+     steps 17, 18, 20, 22, are the route's, over 12 m from the mine, which never rides in
+     a cycle; cycle 1's ghost only waits and stops at the recorder); 26 holds (the gate
+     passages at steps 8, 15, 17, 20 are each held by a jammer resting on the ground:
+     jammer1* at location12 for gate4, jammer1* at location9 for gate3); 27 holds (after
+     the press only the walk location10 -> location13); B1 check vacuous (no ghost passes
+     screen4: cycle 1 ends by the ghost's stop-recorder at location15, cycle 2 by agent1's
+     own walk at step 23).  O1 exercised: agent1 on pedestal1 with live tray1 resting
+     there (16-18), the ghost lifting tray1* from it meanwhile (18).
+
+  Pedestal fix O1 (D approved 2026-12-12; told: a pedestal's top holds any number of
+   objects, every pedestal).  Tech: -support-occupancy CLEARTOP never refuses a pedestal;
+   -placement: an agent standing on a pedestal that sets an object down there stays on it
+   (placement-top-clear and dropped-agent-variants no longer list pedestals);
+   -support-settling: riders settling together onto a pedestal do not contend;
+   -physical-init-checks: no contention check on a pedestal; headers of pedestal.lisp and
+   the Talos Technology Summary.  Tests: problem-pedestal-test gains agent3 standing on
+   pedestal3 setting box3 down beside itself (expected length 3), claim
+   pedestal-top-shared, mutations pedestal-top-holds-one and pedestal-placement-drops-
+   agent (both detected); problem-placement-drop-test's pedestal lane now expects the
+   agent to stay.  A, VM: test-talos 165 problems pass, 77 mutations detected, none
+   surviving; test-topo passes; leap-of-faith stages without warnings and the 26-step
+   route (route checks P2) passes both validators.  Left staged: leap-of-faith.
+
+  Report fix (D approved 2026-12-12; printout only, no search or cost change):
+   tech/-recorder-solution.lisp ends a cancelled cycle's recording sequence with its
+   recorded end, never replayed: (PAUSE), then the ghost actions the recording alone needs
+   before stop-recorder is possible, then the stop, all unnumbered (recorder-cancelled-
+   closing: a search of at most *recorder-report-closing-steps* 4 ghost actions from the
+   cycle's recording replayed alone; nothing when none is found).  Found plan: cycle 1
+   shows start, (PAUSE), the stop; cycle 2 ends (PAUSE), put-tray agent1* at location9,
+   walk location9 -> location15 through screen1, the stop.  problem-recorder-cancel-test:
+   report contract updated; new test action return-recording-ghost and claim
+   recorder-cancel-report-reaches-unreplayed-stop.  A, VM: recorder-cancel, -report,
+   -two-cycle, -multi-window-validation, -held-gate and support-settling tests pass; the
+   found plan replays and passes validate-recorder-solution.  recorder-cancelled-closing
+   moved above its caller (D, 2026-12-12; order only), so a (refresh) in an image holding
+   its earlier one-argument version raises no style warning.
+  Rename (D approved 2026-12-12; game terminology): action cancel-playback is now
+   stop-playback, printed "(STOP-PLAYBACK > agent stops playback)", in tech/ (with
+   topo-lower-bound's relaxed operator), test/talos, the tech docs, crelay-topo's
+   Actions.lisp, Validation.txt and static profiles (also rumin-, windtunnel-topo), and
+   this problem's records; internal "cancellation" names and "Closure: cancelled" kept.
+   A, VM:
+   recorder-cancel, -held-gate, -two-cycle and support-settling tests pass; crelay-topo's
+   Validation.txt re-validates; test-topo passes (6 problems); the found plan replays
+   with stop-playback and passes validate-recorder-solution.
+
+LIMITATIONS OF THE MODEL (each a found-plan check)
+  a. No recording-side mine: in a recording's isolated replay a live jammer left at its
+     snapshot place keeps jamming the mine.  Check 19.
+  b. A gate held open only by a jammer on the tray its passer holds or rides counts as open
+     throughout the passage (Missing 8).  Check 26.
+  c. Narrow gaps beside the stream: the 1.48 m band leaves 0.26 m gaps inside the plate
+     corridor, walkable in the model (no agent width; L2 side note).  Check 27 (added
+     2026-12-12): no walk between location10 and location15 beside a running blower.
+  d. Walk danger is untested along tray rides, jumps and stream rides; in this level they
+     all stay over 12 m from the mine.
+  Intentional omissions: the entrance screen; lowering-fence1's lowering and sigil1's
+  effect; blocking the beam (could only close gate1); time and the 5-minute recording
+  limit; heights other than defaults; post walls (an open gate or a screen passes at its
+  posts, 0.1-0.4 m; no route or sightline depends on a post).
+
+READINESS AND OPEN ISSUES
+  Review: requirement trace, model account and issue classification presented to D
+  2026-12-12 (Step 5 parts 1-3).
+  Acceptance run: passed (re-run 5, after the pedestal fix O1, 2026-12-12): exhausted to
+  depth 26, minimum 26; re-run 4 (minimum 29) is superseded.  Staging of the final
+  revision: without warnings in D's Windows REPL and in the Linux VM (2026-12-12).
+  D's in-game replay of the acceptance plan (item 20): succeeded (D, 2026-12-12).
+  Acceptance criteria 1-5 (spec advisor Step 5) met; accepted by D 2026-12-12.
+  Irrelevant under the accepted design: Missing 8 (handled by check 26); stream rides at
+  a recording barrier or gate stop (no leap plan needs them); beam blocking, post spans,
+  the entrance screen.
+  Deferred, with owners:
+  - Item 17, the R4 test: separate spec-advisor work.  Afterwards revise
+    doc/search-advisor.md, which lists *recorder-prefix-pruning* as a speed choice.
+  - Search advisor: the remaining-steps bound (Step 4); situation counts and branching
+    against the growth estimate; *threads* 16 against serial with the interleaving cut;
+    R1's benefit.
+  - D (tech suite): no test runs coordinate walking at *threads* > 0, so A1 went
+    uncaught; recommended: one test/talos problem with derived walking solved at
+    *threads* 2.  Deferred by D (2026-12-12).
+
+HANDOFF AND NEXT STEP
+  Handoff: spec-analysis-search-handoff.txt (2026-12-12).  Wrap-up done.
+  Next (not authorized): the optional search advisor, first question the remaining-steps
+  bound.
+
+CORRECTIONS AND HISTORY
+  - Route length: problem-analysis growth item 3 sketched 24 actions; the validated route
+    has 29 (P1: stepping onto and off the plate are separate moves, +2; R1: tray1 must be
+    taken off pedestal1 in cycle 1, +3).
+  - Heights (2026-12-11): walls 6 m / 3 m and gate3 5.2 m, gate4 6 m from the Briefing,
+    gate1 and gate2 at the 4 m default, superseded the same day by all defaults: the gates
+    stood above the 3 m box walls and were jammable from outside (G1).
+  - Stream width (2026-12-11): the 3 m default superseded by 1.48 m; the wider band let a
+    stream ride reach location10 from the central area without screen4 (L2).
+  - Section 3 had predicted 26 actions (P1 alone); superseded by the replay's 29.
+  - *depth-cutoff* 30 (problem-analysis INITIAL SETTINGS) lowered to 29 after the
+    acceptance run showed 29 is the minimum (2026-12-12).
+  - Run note (2026-12-12): the VM's delete permission had lapsed overnight, so the first
+    test runs that day silently re-staged leap-of-faith (vals.lisp could not be deleted);
+    two began a full leap search, stopped by their time limits; those runs were discarded.
+  - Pedestal (2026-12-12, O1): pedestal1 was modelled as a fixed box top holding one
+    occupant per layer, so the route took tray1 off it (R1, +3) and the minimum was 29.
+    Told by D: a pedestal's top holds any number of objects.  Route 26 (P2);
+    *depth-cutoff* 29 lowered to 26; re-run 4 superseded.
+  - Wrap-up (2026-12-12): deleted problem-analysis-2026-12-11-before-spec.txt (the
+    problem advisor's snapshot; a copy is in git, commit d06e0a8) and removed references
+    to it from this record, problem-analysis.txt and Handoff.md.  No spec-analysis
+    snapshots were made in this phase.

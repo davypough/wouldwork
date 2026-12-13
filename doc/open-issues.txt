@@ -265,6 +265,21 @@ Dependencies Ask D the rule first.
 Acceptance   A focused test from D's answer, with a mutation.
 Status       Open; deferred, rule unconfirmed.
 
+NEED -- Held cargo when the agent takes the ghost's place at a barrier (2026-12-12)
+-----------------------------------------------------------------------
+Origin       leap-of-faith, spec advisor, D's in-game replay, 2026-12-12.
+Need         When the ghost passes a recording barrier, the live agent takes its
+             place at the end of the ghost's move (Recorder-ghost rule 22).  What
+             the game does with cargo the live agent holds then is unknown (no
+             known level can show it), so MOVE refuses the successor
+             (-mobility-action, BARRIER-REPLACING-AGENT).  A plan needing it is lost.
+Scope        tech/-mobility-action.lisp; rule 22.
+Dependencies A level where the live agent can hold cargo at the ghost's passage.
+Acceptance   The observed behavior modelled; problem-recorder-barrier-test's
+             recorder-barrier-ghost-refuses-held-cargo claim revised to match.
+Status       Open; no test level known (D, 2026-12-12).
+
+
 NEED -- Stream rides at a recording barrier and a gate stop (2026-12-11)
 -----------------------------------------------------------------------
 Origin       Talos technology review, Stage 4 steps 3 and 4, 2026-12-11.

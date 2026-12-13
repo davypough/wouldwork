@@ -57,9 +57,12 @@ Exception: a screen specially marked recorder-impassable (a recording barrier) e
 once when the agent or the ghost passes through it.  During the recording phase, the agent's passage
 stops the recording there, as stopping it at the recorder would (rules 8 and 9), except that the
 agent need not return to the recorder; the passage is the recording's last action, and playback
-follows.  During playback, the ghost's replay of that passage ends playback (rule 24), and a live
-agent's passage cancels it (rule 24a).  (Told by D, 2026-12-09 and 2026-12-11; leap-of-faith's
-screen4.)
+follows.  During playback, the ghost's replay of that passage ends playback (rule 24): the ghost
+disappears and the live agent at once takes its place, finishing the ghost's move (on the ground
+where a walk ends, not on a plate there), wherever it stood before.  A live agent's passage cancels
+playback (rule 24a).  What happens to cargo the live agent holds when it takes the ghost's place is
+unknown; the model refuses that case.  (Told by D, 2026-12-09, 2026-12-11 and 2026-12-12;
+leap-of-faith's screen4.)
 
 23. During the pre-recording phase or playback phase, the problem is considered solved if the agent achieves the goal.
 

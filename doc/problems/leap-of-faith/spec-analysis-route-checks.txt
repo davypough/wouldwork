@@ -1,0 +1,233 @@
+leap-of-faith -- route-first checks (spec advisor, opened 2026-12-11)
+Purpose: record each failure met while loading the spec and replaying the route sketched
+in problem-analysis.txt (growth item 3), with its cause, so we can judge whether reasoning
+first, search second should become the default.
+Fields: step, action, message, fault (route / spec / tech / analysis), cause, fix, closed by
+(reasoning / subgoal search, with depth and time).  Spec: probs/problem-leap-of-faith.lisp.
+
+PREDICTIONS (by reasoning, before any run)
+P1 (2026-12-11, section 3).  A MOVE applies one support change at a time
+   (-mobility-action), so pressing pressure-plate1 needs a step onto it after the walk to
+   location10, and leaving needs a step off before the walk to location13: predicted 26
+   actions, not 24.  Fault: route (sketch).  To be confirmed by the replay.
+
+FAILURES
+L1 (2026-12-11, first load; no route step reached).
+   Message: "Location LOCATION10 (19 24) sits at a segment corner whose surrounding cells
+   span 2 zones; its zone is ambiguous."  (-walkability-coordinates, resolve-location.)
+   Fault: tech.  Cause: location10 is wall-blower1's aimed-at end, so it lies on the
+   stream band's front edge (y 24); it also lies on the grid line x 19 (from wall12's and
+   gate1's ends), so it sits at a grid corner.  A location on a band edge mid-line is
+   assigned the zone outside the band (resolve-on-line); a location at a corner on a band
+   edge has no such rule and errors.  Not a spec fault: location10 must be the plate's
+   point and in line with the blower (x 19), so no nearby coordinate avoids the corner.
+   This is the region the analysis flagged (validation 12; Missing 7).
+   Fix: proposed to D (tech change), pending.  Closed by: reasoning (source reading).
+   Fix (D approved 2026-12-11): -walkability-coordinates resolve-location counts, at a grid
+   corner, only the cells outside a stream band when the corner lies on the band's edge
+   (new helper walkability-coordinates-quadrant-in-band-p).  New test
+   test/talos/problem-stream-mouth-corner-test.lisp (min length 1): refused at load with
+   the old function (same message), passes with the fix; stream-places, stream-ride-plate,
+   stream-ride-door, walk-blower tests pass (A, VM, 2026-12-11).  Closed.
+
+L2 (2026-12-11, second load; found by inspecting the offered moves, before any replay).
+   Observation: (TRAVERSE-VIA> LOCATION15 NIL LOCATION10) -- the plate reached from the
+   central area without screen4.  Fault: spec (A's).  Cause: section 4 left wall-blower1 at
+   the default stream width, 3 m; the band (x 17.5-20.5) was wider than the plate corridor
+   (x 18-20), so its side strips lay in the central area outside the windows, and a stream
+   ride from there reached location10 bypassing screen4.  The level file gives 1.48 m
+   (Briefing: Stream Size 2400 x 148 x 148 cm).  Fix: (stream-width wall-blower1 37/25);
+   every walk to location10 now crosses screen4, and location10 <-> location13 needs only
+   gate1 (no wall-blower1 clause: validation 12 holds in the derivation).  Closed by:
+   reasoning.
+   Side observation for D (not a route fault): the band (x 18.26-19.74) leaves 0.26 m slits
+   inside the corridor, and the derivation treats them as walkable, so walking
+   location10 -> location15 has no wall-blower1 clause (it passes beside a running stream).
+   No route here uses it.  The derivation has no agent width; record only.
+
+ROUTE REPLAY (2026-12-11, A, Linux VM, SBCL 2.6.11; spec with L1 fix and L2 width)
+Method: a driver picks, at each step, the one offered successor matching (agent, action,
+key word); it stops on none or several and lists what is offered.  The collected forms are
+then checked by validate-action-sequence (goal test agent1 at location13) and by
+validate-recorder-solution (each cycle replayed alone from its snapshot, then the whole).
+
+R1 (step 18 of the sketch's order: live agent at location14 holding jammer1).
+   Message: no (MOVE AGENT1 ((JUMP ... PEDESTAL1))) offered; the ghost was offered it.
+   Fault: route (analysis sketch).  Cause: the ghost picked up its copy tray1*, but the live
+   tray1 still rested on pedestal1 in the live layer (a support carries one occupant per
+   recorder layer), so the live agent had nowhere to stand on pedestal1.  The sketch
+   assumed the pedestal free.  Fix: in cycle 1, after jamming gate3 at location9, the live
+   agent walks to location14, picks tray1 off pedestal1 and sets it on the ground, then
+   walks to the recorder: +3 actions (the copy tray1* then starts on the ground and the
+   ghost picks it up there).  Closed by: reasoning.
+   Superseded 2026-12-12 (O1): the premise -- one occupant per layer on pedestal1 -- was a
+   tech fault; a pedestal's top holds any number, and the +3 is gone.
+P1 confirmed: STEP onto and off pressure-plate1 are separate moves (+2).
+Step 24 matched twice (jam placed on tray1* or on the ground): selector refined, not a
+   fault.
+
+Result: 29 actions, both validators pass (goal reached; every recording replays alone).
+   1 (MOVE AGENT1 ((WALK LOCATION5 (SCREEN1) LOCATION15)))
+   2 (START-RECORDER AGENT1)
+   3 (MOVE AGENT1* ((WALK LOCATION15 (SCREEN3) LOCATION12)))
+   4 (PICKUP-JAMMER AGENT1* JAMMER1* LOCATION12)
+   5 (JAM-TARGET AGENT1* GATE4 JAMMER1* LOCATION12 GROUND)
+   6 (MOVE AGENT1 ((WALK LOCATION15 (SCREEN3) LOCATION12)))
+   7 (PICKUP-JAMMER AGENT1 JAMMER1 LOCATION12)
+   8 (MOVE AGENT1 ((WALK LOCATION12 (GATE4) LOCATION9)))
+   9 (JAM-TARGET AGENT1 GATE3 JAMMER1 LOCATION9 GROUND)
+  10 (MOVE AGENT1 ((WALK LOCATION9 (GATE3) LOCATION14)))
+  11 (PICKUP-TRAY AGENT1 TRAY1 LOCATION14 LOCATION14)
+  12 (PUT-TRAY AGENT1 TRAY1 GROUND LOCATION14)
+  13 (MOVE AGENT1 ((WALK LOCATION14 (GATE3 SCREEN1) LOCATION15)))
+  14 (STOP-PLAYBACK AGENT1)
+  15 (START-RECORDER AGENT1)
+  16 (MOVE AGENT1 ((WALK LOCATION15 (SCREEN1) LOCATION9)))
+  17 (PICKUP-JAMMER AGENT1 JAMMER1 LOCATION9)
+  18 (MOVE AGENT1* ((WALK LOCATION15 (GATE3 SCREEN1) LOCATION14)))
+  19 (PICKUP-TRAY AGENT1* TRAY1* LOCATION14 LOCATION14)
+  20 (MOVE AGENT1 ((WALK LOCATION9 (GATE3) LOCATION14)))
+  21 (MOVE AGENT1 ((JUMP (LOCATION14 GROUND) NIL (LOCATION14 PEDESTAL1))))
+  22 (MOVE AGENT1 ((JUMP (LOCATION14 PEDESTAL1) NIL (LOCATION14 TRAY1*))))
+  23 (MOVE AGENT1* ((WALK LOCATION14 (GATE3) LOCATION7)))
+  24 (JAM-TARGET AGENT1 STATIONARY-MINE1 JAMMER1 LOCATION7 TRAY1*)
+  25 (MOVE AGENT1* ((WALK LOCATION7 NIL LOCATION9)))
+  26 (MOVE AGENT1 ((WALK LOCATION7 (SCREEN1 SCREEN4) LOCATION10)))   ;ends cycle 2
+  27 (MOVE AGENT1 ((STEP (LOCATION10 GROUND) NIL (LOCATION10 PRESSURE-PLATE1))))
+  28 (MOVE AGENT1 ((STEP (LOCATION10 PRESSURE-PLATE1) NIL (LOCATION10 GROUND))))
+  29 (MOVE AGENT1 ((WALK LOCATION10 (GATE1) LOCATION13)))
+   Forms in the VM at ~/route-forms.sexp (session-local).
+Validation items this route exercises (all hold): 10, 11, 12 (walk location10 ->
+   location13 offered while wall-blower1 runs), 13, 18, 23 (step 26 cancels cycle 2 at
+   screen4), 24 (jammer1 left at location9 still jamming the mine when cycle 2 ends), 25
+   (the press at step 27 kills no one).
+Found-plan checks, by hand (A):
+   19 (recording-side leniency): the ghost never comes within 5 m of the mine, and the mine
+      never rides during a cycle; the ghost's gate passages (steps 18, 23, gate3) are held by
+      its own jammer1* resting at location9.  Holds.
+   26 (tray-borne jam): every gate passage (steps 8, 10, 13, 18, 20, 23) is held by a jammer
+      resting on the ground (jammer1* at location12, jammer1 at location9, jammer1* at
+      location9), none on a tray the mover holds or rides.  Holds.
+
+G1 (2026-12-11, seen in the offers at step 24; not a route failure).
+   jam-target offers gate1 and gate2 from location7 (gate2 only from on the held tray).
+   Fault: spec or analysis, pending D.  Cause: section 2 left gate1 and gate2 at the 4 m
+   default height; their tops stand above the 3 m box walls and are seen from outside.
+   The analysis premise (deduction, planar sightlines) is that no jammer location can jam
+   gate1 or gate2.  If the model allows it, a far shorter plan exists (jam gate1 from
+   location7 and walk in, no plate), so the minimum-length answer depends on it.
+   Decision (D, 2026-12-11): every height at its default -- walls, gates, pedestal and all
+   (no has-height in the spec).  Walls and gates are then both 4 m, so no gate top shows
+   above its wall.  Re-run (A, VM): the route still passes both validators at 29 actions;
+   at step 24 jam-target offers only stationary-mine1 (on tray1* or on the ground).  Fault:
+   spec (A's mixed heights: 3 m box walls with 4 m default gates).  Closed.
+
+A1 (2026-12-12, acceptance run, D's Windows REPL: *threads* 16, *depth-cutoff* 29,
+   graph / min-length; 258 root tasks generated, then the error at worker start).
+   Message: "Unsupported worker read payload type HASH-TABLE."  (src/ww-worker-read-
+   snapshots.lisp worker-read-copy-value, from worker-read-configuration in
+   begin-worker-read-phase.)  No worker searched: not a pass.
+   Fault: tech.  Cause: -walkability-coordinates.lisp registers *walking-arrangement* as
+   a worker read configuration value (commit e15e9a4, 2026-12-11, with the walk-danger
+   change, Missing 5).  The engine copies configuration values to check they stay fixed
+   during the worker phase, and copies only cons trees, strings and atoms; the arrangement
+   holds hash tables (:classified, :families) and arrays (:xs, :ys, :zones).  Every
+   problem whose walking is derived from coordinates fails this way at *threads* > 0;
+   the tests run serial, so none caught it.
+   Fix proposed to D (tech change), pending: drop the registration.  The arrangement is
+   set only by walkability-coordinates-keep-arrangement, which already rejects a write in
+   the worker phase (reject-worker-read-write), and workers only read it (EQUAL tables
+   keyed by lists of numbers and keywords, safe for concurrent readers).
+   Fix (D approved 2026-12-12): the registration line replaced by a comment giving the
+   reason (tech/-walkability-coordinates.lisp, end of file).  Check: D's re-run of the
+   acceptance search, which fails at worker start without the fix.
+   Closed by: reasoning (source reading); D's re-run (attempt 2, 2026-12-12) completed
+   normally with 16 threads.  Closed.
+
+SEARCH RESULT AGAINST REASONING (2026-12-12)
+   The acceptance search (D, Windows REPL, *threads* 16, *depth-cutoff* 29, min-length,
+   138.7 s) exhausted depth 29: minimum 29, so the reasoned route, repaired by reasoning
+   alone (P1, R1), was already optimal.  The search returned a different 29-action plan:
+   cycle 1 records no ghost action (gate4 is held by jammer1*, the copy of a jam set
+   before recording), and tray1 comes off pedestal1 in cycle 2.  Reasoning did not
+   consider an empty recording.  Faults found by reasoning: L1, L2, G1, R1, P1, A1 (6);
+   by search: none; subgoal searches run: none.
+
+B1 (2026-12-12, D's in-game replay of re-run 3's plan, cycle 1).
+   Step 11: (MOVE AGENT1* ((WALK LOCATION12 (SCREEN3 SCREEN4) LOCATION10))), the ghost's
+   recording-barrier stop.  In the game the ghost disappears at screen4 and agent1 at once
+   takes its place, finishing the move at location10 (on the ground); the model removed
+   the ghost and left agent1 at location15, so step 12 (start-recorder at location15) was
+   accepted though impossible in the game.
+   Fault: tech (an unstated game rule; rule 22 told only that playback ends).  Cause:
+   END-RECORDING-AT-BARRIER! only closes the cycle.
+   Fix (D approved 2026-12-12): new hook barrier-replacing-agent (-interaction-policy
+   default nil; -recorder-core: a ghost's live agent); MOVE, when its route ends the
+   recording, gives that agent the move's destination configuration before propagating and
+   closing, and refuses the successor if that agent holds anything (game behavior unknown;
+   doc/open-issues.txt NEED).  problem-recorder-barrier-test: the ghost-passage claim now
+   expects the live agent at the ghost's destination; new claim
+   recorder-barrier-ghost-refuses-held-cargo.  A, VM: recorder-barrier (mutation
+   recorder-barrier-ignored detected), recorder-cancel and recorder-two-cycle tests pass;
+   the first found plan still passes both validators; re-run 3's plan now fails at step 12.
+   Closed by: D's in-game replay (found), reasoning (fix).  Acceptance re-run 4 (D,
+   2026-12-12): minimum still 29; its plan has no ghost screen4 passage.  Closed.
+
+SEARCH RESULT AGAINST REASONING, AFTER B1 (2026-12-12)
+   Re-run 4 exhausted depth 29 with B1 in place: no shorter plan exists.  Reasoning had
+   left open, not predicted, whether B1's transport (a ghost's screen4 passage putting
+   agent1 at location10) could shorten the plan; the search settled it.  Its plan again
+   records nothing in cycle 1 and uses the route's ghost moves in cycle 2.
+   Faults found by reasoning: L1, L2, G1, R1, P1, A1 (6); by D's in-game replay: B1 (1),
+   an unstated game rule that neither reasoning nor search could expose; by search: none;
+   subgoal searches run: none.
+
+O1 (2026-12-12, D's reading of the acceptance plan, before the in-game replay).
+   Question (D): why does the live agent lift tray1 off pedestal1 and set it on the ground
+   (steps 15-16) when the ghost picks up its own copy?  Answer: the model let a support
+   carry one occupant per recorder layer, and an unheld tray is inert, so live tray1 on
+   pedestal1 kept agent1 from jumping onto the pedestal (the R1 repair).
+   Fault: tech (pedestal.lisp models a pedestal as a fixed box top; the game's pedestal is
+   a platform).  Told by D (2026-12-12): a pedestal's top holds any number of objects, for
+   every pedestal.  R1's route fix was correct for the model but hid this fault.
+   Fix (D approved 2026-12-12): no new location (D's first idea, a raised location beside
+   location14, was set aside: the agent's support already gives its height); a pedestal's
+   top contends with no occupant -- CLEARTOP, placement, settling and the init check.
+P2 (2026-12-12, by reasoning, before any run).  With O1 fixed, the live agent jumps onto
+   pedestal1 with tray1 still on it, so cycle 2 needs no tray detour: walk to location9,
+   pickup-jammer, walk to location14, jump onto pedestal1, jump onto tray1*.  R1's +3 goes
+   and the route is the analysis sketch's 24 plus P1's 2: predicted minimum 26 (an upper
+   bound until the acceptance search exhausts depth 26).
+   Route replay with the O1 fix (A, VM, 2026-12-12): 26 actions pass
+   validate-action-sequence (goal agent1 at location13) and validate-recorder-solution.
+   Cycle 1 as the acceptance plan (steps 1-11); cycle 2:
+  12 (START-RECORDER AGENT1)
+  13 (MOVE AGENT1 ((WALK LOCATION15 (SCREEN1) LOCATION9)))
+  14 (PICKUP-JAMMER AGENT1 JAMMER1 LOCATION9)
+  15 (MOVE AGENT1* ((WALK LOCATION15 (GATE3 SCREEN1) LOCATION14)))
+  16 (PICKUP-TRAY AGENT1* TRAY1* LOCATION14 LOCATION14)
+  17 (MOVE AGENT1 ((WALK LOCATION9 (GATE3) LOCATION14)))
+  18 (MOVE AGENT1 ((JUMP (LOCATION14 GROUND) NIL (LOCATION14 PEDESTAL1))))   ;tray1 still on it
+  19 (MOVE AGENT1 ((JUMP (LOCATION14 PEDESTAL1) NIL (LOCATION14 TRAY1*))))
+  20 (MOVE AGENT1* ((WALK LOCATION14 (GATE3) LOCATION7)))
+  21 (JAM-TARGET AGENT1 STATIONARY-MINE1 JAMMER1 LOCATION7 TRAY1*)
+  22 (MOVE AGENT1* ((WALK LOCATION7 NIL LOCATION9)))
+  23 (MOVE AGENT1 ((WALK LOCATION7 (SCREEN1 SCREEN4) LOCATION10)))   ;ends cycle 2
+  24 (MOVE AGENT1 ((STEP (LOCATION10 GROUND) NIL (LOCATION10 PRESSURE-PLATE1))))
+  25 (MOVE AGENT1 ((STEP (LOCATION10 PRESSURE-PLATE1) NIL (LOCATION10 GROUND))))
+  26 (MOVE AGENT1 ((WALK LOCATION10 (GATE1) LOCATION13)))
+   P2 confirmed as an upper bound; the minimum awaits the acceptance search (cutoff 26).
+   Forms in the VM at ~/route26.sexp (session-local).
+
+SEARCH RESULT AGAINST REASONING, AFTER O1 (2026-12-12)
+   Re-run 5 (D, *threads* 16, *depth-cutoff* 26, 54.6 s) exhausted depth 26: minimum 26,
+   as P2 predicted by reasoning before any run.  The search's plan differs from the
+   reasoned route only in cycle 1: the ghost's stop-recorder closes the empty recording
+   (explicit closure) and agent1 jams gate3 in the setup before cycle 2, instead of
+   stop-playback after jamming it -- the same length.  Reasoning had not considered a
+   ghost-stopped empty recording.
+   Faults found by reasoning: L1, L2, G1, R1, P1, A1 (6; R1's repair was a symptom of O1);
+   by D's in-game replay: B1 (1); by D's reading of a found plan: O1 (1); by search: none;
+   subgoal searches run: none.  Both game-rule faults (B1, O1) surfaced only once D compared
+   a found plan with the game; neither reasoning from the record nor search could expose
+   them.

@@ -1,6 +1,6 @@
 ;;; Filename: -recorder-session.lisp
 
-;;; Recording session lifecycle.  START-RECORDER, STOP-RECORDER, and CANCEL-PLAYBACK are real planner
+;;; Recording session lifecycle.  START-RECORDER, STOP-RECORDER, and STOP-PLAYBACK are real planner
 ;;; actions, not report-only markers: the search itself chooses when a recording session
 ;;; opens and closes, giving ghost-state forking a well-defined, path-local moment instead
 ;;; of an inferred one.  START-RECORDER counts the cycle in planner state, clears the
@@ -46,7 +46,7 @@
 ;;;   nested : -recorder-cycle-boundary (cycle count, physical closure, ghost removal,
 ;;;            and shadow normalization); -location (HAS-LOCATION); -holding (HOLDING);
 ;;;            -support-occupancy (ON); -recorder-fork-registry (optional fork clauses)
-;;; CANCEL-PLAYBACK is the live-side early ending.  The empty-handed live agent must reach
+;;; STOP-PLAYBACK is the live-side early ending.  The empty-handed live agent must reach
 ;;; a recorder, but the ghost need not have completed its recording or resolved its cargo:
 ;;; cancellation discards the unplayed remainder and every ghost dependency immediately.
 ;;;
@@ -61,7 +61,7 @@
 ;;; drops that state.
 ;;;
 ;;; PROVIDES:
-;;;   actions   : start-recorder, stop-recorder, cancel-playback
+;;;   actions   : start-recorder, stop-recorder, stop-playback
 ;;;   update    : end-recording-at-barrier! (installed at INIT, after
 ;;;               -recorder-cycle-boundary's close-recorder-cycle-state!)
 
@@ -141,7 +141,7 @@
 (register-deferred-action-installer 'install-start-recorder)
 
 
-(define-action cancel-playback
+(define-action stop-playback
   1
   (?agent agent)
   (and (live-recording-object ?agent)
@@ -150,7 +150,7 @@
        (recording-agent-empty-handed ?agent)
        (assign $cycles-used (recorder-cycle-count))
        (assign $objective-value (problem-state.value state)))
-  (">" ?agent "cancels recorder playback")
+  (">" ?agent "stops playback")
   (assert (not (recording-in-progress))
           (recorder-cycles-used $cycles-used)
           (recorder-cycle-closed)

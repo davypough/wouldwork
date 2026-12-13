@@ -12,6 +12,9 @@
 ;;; ON is therefore NOT bijective: the occupant is the key and the support the value, so
 ;;; each occupant still rests on at most one support, but a support may carry several
 ;;; occupants and the reverse direction is a scan rather than an index lookup.
+;;; A pedestal is the exception to the one-per-layer rule: its top is a platform holding
+;;; any number of occupants of either layer, none contending with another (told by D,
+;;; 2026-12-12; leap-of-faith's pedestal1 carries tray1 and the agent at once).
 ;;;
 ;;; The two questions a caller can ask are kept apart, because they have different answers
 ;;; once two layers exist:
@@ -50,7 +53,7 @@
 (in-package :ww)
 
 
-(define-optional-types box stationary-mine)
+(define-optional-types box stationary-mine pedestal)
 
 
 (define-types
@@ -61,7 +64,7 @@
 
 
 (define-dynamic-relations
-  (on support-occupant $support))  ;keyed by occupant: one support each, but a support may carry one occupant per layer
+  (on support-occupant $support))  ;keyed by occupant: one support each, but a support may carry one occupant per layer (a pedestal any number)
 
 
 (define-query support-occupied (?support support)
@@ -76,10 +79,12 @@
   ;; contends with it for the same physical space.  ?occupant is the object whose layer
   ;; decides contention: the one arriving, for a mount, a placement, or a landing; the one
   ;; being lifted, for a pickup, since it is same-layer weight on its own top that pins it.
-  ;; An object never blocks itself.  A stationary mine's top takes only a box.
+  ;; An object never blocks itself.  A stationary mine's top takes only a box.  A
+  ;; pedestal's top takes any number of occupants.
   (and (or (not (stationary-mine ?support))
            (box ?occupant))
-       (not (exists (?other support-occupant)
-              (and (different ?other ?occupant)
-                   (on ?other ?support)
-                   (support-occupancy-conflict-p ?occupant ?other))))))
+       (or (pedestal ?support)
+           (not (exists (?other support-occupant)
+                  (and (different ?other ?occupant)
+                       (on ?other ?support)
+                       (support-occupancy-conflict-p ?occupant ?other)))))))

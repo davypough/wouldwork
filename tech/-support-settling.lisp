@@ -59,6 +59,7 @@
              (settling-support (first $entry) ?location (second $entry) $excluded))
            (ww-loop for $prior in $landings
              do (if (and $target (eql $target (second $prior))
+                         (not (pedestal $target))  ;a pedestal's top takes any number
                          (support-occupancy-conflict-p (first $entry) (first $prior)))
                   (error "Contending settling riders ~S and ~S on ~S"
                          (first $entry) (first $prior) $target)))

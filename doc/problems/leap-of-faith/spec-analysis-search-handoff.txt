@@ -1,0 +1,93 @@
+LEAP-OF-FAITH -- SPEC ADVISOR HANDOFF TO SEARCH ADVISOR (2026-12-12)
+
+SCOPE AND STATUS
+  Specification complete for the whole puzzle (one fixed level; no instance family).
+  Accepted by D 2026-12-12: the acceptance search found and proved a 26-action minimum,
+  and D's in-game replay of that plan succeeded.  The search-advisor phase is optional:
+  the objective is met.
+  Authorized next: nothing.  Proposed first question: does a remaining-steps bound
+  (min-steps-remaining?) pay for its per-node cost here?  While pressure-plate1 is
+  unpressed, at least four actions remain -- walk to location10, step on, step off, walk
+  to location13 -- three if agent1 already stands at location10.  Premise: only agent1
+  can press the plate (cargo cannot pass the screens; a ghost's cycle ends at screen4
+  first, B1; the mine rides onto the plate only after a press).  Measure node counts and
+  time at *depth-cutoff* 26 against the bound's cost; parallel search evaluates it at
+  every node.
+
+REQUIREMENTS AND PROVENANCE
+  problem-analysis.txt (revision 2026-12-11, D confirmed; corrected 2026-12-12 for the
+  screen4 replacement rule, B1, and the pedestal's capacity, O1).
+  spec-analysis.txt (consolidated record: trace, checks, limitations, history).
+  spec-analysis-route-checks.txt (every fault met, with cause, fix and how it was found:
+  evidence on reasoning first, search second).
+
+DELIVERED MODEL
+  probs/problem-leap-of-faith.lisp (Path A, tech/ library, as of 2026-12-12; not yet in
+  git).  Depends on uncommitted tech changes of 2026-12-11 and 2026-12-12:
+  -walkability-coordinates (L1 corner rule; A1, no worker read registration of
+  *walking-arrangement*), -stream-passability, stationary-mine and visibility (defun
+  order), -recorder-solution (cancelled-cycle report), stop-playback rename,
+  -mobility-action, -interaction-policy and -recorder-core (B1 barrier-replacing-agent),
+  -support-occupancy, -placement, -support-settling, -physical-init-checks and pedestal
+  (O1, a pedestal's top holds any number).
+  Stage: (progn (ql:quickload :wouldwork) (in-package :ww)), (stage leap-of-faith),
+  then (solve) with *threads* 16.
+  Tested settings: planning, min-length, graph, *depth-cutoff* 26,
+  *max-recorder-cycles* 2, *recorder-prefix-pruning* t, no symmetry pruning, no states
+  limit; *threads* 16 (D's Windows REPL) for search, 0 (Linux VM, SBCL 2.6.11) for tests
+  and replays.
+  Required by the objective: min-length, graph, *recorder-prefix-pruning* t (R4: graph
+  merging otherwise can drop a valid route), *max-recorder-cycles* 2 (one recording
+  cannot solve the puzzle).  Provisional: *depth-cutoff* 26 (the proven minimum),
+  *threads*.
+
+OBJECTIVE AND REPRESENTATION
+  One plan of minimum length ending with agent1 at location13 (sigil1); every live and
+  ghost action costs 1; any plan of that length is acceptable.
+  Level by coordinates (walls, gates, screens, windows as segments; 10 kept locations);
+  walking, sight, jams and mine danger derived by the techs.  A situation holds where
+  agent1, the ghost agent1*, jammer1, tray1 and their copies are, who holds or stands on
+  what, and the recorder phase; plate, gates, receiver, blower and the mine's position
+  are propagated after every action.  Actions: move (walk, jump, step), pickup-jammer,
+  jam-target, put-jammer (R1-limited), pickup-tray, put-tray, start-recorder,
+  stop-recorder, stop-playback.  Requirement trace: spec-analysis.txt, SECTION REVIEW.
+
+REDUCTIONS AND ENHANCEMENTS
+  R1 put-jammer only where jam-target sees no target (jam-dominates-put marks; checks 7,
+  16).  R2 both cycle endings kept.  R3 graph search merges swapped live/ghost pairs.
+  R4 *recorder-prefix-pruning* t (source-checked deduction; its test, item 17, is
+  deferred).  No enhancement beyond the basic model (Step 4: nothing grows); no search
+  hooks written.
+
+VALIDATION
+  Staging: clean in D's Windows REPL and in the Linux VM (2026-12-12).
+  Fidelity checks 1-16 and 22-25 pass (VM, 2026-12-11); found-plan checks 19, 26, 27 and
+  the B1 check hold on the acceptance plan.
+  Acceptance run (re-run 5, D, 2026-12-12): exhausted to depth 26 in 54.6 s, 2,896,800
+  states, 88.0% repeats pruned, branching 12.5, 40,390 inconsistent states abandoned,
+  prefix validation pruned 18,736; minimum 26.  Plan and report: spec-analysis.txt,
+  CHECKS AND EVIDENCE.  D's in-game replay of it: succeeded (item 20).
+  After O1: test-talos 165 problems pass, 77 mutations detected; test-topo passes.
+
+GROWTH AND OPEN PERFORMANCE QUESTIONS
+  No size dimension (problem-analysis growth item 1).  Measured: about 2.9 million states
+  to exhaust depth 26 at 16 threads; 29-depth runs before O1 took about 6.2 million
+  states and 140 s.  Inconsistent states (40,390) include B1's held-cargo refusals; the
+  share is not measured.
+  Candidate questions: the remaining-steps bound (above); *threads* 16 against serial
+  with the interleaving cut; R1's benefit (search with and without the jam-dominates-put
+  marks); situation counts and branching against the growth estimate.  None of these
+  can change the answer; they are measurements only.
+
+REMAINING ISSUES
+  No blockers.  Limitations, each a found-plan check (spec-analysis.txt, LIMITATIONS):
+  no recording-side mine (19); a gate held only by a tray-borne jammer counts as open
+  through the passage (26); 0.26 m gaps beside the stream walkable (27); walk danger
+  untested along rides, jumps and stream rides (none comes near the mine here).
+  Deferred: item 17, the R4 test (spec-advisor work; then revise doc/search-advisor.md,
+  which lists *recorder-prefix-pruning* as a speed choice); a *threads* 2 test/talos
+  problem with coordinate walking, so a fault like A1 is caught (D, deferred).
+  Open game question: what the game does when a ghost's screen4 passage would put a live
+  agent holding cargo in its place (refused in the model; doc/open-issues.txt).
+  Reopen if: a game rule found in a replay contradicts the model (as B1 and O1 did), or
+  the tech changes above are revised before commit.

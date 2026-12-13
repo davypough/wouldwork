@@ -394,6 +394,43 @@
                thereis (stationary-mine-leg-kills ?mine $start $end $blockers))))
 
 
+(defun stationary-mine-leg-dangerous-p (x y leg range agent-hidden jammers-hidden)
+  "Whether a mine riding LEG (x1 y1 x2 y2) kills an agent at (X Y): somewhere on it the mine
+   is within RANGE and lies in no span of AGENT-HIDDEN, where the agent is out of its sight,
+   but in a span of every element of JAMMERS-HIDDEN, one list of spans for each jammer
+   jamming it.  A span (from to) is a stretch of LEG in fractions of its length."
+  (loop for (from to)
+          on (sort (remove-duplicates
+                     (list* 0 1 (append (apply #'append agent-hidden)
+                                        (apply #'append (apply #'append jammers-hidden)))))
+                   #'<)
+        while to
+        thereis (let ((middle (/ (+ from to) 2)))
+                  (and (notany (lambda (span)
+                                 (< (first span) middle (second span)))
+                               agent-hidden)
+                       (every (lambda (spans)
+                                (some (lambda (span)
+                                        (< (first span) middle (second span)))
+                                      spans))
+                              jammers-hidden)
+                       (stationary-mine-stretch-in-range-p x y leg from to range)))))
+
+
+(defun stationary-mine-hidden-spans (x y z leg mine-top blockers)
+  "The spans of LEG where one of BLOCKERS (x1 y1 x2 y2 base top) hides a mine, its top at
+   MINE-TOP, from a viewer Z high at (X Y).  With Z nil, a blocker hides at any height.
+   Whether a given blocker hides the mine can change only at its cuts, so the middle of each
+   span between them decides for the whole of it.  Exact rational arithmetic."
+  (loop for blocker in blockers
+        append (loop for (from to)
+                       on (stationary-mine-sight-cuts x y z leg mine-top blocker)
+                     while to
+                     when (stationary-mine-hidden-at-p
+                            x y z leg mine-top blocker (/ (+ from to) 2))
+                       collect (list from to))))
+
+
 (define-query stationary-mine-leg-kills
     (?mine stationary-mine ?start location ?end location ?blockers)
   ;; Whether an agent at the mine's level is somewhere on this leg of the ride within the
@@ -481,29 +518,6 @@
       $blockers))
 
 
-(defun stationary-mine-leg-dangerous-p (x y leg range agent-hidden jammers-hidden)
-  "Whether a mine riding LEG (x1 y1 x2 y2) kills an agent at (X Y): somewhere on it the mine
-   is within RANGE and lies in no span of AGENT-HIDDEN, where the agent is out of its sight,
-   but in a span of every element of JAMMERS-HIDDEN, one list of spans for each jammer
-   jamming it.  A span (from to) is a stretch of LEG in fractions of its length."
-  (loop for (from to)
-          on (sort (remove-duplicates
-                     (list* 0 1 (append (apply #'append agent-hidden)
-                                        (apply #'append (apply #'append jammers-hidden)))))
-                   #'<)
-        while to
-        thereis (let ((middle (/ (+ from to) 2)))
-                  (and (notany (lambda (span)
-                                 (< (first span) middle (second span)))
-                               agent-hidden)
-                       (every (lambda (spans)
-                                (some (lambda (span)
-                                        (< (first span) middle (second span)))
-                                      spans))
-                              jammers-hidden)
-                       (stationary-mine-stretch-in-range-p x y leg from to range)))))
-
-
 (defun stationary-mine-stretch-in-range-p (x y leg from to range)
   "Whether the stretch of LEG between fractions FROM and TO comes within RANGE of (X Y)."
   (destructuring-bind (x1 y1 x2 y2) leg
@@ -516,20 +530,6 @@
            (ex (- (+ x1 (* nearest dx)) x))
            (ey (- (+ y1 (* nearest dy)) y)))
       (<= (+ (* ex ex) (* ey ey)) (* range range)))))
-
-
-(defun stationary-mine-hidden-spans (x y z leg mine-top blockers)
-  "The spans of LEG where one of BLOCKERS (x1 y1 x2 y2 base top) hides a mine, its top at
-   MINE-TOP, from a viewer Z high at (X Y).  With Z nil, a blocker hides at any height.
-   Whether a given blocker hides the mine can change only at its cuts, so the middle of each
-   span between them decides for the whole of it.  Exact rational arithmetic."
-  (loop for blocker in blockers
-        append (loop for (from to)
-                       on (stationary-mine-sight-cuts x y z leg mine-top blocker)
-                     while to
-                     when (stationary-mine-hidden-at-p
-                            x y z leg mine-top blocker (/ (+ from to) 2))
-                       collect (list from to))))
 
 
 (defun stationary-mine-sight-cuts (x y z leg mine-top blocker)
@@ -586,19 +586,6 @@
 ;;;; but not in what is left of it.
 
 
-(define-query stationary-mine-cuts-walk
-    (?mine stationary-mine ?source location ?destination location ?clause)
-  ;; Whether every route of a walk at the mine's level from ?SOURCE to ?DESTINATION through
-  ;; ?CLAUSE's doors passes through ?MINE's reach, with sight read in playback state as for
-  ;; its ride.  Lethality is the caller's test.
-  (do (bind (has-location ?mine $mine-location))
-      (bind (location-coords> $mine-location $mx $my))
-      (assign $range (if (bind (detection-range ?mine $override)) $override 5))
-      (and (= (location-elevation ?source) (base ?mine))
-           (stationary-mine-walk-cut-p $mx $my $range (stationary-mine-sight-blockers)
-                                       ?source ?destination ?clause))))
-
-
 (defun stationary-mine-walk-cut-p (mx my range blockers source destination clause)
   "Whether a walk from SOURCE to DESTINATION through CLAUSE's doors has a route in the kept
    walking arrangement, but none that avoids every square wholly within RANGE of a mine at
@@ -621,6 +608,19 @@
                         (stationary-mine-attached-zones safe-map arrangement source-end)
                         (stationary-mine-attached-zones safe-map arrangement destination-end)
                         clause)))))))))
+
+
+(define-query stationary-mine-cuts-walk
+    (?mine stationary-mine ?source location ?destination location ?clause)
+  ;; Whether every route of a walk at the mine's level from ?SOURCE to ?DESTINATION through
+  ;; ?CLAUSE's doors passes through ?MINE's reach, with sight read in playback state as for
+  ;; its ride.  Lethality is the caller's test.
+  (do (bind (has-location ?mine $mine-location))
+      (bind (location-coords> $mine-location $mx $my))
+      (assign $range (if (bind (detection-range ?mine $override)) $override 5))
+      (and (= (location-elevation ?source) (base ?mine))
+           (stationary-mine-walk-cut-p $mx $my $range (stationary-mine-sight-blockers)
+                                       ?source ?destination ?clause))))
 
 
 (defun stationary-mine-walk-end (arrangement location)

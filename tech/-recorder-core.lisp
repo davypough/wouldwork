@@ -28,7 +28,7 @@
 ;;;            -interaction-policy (neutral action hooks); -recording-shadow-policy
 ;;;            (neutral environmental-view hooks)
 ;;; RECORDING-IN-PROGRESS is declared here, rather than alongside the START-RECORDER /
-;;; STOP-RECORDER / CANCEL-PLAYBACK actions that set it (-recorder-session.lisp), because
+;;; STOP-RECORDER / STOP-PLAYBACK actions that set it (-recorder-session.lisp), because
 ;;; OBJECT-MANIPULATION-ALLOWED and CONNECTOR-PAIRING-ALLOWED below need to read it, and
 ;;; this file is the first component -recorder.lisp assembles.  -recorder-session.lisp
 ;;; nests this file for the relation, not the other way around.
@@ -50,8 +50,8 @@
 ;;;              at once if the ghost or the agent passes through it (told by D, 2026-12-09
 ;;;              and 2026-12-11; leap-of-faith's screen4; Missing 1 of the technology
 ;;;              review); otherwise an ordinary screen
-;;;   queries  : overrides passage-ends-recording; route-crosses-recording-barrier, read by
-;;;              -recorder-solution's path parser
+;;;   queries  : overrides passage-ends-recording and barrier-replacing-agent;
+;;;              route-crosses-recording-barrier, read by -recorder-solution's path parser
 
 (include-tech -location)
 (include-tech -holding)
@@ -272,6 +272,15 @@
        (recording-in-progress)
        (or (live-recording-object ?agent)
            (ghost-recording-object ?agent))))
+
+
+(define-query barrier-replacing-agent (?agent)
+  ;; The live agent that takes ghost ?AGENT's place when the ghost's passage through a
+  ;; recording barrier ends the cycle (told by D, 2026-12-12), or NIL for a live ?AGENT.
+  (do (assign $live nil)
+      (if (bind (recording-copy> $copy ?agent))
+        (assign $live $copy))
+      $live))
 
 
 (define-query route-crosses-recording-barrier (?route)

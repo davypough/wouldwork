@@ -1,7 +1,7 @@
 ;;; Filename: constraint-boundary.lisp
 
 ;;; Optional supplied-transition diagnostic BT (doc/talos-diagnostics.md, BT):
-;;; what one recorder boundary (STOP-RECORDER, CANCEL-PLAYBACK) or one support-changing
+;;; what one recorder boundary (STOP-RECORDER, STOP-PLAYBACK) or one support-changing
 ;;; engine action does to a supplied settled state.  Prerequisites are read separately from
 ;;; effects.  A closure whose prerequisites are unmet is evaluated only as a HYPOTHETICAL,
 ;;; through the engine's own CLOSE-RECORDER-CYCLE-STATE!.  Consequences are read from the
@@ -65,7 +65,7 @@
   "The engine action form EVENT names."
   (ecase (first event)
     (:stop (list 'stop-recorder (second event)))
-    (:cancel (list 'cancel-playback (second event)))
+    (:cancel (list 'stop-playback (second event)))
     (:action (second event))))
 
 
@@ -75,7 +75,7 @@
   (let ((name (first (boundary-event-form event))))
     (case name
       (stop-recorder :stop)
-      (cancel-playback :cancel)
+      (stop-playback :cancel)
       (start-recorder :start)
       (t :action))))
 

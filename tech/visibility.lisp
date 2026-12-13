@@ -190,6 +190,17 @@
              ?policy))))
 
 
+(defun interval-uncovered-p (low high intervals least)
+  "Whether some stretch between LOW and HIGH, at least LEAST long, lies in none of
+   INTERVALS, each (low high)."
+  (let ((covered low))
+    (loop for (interval-low interval-high) in (sort (copy-list intervals) #'< :key #'first)
+          when (<= (+ covered least) (min interval-low high))
+            do (return-from interval-uncovered-p t)
+          do (setf covered (max covered interval-high)))
+    (<= (+ covered least) high)))
+
+
 (define-query gate-part-visible-for-object
     (?view ?crossings ?near-elevation ?gate gate ?policy)
   ;; Whether some height of ?GATE, at the point along it whose line from the viewer crosses
@@ -213,17 +224,6 @@
                                          (/ (- $top ?near-elevation) $parameter)))
                                 $hidden))))
         (interval-uncovered-p (base ?gate) (top ?gate) $hidden *gate-aim-spacing*))))
-
-
-(defun interval-uncovered-p (low high intervals least)
-  "Whether some stretch between LOW and HIGH, at least LEAST long, lies in none of
-   INTERVALS, each (low high)."
-  (let ((covered low))
-    (loop for (interval-low interval-high) in (sort (copy-list intervals) #'< :key #'first)
-          when (<= (+ covered least) (min interval-low high))
-            do (return-from interval-uncovered-p t)
-          do (setf covered (max covered interval-high)))
-    (<= (+ covered least) high)))
 
 
 (define-query los-crossings-clear-for-object

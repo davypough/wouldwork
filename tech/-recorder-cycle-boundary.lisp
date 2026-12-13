@@ -5,7 +5,7 @@
 ;;; ending, through either normal ghost STOP or live cancellation.  Report-only return
 ;;; markers therefore never become a committed boundary by accident.
 ;;;
-;;; STOP-RECORDER and CANCEL-PLAYBACK perform the same normalization directly in their
+;;; STOP-RECORDER and STOP-PLAYBACK perform the same normalization directly in their
 ;;; successors, through the CLOSE-RECORDER-CYCLE-STATE! followup: it removes every dynamic
 ;;; ghost reference, resets every capability-owned recording shadow, seeds plates, switches,
 ;;; receivers and gates from the committed live playback baseline, and propagates consequences.
@@ -135,7 +135,7 @@ The original state is never modified.  Preparation fails if the accepted cycle w
 explicitly closed, shadow propagation is inconsistent, or normalization retains a dynamic
 ghost reference."
   (unless (recorder-cycle-boundary-closed-p boundary-state)
-    (error "Recorder cycle boundary was not produced by STOP-RECORDER or CANCEL-PLAYBACK."))
+    (error "Recorder cycle boundary was not produced by STOP-RECORDER or STOP-PLAYBACK."))
   (let ((prepared-state (copy-problem-state boundary-state)))
     (funcall (symbol-function 'close-recorder-cycle-state!) prepared-state)
     (invalidate-problem-state-hash prepared-state)

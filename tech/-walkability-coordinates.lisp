@@ -442,8 +442,10 @@
   ;; A location's zone membership list: its cell's zone when strictly inside a cell, in
   ;; a stream band or not; either flanking cell's zone (they are one zone through that very interval) when on
   ;; an uncovered grid-line interval; the zone outside the band when on a stream-curtain
-  ;; interval; the surrounding cells' shared zone when at a grid vertex.  Inside a
-  ;; solid, inside a gate/screen doorway, or at a corner whose surrounding cells
+  ;; interval; the surrounding cells' shared zone when at a grid vertex -- counting only
+  ;; the cells outside a stream band when the vertex lies on the band's edge, as on a
+  ;; curtain interval (a stream's AIMED-AT end on a grid line, leap-of-faith's plate).
+  ;; Inside a solid, inside a gate/screen doorway, or at a corner whose counted cells
   ;; disagree, errors -- an authoring mistake, not a case to guess at.
   (let ((xi (position x xs :test #'=))
         (yi (position y ys :test #'=))
@@ -463,14 +465,34 @@
              location x y :h (gethash (list :h yi col) classified)
              (aref zones col yi) (aref zones col (1+ yi)) bands))
           (t
-           (let ((corner-zones (remove-duplicates
-                                 (list (aref zones xi yi) (aref zones (1+ xi) yi)
-                                       (aref zones xi (1+ yi)) (aref zones (1+ xi) (1+ yi))))))
+           (let* ((cells (list (list xi yi -1 -1) (list (1+ xi) yi 1 -1)
+                               (list xi (1+ yi) -1 1) (list (1+ xi) (1+ yi) 1 1)))
+                  (outside (remove-if (lambda (cell)
+                                        (walkability-coordinates-quadrant-in-band-p
+                                          x y (third cell) (fourth cell) bands))
+                                      cells))
+                  (corner-zones (remove-duplicates
+                                  (mapcar (lambda (cell) (aref zones (first cell) (second cell)))
+                                          (or outside cells)))))
              (when (rest corner-zones)
                (error "Location ~A (~A ~A) sits at a segment corner whose surrounding ~
                        cells span ~D zones; its zone is ambiguous."
                       location x y (length corner-zones)))
              corner-zones)))))
+
+
+(defun walkability-coordinates-quadrant-in-band-p (x y dx dy bands)
+  ;; True when the cell touching grid vertex (X, Y) on the DX, DY side (each -1 or 1) lies
+  ;; inside some stream band.  A band's bounds are grid lines, so the cell lies wholly
+  ;; inside the band or wholly outside it.
+  (some (lambda (band)
+          (and (if (minusp dx)
+                 (and (< (fourth band) x) (<= x (fifth band)))
+                 (and (<= (fourth band) x) (< x (fifth band))))
+               (if (minusp dy)
+                 (and (< (sixth band) y) (<= y (seventh band)))
+                 (and (<= (sixth band) y) (< y (seventh band))))))
+        bands))
 
 
 (defun walkability-coordinates-resolve-on-line (location x y axis cover near-zone far-zone bands)
@@ -931,4 +953,7 @@
         (convert-databases-to-integers))))
 
 
-(register-worker-read-configuration '*walking-arrangement*)
+;;; *WALKING-ARRANGEMENT* is not registered with REGISTER-WORKER-READ-CONFIGURATION: it holds
+;;; hash tables and arrays, which the worker configuration copier refuses.  Workers only read
+;;; it, and WALKABILITY-COORDINATES-KEEP-ARRANGEMENT, its only setter, already rejects a write
+;;; while worker snapshots are published.
