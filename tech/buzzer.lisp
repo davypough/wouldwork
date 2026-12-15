@@ -39,6 +39,26 @@
 ;;;   7. Taking the rider off.  PICKUP-BOX-FROM-BUZZER, from any reachable path location
 ;;;      inside the stretch, within the agent's pickup reach of the rider's bottom: that
 ;;;      location's level plus *BUZZER-TOP* (a 1 m body riding 0.5 m up).
+;;;   8. Riding agent (told by D, 2026-12-15; revises problem-analysis J8).  An agent
+;;;      hovering unsupported at a floor drive's destination boards the rider whenever the
+;;;      settled stretch holds that drive's location: the buzzer carrying the box rises under
+;;;      it, and jumping down onto the box gives the same state (BOARD-BUZZER-RIDER).  The
+;;;      riding agent is the buzzer's BUZZER-PASSENGER: like the rider it has no location and
+;;;      is somewhere in the stretch.  It may hold anything but a tray (a held tray keeps a
+;;;      location, and its riders with it).  While it rides, the rider cannot be taken off.
+;;;      A settled stretch holding a screen drops the state, as for the rider alone (rule 7).
+;;;   9. Getting off.  GET-OFF-BUZZER-RIDER, to the ground at any path location inside the
+;;;      settled stretch: one successor per location.
+;;;  10. Named jumps.  (BUZZER-JUMP> buzzer element next pedestal), authored in the spec, says
+;;;      that from the rider, while it passes between the consecutive path elements ELEMENT
+;;;      and NEXT, the agent can jump onto PEDESTAL's top and back down onto the rider (told
+;;;      by D, 2026-12-15: pedestal1 is within a maximum jump of buzzer1's line, beyond
+;;;      *horizontal-reach-limit*, which also bounds reach everywhere).  That gap lies in the
+;;;      settled stretch when neither element is strictly beyond the stretch's bounds.  The
+;;;      floor there is taken at the pedestal's level, so the rider's top is that level plus
+;;;      *BUZZER-TOP* plus the box's height; the jump up may rise at most
+;;;      *vertical-reach-limit* (JUMP-FROM-BUZZER-RIDER), and the jump down is unrestricted
+;;;      (JUMP-ONTO-BUZZER-RIDER).
 ;;;
 ;;; Not modelled: trapping the buzzer on a plate between two objects (placing one of them on
 ;;; the plate presses it as steadily); the agent setting a box on the buzzer; the buzzer
@@ -67,11 +87,14 @@
 ;;;               PATH-START / PATH-END
 ;;;               (buzzer-unsettled buzzer $real) -- a side choice is due; the step's time
 ;;;               (buzzer-rider buzzer $box)
+;;;               (buzzer-passenger buzzer $agent) -- the agent riding the rider
+;;;               (buzzer-jump> buzzer $symbol $symbol pedestal) -- static; named jumps
 ;;;   queries   : buzzer-presses -- for passage; buzzer-stretch-elements,
 ;;;               buzzer-stretch-choices, buzzer-element-stop, buzzer-rider-reach
 ;;;   updates   : update-buzzer-stretch!, update-buzzer-rider!,
 ;;;               update-gate-momentary-status! (sole asserter of MOMENTARILY-OPEN)
-;;;   actions   : time-buzzer, pickup-box-from-buzzer
+;;;   actions   : time-buzzer, pickup-box-from-buzzer, board-buzzer-rider,
+;;;               get-off-buzzer-rider, jump-from-buzzer-rider, jump-onto-buzzer-rider
 ;;;   init check: buzzer-init-check
 
 (include-tech -propagation)
@@ -91,17 +114,20 @@
 (in-package :ww)
 
 
-(define-optional-types buzzer box jammer connector stationary-mine screen tree)
+(define-optional-types buzzer box jammer connector stationary-mine screen tree pedestal
+                       floor-blower floor-gears tray)
 
 
 (define-static-relations
-  (buzzer-path buzzer $list))
+  (buzzer-path buzzer $list)
+  (buzzer-jump> buzzer $symbol $symbol pedestal))
 
 
 (define-dynamic-relations
   (buzzer-stretch> buzzer $symbol $symbol)
   (buzzer-unsettled buzzer $real)
-  (buzzer-rider buzzer $box))
+  (buzzer-rider buzzer $box)
+  (buzzer-passenger buzzer $agent))
 
 
 (define-derived-relations
@@ -126,9 +152,10 @@
       (fail-init-check nil "~%A problem with a buzzer has a recorder.~%~
               The recorder does not model buzzers."))
     (dolist (literal (append (positive-init-literals-with-relation 'buzzer-rider literals)
+                             (positive-init-literals-with-relation 'buzzer-passenger literals)
                              (positive-init-literals-with-relation 'buzzer-unsettled literals)))
-      (fail-init-check literal "~%A buzzer starts with a rider or unsettled.~%~
-              Neither is modelled in the initial state."))
+      (fail-init-check literal "~%A buzzer starts with a rider, a passenger or unsettled.~%~
+              None is modelled in the initial state."))
     (let ((paths (init-literal-map 'buzzer-path literals 1 2))
           (stretches (make-hash-table :test #'eq)))
       (dolist (literal (positive-init-literals-with-relation 'buzzer-stretch> literals))
@@ -142,7 +169,22 @@
             (fail-init-check nil "~%Buzzer ~S has no BUZZER-STRETCH>." buzzer))
           (check-init-buzzer-path buzzer path)
           (check-init-buzzer-stretch stretch path)))
+      (check-init-buzzer-jumps paths literals)
       (check-init-buzzer-toggle-plates paths literals))))
+
+
+(define-init-check-helper check-init-buzzer-jumps (paths literals)
+  "Each BUZZER-JUMP> names two consecutive elements of its buzzer's path (a gate group by
+   its first gate), west first."
+  (dolist (literal (positive-init-literals-with-relation 'buzzer-jump> literals))
+    (destructuring-bind (buzzer element next pedestal) (rest (init-literal-proposition literal))
+      (declare (ignore pedestal))
+      (let* ((names (mapcar (lambda (item) (if (consp item) (first item) item))
+                            (gethash buzzer paths)))
+             (index (position element names)))
+        (unless (and index (eql (nth (1+ index) names) next))
+          (fail-init-check literal "~%A BUZZER-JUMP> does not name two consecutive path ~
+                  elements, west first."))))))
 
 
 (define-init-check-helper check-init-buzzer-path (buzzer path)
@@ -335,6 +377,7 @@
   (?agent agent ?buzzer buzzer)
   (and (bind (buzzer-rider ?buzzer $box))
        (not (bind (buzzer-unsettled ?buzzer $stamp)))
+       (not (bind (buzzer-passenger ?buzzer $passenger)))
        (object-manipulation-allowed ?agent $box)
        (not (bind (holding ?agent $any-held-object)))
        (bind (has-location ?agent $a-location))
@@ -343,6 +386,119 @@
   (">" ?agent "takes" $box "off" ?buzzer "at" $from)
   (assert (holding ?agent $box)
           (not (buzzer-rider ?buzzer $box))
+          (finally (propagate-changes!))))
+
+
+(define-query buzzer-boardable (?agent agent ?buzzer buzzer)
+  ;; ?BUZZER is settled, carries an unloaded rider and no passenger, and ?AGENT holds no
+  ;; tray (rule 8).
+  (and (not (bind (buzzer-unsettled ?buzzer $stamp)))
+       (bind (buzzer-rider ?buzzer $box))
+       (not (bind (buzzer-passenger ?buzzer $passenger)))
+       (not (exists (?load support-occupant)
+              (on ?load $box)))
+       (not (and (bind (holding ?agent $held))
+                 (tray $held)))))
+
+
+(define-query buzzer-hover-drive (?buzzer buzzer ?location location)
+  ;; A floor drive aimed at ?LOCATION whose own location lies inside ?BUZZER's stretch, or
+  ;; NIL.
+  (do (assign $places (buzzer-stretch-elements ?buzzer))
+      (assign $found nil)
+      (doall (?drive (either floor-blower floor-gears))
+        (if (and (not $found)
+                 (bind (aimed-at ?drive $destination))
+                 (eql $destination ?location)
+                 (bind (has-position ?drive $source))
+                 (member $source $places))
+          (assign $found ?drive)))
+      $found))
+
+
+(define-query buzzer-gap-covered (?buzzer buzzer ?element)
+  ;; Whether the gap just past the path element ?ELEMENT lies inside ?BUZZER's stored
+  ;; stretch: neither its west bound east of ?ELEMENT, nor its east bound west of the next.
+  (do (bind (buzzer-path ?buzzer $path))
+      (bind (buzzer-stretch> ?buzzer $west $east))
+      (assign $index (buzzer-bound-index $path ?element))
+      (and (<= (buzzer-bound-index $path $west) $index)
+           (<= (1+ $index) (buzzer-bound-index $path $east)))))
+
+
+(define-action board-buzzer-rider
+  ;; Rule 8: from a hover over a floor drive inside the stretch, onto the rider's top.
+  1
+  (?agent agent ?buzzer buzzer)
+  (and (bind (has-location ?agent $location))
+       (not (bind (on ?agent $support)))
+       (buzzer-boardable ?agent ?buzzer)
+       (assign $drive (buzzer-hover-drive ?buzzer $location))
+       $drive
+       (bind (buzzer-rider ?buzzer $box)))
+  (">" ?agent "boards" $box "riding" ?buzzer "over" $drive)
+  (assert (not (has-location ?agent $location))
+          (if (standing-clear ?agent)
+            (not (standing-clear ?agent)))
+          (buzzer-passenger ?buzzer ?agent)
+          (finally (propagate-changes!))))
+
+
+(define-action get-off-buzzer-rider
+  ;; Rule 9: down to the ground at a path location inside the settled stretch.
+  1
+  (?agent agent ?buzzer buzzer)
+  (and (bind (buzzer-passenger ?buzzer $passenger))
+       (eql $passenger ?agent)
+       (not (bind (buzzer-unsettled ?buzzer $stamp)))
+       (assign $places (ww-loop for $place in (buzzer-stretch-elements ?buzzer)
+                                when (and (symbolp $place)
+                                          (location $place))
+                                  collect $place))
+       $places)
+  (">" ?agent "gets off" ?buzzer "at" $place)
+  (ww-loop for $place in $places
+           do (assert (not (buzzer-passenger ?buzzer ?agent))
+                      (has-location ?agent $place)
+                      (finally (propagate-changes!)))))
+
+
+(define-action jump-from-buzzer-rider
+  ;; Rule 10: from the rider up onto a named pedestal while passing it.
+  1
+  (?agent agent ?buzzer buzzer ?pedestal pedestal)
+  (and (bind (buzzer-passenger ?buzzer $passenger))
+       (eql $passenger ?agent)
+       (not (bind (buzzer-unsettled ?buzzer $stamp)))
+       (bind (buzzer-rider ?buzzer $box))
+       (bind (buzzer-jump> ?buzzer $element $next ?pedestal))
+       (buzzer-gap-covered ?buzzer $element)
+       (bind (has-position ?pedestal $site))
+       (<= (- (top ?pedestal)
+              (+ (location-elevation $site) *buzzer-top* (object-height $box)))
+           *vertical-reach-limit*))
+  (">" ?agent "jumps from" ?buzzer "onto" ?pedestal)
+  (assert (not (buzzer-passenger ?buzzer ?agent))
+          (has-location ?agent $site)
+          (on ?agent ?pedestal)
+          (finally (propagate-changes!))))
+
+
+(define-action jump-onto-buzzer-rider
+  ;; Rule 10: from a named pedestal down onto the rider while it passes.
+  1
+  (?agent agent ?buzzer buzzer ?pedestal pedestal)
+  (and (on ?agent ?pedestal)
+       (bind (has-location ?agent $site))
+       (buzzer-boardable ?agent ?buzzer)
+       (bind (buzzer-jump> ?buzzer $element $next ?pedestal))
+       (buzzer-gap-covered ?buzzer $element))
+  (">" ?agent "jumps from" ?pedestal "onto the rider of" ?buzzer)
+  (assert (not (on ?agent ?pedestal))
+          (if (standing-clear ?agent)
+            (not (standing-clear ?agent)))
+          (not (has-location ?agent $site))
+          (buzzer-passenger ?buzzer ?agent)
           (finally (propagate-changes!))))
 
 
