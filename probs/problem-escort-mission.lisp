@@ -261,7 +261,7 @@
   (has-chroma receiver4 blue)
 
   ;; Pedestal tops
-  (has-height pedestal1 27/10)
+  (has-height pedestal1 25/10)
   (has-height pedestal2 7/5)
 
   ;; Outer walls, the entrance passage, and the blower strip behind the south wall
