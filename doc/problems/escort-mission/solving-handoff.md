@@ -38,3 +38,10 @@ Delete vals.lisp before staging a renamed spec copy (stale vals.lisp re-stages t
 2. The east looks one object short without axe1 or jammer1 (deduction, A, unchecked):
    pressure-plates 8, 9, 10 held at once, plus one object kept at pressure-plate3 for gate13;
    only box1, tray1, connector1 are east.
+
+## 2026-12-15 13:30 PT: buzzer-riding rules added (revised J8, agreed by D)
+- tech/buzzer.lisp rules 8-10; spec fact (buzzer-jump> buzzer1 gate10 gate12 pedestal1). Patch: riding-rules.patch.
+- Checks C15, C16 in spec-analysis.txt. Boarding takes 7 moves from the SG3 end.
+- Note: stage keys a problem copy by its ";;; Filename:" header; a test copy needs its own.
+- Open: the ride cannot pass gate9 (it stays closed); jumping over a closed gate from box1 is still omitted.
+- Next: D names the next subgoal.

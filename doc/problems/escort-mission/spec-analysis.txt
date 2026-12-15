@@ -262,3 +262,12 @@ CORRECTIONS AND HISTORY
   2026-12-14: G1 (gates spanning their end posts) replaced after C6 found about 22 extra
   sightlines clipping 0.4 m posts; first revision (posts as wall extensions, a wall between
   double-gate halves) leaked one steep line past gate4's post, fixed by the end caps.
+  2026-12-15 (solving, revised J8 agreed by D): tech/buzzer.lisp rules 8-10 added
+  (BUZZER-PASSENGER; static BUZZER-JUMP>; actions BOARD-BUZZER-RIDER, GET-OFF-BUZZER-RIDER,
+  JUMP-FROM-BUZZER-RIDER, JUMP-ONTO-BUZZER-RIDER; PICKUP-BOX-FROM-BUZZER refused while a
+  passenger rides).  Spec: (buzzer-jump> buzzer1 gate10 gate12 pedestal1).  Checks (A):
+  C15 boarding from the SG3 end in 7 moves (min-length, cutoff 10); while riding only
+  GET-OFF children, no MOVE; pedestal1 jump absent with stretch gate12-gate14 (gap not
+  covered).  C16 (test copy with the jump on the covered gap location4-gate13): jump onto
+  pedestal1, back onto box1, get off at location4 all succeed; PICKUP-BOX-FROM-BUZZER then
+  offered again.  The 36 accepted actions still replay.

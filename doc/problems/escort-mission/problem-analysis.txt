@@ -298,3 +298,15 @@ DIALOGUE EVALUATION
 
 CORRECTIONS
   None.
+
+REVISION 2026-12-15 (solving, agreed by D): J8 revised
+  J8 (revised).  buzzer1 still gains a rider only by the hover pickup.  An agent hovering at
+      location38 boards box1 riding buzzer1 whenever the stretch includes floor-blower2
+      (buzzer1 rises under it; jumping down gives the same state).  The riding agent has no
+      location, is somewhere in the stretch, may hold anything but a tray, and box1 cannot be
+      taken off while it rides.  It gets off to the ground at any path location in the
+      stretch.  Named jump: when the stretch covers the gap between gate10 and gate12, it
+      jumps from box1 onto pedestal1 (told: within a maximum jump of the line, beyond the
+      2.5 m default) and back.  A screen in a stretch with a rider still drops the state.
+      Still omitted: jumping over a closed gate from box1 (tested in game at gate10); the
+      agent setting a box on buzzer1.  Draft: rule-change-J8-draft.md.

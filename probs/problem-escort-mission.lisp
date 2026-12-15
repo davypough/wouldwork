@@ -130,6 +130,7 @@
                         gate14 location10 location11 location28 location13 gate16 gate17
                         location34 location7 gate18 screen1 gate19 location14))
   (buzzer-stretch> buzzer1 gate12 gate13)
+  (buzzer-jump> buzzer1 gate10 gate12 pedestal1)  ;riding agent jumps to and from pedestal1 (told, D, 2026-12-15)
 
   ;; Fixed positions
   (has-position tree1 location28)
@@ -261,7 +262,7 @@
   (has-chroma receiver4 blue)
 
   ;; Pedestal tops
-  (has-height pedestal1 25/10)
+  (has-height pedestal1 5/2)  ;top within pickup reach from box1 (told, D, 2026-12-15); was 27/10
   (has-height pedestal2 7/5)
 
   ;; Outer walls, the entrance passage, and the blower strip behind the south wall
