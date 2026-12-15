@@ -1,0 +1,412 @@
+;;; Filename: buzzer.lisp
+
+;;; Buzzer technology: a buzzer rolls back and forth along a fixed path, rebounding from
+;;; the nearest stop on either side.  Rules told by D (2026-12-13/14, escort-mission
+;;; buzzer1); design agreed by D, 2026-12-14 (problem-analysis.txt J2, J3, J5, J8):
+;;;
+;;;   1. Path.  BUZZER-PATH lists, from one end to the other, the ground locations on the
+;;;      path and the gates and screens crossing it.  A sublist names gates standing too
+;;;      close together for the buzzer to stop between them (a double gate); the group is
+;;;      known by its first gate.  Beyond each end of the list is a fixed path end.
+;;;   2. Stops.  A path end; a closed gate (a group: any of its gates closed); a path
+;;;      location where a box, jammer, connector or stationary mine rests, or where a tree
+;;;      stands (tree.lisp; a felled tree is no stop).  The agent and
+;;;      flat objects (tray, fan) are not stops.  Screens and open gates are passed.  A gate
+;;;      held open only by the buzzer's own press still stops it, since BUZZER-PRESSES
+;;;      asserts no DEPRESSED.
+;;;   3. Stretch.  Nothing requires racing the buzzer: the agent can always wait for it.  So
+;;;      time is not modelled, and the buzzer is stored as its stretch, the two stops
+;;;      bounding it (BUZZER-STRETCH>), never its position.  Propagation widens the stretch
+;;;      over bounds that are no longer stops, so equal stretches give equal states.
+;;;   4. Side choice.  A stop appearing inside the stretch leaves the buzzer on the side the
+;;;      agent chooses by timing.  Propagation cannot branch, so it marks the buzzer
+;;;      unsettled (BUZZER-UNSETTLED, stamped with the state's time) and TIME-BUZZER picks
+;;;      the side.  Any other action after an unsettled state drops that state: its
+;;;      propagation finds a stamp from an earlier step.  While unsettled, the buzzer
+;;;      presses nothing and takes no rider.
+;;;   5. Presses.  BUZZER-PRESSES: each pressure plate inside a settled stretch is pressed
+;;;      from time to time, one at a time; it never asserts DEPRESSED.  A toggle plate on a
+;;;      buzzer path is rejected at init.  UPDATE-GATE-MOMENTARY-STATUS! marks a closed gate
+;;;      MOMENTARILY-OPEN (-gate) when one such press, with the controllers already
+;;;      energized, completes one of its normal-mode clauses; the agent can wait for the
+;;;      press and pass (-passability), while the gate stays closed for the buzzer, beams,
+;;;      reach and sight (J3).  Only one press counts at a time, so an AND gate needs an
+;;;      object on its other plate; an inverted gate never opens from a press.
+;;;   6. Hover pickup.  A settled buzzer with no rider whose stretch holds a floor drive's
+;;;      location (a floor blower, or floor gears with a fan) takes a box hovering in that
+;;;      drive's stream as its rider (BUZZER-RIDER): the buzzer is lifted under the box and
+;;;      carries it on.  The rider has no location.
+;;;   7. Taking the rider off.  PICKUP-BOX-FROM-BUZZER, from any reachable path location
+;;;      inside the stretch, within the agent's pickup reach of the rider's bottom: that
+;;;      location's level plus *BUZZER-TOP* (a 1 m body riding 0.5 m up).
+;;;
+;;; Not modelled: trapping the buzzer on a plate between two objects (placing one of them on
+;;; the plate presses it as steadily); the agent setting a box on the buzzer; the buzzer
+;;; blocking a beam, or a floor stream lifting it, in passing; buzzers stopping each other;
+;;; a buzzer with a rider passing under another hovering box; a rider meeting a screen, which
+;;; would knock it off at no known place, so a settled stretch holding a screen and a rider
+;;; drops the state; more than one hovering box to take, or a loaded one (errors); an initial
+;;; rider or unsettled buzzer, and the recorder (rejected at init); objects riding a held
+;;; tray through a momentarily open gate (they are stopped there, as at a closed gate).
+;;;
+;;; REQUIRES:
+;;;   types     : agent, location, buzzer (optional here)
+;;;   nested    : -propagation (derived-state driver); -location (has-location);
+;;;               -position (has-position); -holding (holding); -plate-types
+;;;               (pressure-plate, toggle-plate); -gate (open, momentarily-open);
+;;;               -controls (controls, energized); -gears-fan (aimed-at,
+;;;               blower-active-for-object, floor drives); -vertical (location-elevation);
+;;;               -support-occupancy (on); -support-elevation (*pickup-reach-limit*,
+;;;               within-agent-pickup-reach); -interaction-policy
+;;;               (object-manipulation-allowed); -reachability (reachable)
+;;;   special   : *applying-init-action* (engine)
+;;; PROVIDES:
+;;;   types     : buzzer -- declared optional here; it joins no role union
+;;;   relations : (buzzer-path buzzer $list) -- static
+;;;               (buzzer-stretch> buzzer $symbol $symbol) -- west and east stop, or
+;;;               PATH-START / PATH-END
+;;;               (buzzer-unsettled buzzer $real) -- a side choice is due; the step's time
+;;;               (buzzer-rider buzzer $box)
+;;;   queries   : buzzer-presses -- for passage; buzzer-stretch-elements,
+;;;               buzzer-stretch-choices, buzzer-element-stop, buzzer-rider-reach
+;;;   updates   : update-buzzer-stretch!, update-buzzer-rider!,
+;;;               update-gate-momentary-status! (sole asserter of MOMENTARILY-OPEN)
+;;;   actions   : time-buzzer, pickup-box-from-buzzer
+;;;   init check: buzzer-init-check
+
+(include-tech -propagation)
+(include-tech -location)
+(include-tech -position)
+(include-tech -holding)
+(include-tech -plate-types)
+(include-tech -gate)
+(include-tech -controls)
+(include-tech -gears-fan)
+(include-tech -vertical)
+(include-tech -support-occupancy)
+(include-tech -support-elevation)
+(include-tech -interaction-policy)
+(include-tech -reachability)
+
+(in-package :ww)
+
+
+(define-optional-types buzzer box jammer connector stationary-mine screen tree)
+
+
+(define-static-relations
+  (buzzer-path buzzer $list))
+
+
+(define-dynamic-relations
+  (buzzer-stretch> buzzer $symbol $symbol)
+  (buzzer-unsettled buzzer $real)
+  (buzzer-rider buzzer $box))
+
+
+(define-derived-relations
+  momentarily-open)
+
+
+(defparameter *buzzer-top* 3/2
+  "The buzzer's top above its path's floor: a 1 m body riding 0.5 m up (told, D,
+   2026-12-14).  A rider's bottom rests there.")
+
+
+(define-init-check buzzer-init-check (literals)
+  (:consumes location gate screen)
+  (check-init-buzzers literals))
+
+
+(define-init-check-helper check-init-buzzers (literals)
+  "Require a valid path and stretch for every buzzer; reject an initial rider or unsettled
+   buzzer, a toggle plate on a path, and the recorder."
+  (when (init-type-instances 'buzzer)
+    (when (init-type-instances 'recorder)
+      (fail-init-check nil "~%A problem with a buzzer has a recorder.~%~
+              The recorder does not model buzzers."))
+    (dolist (literal (append (positive-init-literals-with-relation 'buzzer-rider literals)
+                             (positive-init-literals-with-relation 'buzzer-unsettled literals)))
+      (fail-init-check literal "~%A buzzer starts with a rider or unsettled.~%~
+              Neither is modelled in the initial state."))
+    (let ((paths (init-literal-map 'buzzer-path literals 1 2))
+          (stretches (make-hash-table :test #'eq)))
+      (dolist (literal (positive-init-literals-with-relation 'buzzer-stretch> literals))
+        (setf (gethash (second (init-literal-proposition literal)) stretches) literal))
+      (dolist (buzzer (init-type-instances 'buzzer))
+        (let ((path (gethash buzzer paths))
+              (stretch (gethash buzzer stretches)))
+          (unless path
+            (fail-init-check nil "~%Buzzer ~S has no BUZZER-PATH." buzzer))
+          (unless stretch
+            (fail-init-check nil "~%Buzzer ~S has no BUZZER-STRETCH>." buzzer))
+          (check-init-buzzer-path buzzer path)
+          (check-init-buzzer-stretch stretch path)))
+      (check-init-buzzer-toggle-plates paths literals))))
+
+
+(define-init-check-helper check-init-buzzer-path (buzzer path)
+  "Each element is a location, gate or screen, or a list of two or more gates; no object
+   appears twice."
+  (dolist (element path)
+    (unless (if (consp element)
+              (and (rest element)
+                   (every (lambda (gate) (init-type-member-p gate 'gate)) element))
+              (or (init-type-member-p element 'location)
+                  (init-type-member-p element 'gate)
+                  (init-type-member-p element 'screen)))
+      (fail-init-check nil "~%Buzzer ~S's path has an invalid element ~S.~%~
+              An element is a location, gate or screen, or a list of two or more gates."
+                       buzzer element)))
+  (let ((objects (alexandria:flatten path)))
+    (unless (alexandria:setp objects)
+      (fail-init-check nil "~%Buzzer ~S's path names an object twice: ~S." buzzer path))))
+
+
+(define-init-check-helper check-init-buzzer-stretch (literal path)
+  "Each bound is PATH-START, PATH-END or a path element (a gate group by its first gate),
+   the west bound before the east one."
+  (destructuring-bind (west east) (cddr (init-literal-proposition literal))
+    (let ((names (append '(path-start)
+                         (mapcar (lambda (element)
+                                   (if (consp element) (first element) element))
+                                 path)
+                         '(path-end))))
+      (unless (and (member west names)
+                   (member east names)
+                   (< (position west names) (position east names)))
+        (fail-init-check literal "~%A buzzer's stretch is not two path stops, west first.~%~
+                Use PATH-START, PATH-END or path elements (a gate group by its first gate).")))))
+
+
+(define-init-check-helper check-init-buzzer-toggle-plates (paths literals)
+  "Reject a toggle plate at a path location: repeated presses leave no defined latch."
+  (dolist (literal (positive-init-literals-with-relation 'has-position literals))
+    (destructuring-bind (object place) (rest (init-literal-proposition literal))
+      (when (and (init-type-member-p object 'toggle-plate)
+                 (loop for path being the hash-values of paths
+                       thereis (member place path)))
+        (fail-init-check literal "~%Toggle plate ~S lies on a buzzer path.~%~
+                A buzzer's repeated presses are modelled only for pressure plates."
+                         object)))))
+
+
+(define-problem-helper buzzer-sub-stretches (stops west east)
+  "STOPS holds one flag per path element; WEST and EAST index the stored stretch's bounds
+   (-1 and the path length for its ends).  Widen the stretch over bounds that are no longer
+   stops, then return, as (west east) index pairs, the stop-free stretches between
+   consecutive stops that overlap the stored one."
+  (let ((count (length stops))
+        (low west)
+        (high east))
+    (loop while (and (>= low 0) (not (nth low stops)))
+          do (decf low))
+    (loop while (and (< high count) (not (nth high stops)))
+          do (incf high))
+    (let ((cuts (append (list low)
+                        (loop for index from (1+ low) below high
+                              when (nth index stops)
+                                collect index)
+                        (list high))))
+      (loop for (a b) on cuts
+            while b
+            when (and (< a east) (> b west))
+              collect (list a b)))))
+
+
+(define-problem-helper buzzer-bound-index (path bound)
+  "BOUND's index in PATH: -1 for PATH-START, the path's length for PATH-END, otherwise
+   the index of the element BOUND names (a gate group by its first gate)."
+  (case bound
+    (path-start -1)
+    (path-end (length path))
+    (otherwise (position bound path
+                         :key (lambda (element)
+                                (if (consp element) (first element) element))))))
+
+
+(define-problem-helper buzzer-bound-name (path index)
+  "The stop name for INDEX in PATH, inverting BUZZER-BOUND-INDEX."
+  (cond ((= index -1) 'path-start)
+        ((= index (length path)) 'path-end)
+        (t (let ((element (nth index path)))
+             (if (consp element) (first element) element)))))
+
+
+(define-update update-buzzer-stretch! ()
+  ;; A stale unsettled stamp means an action other than TIME-BUZZER followed the split:
+  ;; drop the state.  Otherwise settle the buzzer on its one possible stretch, or mark it
+  ;; unsettled when a new stop leaves several.  A settled rider meeting a screen is not
+  ;; modelled, so that state is dropped too.
+  (doall (?buzzer buzzer)
+    (do (assign $now (problem-state.time state))
+        (if (and (bind (buzzer-unsettled ?buzzer $stamp))
+                 (/= $stamp $now))
+          (inconsistent-state)
+          (do (assign $choices (buzzer-stretch-choices ?buzzer))
+              (if (rest $choices)
+                (if *applying-init-action*
+                  (error "Buzzer ~A starts with a stop inside its stretch." ?buzzer)
+                  (buzzer-unsettled ?buzzer $now))
+                (do (assign $west (first (first $choices)))
+                    (assign $east (second (first $choices)))
+                    (buzzer-stretch> ?buzzer $west $east)
+                    (if (bind (buzzer-unsettled ?buzzer $settled-stamp))
+                      (not (buzzer-unsettled ?buzzer $settled-stamp)))))
+              (if (and (bind (buzzer-rider ?buzzer $rider))
+                       (not (bind (buzzer-unsettled ?buzzer $open-stamp)))
+                       (ww-loop for $element in (buzzer-stretch-elements ?buzzer)
+                                thereis (and (symbolp $element)
+                                             (screen $element))))
+                (inconsistent-state)))))))
+
+
+(define-update update-buzzer-rider! ()
+  ;; A settled buzzer with no rider takes a box hovering in the stream of a floor drive
+  ;; whose location is inside its stretch.
+  (doall (?buzzer buzzer)
+    (if (and (not (bind (buzzer-unsettled ?buzzer $stamp)))
+             (not (bind (buzzer-rider ?buzzer $rider))))
+      (do (assign $places (buzzer-stretch-elements ?buzzer))
+          (assign $hovering nil)
+          (doall (?drive (either floor-blower floor-gears))
+            (if (and (bind (has-position ?drive $source))
+                     (member $source $places)
+                     (bind (aimed-at ?drive $destination)))
+              (doall (?box box)
+                (if (and (bind (has-location ?box $box-place))
+                         (eql $box-place $destination)
+                         (not (bind (on ?box $support)))
+                         (blower-active-for-object ?box ?drive))
+                  (push ?box $hovering)))))
+          (if (rest $hovering)
+            (error "More than one box hovers in the stretch of buzzer ~A; not modelled."
+                   ?buzzer))
+          (ww-loop for $box in $hovering
+                   do (if (exists (?load support-occupant)
+                            (on ?load $box))
+                        (error "A loaded box hovers in the stretch of buzzer ~A; not ~
+                                modelled." ?buzzer))
+                      (bind (has-location $box $box-location))
+                      (not (has-location $box $box-location))
+                      (buzzer-rider ?buzzer $box))))))
+
+
+(define-update update-gate-momentary-status! ()
+  ;; A closed gate is momentarily open iff some plate a settled buzzer presses, not
+  ;; already pressed, completes a normal-mode clause of its controls with the controllers
+  ;; now energized.  One press at a time (J3).
+  (doall (?gate gate)
+    (if (and (not (open ?gate))
+             (bind (controls $clauses ?gate $mode))
+             (eql $mode 'normal)
+             (exists (?plate pressure-plate)
+               (and (not (depressed ?plate))
+                    (buzzer-presses ?plate)
+                    (ww-loop for $clause in $clauses
+                             thereis (and (member ?plate $clause)
+                                          (ww-loop for $controller in $clause
+                                                   always (or (eql $controller ?plate)
+                                                              (energized $controller))))))))
+      (momentarily-open ?gate)
+      (not (momentarily-open ?gate)))))
+
+
+(define-action time-buzzer
+  ;; The agent's side choice at a new stop inside the buzzer's stretch: one successor per
+  ;; stretch the buzzer may be left in.  Only this action may follow an unsettled state.
+  1
+  (?agent agent ?buzzer buzzer)
+  (and (bind (buzzer-unsettled ?buzzer $stamp))
+       (assign $choices (buzzer-stretch-choices ?buzzer)))
+  (">" ?agent "times" ?buzzer "to stay between" $west "and" $east)
+  (ww-loop for $choice in $choices
+           do (assert (assign $west (first $choice))
+                      (assign $east (second $choice))
+                      (not (buzzer-unsettled ?buzzer $stamp))
+                      (buzzer-stretch> ?buzzer $west $east)
+                      (finally (propagate-changes!)))))
+
+
+(define-action pickup-box-from-buzzer
+  ;; Take the rider off from a reachable path location inside the stretch, within pickup
+  ;; reach of the rider's bottom.  The first such location in path order is reported.
+  1
+  (?agent agent ?buzzer buzzer)
+  (and (bind (buzzer-rider ?buzzer $box))
+       (not (bind (buzzer-unsettled ?buzzer $stamp)))
+       (object-manipulation-allowed ?agent $box)
+       (not (bind (holding ?agent $any-held-object)))
+       (bind (has-location ?agent $a-location))
+       (assign $from (buzzer-rider-reach ?agent ?buzzer $a-location))
+       $from)
+  (">" ?agent "takes" $box "off" ?buzzer "at" $from)
+  (assert (holding ?agent $box)
+          (not (buzzer-rider ?buzzer $box))
+          (finally (propagate-changes!))))
+
+
+(define-query buzzer-presses (?plate pressure-plate)
+  ;; ?PLATE lies inside some settled buzzer's stretch, so it is pressed from time to time.
+  (and (bind (has-position ?plate $place))
+       (exists (?buzzer buzzer)
+         (and (not (bind (buzzer-unsettled ?buzzer $stamp)))
+              (member $place (buzzer-stretch-elements ?buzzer))))))
+
+
+(define-query buzzer-rider-reach (?agent agent ?buzzer buzzer ?a-location location)
+  ;; The first path location inside the stretch that ?AGENT reaches from ?A-LOCATION with
+  ;; the rider's bottom within pickup reach; NIL when there is none.
+  (do (assign $limit *pickup-reach-limit*)
+      (assign $found nil)
+      (ww-loop for $place in (buzzer-stretch-elements ?buzzer)
+               until $found
+               do (if (and (symbolp $place)
+                           (location $place)
+                           (reachable ?agent $place ?a-location))
+                    (do (assign $rider-bottom (+ (location-elevation $place) *buzzer-top*))
+                        (if (within-agent-pickup-reach ?agent $rider-bottom $limit)
+                          (assign $found $place)))))
+      $found))
+
+
+(define-query buzzer-stretch-choices (?buzzer buzzer)
+  ;; The stretches, as (west east) stop names, that the buzzer may be in under the current
+  ;; stops: one when it is settled, several after a new stop inside its stored stretch.
+  (do (bind (buzzer-path ?buzzer $path))
+      (bind (buzzer-stretch> ?buzzer $west $east))
+      (assign $stops (ww-loop for $element in $path
+                              collect (buzzer-element-stop $element)))
+      (ww-loop for $pair in (buzzer-sub-stretches $stops
+                                                  (buzzer-bound-index $path $west)
+                                                  (buzzer-bound-index $path $east))
+               collect (list (buzzer-bound-name $path (first $pair))
+                             (buzzer-bound-name $path (second $pair))))))
+
+
+(define-query buzzer-stretch-elements (?buzzer buzzer)
+  ;; The path elements strictly inside the buzzer's stored stretch, in path order.
+  (do (bind (buzzer-path ?buzzer $path))
+      (bind (buzzer-stretch> ?buzzer $west $east))
+      (assign $low (buzzer-bound-index $path $west))
+      (assign $high (buzzer-bound-index $path $east))
+      (ww-loop for $element in $path
+               for $index from 0
+               when (< $low $index $high)
+                 collect $element)))
+
+
+(define-query buzzer-element-stop (?element)
+  ;; Whether the path element ?ELEMENT now stops a buzzer (rule 2).
+  (if (consp ?element)
+    (ww-loop for $gate in ?element
+             thereis (not (open $gate)))
+    (or (and (gate ?element)
+             (not (open ?element)))
+        (and (location ?element)
+             (or (exists (?object (either box connector jammer stationary-mine))
+                   (and (bind (has-location ?object $place))
+                        (eql $place ?element)))
+                 (exists (?tree tree)
+                   (and (has-position ?tree ?element)
+                        (not (felled ?tree)))))))))

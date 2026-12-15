@@ -30,8 +30,8 @@
 ;;;               call);
 ;;;               -vertical (base, top, object-height, location-elevation);
 ;;;               -gears-fan (blower-elevation and controlled drive state);
-;;;               -placement (placement-options, place-held-object!, reach policy, and
-;;;               vertical/support geometry);
+;;;               -placement (placement-reachable, placement-options, place-held-object!,
+;;;               reach policy, and vertical/support geometry);
 ;;;               -reachability (identity-default reachable, overridden by reachability);
 ;;;               -visibility (null-default elevation-visible-for-object interface); -pickup (pickup-clear,
 ;;;               shared with box and beam-relay); -recorder-fork-registry (jamming fact
@@ -206,7 +206,7 @@
   (?agent agent ?jammer jammer ?location location)
   (and (holding ?agent ?jammer)
        (bind (has-location ?agent $a-location))
-       (reachable ?agent ?location $a-location)
+       (placement-reachable ?agent ?location $a-location)
        (assign $places (put-jammer-placement-options ?agent $a-location ?location ?jammer))
        (not (null $places)))
   (">" ?agent "puts" ?jammer "on" $place "at" ?location "without jamming")
@@ -223,7 +223,7 @@
        (jammer $any-jammer)
        (not (shielded ?target))
        (bind (has-location ?agent $a-location))
-       (reachable ?agent ?location $a-location)
+       (placement-reachable ?agent ?location $a-location)
        (not (jam-disallowed> $a-location ?location ?target))
        (jammer-target-visible-at ?agent $a-location (top ?agent) ?target)
        (assign $places (placement-options ?agent ?location $any-jammer))

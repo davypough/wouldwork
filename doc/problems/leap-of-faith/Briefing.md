@@ -71,7 +71,8 @@ diagram (19.4, 2.5) facing north, so the frame is confirmed).
      in the right place blocks a beam.
    - The plate corridor's two sides are long windows (x 18 and x 20, y 23-33): beams and jamming
      signals pass.  talos-level-drawio.py now draws a low fence with a hung fence above it as a
-     window.
+     window.  They are open windows: the agent can reach through them, though this problem has no
+     object to pass through (*told*, D, 2026-12-13).
    - screen1-4 let the agent through but not objects.
    The check list is now empty.
 9. Told by D (2026-12-07), on stationary-mine1:
@@ -123,6 +124,12 @@ The agent collects sigil1 by standing at its location, location13 (16.5,17).  lo
 which sigil1 lowers, plays no part in the goal.
 
 ## Candidate locations (2026-12-06)
+
+*Note (2026-12-13, escort-mission):* the locations rules have changed since this mapping: a
+screen's sides are now anchors only at the entrance and where a stream stops an object, open windows
+built from fences get a candidate on each side, and new anchors cover wall-blower fronts and stream
+ends.  A re-run here would drop the screen1-3 sides and screen4's inside and move location19
+(16,28); this record stands as mapped.
 `talos-level-locations.py` in jammer mode: 20 candidates, listed in
 `leap-of-faith-level-locations.txt` and drawn on `leap-of-faith-level.drawio`.  Targets: gate1-4
 and stationary-mine1; a gate is jammed if a sightline reaches any point of its span, and jamming passes

@@ -11,7 +11,8 @@
 
 > **Status:** Written 2026-12-06 from the method used on corner-topo, intersect and
 > leap-of-faith, previously spread over `doc/simulation/operations.md`, `mapping-design.md`
-> and the problem Briefings.  Not yet followed from start to finish on a new puzzle.
+> and the problem Briefings.  First followed from start to finish on a new puzzle with
+> escort-mission (2026-12-13/14).
 
 **Companion documents.**  `doc/simulation/talos-objects.md`, the object catalog: how each
 kind of object looks, how the level file gives its place and size, and how it treats walking,
@@ -184,7 +185,7 @@ it, the check list `<problem-name>-level-checks.txt` (Section 5).  The script:
 - keeps iron fences apart from walls, since selection sees through a fence but nothing else
   does (D, 2026-12-11): fence runs of one base and top are named fence1, fence2, ... in the
   same order, and a wall with a fence on top becomes a wall run and a fence run whose base is
-  the wall's top.  A low fence with a fence hung above it is a window;
+  the wall's top.  A low fence with a fence hung above it is an open window;
 - derives each fixture's facing from its nearest wall;
 - extends a gate or screen over a gap under 1 m at either end, out to the wall it spans, so
   no separate post is drawn (a post acts as a wall, and the gate or screen now covers it; the
@@ -203,12 +204,15 @@ re-run keeps it:
 - `title`, and `frame_yaw` (above);
 - ActorID to name, for every object of the puzzle;
 - `unknown`: spans not yet settled, which block walking and sight until they are;
-- `walls`: spans settled as walls by inspection, drawn as walls;
+- `walls`: spans settled as walls by inspection, drawn as walls; a span may carry a note after
+  its label, which goes in the tooltip only, so the diagram shows just the short label;
 - `open`: spans settled as open, not drawn;
 - `settled`: ActorID to a note, for a facing or identity that is settled, so it leaves the
   check list;
 - `extra`: objects with no actor in the file, each with its name, kind, host ActorID and a
-  note (leap-of-faith: tray1, on pedestal1).
+  note (leap-of-faith: tray1, on pedestal1);
+- `hover`: objects that start in the air above a floor blower or floor gears, each with the
+  blower and a note; each is drawn in that blower's hover location (escort-mission: box1, sigil2).
 
 A span is `[x1, y1, x2, y2, "note"]` in frame centimetres.  Every note says what was settled,
 by whom (A or D), how, and when, for example
@@ -216,7 +220,7 @@ by whom (A or D), how, and when, for example
 
 **Names.**  An object is named by its base type in `tech/Talos Technology  Summary.txt`
 followed by a number, in full: gate1, transmitter2, screen3, pressure-plate1, toggle-plate1,
-wall-blower1, recorder1.  Wall runs are wall1, wall2, ..., fence runs fence1, fence2, ..., and windows made of fences are
+wall-blower1, recorder1.  Wall runs are wall1, wall2, ..., fence runs fence1, fence2, ..., and open windows built from fences are
 numbered in the same order after any window the names file names.  A fence is a wall in the spec:
 it is listed among the `wall` instances, has a `wall-segment>`, and is marked `(fence fence1)`.
 These are the names the spec and the later advisors use, so no renaming is needed downstream.
@@ -236,7 +240,8 @@ is the model.
 **The check list.**  `<problem-name>-level-checks.txt` lists what the file leaves unsettled,
 each item with its place and a check method: a fixture whose facing is in doubt (more than
 50 cm from a wall, or a second wall within 1 m), a gap in a wall line, a fence run that meets or overlaps a wall
-run on its line (a fence on top of the wall, or beside it), an object of a class not met before, a span in the names file's `unknown`, and a frame that breaks the rule of
+run on its line (a fence on top of the wall, or beside it), unless the file shows it standing on the wall (its base within
+0.3 m of the wall's top), an object of a class not met before, a span in the names file's `unknown`, and a frame that breaks the rule of
 Section 4.  The in-game work is limited to this list, plus one confirmation of the frame.
 
 A also adds two kinds of question for D, settled by asking rather than in game: for each
@@ -337,7 +342,7 @@ Briefing refers to the report for the current list (Section 10).
 
 **Areas and sightlines.**  The walkable areas are found with every gate closed: walls,
 fences, windows, gates, raised lowering fences, screens and unsettled spans block walking.
-An area south of the entrance lies outside the puzzle and gets no locations.  The report
+Areas outside the puzzle get no locations (below).  The report
 lists each area, what it contains, and what joins it to others.  A sightline is blocked by
 walls, fences, raised lowering fences and unsettled spans, and passes windows and screens; a
 sightline through a gate is tagged, since it exists only while the gate is open.  A fence
@@ -347,10 +352,28 @@ and fed-receiver rules use beam sight, which a fence stops, as it stops jamming.
 flagged for D to confirm.
 
 **Anchors.**  Some places must be locations whatever the coverage rules say, because an
-object starts or acts there.  The anchors are each side of every screen (the entrance
-included), each plate, each ladder's foot and landing, the starting place of each movable
-object (connectors, jammers, mines), each time recorder (the agent starts and stops a recording
-standing there), the sigil and platforms (pedestals).
+object starts or acts there.  The anchors are the entrance's inside, the side of a screen where a
+wall blower's stream stops an object (the agent passes a screen only empty-handed, as tech/ has
+it, so it puts anything down elsewhere first; D, 2026-12-13), each plate, each ladder's foot and landing, the starting place of each movable
+object (connectors, jammers, mines, boxes, fans, axes, trays), each floor blower and floor gears
+(an object is set on it), each wall blower's front and the end of its stream (cut short 0.5 m
+before the first wall), each switch (1 m out from its wall, on the side it faces), each tree (the agent cuts it down there), each side of a
+window the agent reaches through (1 m out from its middle, unless another anchor lies within
+1 m), each time recorder (the agent starts and
+stops a recording standing there), the sigil and platforms (pedestals) (D, 2026-12-13, for the
+boxes through the windows).
+
+**Hover locations.**  Each floor blower and floor gears also gets a location in the air above its
+point, at its stream's height from the level file (floor gears blow only with a fan mounted): the
+place where the stream holds the agent or a box, and where something floating above it, such as a
+sigil, is taken (D, 2026-12-14, for escort-mission's sigil2).  They are numbered after every ground
+location, so adding them leaves the ground numbers alone.  They get no sightlines, since the
+floor-level sight rules do not hold in the air (the agent sees over walls there); a plan that needs
+one is checked in game.  Each takes a `has-elevation` spec line beside its coordinates.
+
+**Outside and narrow areas.**  An area south of the entrance, or reaching the frame's edge, lies
+outside the puzzle and gets no locations; so does an area under 0.5 m across, such as the sliver
+between twin gates (D, 2026-12-13).
 
 **Connector mode** (the level has connectors).  After the anchors, locations are added area
 by area until three rules hold:
@@ -491,7 +514,7 @@ The scripts follow them; a diagram drawn by hand (Section 8) follows them too.
 | fence run | thin dotted brown line, over the wall's line when it stands on a wall; its name (fence1, ...), base and top in the tooltip |
 | height change along a line | a small black diamond between the two named runs |
 | window | dashed cyan line, labelled with its name |
-| gate | thick blue line on the span it closes, extended over any end gap under 1 m; the tooltip says what opens it |
+| gate | thin (2 px) blue line on the span it closes, so two gates 0.2 m apart show as parallel lines, extended over any end gap under 1 m; the tooltip says what opens it |
 | screen | dashed purple line, extended like a gate |
 | lowering fence | dashed orange line; the tooltip says what lowers it |
 | unsettled span | dashed red line |
@@ -500,21 +523,29 @@ The scripts follow them; a diagram drawn by hand (Section 8) follows them too.
 | connector | orange hexagon |
 | plate | gold square |
 | ladder | small black square on the wall face it is climbed from (its one-way crossing goes to the far side); its top in the tooltip |
-| blower | orange triangle, base against its wall, pointing along its stream; the stream's length and what turns it on in the tooltip |
+| wall blower | orange triangle, base against its wall, pointing along its stream; the stream's length and what turns it on in the tooltip |
+| floor blower | plain orange circle; its stream (up), what turns it on and its cover type in the tooltip (D, 2026-12-14) |
+| floor gears | the gears alone, a grey toothed ring with a hub; blows up only with a fan mounted (D, 2026-12-14) |
+| tree | green triangle; while it stands it blocks only a buzzer |
+| axe | orange diamond |
+| fixed beam (transmitter wired to a receiver in the file) | thin line in its colour between the two, beneath everything, solid up to the first gate it crosses and dashed beyond; its height in the tooltip |
 | mine | black sun |
 | jammer | yellow lightning bolt |
 | time recorder | small white ghost |
 | sigil | small grey circle |
-| object with no actor (`extra`) | brown rounded box beside its host |
+| pedestal (platform) | translucent orange diamond 1 m across; what rests on it is drawn inside it |
+| object with no actor (`extra`) | brown rounded box on its host's point (inside a pedestal's diamond); an extra pedestal is drawn as a pedestal |
 | class not met before | orange diamond |
-| candidate location | dashed purple square about 1.4 m across, with a dot at its point |
+| candidate location | dashed purple square about 1.4 m across, centred on its point |
+| hover location | an ordinary location square set 2.5 m beside its point (north first, else south, east, west, wherever clear), with a dashed grey callout line to the point, labelled with its height ("location39 (10 m)"), so its ground location keeps the objects there; an object the names file's `hover` puts in the air is drawn inside it (D, 2026-12-14) |
 
 An icon mounted on a wall (transmitter, receiver, blower, ladder) lies with a flat side against
 the wall.  Heights are not labelled on the diagram, and no arrows are drawn: heights, facings and
 streams are in the tooltips, and wall heights are recorded in the Briefing.
 
 **Locations.**  A location is drawn as a region around its point, grown to hold every object
-within 1 m of it, so the objects at a location are seen inside it.  Its tooltip lists what it
+within 1 m of it, so the objects at a location are seen inside it: what rests on a pedestal, and
+the ladder or switch the agent uses from there (a ladder's foot, not its landing) (D, 2026-12-13).  Its tooltip lists what it
 holds.  Its name is a movable label: D selects the square and drags the label's handle, and
 the label stays with the square across re-runs.
 
@@ -523,6 +554,11 @@ the label stays with the square across re-runs.
 - Labels are placed so they overlap no other label, marker or line, and stay on their
   marker's side of a wall; a label with no clear spot gets a grey leader line to its marker.
 - Hovering over any item shows its name, its coordinates and, where it has one, its height.
+- Every object label is centred on its marker and offset to its place, as a location's label is, so
+  draw.io can drag it.  D can drag any label in draw.io (an object's label by its handle, a label set
+  apart, or a gate's or wall's label) and save the diagram uncompressed: both scripts keep a moved label where it was
+  put, while its object keeps its name and point (D, 2026-12-13).  The grid is 1 m; holding Alt while
+  dragging places a label off the grid.
 
 **Files.**  One diagram per problem, `<problem-name>-level.drawio`, with the candidate
 locations on it rather than in a separate diagram.  D is shown the `.drawio` file itself: png

@@ -12,21 +12,32 @@
 ;;;            mirroring how -support-occupancy.lisp's own composite types work
 ;;;   nested : -vertical (base, top, and has-location through its location role;
 ;;;            base chains through box/fan support while plate support does not raise);
-;;;            -recording-shadow-policy (recording-side object presence)
+;;;            -recording-shadow-policy (recording-side object presence);
+;;;            -position (has-position) and -plate-types (plate), for the agent's stance
 ;;; PROVIDES:
 ;;;   types    : beam-blocker (either agent box jammer connector stationary-mine pedestal)  --
 ;;;              what can occlude a beam or sightline at a location: a movable body by its
 ;;;              HAS-LOCATION, a pedestal by its HAS-POSITION
 ;;;   queries  : beam-blocker-occludes-location,
-;;;              beam-blocker-occludes-location-for-object, beam-blocker-spans-elevation
+;;;              beam-blocker-occludes-location-for-object, beam-blocker-spans-elevation,
+;;;              agent-clear-of-beams
+;;;
+;;; An agent's body blocks at its location except (told by D, 2026-12-14): while DEPARTING
+;;; within a move; standing on the floor at a location that holds a plate, off the plate;
+;;; and standing on a plate in the STANDING-CLEAR stance (step's SHIFT-STANCE).  An agent on
+;;; a box blocks as before.  Visibility reads the same test, so sightlines agree with beams.
+;;; A standing tree (tree.lisp) blocks every beam over its location, at any height; a felled
+;;; one blocks nothing.  It is not a BEAM-BLOCKER, which needs a base and a top.
 
 (include-tech -vertical)
 (include-tech -recording-shadow-policy)
+(include-tech -position)
+(include-tech -plate-types)
 
 (in-package :ww)
 
 
-(define-optional-types pedestal)
+(define-optional-types pedestal tree)
 
 
 (define-types
@@ -35,14 +46,19 @@
 
 (define-query beam-blocker-occludes-location (?location location ?beam-elevation)
   ;; True iff some beam-blocker at ?location spans ?beam-elevation.  An agent DEPARTING in
-  ;; the middle of a MOVE no longer blocks there.
-  (exists (?blocker beam-blocker)
-    (and (if (pedestal ?blocker)
-           (has-position ?blocker ?location)
-           (has-location ?blocker ?location))
-         (not (and (agent ?blocker)
-                   (departing ?blocker)))
-         (beam-blocker-spans-elevation ?blocker ?beam-elevation))))
+  ;; the middle of a MOVE, or clear of the beams there, no longer blocks.  A standing tree
+  ;; blocks at any elevation.
+  (or (exists (?blocker beam-blocker)
+        (and (if (pedestal ?blocker)
+               (has-position ?blocker ?location)
+               (has-location ?blocker ?location))
+             (not (and (agent ?blocker)
+                       (or (departing ?blocker)
+                           (agent-clear-of-beams ?blocker ?location))))
+             (beam-blocker-spans-elevation ?blocker ?beam-elevation)))
+      (exists (?tree tree)
+        (and (has-position ?tree ?location)
+             (not (felled ?tree))))))
 
 
 (define-query beam-blocker-occludes-location-for-object
@@ -50,14 +66,29 @@
   ;; A recording view excludes mapped live blockers that were absent while the trajectory
   ;; was recorded.  Ordinary beam evaluation includes every physical playback blocker.
   (do ?view
-      (exists (?blocker beam-blocker)
-        (and (recording-shadow-object-present ?blocker)
-             (if (pedestal ?blocker)
-               (has-position ?blocker ?location)
-               (has-location ?blocker ?location))
-             (not (and (agent ?blocker)
-                       (departing ?blocker)))
-             (beam-blocker-spans-elevation ?blocker ?beam-elevation)))))
+      (or (exists (?blocker beam-blocker)
+            (and (recording-shadow-object-present ?blocker)
+                 (if (pedestal ?blocker)
+                   (has-position ?blocker ?location)
+                   (has-location ?blocker ?location))
+                 (not (and (agent ?blocker)
+                           (or (departing ?blocker)
+                               (agent-clear-of-beams ?blocker ?location))))
+                 (beam-blocker-spans-elevation ?blocker ?beam-elevation)))
+          (exists (?tree tree)
+            (and (has-position ?tree ?location)
+                 (not (felled ?tree)))))))
+
+
+(define-query agent-clear-of-beams (?agent agent ?location location)
+  ;; The agent at ?LOCATION is out of the beams there: on a plate in the STANDING-CLEAR
+  ;; stance, or on the floor at a location that holds a plate, off the plate.
+  (or (and (bind (on ?agent $support))
+           (plate $support)
+           (standing-clear ?agent))
+      (and (not (bind (on ?agent $any-support)))
+           (exists (?plate plate)
+             (has-position ?plate ?location)))))
 
 
 (define-query beam-blocker-spans-elevation (?blocker beam-blocker ?beam-elevation)

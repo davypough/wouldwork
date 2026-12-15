@@ -22,8 +22,8 @@
 ;;;   types     : agent, location; tray is declared optional here
 ;;;   nested    : -propagation (propagate-changes!, the master driver this file's effects
 ;;;               call);
-;;;               -placement (placement-options, place-held-object!, reach policy, and
-;;;               vertical/support geometry);
+;;;               -placement (placement-reachable, placement-options, place-held-object!,
+;;;               reach policy, and vertical/support geometry);
 ;;;               -reachability (identity-default reachable, overridden by reachability);
 ;;;               -pickup (pickup-clear, shared with box, jammer, and beam-relay)
 ;;;   driver    : propagate-changes! (master), nested above rather than assumed from a peer
@@ -72,7 +72,7 @@
   (?agent agent ?tray tray ?location location)
   (and (holding ?agent ?tray)
        (bind (has-location ?agent $a-location))
-       (reachable ?agent ?location $a-location)
+       (placement-reachable ?agent ?location $a-location)
        (assign $places (placement-options ?agent ?location ?tray)))
   (">" ?agent "puts" ?tray "on" $place "at" ?location)
   (ww-loop for $placement-option in $places

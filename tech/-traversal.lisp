@@ -318,6 +318,7 @@
 
 (defparameter *traversal-state-dependencies*
   '(open recording-open      ;-gate / gate.lisp, through GATE-OPEN-FOR-OBJECT
+    momentarily-open         ;-gate / buzzer.lisp, through OBSTACLE-CLEAR
     holding                  ;-holding, through OBSTACLE-CLEAR's screen and ladder arms
     mounted-on               ;-gears-fan, through BLOWER-PRESENT
     turning recording-turning ;-gears-fan / -recorder-blower-shadow, through

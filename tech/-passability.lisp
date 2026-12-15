@@ -51,12 +51,14 @@
      ?obstacle (either gate screen ladder
                        floor-gears wall-gears angled-gears
                        floor-blower wall-blower angled-blower))
-  ;; An open gate passes.  A screen or ladder passes only when the agent is
+  ;; An open gate passes, and so does a momentarily open one (-gate): the agent waits for
+  ;; the press that opens it (told by D, 2026-12-14).  A screen or ladder passes only when the agent is
   ;; empty-handed.  A gears obstacle defers to stream-obstacle-clear, whose default
   ;; passes everything until a technology like -stream-passability overrides it with
   ;; real stream logic.
   (or (and (gate ?obstacle)
-           (gate-open-for-object ?agent ?obstacle))
+           (or (gate-open-for-object ?agent ?obstacle)
+               (momentarily-open ?obstacle)))
       (and (screen ?obstacle)
            (not (bind (holding ?agent $any-held-object))))
       (and (ladder ?obstacle)

@@ -507,8 +507,10 @@ Short names for the sources: *objects* = `doc/simulation/talos-objects.md`; *gho
 | Target opened by a hit | when hit, its gate opens for about 0.5 s (*told*, trigger) | nothing |
 | Lowering fence | sinks when its controller is active; raised, acts as an iron fence (*confirmed*, objects) | a gate: raised, a fence passes selection and nothing else, as a closed gate does (Differs 29); whether it can be jammed waits |
 | Sigil or star as a controller | collecting it lowers a fence (*file*, leap, corner-topo, intersect) | nothing; so far it has come only after the goal |
-| Buzzer | passes screens (*told*, objects) | nothing |
-| Patrolling mine | follows its path markers (*file*, objects) | only a mine that stays put |
+| Buzzer | class `PassiveMine`; passes screens (*told*, objects); patrols its path back and forth, rebounding from a closed gate or a standing tree; a box placed on it rides it and supports other objects (*told*, D, 2026-12-13, escort-mission) | `buzzer` (2026-12-14): stretch between stops, side choice, presses from time to time, hover pickup, rider taken off; limits in Missing 9 |
+| Tree | class `PineDestruction`; while it stands it blocks a buzzer, as a gate does, and a beam in its path, not the agent or objects; cut down with an axe (*told*, escort-mission) | `tree` (2026-12-14): stops buzzers, blocks beams and sightlines at any height while standing; `CUT-TREE` fells it for good |
+| Axe | carried; cuts down a tree (*told*, escort-mission) | `axe` (2026-12-14): flat cargo, presses plates, blocks no beam, stops no buzzer |
+| Patrolling mine | follows its path markers (*file*, objects); escort-mission's patrolling `PassiveMine` is a buzzer, not a mine (*told*, 2026-12-13) | only a mine that stays put |
 | Recorder-impassable screen | specially marked; the recording stops at once if the ghost or the agent passes through it.  A deviation from the rules, not a normal screen (*told*, leap screen4, 2026-12-09) | only the normal screen, which leaves the recording running |
 | Stationary connector | cannot be moved (*file*, objects) | a repeater comes close, but a repeater's fixed couplings are not chosen in play |
 
@@ -633,6 +635,21 @@ corner-topo, crelay-topo, intersect, phobia-topo and windtunnel-topo still valid
   gets to gate1.  In the game gate1 closes; in `tech/` the agent walks through.
 - **Until modelled:** check any plan that does this by hand.  crelay-topo's passes (Ask 12).
 
+
+### 9. Buzzers, where `tech/` announces a limit
+
+`buzzer` (2026-12-14, escort-mission; design agreed by D) stores a buzzer as its stretch, since
+nothing requires racing it (D).  It leaves out, each with its premise in the file header:
+- trapping the buzzer on a plate between two objects (one of them on the plate presses it as
+  steadily);
+- the agent setting a box on the buzzer, a buzzer blocking a beam or lifted by a floor stream in
+  passing, and buzzers stopping each other;
+- a rider meeting a screen: the state is dropped, since the box would fall at no known place;
+- more than one hovering box to take, or a loaded one (errors); an initial rider, and the
+  recorder (rejected at init).
+A gate opened only by the buzzer's press is `MOMENTARILY-OPEN` (`-gate`): the agent passes it,
+nothing else does; objects riding a held tray are stopped there as at a closed gate.  The side choice at a new stop is the action `TIME-BUZZER`, which must come next; any other
+action after the split drops the state.  Tests: buzzer-rider-test, buzzer-split-test, buzzer-passage-test (with a mutation).
 
 ## Ask
 
@@ -830,7 +847,8 @@ consequential first; to be asked one at a time.
   of a wall blower (Ask 20)?
 
 Also to ask when first met in a puzzle: whether a stationary connector can be re-paired in place;
-whether a lowering fence can be jammed; what a buzzer does.
+whether a lowering fence can be jammed; what a buzzer does (answered, D, 2026-12-13: see
+*Missing*, Buzzer).
 
 
 ## Unconfirmed
@@ -897,6 +915,7 @@ whether a lowering fence can be jammed; what a buzzer does.
 | Plate holds one object | told | `CLEARTOP`; one live and one ghost object, as text 15 implies |
 | Blower blows while its controller is active; stream does not block beams | told | `-gears-fan`, `wall-blower`; see Missing 7 |
 | Blower launches agent, box and held cargo | tested | `angled-blower`, `RELOCATE-STACK!` |
+| An agent riding a floor stream up knocks a hovering box down to the drive's location; a box rising under a hovering agent or box carries it on its top; other objects are pushed off the blower | told (D, 2026-12-14) | `-floor-blowing` `BLOW-OCCUPANTS-AWAY!`.  Test: floor-blower-knock-test |
 | Ghost unaffected by live fans, affected by its own | text 21 | `BLOWER-ACTIVE-FOR-OBJECT`; see Missing 6 |
 | Mine: anchored, ridden out and back, presses a plate, blocks beams, not movement | told | `stationary-mine` |
 | Mine kills within 5 m, own level, clear line; jammed while seen | told | `stationary-mine`, `-threat`; see Differs 14 (fixed) and Missing 5 |
@@ -909,6 +928,7 @@ whether a lowering fence can be jammed; what a buzzer does.
 | A target can be unjammable | told | `jammer` `SHIELDED` |
 | Jam continues while the jammer is carried on a tray | told | `jammer`, `RELOCATE-STACK!` |
 | Agent, connector, jammer and mine bodies block beams | told | `-beam-occlusion` |
+| An agent on a plate may stand in or clear of a beam over it, keeping it pressed; off the plate it never blocks there | told (D, 2026-12-14) | `step` `SHIFT-STANCE`, `(beam-plate plate)`; `-beam-occlusion` `AGENT-CLEAR-OF-BEAMS`.  Test: plate-stance-test |
 | Carried connector's body blocks beams | told | the holder's own body covers it; see *Starting findings* |
 | Carried connector keeps pairings, sends no beam | told | `PICKUP-CONNECTOR-RETAINING-PAIRINGS` |
 | Connector on a carried tray or launched box keeps its pairings and beam | told | `RELOCATE-STACK!`; the flight itself is Missing 3 |

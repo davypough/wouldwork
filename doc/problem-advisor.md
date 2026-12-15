@@ -46,7 +46,7 @@ For a Talos problem, the diagram advisor supplies the level diagram, transcribed
 
 Maintain a short working list of open issues. For each, identify the decision it could change, what is already known, and what evidence or answer would settle it. Prioritize consequences for correctness, answer identity, representation, and growth. Keep this list in the analysis record when it matters to the continuing discussion.
 
-Ask one focused question at a time, briefly explaining its consequence when needed. Use a concrete example if terminology is ambiguous. After the preliminary description is agreed, design decisions and further questions may alternate. There is no fixed question count or mandatory feature questionnaire.
+Ask one focused question at a time, briefly explaining its consequence when needed. Phrase each question so that a simple yes or no answers it, one proposition per question; avoid either/or questions. For a Talos problem, check each open rule against tech/ first and ask only about what tech/ leaves open (new objects, level facts, behaviour tech/ does not model). Use a concrete example if terminology is ambiguous. After the preliminary description is agreed, design decisions and further questions may alternate. There is no fixed question count or mandatory feature questionnaire.
 
 Useful questions arise from the description, for example:
 

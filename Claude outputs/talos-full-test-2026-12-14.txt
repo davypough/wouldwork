@@ -1,0 +1,85 @@
+Wouldwork full Talos regression -- 2026-12-14
+=============================================
+
+Environment: Linux VM, SBCL 2.6.11 (conda-forge), --dynamic-space-size 2500, Quicklisp
+loaded from D:\quicklisp with local-projects bypassed (claude/linux-vm-test-runner.md).
+Progress file deleted before the first chunk; the chunked (test-talos) script was run
+6 times, ending in ALL-DONE.  No source files were changed.
+
+Final line of the run:
+  ALL-DONE problems 169 failed ("gate-substrate-test") mutations 78 surviving NIL
+
+
+1. COUNTS
+---------
+Test problems staged, claims checked and searched:  169
+  test/talos 138, test/engine 18, test/search 8, test/goal-chaining 5
+  Failed: 1 (gate-substrate-test), confirmed by rerun alone.
+  No chunk-timeout records (:timeout) in the failed list.
+  Each problem log shows its own *PROBLEM-NAME* (169 headers, 169 distinct names),
+  so vals.lisp deletion worked and no stale problem was re-spliced.
+
+Registered mutations run:  78
+  Killed: 78, surviving: 0
+    35  no solution found
+    36  signaled an error instead of solving
+     6  solved at the wrong length
+     1  detected during staging (BEAM-CROSSING-SUBSET-... mutant)
+
+Plan validations:  6 of 6 successful.
+
+
+2. FAILED PROBLEM
+-----------------
+gate-substrate-test  (test/talos/problem-gate-substrate-test.lisp)
+
+Rerun alone (%stage, then talos-problem-failed-p) => T.  Log lines (identical in the
+chunk run and the rerun):
+
+  Talos test gate-substrate-test failed before search:
+  Test claim GATE-SUBSTRATE-SCHEMA failed.
+  Clause: (EXPECT-RELATIONS :DYNAMIC '(INCONSISTENT-STATE OPEN))
+  :DYNAMIC relations are (INCONSISTENT-STATE OPEN MOMENTARILY-OPEN); expected (INCONSISTENT-STATE OPEN).
+
+Cause: today's tech/-gate.lisp (modified 2026-12-14) declares the new dynamic relation
+  (momentarily-open gate)          ; tech/-gate.lisp line 33
+while the test claim (problem-gate-substrate-test.lisp line 51, last modified 2026-08-03)
+still expects exactly (inconsistent-state open).  The failure is a stale schema
+expectation, not a behavior failure; the claim stopped the test before its search ran.
+
+
+3. SURVIVING MUTANTS
+--------------------
+None.
+
+Observation (not a failure): the mutant JAM-TARGET-USES-PLAYBACK-VISIBILITY in
+recorder-jamming-test compiled with 3 warnings,
+  ; caught WARNING:
+  ;   undefined variable: WOULDWORK::$T-LOCATION
+from its replacement code (problem-recorder-jamming-test.lisp lines 245-247,
+"(bind (has-position ?target $t-location))").  It was still killed ("no solution found"),
+but $t-location is not declared as a local in the mutant's lambda.  These were the only
+compiler warnings in the whole run; no "used before its DEFUN" warnings appeared.
+
+
+4. PLAN VALIDATIONS
+-------------------
+Each: (%stage "<name>"), then read and eval only the first form of
+doc/problems/<name>/Validation.txt.  All printed VALIDATION SUCCESSFUL, with no warnings,
+and each final state's depth matches the recorded action count.
+
+  claustro-topo     VALIDATION SUCCESSFUL   36 actions
+  corner-topo       VALIDATION SUCCESSFUL   18 actions
+  crelay-topo       VALIDATION SUCCESSFUL   81 actions
+  intersect         VALIDATION SUCCESSFUL   41 actions
+  phobia-topo       VALIDATION SUCCESSFUL   57 actions
+  windtunnel-topo   VALIDATION SUCCESSFUL   19 actions
+
+Today's plate-stance change (an agent on the floor at a plate's location no longer blocks
+a beam) altered none of the older beam problems' claims or searches and none of the six
+recorded plans.
+
+
+5. STAGED PROBLEM
+-----------------
+windtunnel-topo is left staged (src/problem.lisp and vals.lisp), from the last validation.

@@ -9,8 +9,12 @@
 ;;;   blower3 holds up box3 and box4 separately.  Both cannot land on blower3, so both end on
 ;;;     the ground beside it.
 ;;;
+;;; The goal also asks for switch1 off, since agent1 could otherwise just jump down from its
+;;; hover (-floor-blowing's FLOOR-STREAM-EXIT-TRANSITIONS) and walk away with the blowers
+;;; still running.
+;;;
 ;;; Expected minimum path length: three -- agent1 turns switch1 off, steps off blower1, and
-;;; walks to AWAY.
+;;; walks to AWAY (or jumps down, turns switch1 off, and walks to AWAY).
 
 (in-package :ww)
 
@@ -136,7 +140,8 @@
 
 
 (define-goal
-  (has-location agent1 away))
+  (and (has-location agent1 away)
+       (not (switched-on switch1))))
 
 
 ;;;; MUTATION CHARACTERIZATION ;;;;

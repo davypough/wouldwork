@@ -5,7 +5,9 @@ TALOS TECHNOLOGY SUMMARY
 agent
 angled-gears
 angled-blower
+axe  ;flat carried tool; presses plates; cuts down a tree
 box
+buzzer  ;rolls back and forth along its path between its nearest stops; stored as its stretch, not its position
 connector
 crossing  ;a proper intersection of two projected 2D beam paths; beam-beam interference is planar
 edge  ;a finite-height vertical surface separating elevations; blocks walking like a wall but is not vaultable
@@ -33,6 +35,7 @@ switch
 toggle-plate
 transmitter
 tray
+tree  ;stands at its position; stops buzzers and blocks beams until felled
 wall
 wall-gears
 wall-blower
@@ -44,29 +47,29 @@ apparatus (either transmitter receiver floor-repeater wall-repeater gun switch)
 beam-blocker (either agent box jammer connector stationary-mine pedestal)
 los-endpoint (either transmitter receiver floor-repeater wall-repeater gun location)
 beam-node (either transmitter receiver floor-repeater wall-repeater location)
-cargo (either box jammer connector fan tray)
+cargo (either box jammer connector fan tray axe)
 elevated-object (either location gate screen wall edge transmitter receiver gun switch wall-gears wall-blower floor-repeater wall-repeater)
 fixed-beam-source (either transmitter floor-repeater wall-repeater)
 fixed-beam-sink (either floor-repeater wall-repeater receiver)
-fixed-position-object (either pressure-plate toggle-plate ladder floor-gears wall-gears angled-gears floor-blower wall-blower angled-blower recorder pedestal)
+fixed-position-object (either pressure-plate toggle-plate ladder floor-gears wall-gears angled-gears floor-blower wall-blower angled-blower recorder pedestal tree)
 gears (either floor-gears wall-gears angled-gears)
 blower (either floor-blower wall-blower angled-blower)
 heighted-object (either box gate agent screen wall edge jammer connector floor-repeater wall-repeater stationary-mine pedestal)
 jump-landing-support (either box tray pedestal)
-mobile-object (either agent box jammer connector fan tray stationary-mine)
+mobile-object (either agent box jammer connector fan tray stationary-mine axe)
 plate (either pressure-plate toggle-plate)
 recording-blower-drive (either floor-blower wall-gears wall-blower)
 relay (either connector floor-repeater wall-repeater)
 repeater (either floor-repeater wall-repeater)
 steppable-object (either pressure-plate toggle-plate fan floor-blower angled-blower)
 support (either pressure-plate toggle-plate box fan tray floor-blower angled-blower stationary-mine pedestal)  ;only a box rests on a mine
-support-occupant (either agent box jammer connector fan tray stationary-mine)
+support-occupant (either agent box jammer connector fan tray stationary-mine axe)
 target (either gate floor-gears wall-gears angled-gears floor-blower wall-blower angled-blower gun stationary-mine)
 reach-target (either location switch)
 terminus (either transmitter receiver connector floor-repeater wall-repeater)
 threat (either gun stationary-mine)
 vaultable-object (either gate screen wall)
-vertical-object (either location agent box connector jammer tray fan gate screen wall edge floor-repeater wall-repeater transmitter receiver gun switch pressure-plate toggle-plate floor-blower angled-blower stationary-mine pedestal)
+vertical-object (either location agent box connector jammer tray fan gate screen wall edge floor-repeater wall-repeater transmitter receiver gun switch pressure-plate toggle-plate floor-blower angled-blower stationary-mine pedestal axe)
 visibility-object (either gate transmitter receiver floor-repeater wall-repeater gun location)
 window (either open-window grated-window)
 
@@ -74,11 +77,15 @@ window (either open-window grated-window)
 
 (active receiver)
 (blowing (either fan floor-blower wall-blower angled-blower))
+(buzzer-rider buzzer $box)  ;a box the buzzer carries, taken from a floor stream; it has no location
+(buzzer-stretch> buzzer $symbol $symbol)  ;the two stops bounding the buzzer, or path-start / path-end
+(buzzer-unsettled buzzer $real)  ;a new stop split the stretch; only TIME-BUZZER may follow (stamped with the step's time)
 (color relay $hue)
 (connector-location-clash location)  ;derived; two active connectors at one location -- the settled state is discarded
 (beam-crossings-unsettled)  ;derived; no stable set of crossings exists -- the settled state is discarded
 (crossing-active crossing)  ;derived, but also remembers which beam arrangement came first
 (depressed plate)
+(felled tree)  ;persistent; set only by cut-tree
 (departing agent)  ;true only within a move: the agent's body no longer blocks beams where it was
 (has-location mobile-object $location)
 (holding $agent $cargo :bijective)  ;live cargo must be located, held, or mounted; a held tray retains its holder's location
@@ -86,6 +93,7 @@ window (either open-window grated-window)
 (latched toggle-plate)
 (lethal threat)  ;a gun by its controls and jamming (a jam counts only while its jammer sees the gun); a mine unless a jammer jamming it sees its current position
 (mine-position stationary-mine $location)  ;derived copy of the mine's location, so cached walks see it move
+(momentarily-open gate)  ;derived; closed, but opened from time to time by a buzzer's press: passable by the agent only
 (mounted-on fan $gears)
 (on $support-occupant $support)  ;occupant-keyed; a support carries one occupant per recorder layer (a pedestal any number)
 (open gate)
@@ -101,6 +109,7 @@ window (either open-window grated-window)
 (recording-switched-on switch)  ;recording-side persistent switch state
 (recording-turning recording-blower-drive)  ;derived recording-side shadow of turning
 (selected connector terminus)  ;pending pairing chosen by select-termini; put-connector pairs and clears it
+(standing-clear agent)  ;on a beam-plate, out of the beams' way (shift-stance); ended by any change of place or support
 (switched-on switch)  ;persistent ordinary state; absence means off
 (turning (either floor-gears wall-gears angled-gears floor-blower wall-blower angled-blower))  ;by controls, unless a jammer jamming the drive sees it
 
@@ -114,7 +123,9 @@ window (either open-window grated-window)
 (apparatus-coords> (either transmitter receiver floor-repeater wall-repeater gun switch) $rational $rational $rational)  ;third is the mounting level, optional, default 1; a floor-repeater does not read it
 (beam-crossing> crossing $los-endpoint $los-endpoint $los-endpoint $los-endpoint)
 (beam-via fixed-beam-source $list fixed-beam-sink)
+(beam-plate plate)  ;a beam or sightline passes over the plate; an agent on it may stand in or clear of the beams
 (boundary-wall $list)  ;axis-aligned point list, explicitly closed by repeating the first point; used by LOS and the walking derivation
+(buzzer-path buzzer $list)  ;ground locations, gates and screens along the path in order; a sublist names gates too close to stop between
 (controls $list (either gate floor-gears wall-gears angled-gears floor-blower wall-blower angled-blower gun) $mode)
 (coupled fixed-beam-source fixed-beam-sink)  ;directional; fixed couplings unlimited
 (crossings-along-beam> los-endpoint $list los-endpoint)
@@ -158,23 +169,29 @@ window (either open-window grated-window)
 
 5. Actions
 
+(cut-tree ">" ?agent "cuts down" ?tree "with" $axe)  ;holding an axe, at the tree's location
 (jam-target ">" ?agent "jams" ?target "with" $any-jammer "at" ?location "on" $place)  ;both the agent and the jammer, once placed, must see the target
 (mount-fan ">" ?agent "mounts" ?fan "on" ?gears "at" $g-location)
-(move ">" ?agent "moves via" $route)
+(move ">" ?agent "moves via" $route)  ;includes jumping down from a floor-stream hover to the drive's location, holding or not
+(pickup-axe ">" ?agent "picks up" ?axe "at" $axe-location "from" $a-location)
 (pickup-box ">" ?agent "picks up" ?box "at" $box-location "from" $a-location)
 (pickup-connector ">" ?agent "picks up" ?connector "at" $a-location)  ;clears its pairings and any selections of it
 (pickup-connector-retaining-pairings ">" ?agent "picks up" ?connector "retaining pairings at" $a-location)  ;offered only when paired; pairings survive, beam resumes at put-down
 (pickup-fan ">" ?agent "picks up" ?fan "at" $fan-location "from" $a-location)
 (pickup-jammer ">" ?agent "picks up" ?jammer "at" $a-location)
 (pickup-tray ">" ?agent "picks up" ?tray "at" $tray-location "from" $a-location)
+(pickup-box-from-buzzer ">" ?agent "takes" $box "off" ?buzzer "at" $from)  ;from a reachable path location inside the stretch, within pickup reach
+(put-axe ">" ?agent "puts" ?axe "on" $place "at" ?location)  ;every put: from a floor-stream hover, onto the ground at the drive's location, or onto something hovering
 (put-box ">" ?agent "puts" ?box "on" $place "at" ?location)
 (put-connector ">" ?agent "puts" ?connector "on" $place "at" ?location)  ;pairs every selected terminus; refused only by the no-two-active-connectors invariant
 (put-fan ">" ?agent "puts" ?fan "on" $place "at" ?location)
 (put-jammer ">" ?agent "puts" ?jammer "on" $place "at" ?location "without jamming")
 (put-tray ">" ?agent "puts" ?tray "on" $place "at" ?location)
 (select-termini ">" ?agent "selects" $termini "for" $connector "at" $a-location)
+(shift-stance ">" ?agent "shifts stance on" $plate "to" $stance)  ;on a beam-plate: in-the-beams (default) or clear-of-the-beams
 (start-recorder ">" ?agent "starts the recorder")
 (stop-recorder ">" ?agent "stops the recorder")
+(time-buzzer ">" ?agent "times" ?buzzer "to stay between" $west "and" $east)  ;the side choice after a new stop splits the stretch
 (toggle-switch ">" ?agent "toggles" ?switch)
 (stop-playback ">" ?agent "stops playback")
 
@@ -196,6 +213,7 @@ level.  Only an object resting on nothing uses the base default below.
   pedestal          1       :vertical    0     ;a fixed support on its location's floor
   tray              0       :vertical    0     ;zero-thickness: top flush with base
   fan               0       :vertical    0
+  axe               0       :vertical    0     ;flat
   pressure-plate    0       :vertical    0     ;flush with the floor it is positioned on
   toggle-plate      0       :vertical    0
   floor-blower      0       :vertical    0

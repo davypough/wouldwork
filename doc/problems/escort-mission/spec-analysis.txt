@@ -1,0 +1,264 @@
+PROBLEM / REVISION / AUTHORIZED SCOPE
+  escort-mission (Talos Workshop puzzle Escort Mission), problem 1.  Active record of the spec
+  advisor (doc/spec-advisor.md), opened 2026-12-14.
+  Specification: probs/problem-escort-mission.lisp, Path A (tech/ library).  Final revision
+  2026-12-14 (after D's review R1-R4); awaiting D's bounded acceptance run.
+  Approved scope (D, 2026-12-14): the spec section by section for D's approval -- 1 header,
+  design notes and settings; 2 types and geometry (walls, gates, screens, windows, the 40
+  locations); 3 tech includes and marks; 4 initial state, wiring and goal (41 locations after R2).  Staging, checks
+  V1-V8 and the sightline comparison with the Briefing's reviewed list, run by A in a separate
+  SBCL on a private copy of the checkout in A's scratchpad (D's src/problem.lisp, vals.lisp
+  and REPL untouched).  The bounded acceptance run is D's, in the Windows REPL.
+
+INPUT ANALYSIS AND OBJECTIVE
+  problem-analysis.txt (revision 2, 2026-12-14; conditionally ready, condition M6-M10 met
+  2026-12-14).  Snapshot: problem-analysis-2026-12-14-before-spec.txt.
+  Rules, J1-J9, mapping M1-M12, validation V1-V8: as there.
+  Objective: any plan bringing agent1 to location14; every action costs 1.  Excluded:
+  problem 2 (sigil2, floor-blower1 ride, gate19's real logic).
+  Step 1 review (A, 2026-12-14, source-checked): spec facts in the analysis match the source
+  and escort-mission-level-locations.txt -- buzzer1's path elements and order; tree1
+  HAS-POSITION (tree.lisp init check); axe1 cargo (axe.lisp); (beam-plate pressure-plate3)
+  enables step.lisp SHIFT-STANCE; gate19 always open via (controls (()) gate19 normal)
+  (-controls accepts (()), an always-energized clause); gate3-5 with no CONTROLS open only
+  while jammed (-controls CONTROL-ON's NIL default); -floor-blowing KNOCK-HOVERING-BOXES!
+  covers V5.  No conflicts found.
+
+REPRESENTATION AND AUTHORING APPROACH
+  Path A.  Geometry by coordinates, as leap-of-faith.  State: agent1's location, stance and
+  held object; places of box1, connector1, jammer1, fan1, tray1, axe1; switch1; jammer1's
+  target; connector1's pairing; tree1 felled; buzzer1's stretch, rider and unsettled mark.
+  Propagated: plates, receivers, gates (open, momentarily-open), streams and hovering.
+  Settings (section 1).  Semantic: planning; graph (J1); *solution-type* first (any plan is
+  acceptable).  Not in the file: *depth-cutoff* (deferred to the search advisor and D's
+  subgoal practice), *threads* (left to the REPL), min-length (D's search practice, set at
+  the REPL when wanted).  No *symmetry-pruning*: no interchangeable objects.
+  Parallel compatibility (A, source-checked 2026-12-14): buzzer.lisp's unsettled stamp reads
+  the state's own time (problem-state.time); its helpers are pure and read no globals except
+  *applying-init-action* (init only).  No recorder.  Expected compatible with *threads* 16.
+
+SECTION REVIEW AND REQUIREMENT MAPPING
+  Sections 1-4 reviewed by D, 2026-12-14: changes R1-R4 (below); the rest approved as written.
+  Section 1 (header, design notes, settings): written 2026-12-14.
+  Section 2 (types and geometry): written 2026-12-14.  Segments read from
+  escort-mission-level.drawio with talos-level-locations.py's own reader (read_level,
+  bridges), A, 2026-12-14.  Transcription choices:
+  G1. Superseded 2026-12-14 (see C6, CORRECTIONS): gates and screen1 now span only their
+      moving parts.  A post in line with a cross wall is that wall's extension (D's
+      preference, 2026-12-14); each end of a double gate is capped by a short wall across
+      both halves (wall41, wall43, wall45, wall57-59), since a wall between the halves
+      does not stop a steep line through one half's post; the posts with no wall in line
+      are their own segments (wall47-56: gate11, gate15, gate8's east post, gate14's north
+      post, screen1, gate19).
+  G2. window1 and window2 fill the cross walls' south pieces (y 2.9-7.1).  The diagram also
+      draws wall12 and wall13 over that whole span (17 and 49, y 2.8-7.3, top 5 m), which the
+      locations script reads as opaque, so its sightlines never pass x 17 or x 49 at y 3-7.
+      The spec keeps only their 0.2 m above the windows, so transmitter3's fixed beam
+      reaches receiver4 through window2 (Briefing: "through the window at x 49").
+      Confirmed (told, D, 2026-12-14): a window is a break in its wall, passing beams (and
+      reach, if an open-window); for this problem a window is simply that break.  So the
+      derived sightlines may exceed the reviewed list by lines through window1/window2; the
+      comparison counts those as expected additions, not discrepancies.
+      Deferred (D, 2026-12-14; tech/ work, not this spec): model a window by its length,
+      height and elevation within its wall when deciding sightlines; today a window
+      segment is clear at every height.  Diagram-advisor follow-up (A's proposal, not yet
+      raised): the locations script should cut a wall drawn over a window, as here.
+  G3. Omitted: wall27 and wall29 (wholly inside the strip's north wall and the south outer
+      wall); the entrance screen and wall30-31 (low curbs outside the corridor; no location
+      beyond them, as leap-of-faith).  wall28 kept (its 0.2 m over window4's east end is
+      clear of the reach-through line at x 24).
+  G4. All wall and fixture heights at their defaults (transmitter2/receiver2 at 3.1 m, later
+      2.4 m by R4;
+      fences 3 m, wall28 7.9 m not authored), as the reviewed sightlines assume (Briefing
+      item 16).  Pedestal tops authored: pedestal1 2.7 m (edges), pedestal2 1.4 m.
+      pedestal1 at 2.7 or 2.9 m: neither is in pickup reach from the ground (1.5 m) or
+      from box1's top (2.5 m), so the choice does not change legality (deduction, A).
+  G5. Apparatus on the whole-metre wall line plus 0.1 m to its facing side (script's
+      fixtures_for_spec); locations to the locations file's points; location38-40 with
+      location-coords>' third argument 4, 10, 5 (as the buzzer-rider test; the locations
+      file prints HAS-ELEVATION lines instead).
+  Section 3 (tech includes and marks): written 2026-12-14.  Includes:
+  walkability, visibility, beam-direct, beam-relay, gate, plate, switch, step, jump, ladder,
+  pedestal, tray, box, jammer, wall-blower, floor-blower, floor-gears, buzzer, tree, axe.
+  Mark: (beam-plate pressure-plate3).  No (shielded wall-blower1): it can be jammed (told).
+  Check for staging (A): walls, gates and screen1 default to 4 m (-vertical), the game's
+  cross walls 5 m; confirm no jump or vault is offered from location38 (4 m) or location40
+  (5 m) over a wall.  Checked: C12 (location38) and C13 (location40); only the jump down.
+  Section 4 (initial state, wiring, goal): written 2026-12-14.
+  Starting places, fixed positions, ladders (one-way traverse-via>), buzzer1's path and
+  stretch, fixed beams (coupled, beam-via with the locations each passes over: transmitter1
+  over location36, transmitter3 over location37 and location2), controls (gate19 (()),
+  floor-blower1 on pressure-plate12), the init action and the goal.  Authored beyond the
+  geometry: (reach-via location19 () location5) -- window5 reach-through is 3 m, beyond the
+  derived *horizontal-reach-limit* 2.5 m (told, D, 2026-12-13: placeable through window5).
+  Heights authored: switch1 at 2 m, transmitter2 and receiver2 at 3.1 m (Briefing; revises
+  G4's "fixtures at defaults"); superseded by R1 (switch1 at the default level 1) and R4
+  (2.4 m).
+  Staging correction: gate8 started at x 25 and overlapped post wall46; now starts at 25.1.
+
+CHECKS AND EVIDENCE
+  Environment: A's separate SBCL 2.6.11 (Windows), --no-userinit, on a scratchpad copy of
+  the checkout with D's Quicklisp libraries copied; warnings muffled during system load.
+  C1. Staging (2026-12-14): (stage escort-mission) completes without error; no warnings in
+      the staging output.
+  C2. Start state (derived): receiver1, receiver2 active; gate12 MOMENTARILY-OPEN; gate19
+      open; all other gates closed; buzzer1 stretch gate12-gate13; box1 at location38;
+      wall-blower1, floor-blower2 blowing.  Matches the agreed start.
+  C3. V1 passed: start children are MOVE to location4 (hall) and through gate12 to
+      location2 and location32; buzzer1's stretch stays gate12-gate13.
+  C4. V2 passed: walk to location2, STEP onto pressure-plate3 (gate11 opens, receiver4 still
+      dark: the agent stands in the beam), SHIFT-STANCE clear -> receiver4 active, gate13
+      open, stretch gate12-gate14, (buzzer-rider buzzer1 box1), box1 off location38.
+  C5. V7 passed: stepping off pressure-plate3 closes gate13 inside the stretch; buzzer1
+      unsettled, and the only children are TIME-BUZZER gate13-gate14 and gate12-gate13;
+      each then offers ordinary moves.
+  C6. Sightline comparison (beam sense: a line is clear when it crosses no wall or fence;
+      gates listed), ground locations 1-37 and fixtures, derived vs the locations file's
+      lists ("through fence" lines excluded, selection-only):  215 reviewed, 282 derived.
+      - 46 extra lines pass window1 or window2: expected (G2).
+      - About 22 extra lines pass within a gate's 0.4 m end post: G1 counts posts as part
+        of the gate, the locations script as wall.
+      - 1 reviewed line not derived: location24-location36 via gate3, gate4, a hairline at
+        post wall43 (17, 7.3).
+      - No pair differs in its gates.
+      Re-run after G1's revision (2026-12-14): 215 reviewed, 258 derived.  42 extra lines,
+      all through window1 or window2 (expected, G2); 1 reviewed line not derived,
+      location24-location36, blocked by the cap wall43 at (17, 7.35) where the locations
+      script flagged it *near; no other difference, and no pair differs in its gates.
+      Accepted as matching (A); for D's review.
+  Checks C7-C11 use situations built from facts (make-start-state-from-facts, then
+  PROPAGATE-CHANGES!) rather than search.  Caveat: from such a state propagation can count a
+  gate open before its receiver lights, leaving buzzer1 unsettled; a TIME-BUZZER child is
+  then taken first (C7).
+  C7. V3 passed.  buzzer1 between gate6 and gate9, agent at location3: gate8 stays closed,
+      no move to location27.  axe1 on pressure-plate1: gate8 MOMENTARILY-OPEN and MOVE
+      location6 (gate8) location27 offered.
+  C8. V4 passed.  Agent at location22 holding axe1: no move to location14.  Empty-handed:
+      MOVE location22 (gate19 screen1) location14.
+  C9. V5 partly passed.  Agent at location31 STEPs onto floor-blower2: agent at location38,
+      box1 knocked to location31.  Holding box1 at location31: PUT-BOX on floor-blower2
+      relaunches it to location38.  FAILED: at location38 the agent has no action at all;
+      leaving the stream to land at location31 (agreed rule, problem-analysis issue 4) is
+      not modelled.  Source: tech/ leaves a floor-stream hover only by an authored exit arc
+      or the stream stopping (constraint-profile floor-blower contract); an authored
+      (traverse-via> location38 () location31) is rejected by TRAVERSAL-INIT-CHECK (walk
+      clause joins level 4 to level 0), tried in A's copy only, reverted.  Capability gap
+      missed by the problem analysis (M10 covered only the displacement).
+      Hover jump check: no jump or vault offered from location38 (no action at all).
+      location40 not checked (needs fan1 on floor-gears1).  Resolved by C12 and C13.
+  C10. V6 passed.  Agent at location28 holding axe1, buzzer1 between gate14 and tree1:
+      CUT-TREE -> (felled tree1), stretch gate14-gate16, gate16 MOMENTARILY-OPEN
+      (pressure-plate8), moves through gate16 offered; nothing restores the tree.
+  C11. V8 passed.  felled tree1, buzzer1 between gate14 and gate16: axe1, fan1 or tray1 at
+      location11 leave the stretch settled; box1 or connector1 there split it (unsettled).
+      jammer1 not tried (same rule in BUZZER-ELEMENT-STOP).
+  C12. V5 passed after the tech/ change below.  From location38 the only action is MOVE
+      (JUMP (LOCATION38 GROUND) NIL (LOCATION31 GROUND)), landing at location31 beside the
+      knocked box1; then PICKUP-BOX box1 is offered.  Hovering at location38 holding axe1:
+      the same jump, still holding axe1.  At location40 with floor-gears1 not turning (no
+      fan), the agent is already back at location35.
+  C13. Final re-run on the final revision (2026-12-14, fresh process for each script):
+      staging without errors or warnings in the staging output; C2-C11 and C12 repeated
+      with the same results as recorded (start state, start children, V2, V7, V3, V4, V5,
+      V6, V8).  Hover at location40 (fan1 mounted on floor-gears1, agent steps on): the only
+      child is MOVE (JUMP (LOCATION40 GROUND) NIL (LOCATION35 GROUND)); no jump or vault over
+      a wall.  Sightlines: the derived line list differs from C6 only by location41's new
+      lines.  Lowering transmitter2/receiver2 to 2.4 m matters only where a line passes
+      something under 4 m: location2 and location37 to receiver2 over fence3 (3 m), now
+      blocked, as D ruled for those lines in the Briefing (items 10, 14); location37 to
+      transmitter2 also crosses wall5.  Deduction, not a per-pair height computation.
+
+TECH/ CHANGE FOR THE HOVER EXIT (C9)
+  Rule (told by D, 2026-12-14): the agent can jump off an elevated hover location back to the
+  ground at the same location, whether holding something or not.
+  tech/-floor-blowing.lisp: configuration-transition provider FLOOR-STREAM-EXIT-TRANSITIONS
+  offers MOVE a JUMP from (hover ground) to (drive's location ground) for every floor drive
+  aimed at the hover.  Docs: tech/README.html (-floor-blowing row), Talos Technology Summary
+  (MOVE comment).  New test test/talos/problem-floor-blower-exit-test.lisp: knock, jump,
+  pickup, and a jump while holding; solves at the expected length 4; mutation
+  HOVER-EXIT-MISSING.
+  Checks (separate SBCL 2.6.11 on Windows, scratchpad copy): (test-topo) PASSED.
+  (test-talos) FAILED only floor-blower-stop-test: its agent now jumps down and walks away
+  (2 steps) instead of turning switch1 off first (expected 3).  Fixed with D's approval: its
+  goal now also asks for switch1 off, so the minimum stays 3.  Re-run: (test-talos) PASSED.
+
+TECH/ CHANGE FOR PUTTING DOWN AT A HOVER
+  Found during C12: hovering at location38, PUT-AXE offered the ground at location38.
+  Rule (told by D, 2026-12-14): anything put down at a hover ends on the ground at the
+  drive's location, the action naming that location ("puts AXE1 on GROUND at LOCATION31");
+  a jammer jams from there.  Only something put on a hovering box stays at the hover.
+  tech/-placement.lisp: seam STREAM-DROP-LOCATION (none by default), PLACEMENT-REACHABLE
+  (the reach precondition of all seven put actions: put-box, put-axe, put-tray, put-fan,
+  put-connector, put-jammer, jam-target), and PLACEMENT-OPTIONS: no ground at a hover, only
+  the ground at the location below from the agent's own hover.  tech/-floor-blowing.lisp
+  overrides the seam; FLOOR-STREAM-EXIT-TRANSITIONS now uses it.  Exit test: claim
+  HOVERING-PUT-DOWN-DROPS-BELOW and mutation HOVER-PUT-DOWN-STAYS.  Docs updated.
+  Checks: 20 placement- and blower-related Talos problems pass, both exit-test mutations
+  detected; (test-topo) PASSED; escort-mission at location38: PUT-AXE (AGENT1 AXE1 GROUND
+  LOCATION31) lands axe1 at location31; holding jammer1, JAM-TARGET offered at location31
+  (gate13, gate14, floor-blower2).  (test-talos) not yet re-run (D, 2026-12-14).
+
+D'S REVIEW OF SECTIONS 1-4 (2026-12-14, in progress)
+  R1. switch1 is worked from the floor: mounting level 1 (the default) instead of 2, since
+      fixtures are reachable only within *vertical-reach-limit* 1 m of the agent's feet.
+      Checked: agent at location20 is offered TOGGLE-SWITCH.
+  R2. location41 (37, 17) added under transmitter2's beam and listed in its beam-via;
+      without it nothing could block the beam, so gate9 could never open.
+  R3. pressure-plate13 controls nothing in the model (only gate19's override, treated as
+      always open); kept as part of the level.
+  R4. transmitter2 and receiver2 lowered from 3.1 m to 2.4 m, so an agent on a box (top
+      2.5 m) blocks the beam and one on the floor (1.5 m) does not.  Checked at location41:
+      on the floor, receiver2 lit and gate9 closed; on box1, receiver2 dark and gate9 open.
+
+ENHANCEMENTS (STEP 4)
+  Agreed with D, 2026-12-14: none.  One fixed level, so no growth dimension (problem
+  analysis: "Growth: not applicable"), and D will solve it as a series of short subgoals
+  (hint 1).  A sound min-steps-remaining? placeholder (1 while agent1 is not at location14)
+  would prune almost nothing, so none is written.  Search-advisor question: whether a
+  stronger bound or ordering heuristic pays for its cost on the subgoal searches.
+
+  C14. Smoke runs (A, 2026-12-14, final revision, graph search, first solution): depth 15,
+      534 states, 0.05 s; depth 30, 989 states, 0.1 s, no depth-cutoff hits -- the whole
+      reachable space is exhausted with no solution.  A breadth-first enumeration (162
+      distinct states) reaches only location1, 2, 4, 32 and 37: gate13 (receiver4) opens only
+      while the agent stands clear on pressure-plate3, since box1 on pressure-plate3 blocks
+      transmitter3's beam (beam at 1 m, box top 1 m, counted as blocking).  Experiment in A's
+      copy only, transmitter3 and receiver4 at 1.2 m: the agent also reaches location31, 38
+      and 19, then is stuck again (172 states).  BLOCKER for acceptance; awaiting D.
+
+THE MODEL IN PLAIN LANGUAGE
+  The level is drawn from coordinates: walls, fences, gates, screen1 and windows as
+  segments, and 41 standing spots (three of them in the air over floor-blower1,
+  floor-blower2 and floor-gears1).  Walking, sight, reach and beam paths follow from them.
+  The agent walks, steps on and off plates, blowers and boxes, jumps, climbs the ladders one
+  way, picks up and puts down box1, connector1, jammer1, fan1, tray1 and axe1, toggles
+  switch1 (from the floor), pairs connector1, jams with jammer1, shifts stance on
+  pressure-plate3, cuts tree1 with axe1, rides floor streams and jumps off them.
+  After every action, plates, receivers, gates, blowers and what hovers in their streams are
+  recomputed.  buzzer1 is kept as the stretch of its path between its two current stops; each
+  plate in the stretch counts as pressed from time to time, so a gate it opens is passable
+  by the agent; when the agent makes a new stop inside the stretch, TIME-BUZZER chooses the
+  side buzzer1 stays on.  The goal is agent1 at location14 (pressure-plate12).
+  Intentional omissions: gate19 is always open (its override logic lies outside the level;
+  pressure-plate13 therefore controls nothing); problem 2 (sigil2, the floor-blower1 ride);
+  racing buzzer1 (the agent can always wait); windows are clear at every height (deferred
+  tech/ work).  Limitations: J4, J8, J9 of the problem analysis.
+
+READINESS AND OPEN ISSUES
+  Final revision reviewed by D (sections 1-4, R1-R4).  Enhancements: none, by agreement.
+  V1-V8 passed on the final revision (C13); sightlines match the reviewed list apart from
+  expected window lines and location41's.  Warning-free staging: passed (C13).
+  Bounded error-free run: not run; D's, in the Windows REPL.
+  BLOCKER (C14): as modelled, no plan reaches location14.
+  Deferred, not blockers: tech/ window height modelling (D); locations-script cut of a wall
+  drawn over a window (diagram advisor); (test-talos) after the hover put-down change (D).
+
+HANDOFF AND NEXT STEP
+  Next: D's bounded acceptance run; then the search-advisor handoff
+  (spec-analysis-search-handoff.txt) and wrap-up (delete the problem-analysis snapshot and
+  A's scratchpad files).
+
+CORRECTIONS AND HISTORY
+  2026-12-14: G1 (gates spanning their end posts) replaced after C6 found about 22 extra
+  sightlines clipping 0.4 m posts; first revision (posts as wall extensions, a wall between
+  double-gate halves) leaked one steep line past gate4's post, fixed by the end caps.

@@ -13,6 +13,10 @@
 ;;;   types     : gate  --  declared optional here
 ;;;   nested    : -recording-shadow-policy (neutral recording-side state hooks)
 ;;;   relations : (open gate)  --  asserted only by gate.lisp's update-gate-status!
+;;;               (momentarily-open gate)  --  a closed gate that opens briefly, from time
+;;;               to time, while something else presses its plate; the agent can wait and
+;;;               pass (-passability), but it stays closed for every other reader.
+;;;               Asserted only by buzzer.lisp's update-gate-momentary-status!
 ;;;   query     : gate-open-for-object -- playback state normally, recording state for a
 ;;;               recording-shadow object
 
@@ -25,7 +29,8 @@
 
 
 (define-dynamic-relations
-  (open gate))
+  (open gate)
+  (momentarily-open gate))
 
 
 (define-query gate-open-for-object (?object ?gate gate)

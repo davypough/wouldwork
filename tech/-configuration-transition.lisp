@@ -24,7 +24,8 @@
 ;;;               install-configuration-provider-transitions, configuration-transition-key
 
 ;;;   update    : apply-agent-configuration!  --  also relocates a held tray and its
-;;;               riders, keeping the tray's has-location synced to its holder's
+;;;               riders, keeping the tray's has-location synced to its holder's, and
+;;;               ends a STANDING-CLEAR stance (-location), since the agent leaves its plate
 ;;;               relocate-tray-and-riders! -- typed entry to -support-motion's shared
 ;;;               relocation, including nested held trays and their riders.
 
@@ -142,6 +143,8 @@
     (?agent agent ?destination-configuration)
   (do (if (bind (on ?agent $source-support))
         (not (on ?agent $source-support)))
+      (if (standing-clear ?agent)
+        (not (standing-clear ?agent)))
       (has-location ?agent (first ?destination-configuration))
       (if (not (eql (second ?destination-configuration) 'ground))
         (on ?agent (second ?destination-configuration)))

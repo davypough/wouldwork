@@ -8,7 +8,11 @@ room), then lines crossed (walls, windows, gates), then the order of preference.
 position is clear it is moved out to a text cell with a grey leader line to its marker (cell
 ids 'lbl-...').  Order: fixtures, then ladders, connectors and plates, then others, then
 locations.  Text widths are estimated from the font size.  Running it again on its own output
-gives the same result.  Returns (xml, overlaps): overlaps lists label pairs still touching."""
+gives the same result.  Returns (xml, overlaps): overlaps lists label pairs still touching.
+An object's label is centred on its marker and offset to its place (style key lofs records the offset
+chosen here), like a location's, so draw.io can drag it.  keep, from kept_object_labels on the
+diagram as last saved, holds the labels moved by hand: each stays where it was put, while its object
+keeps its name and point (an edge label: its name and ends) (D, 2026-12-13)."""
 import re,html,math
 import xml.etree.ElementTree as ET
 GAP=3; CW=0.56
@@ -16,17 +20,25 @@ POS={'right':('right','left','middle','middle'),'left':('left','right','middle',
      'above':('center','center','top','bottom'),'below':('center','center','bottom','top'),
      'above right':('right','left','top','bottom'),'below right':('right','left','bottom','top'),
      'above left':('left','right','top','bottom'),'below left':('left','right','bottom','top')}
-DROP=('labelPosition','align','verticalLabelPosition','verticalAlign','noLabel','labelBackgroundColor')
-CELL=re.compile(r'<mxCell id="([^"]+)" value="([^"]*)"(?: tooltip="[^"]*")? style="([^"]*)" (edge|vertex)="1".*?</mxCell>')
+DROP=('labelPosition','align','verticalLabelPosition','verticalAlign','noLabel','labelBackgroundColor','movableLabel','lofs')
+CELL=re.compile(r'<mxCell id="([^"]+)" value="([^"]*)"(?: tooltip="([^"]*)")? style="([^"]*)" (edge|vertex)="1".*?</mxCell>')
 
 
-def place_labels(xml):
+def place_labels(xml,keep=None):
+    keep=keep or {}
     xml=re.sub(r'<mxCell id="lbl-[^"]*".*?</mxCell>','',xml)
     xml=re.sub(r'noLabel=1;','',xml)
     marks,fixed,lines=read_cells(xml)
     placed=[]; extra=[]; overlaps=[]
     for m in sorted(marks,key=lambda m:(m['rank'],m['y'],m['x'])):
         others=[o['box'] for o in marks if o is not m and not (o['id'].startswith('loc') and holds(o,m))]   # a location region does not push away the labels of what it holds
+        k=None if m['id'].startswith('loc') else object_key(m['name'],m['tip'])
+        if k in keep and keep[k][0]=='in':   # moved by hand: its label keys and offset as saved
+            m['style']+=keep[k][1]+'lofs=hand;'; m['offset']=keep[k][2]; b=moved_box(m,keep[k][1],keep[k][2])
+            overlaps+=[f'{m["name"]} / {n}' for n,p in placed if meet(b,p)]; placed.append((m['name'],b)); continue
+        if k in keep and keep[k][0]=='apart':   # its text cell moved by hand: where it was put
+            b=keep[k][1]; extra.append(text_cell(m,b,True)); m['style']+='noLabel=1;'
+            overlaps+=[f'{m["name"]} / {n}' for n,p in placed if meet(b,p)]; placed.append((m['name'],b)); continue
         best=None
         for n,(name,pos) in enumerate(POS.items()):
             b=box(name,m)
@@ -47,20 +59,72 @@ def place_labels(xml):
                 placed.append((m['name'],b)); hit=[n for n,p in placed[:-1] if meet(b,p)]
                 overlaps+=[f'{m["name"]} / {n}' for n in hit]
                 continue
-        m['style']=restyle(m['style'],best[1]); placed.append((m['name'],best[2]))
+        b=best[2]; m['offset']=(round((b[0]+b[2])/2-(m['x']+m['w']/2),1),round((b[1]+b[3])/2-(m['y']+m['h']/2),1))   # centred and offset, like a location's label: draw.io can drag it
+        m['style']+=CENTRED+f"movableLabel=1;lofs={m['offset'][0]:.1f},{m['offset'][1]:.1f};"; placed.append((m['name'],best[2]))
         overlaps+=[f'{m["name"]} / {n}' for n,p in placed[:-1] if meet(best[2],p)]
     for m in marks:
         new=m['cell'].replace(f'style="{m["old"]}"',f'style="{m["style"]}"',1)
         if 'offset' in m: new=with_offset(new,m['offset'])
         xml=xml.replace(m['cell'],new,1)
+    for c in re.finditer(r'<mxCell id="[^"]+" value="([^"]+)" tooltip="([^"]*)" style="[^"]*" edge="1".*?</mxCell>',xml):   # edge labels moved by hand
+        k=edge_key(html.unescape(c[1]),html.unescape(c[2]))
+        if k not in keep: continue
+        new=re.sub(r'<mxGeometry [^>]*as="geometry">',keep[k][1],c[0],1)
+        new=re.sub(r'<mxPoint x="[-\d.]+" y="[-\d.]+" as="offset"/>','',new)
+        if keep[k][2]: new=new.replace('</mxGeometry>',f'<mxPoint x="{keep[k][2][0]}" y="{keep[k][2][1]}" as="offset"/></mxGeometry>',1)
+        xml=xml.replace(c[0],new,1)
     return xml.replace('</root>',''.join(extra)+'</root>'),overlaps
+
+
+def kept_object_labels(xml):
+    """Labels moved by hand in a diagram as saved (canonical layout): an object's label dragged off its
+    place (an offset), a label text cell dragged from where it was put (its 'placed' style key), and an
+    edge label dragged (geometry x, y or an offset).  Keyed by object_key or edge_key."""
+    out={}; ids={}
+    for c in re.finditer(r'<mxCell id="([^"]+)" value="([^"]*)" tooltip="([^"]*)" style="([^"]*)" (edge|vertex)="1" parent="[^"]+">(.*?)</mxCell>',xml):
+        cid,val,tip,st,kind,geo=c.groups(); val,tip=html.unescape(val),html.unescape(tip)
+        if kind=='edge':
+            g=re.search(r'<mxGeometry [^>]*as="geometry">',geo); o=re.search(r'<mxPoint x="([-\d.]+)" y="([-\d.]+)" as="offset"/>',geo)
+            if val and g and (o or re.search(r' [xy]="',g[0])): out[edge_key(val,tip)]=('edge',g[0],(o[1],o[2]) if o else None)
+            continue
+        if cid.startswith('lbl-'):
+            p=re.search(r'placed=([-\d.]+),([-\d.]+);',st); g=re.search(r'x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)"',geo)
+            if g and cid[4:] in ids and (not p or abs(float(g[1])-float(p[1]))>0.5 or abs(float(g[2])-float(p[2]))>0.5):
+                x,y,w,h=map(float,g.groups()); out[ids[cid[4:]]]=('apart',(x,y,x+w,y+h))
+            continue
+        k=object_key(val,tip)
+        if k is None or cid.startswith('loc'): continue
+        ids[cid]=k; o=re.search(r'<mxPoint x="([-\d.]+)" y="([-\d.]+)" as="offset"/>',geo)
+        lo=re.search(r'lofs=([-\d.]+),([-\d.]+);',st)   # the offset the script chose; another offset was set by hand
+        if o and 'noLabel=1' not in st and not (lo and abs(float(o[1])-float(lo[1]))<0.5 and abs(float(o[2])-float(lo[2]))<0.5):
+            out[k]=('in',''.join(p+';' for p in st.split(';') if p and p.split('=')[0] in DROP and p.split('=')[0]!='lofs'),(float(o[1]),float(o[2])))
+    return out
+
+
+def object_key(name,tip):
+    m=re.search(r'at \(([-\d.]+), ?([-\d.]+)\) m',tip or '')
+    return (name,m[1],m[2]) if m else None
+
+
+def edge_key(name,tip):
+    m=re.search(r'\(([-\d.]+),([-\d.]+)\)-\(([-\d.]+),([-\d.]+)\) m',tip or '')
+    return ('edge',name)+tuple(m.groups()) if m else None
+
+
+def moved_box(m,keys,off):
+    """Where a label moved by hand lies: its place by its label keys, shifted by its offset."""
+    d=dict(p.split('=',1) for p in keys.split(';') if '=' in p)
+    name=next((n for n,v in POS.items() if (v[0],v[2])==(d.get('labelPosition'),d.get('verticalLabelPosition'))),None)
+    if name: b=box(name,m)
+    else: cx,cy=m['x']+m['w']/2,m['y']+m['h']/2; b=(cx-m['tw']/2,cy-m['th']/2,cx+m['tw']/2,cy+m['th']/2)
+    return (b[0]+off[0],b[1]+off[1],b[2]+off[0],b[3]+off[1])
 
 
 def read_cells(xml):
     """Point-label markers, fixed boxes (edge labels, text cells, markers), and line segments."""
     marks=[]; fixed=[]; lines=[]
     for c in CELL.finditer(xml):
-        cid,val,st,kind=c.groups(); val=html.unescape(re.sub('<[^>]+>','',html.unescape(val)))
+        cid,val,tip,st,kind=c.groups(); val=html.unescape(re.sub('<[^>]+>','',html.unescape(val))); tip=html.unescape(tip or '')
         fs=float((re.search(r'fontSize=(\d+)',st) or [0,11])[1])
         if kind=='edge':
             g=re.search(r'<mxPoint x="([-\d.]+)" y="([-\d.]+)" as="sourcePoint"/><mxPoint x="([-\d.]+)" y="([-\d.]+)" as="targetPoint"/>',c.group(0))
@@ -77,7 +141,7 @@ def read_cells(xml):
         if not val or (w>30 or h>30) and not cid.startswith('loc'): continue   # location regions may be larger
         rank=3 if cid.startswith('loc') else 0 if 'mxgraph.basic.pie' in st else 2 if '#CCCCCC' in st else 1
         tw,th=size(val,fs)
-        marks.append({'cell':c.group(0),'old':st,'style':strip(st),'name':val,'fs':fs,'rank':rank,
+        marks.append({'cell':c.group(0),'old':st,'style':strip(st),'name':val,'tip':tip,'fs':fs,'rank':rank,
                       'x':x,'y':y,'w':w,'h':h,'tw':tw,'th':th,'box':(x,y,x+w,y+h),'id':cid,
                       'col':(re.search(r'fontColor=([^;]*)',st) or [0,'#000000'])[1]})
     return marks,fixed,lines
@@ -95,11 +159,6 @@ def size(s,fs):
 
 def strip(st):
     return ''.join(p+';' for p in st.split(';') if p and p.split('=')[0] not in DROP)
-
-
-def restyle(st,name):
-    lp,al,vp,va=POS[name]
-    return st+f'labelPosition={lp};align={al};verticalLabelPosition={vp};verticalAlign={va};labelBackgroundColor=#FFFFFF;'
 
 
 def box(name,m):
@@ -149,10 +208,11 @@ def canonical(xml):
         if at['id']=='1' and at.get('parent')=='0' and 'style' not in at: cells.append('<mxCell id="1" parent="0"/>'); continue
         kind='edge' if at.get('edge')=='1' else 'vertex'; g=c.find('mxGeometry')
         head=f'<mxCell id="{e(at["id"])}" value="{e(at.get("value",""))}" tooltip="{e(at.get("tooltip",""))}" style="{e(at.get("style",""))}" {kind}="1" parent="{e(at.get("parent","1"))}">'
-        if kind=='edge':
+        if kind=='edge':   # a moved edge label keeps its geometry x, y and offset
             pt={p.get('as'):p for p in g.findall('mxPoint')} if g is not None else {}
-            sp,tp=pt.get('sourcePoint'),pt.get('targetPoint')
-            geo='<mxGeometry relative="1" as="geometry">'+(f'<mxPoint x="{sp.get("x","0")}" y="{sp.get("y","0")}" as="sourcePoint"/><mxPoint x="{tp.get("x","0")}" y="{tp.get("y","0")}" as="targetPoint"/>' if sp is not None and tp is not None else '')+'</mxGeometry>'
+            sp,tp,op=pt.get('sourcePoint'),pt.get('targetPoint'),pt.get('offset')
+            gxy=''.join(f' {k}="{g.get(k)}"' for k in ('x','y') if g is not None and g.get(k) is not None)
+            geo=f'<mxGeometry{gxy} relative="1" as="geometry">'+(f'<mxPoint x="{sp.get("x","0")}" y="{sp.get("y","0")}" as="sourcePoint"/><mxPoint x="{tp.get("x","0")}" y="{tp.get("y","0")}" as="targetPoint"/>' if sp is not None and tp is not None else '')+(f'<mxPoint x="{op.get("x","0")}" y="{op.get("y","0")}" as="offset"/>' if op is not None else '')+'</mxGeometry>'
         else:
             g=g if g is not None else ET.Element('mxGeometry'); off=g.find("mxPoint[@as='offset']")
             geo=f'<mxGeometry x="{g.get("x","0")}" y="{g.get("y","0")}" width="{g.get("width","0")}" height="{g.get("height","0")}" as="geometry"'+(f'><mxPoint x="{off.get("x","0")}" y="{off.get("y","0")}" as="offset"/></mxGeometry>' if off is not None else '/>')
@@ -176,11 +236,12 @@ def child_label(m,b,apart=False):
             f'<mxGeometry x="{b[0]-m["x"]:.1f}" y="{b[1]-m["y"]:.1f}" width="{b[2]-b[0]:.1f}" height="{b[3]-b[1]:.1f}" as="geometry"/></mxCell>')
 
 
-def text_cell(m,b):
+def text_cell(m,b,hand=False):   # hand: a label moved by hand, so its 'placed' key says so
+    pl='hand' if hand else f'{b[0]:.1f},{b[1]:.1f}'
     cx,cy=m['x']+m['w']/2,m['y']+m['h']/2
     px,py=min(max(cx,b[0]),b[2]),min(max(cy,b[1]),b[3])
     t=(f'<mxCell id="lbl-{m["id"]}" value="{html.escape(m["name"])}" tooltip="label of {html.escape(m["name"])}" '
-       f'style="text;html=1;fontSize={m["fs"]:g};fontColor={m["col"]};align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;" vertex="1" parent="1">'
+       f'style="text;html=1;fontSize={m["fs"]:g};fontColor={m["col"]};align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;placed={pl};" vertex="1" parent="1">'
        f'<mxGeometry x="{b[0]:.1f}" y="{b[1]:.1f}" width="{b[2]-b[0]:.1f}" height="{b[3]-b[1]:.1f}" as="geometry"/></mxCell>')
     e=(f'<mxCell id="lbl-{m["id"]}-line" value="" tooltip="" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" edge="1" parent="1">'
        f'<mxGeometry relative="1" as="geometry"><mxPoint x="{cx:.1f}" y="{cy:.1f}" as="sourcePoint"/><mxPoint x="{px:.1f}" y="{py:.1f}" as="targetPoint"/></mxGeometry></mxCell>')

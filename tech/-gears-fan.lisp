@@ -27,8 +27,8 @@
 ;;;               -support-occupancy ((on ...), cleartop); -location ((has-location ...));
 ;;;               -position ((has-position ...)); -elevation ((has-elevation ...));
 ;;;               -controls (control-on; its controls relation accepts every drive type);
-;;;               -placement (placement-options, place-held-object!; nests
-;;;               -support-elevation and -holding); -reachability (reachable);
+;;;               -placement (placement-reachable, placement-options,
+;;;               place-held-object!; nests -support-elevation and -holding); -reachability (reachable);
 ;;;               -pickup (pickup-clear); -recording-shadow-policy (neutral state-view
 ;;;               hooks, overridden by recorder's capability-specific shadows);
 ;;;               -recorder-fork-registry (mounted-on fact fork)
@@ -396,7 +396,7 @@
   (?agent agent ?fan fan ?location location)
   (and (holding ?agent ?fan)
        (bind (has-location ?agent $a-location))
-       (reachable ?agent ?location $a-location)
+       (placement-reachable ?agent ?location $a-location)
        (assign $places (placement-options ?agent ?location ?fan)))
   (">" ?agent "puts" ?fan "on" $place "at" ?location)
   (ww-loop for $placement-option in $places

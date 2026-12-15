@@ -20,7 +20,9 @@ partly French and unreliable for colour: use the class.
   `DB_Meshes` pieces (*confirmed*, gate1 and receiver1 walls of intersect, about 15 cm).
   Blocks walking, reach and beams.  An agent on a box reaches over one no higher than the box
   (*told*, D, 2026-12-10).
-- **Pillar** (`Wall 0 5xH`): a 0.5 m piece.  Not drawn; runs join through it.
+- **Pillar** (`Wall 0 5xH`): a 0.5 m piece.  Not drawn; runs join through it.  A span entered
+  by hand in a names file (a window, an opening) ends at a pillar's face, not its centre
+  (*file*, escort-mission window4, whose pillar blocked a line at its end, 2026-12-13).
 - **Column** (`Column 0 ...`, often `Scale3D` 2): a round stone column standing at a
   wall-piece joint, or at the end of an opening (*confirmed*).  No size in the file.  Treat
   as solid where it stands; an opening between two columns is open.
@@ -33,10 +35,16 @@ partly French and unreliable for colour: use the class.
   wall run and a fence run whose base is the wall's top; the check list asks which it is where
   a fence meets a wall.  A spec declares a fence as a wall and marks it `(fence <wall>)`.
   Sizeless `Fence` meshes (no `LxH`) are trim and are not drawn.
-- **Window from fences** (a low `Fence_2x1`, top 1.1 m, with a second `Fence_2x1` hung upside
-  down above it, 2.1-3.1 m): passes beams and jamming signals, not the agent or reach (*told*,
-  leap-of-faith plate corridor).  A flipped piece has a large X/Y part in its rotation and hangs
+- **Open window built from fences** (a low `Fence_2x1`, top 1.1 m, with a second `Fence_2x1` hung
+  upside down above it, 2.1-3.1 m): the gap between them is an open window.  Beams and jamming
+  signals pass (*told*, leap-of-faith plate corridor); the agent cannot pass but can reach through
+  (*told*, D, 2026-12-13).  There are only two kinds of window, open and grated.  A flipped piece has a large X/Y part in its rotation and hangs
   from its translation.  `talos-level-drawio.py` draws the pair as a window.
+- **Big wall tile** (`Big Wall Tile`, `Big Wall Tile Entrance`; `DB_Meshes`): decorated outer-wall
+  slabs, set back to back to make a thick outer wall; the entrance one holds the entrance screen.  No
+  size in the file, so the script does not draw them.  In escort-mission their inner faces lie on
+  the line where the cross walls end and the invisible bars stand (*file*); the names file records
+  that line as `walls`.
 - **Decor in a wall line** (e.g. `Altair roman`, a brick shrine with a blind niche):
   no size in the file.  Counts as wall where it fills a gap (*confirmed*, intersect's
   south boundary, by photo-mode camera).  The check list reports such gaps.
@@ -113,6 +121,12 @@ partly French and unreliable for colour: use the class.
   A closed gate across the stream stops everything, an agent or a mine included; when it opens
   with the blower still on, the stream carries it on to the end (*told*, D, 2026-12-09).  A
   spec names the gate and the location in front of it with `(gate-stop <blower> <gate> <location>)`.
+- **Floor blower** (`EditorFan` with its stream pointing up, i.e. no tilt in its rotation;
+  `tech/floor-blower.lisp`): stream `Stream Size` X cm up from the floor (*file*, escort-mission
+  floor-blower1..2).  `Cover Type` `Fixed` marks a fixed blower.  An upward `EditorFan` with no
+  `Cover Type` set is instead bare **floor gears** (tech `floor-gears`): it blows only with a fan
+  mounted on it (*told*, D, 2026-12-13, escort-mission floor-gears1).  Escort-mission's box1 starts
+  on floor-blower3.
 - **Mine** (`Mine`), named stationary-mine<n>: a dark sphere with a red light on the floor
   (*confirmed*, leap-of-faith stationary-mine1).  Its `EditorPathMarker`s give its patrol path;
   markers standing on the mine mean it does not patrol (*file*).  Told by D (2026-12-07):
@@ -144,17 +158,42 @@ partly French and unreliable for colour: use the class.
   visible part of a gate can be jammed (*told*, leap-of-faith).  It can also jam any blower it has a
   sightline to, unless the blower is shielded (*told*, D, 2026-12-09).  To start a jam, the agent
   must see the target itself, and so must the place where the jammer goes (*told*, D, 2026-12-10).
+  A jammer jams one target at a time (*told*, D, 2026-12-14; tech/ has it as `(jamming jammer $target)`).
 - **Time recorder** (`TimeRecorder`): a box with dials on a wooden stand (*confirmed*,
   recorder1); fixed in place (*told*).
+- **Pedestal built from walls**: a raised block whose edges are `Wall 3x6 e` pieces sunk into the
+  floor, with no actor of its own; recorded as an `extra` object (kind platform) standing by
+  itself, its edges ignored (*told*, escort-mission pedestal2, top 1.4 m, holding jammer1).
+- **Open window in a wall piece** (`Wall Window LxH` static mesh, e.g. `Wall Window 3x3`; not a
+  `WindowMeshActor`): an opening with no grate.  The agent cannot pass, but can reach through it
+  and place objects beyond (*told*, escort-mission window5, by pressure-plate5); beams pass.  The
+  script does not read this mesh: the piece above it is read as a wall down to the floor, so a names
+  file ignores that piece and lists the opening under `windows`.  Its length is the piece's length
+  times its Scale3D Y (*file*).
+- **Open window under a hung fence**: a gap at the foot of a wall with an iron fence hung above it
+  (about 1.7 m clear): blocks passage, but objects can be placed through it (*told*,
+  escort-mission window3 and window4).  Recorded as a window in the names file.
 - **Platform** (`EditorPlatform`), named pedestal<n>: a rectangular pedestal about 0.8 m high; in
   leap-of-faith a tray rests on it, with no separate actor in the file (*told*).  Told by D
   (2026-12-07): it is like a box with a fixed location and height; the agent jumps onto it and
   down from it within the same height limits as a box.  Tech type `pedestal`
   (`tech/pedestal.lisp`, 2026-12-07): height 1 unless `has-height` overrides it; objects rest on
   and are picked up from its top; it blocks beams below its top but not walking.
-- **Not yet met in a level file**: switches, cubes, turrets, buzzers (a buzzer passes screens,
-  *told*).  The script draws them as orange diamonds at their translation; check size and
-  behaviour when first met.
+- **Fan** (`EditorFanCover`), named fan<n>: a carryable fan, tech type `fan` (*told*, D,
+  2026-12-13, escort-mission fan1).  Look and mounting not yet seen.
+- **Buzzer** (`PassiveMine`), named buzzer<n> (*told*, D, 2026-12-13, escort-mission buzzer1):
+  patrols its path markers back and forth, and rebounds from a closed gate (or a standing pine);
+  passes screens (*told*, 2026-12-07).  A box can be placed on top of it, and is then a support for
+  other objects.
+- **Box** (`Cube`), named box<n>: a box (*told*, escort-mission box1).
+- **Switch** (`EditorSwitch`), named switch<n>: wall-mounted (escort-mission switch1, 2 m up).
+- **Tree** (`PineDestruction`), named tree<n>: while it stands it blocks a buzzer, as a gate does,
+  and a beam in its path; not the agent or objects; cut down with an axe (*told*, escort-mission
+  tree1).
+- **Axe** (`TalosAxe`), named axe<n>: lies on the floor; cuts down a tree (*told*, escort-mission
+  axe1).
+- **Not yet met in a level file**: turrets.  The script draws an unknown class as an orange
+  diamond at its translation; check size and behaviour when first met.
 
 
 ## Not part of the puzzle
@@ -166,6 +205,13 @@ partly French and unreliable for colour: use the class.
 - **Collectibles** (`PuzzleEditorTetromino`, stars) and their signs: drawn grey, not part
   of the puzzle, though one may control a lowering fence (intersect: tetromino 810).
 - **Destructible ivy** (`DestructableIvy`): ignored.
+- **Accessories** are not Talos objects: they do nothing in the puzzle (*told*, D, 2026-12-13,
+  escort-mission).  Torches (`MedievalTorch_01`), light sources, water pools (`EditorWater`), signs
+  (`QRCodePlaceholder`), iron fences standing on wall tops, low rims along pool edges, and the
+  edge pieces of a pedestal built from walls (`Wall 3x6 e`).  A names file lists such wall and fence
+  pieces under `ignore`, so they are not drawn.
 - **Invisible wall** (`InvisibleWall`): in leap-of-faith, horizontal bars 0.6 m thick lying on
   the outer wall tops (rotation turns local Z level; `Scale3D` Z = length in m) (*file*).  They
-  add nothing to the wall line.  Ignored.
+  add nothing to the wall line.  Ignored.  In escort-mission (*told*, D, 2026-12-13): upright bars on the wall tops,
+  blocks on the wall tops at ladder crossings (they do not stop the crossing), and small blocks on
+  the floor are all accessories.

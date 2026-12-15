@@ -29,7 +29,14 @@
 ;;;               steppable-fixture-at, step-configuration-transitions
 ;;;   provider  : step-configuration-transitions registered with
 ;;;               -configuration-transition
-;;;   action    : move (from -mobility-action)
+;;;   relation  : (beam-plate plate) -- static, authored: a beam or sightline passes over the
+;;;               plate, so an agent on it may stand in or clear of the beams
+;;;   action    : move (from -mobility-action); shift-stance
+;;;
+;;; Stance (told by D, 2026-12-14): an agent on a plate a beam passes over can stand so as to
+;;; block the beam or not while keeping the plate pressed.  It blocks by default; SHIFT-STANCE
+;;; toggles -location's STANDING-CLEAR, and leaving the plate ends the stance.  Off the plate
+;;; the agent never blocks a beam through the plate's location (-beam-occlusion).
 
 (include-tech -mobility-action)
 (include-tech -position)
@@ -43,6 +50,26 @@
 (define-types
   steppable-object
     (either pressure-plate toggle-plate fan floor-blower angled-blower))
+
+
+(define-static-relations
+  (beam-plate plate))
+
+
+(define-action shift-stance
+  ;; Stand clear of the beams over a marked plate, or back in them; the plate stays pressed.
+  1
+  (?agent agent)
+  (and (bind (on ?agent $plate))
+       (plate $plate)
+       (beam-plate $plate))
+  (">" ?agent "shifts stance on" $plate "to" $stance)
+  (assert (if (standing-clear ?agent)
+            (do (not (standing-clear ?agent))
+                (assign $stance 'in-the-beams))
+            (do (standing-clear ?agent)
+                (assign $stance 'clear-of-the-beams)))
+          (finally (propagate-changes!))))
 
 
 (define-query step-source-can-mount (?source-place)

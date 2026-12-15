@@ -30,11 +30,22 @@
 ;;; fall; propagation re-derives the effect from its new location.  Any other object resting
 ;;; on the source is pushed aside onto the source location's ground (D, 2026-12-09).
 ;;;
+;;; An agent hovering unsupported at a floor drive's destination can jump off, back to the
+;;; ground at the drive's location, holding something or not (told by D, 2026-12-14).  It
+;;; lands beside the source, not on it, so it is not relaunched.  FLOOR-STREAM-EXIT-
+;;; TRANSITIONS offers that jump to MOVE; danger at the landing is left to -threat's
+;;; backstop, as for any transition.  Anything put down at a hover drops the same way, to the
+;;; ground at the drive's location, unless it is put on something hovering there (told by D,
+;;; 2026-12-14): this file overrides -placement's STREAM-DROP-LOCATION seam, which names
+;;; that location and is also where the jump lands.
+;;;
 ;;; REQUIRES:
 ;;;   types     : agent, location
 ;;;   nested    : -gears-fan (types, mounting, shared blower state and cargo actions);
 ;;;               -vertical (base, location-coords>, has-elevation, and the
-;;;               location-level seam overridden here)
+;;;               location-level seam overridden here); -configuration-transition
+;;;               (the provider registry and MOVE's transition contract); -placement, via
+;;;               -gears-fan (the stream-drop-location seam overridden here)
 ;;;   driver    : the derived propagation driver calls update-floor-blowing-status!
 ;;;               after update-blower-status!
 ;;; PROVIDES:
@@ -44,13 +55,20 @@
 ;;;               entry point, and overriding it would discard the memo.  This override
 ;;;               reads only static relations -- LOCATION-COORDS>, HAS-ELEVATION, AIMED-AT
 ;;;               -- which is what keeps that memo sound
-;;;   updates   : update-floor-blowing-status!, blow-occupants-away!, drop-occupants!
+;;;   updates   : update-floor-blowing-status!, blow-occupants-away!, drop-occupants!,
+;;;               knock-hovering-boxes!
+;;;   query     : floor-stream-hovering-occupants
+;;;   query     : stream-drop-location -- overrides -placement's seam: a floor drive's
+;;;               location for its destination, else NIL.  Static relations only
+;;;   provider  : floor-stream-exit-transitions, registered with -configuration-transition:
+;;;               the jump off a hover, back to the ground at the drive's location
 ;;;   init check: floor-blowing-init-check -- destinations have unique drive owners,
 ;;;               and geometry-known lifts rise vertically
 
 (include-tech -propagation)
 (include-tech -gears-fan)
 (include-tech -vertical)
+(include-tech -configuration-transition)
 
 (in-package :ww)
 
@@ -176,15 +194,53 @@
     (?source (either fan floor-blower)
      ?drive (either floor-gears floor-blower))
   ;; Launch every active-view agent or box resting on the source, preserving any stack above
-  ;; it.  Any other active-view occupant is pushed aside onto the ground at the source.
+  ;; it.  Any other active-view occupant is pushed aside onto the ground at the source.  An
+  ;; arriving agent first knocks a box hovering at the destination down to the ground at
+  ;; the drive's location; an arriving box takes a hovering agent or box on its top, both
+  ;; then hovering (told by D, 2026-12-14).  A loaded box arriving under a hovering occupant,
+  ;; or two hovering occupants, are not modelled.
   (do (bind (aimed-at ?drive $destination))
       (doall (?x support-occupant)
         (if (and (on ?x ?source)
                  (blower-active-for-object ?x ?drive))
           (do (not (on ?x ?source))
-              (if (or (agent ?x)
-                      (box ?x))
-                (relocate-stack! ?x $destination)))))))
+              (if (agent ?x)
+                (do (knock-hovering-boxes! ?drive $destination)
+                    (relocate-stack! ?x $destination)))
+              (if (box ?x)
+                (do (assign $hovering (floor-stream-hovering-occupants $destination))
+                    (if (rest $hovering)
+                      (error "Several occupants hover at ~A; not modelled." $destination))
+                    (if (and $hovering
+                             (exists (?load support-occupant)
+                               (on ?load ?x)))
+                      (error "A loaded box rises under an occupant hovering at ~A; not ~
+                              modelled." $destination))
+                    (relocate-stack! ?x $destination)
+                    (ww-loop for $rider in $hovering
+                             do (on $rider ?x)))))))))
+
+
+(define-update knock-hovering-boxes! (?drive (either floor-gears floor-blower) ?destination location)
+  ;; Move each box hovering at ?DESTINATION, with anything on it, down to the ground at
+  ;; ?DRIVE's location (told by D, 2026-12-14: an agent riding the stream up knocks it out).
+  (do (bind (has-position ?drive $g-location))
+      (doall (?box box)
+        (if (and (bind (has-location ?box $place))
+                 (eql $place ?destination)
+                 (not (bind (on ?box $support))))
+          (relocate-stack! ?box $g-location)))))
+
+
+(define-query floor-stream-hovering-occupants (?destination location)
+  ;; The agents and boxes hovering unsupported at the floor-stream destination ?DESTINATION.
+  (do (assign $hovering nil)
+      (doall (?x (either agent box))
+        (if (and (bind (has-location ?x $place))
+                 (eql $place ?destination)
+                 (not (bind (on ?x $support))))
+          (push ?x $hovering)))
+      $hovering))
 
 
 (define-update drop-occupants!
@@ -214,3 +270,27 @@
                                         never (and (different $other $x)
                                                    (support-occupancy-conflict-p $x $other))))
                         (on $x ?source)))))))
+
+
+(define-query stream-drop-location (?location location)
+  ;; Overrides -placement's seam: the location of the floor drive aimed at ?LOCATION, where
+  ;; what is put down there falls and where an agent jumping off lands.  Each destination
+  ;; has a single drive (FLOOR-BLOWING-INIT-CHECK).
+  (do (assign $drop nil)
+      (doall (?drive (either floor-gears floor-blower))
+        (if (and (bind (aimed-at ?drive $destination))
+                 (eql $destination ?location))
+          (bind (has-position ?drive $drop))))
+      $drop))
+
+
+(define-query floor-stream-exit-transitions (?agent agent ?source-configuration)
+  ;; From a hover -- unsupported at a floor drive's destination -- the jump back down to the
+  ;; ground at that drive's location.
+  (if (eql (second ?source-configuration) 'ground)
+    (do (assign $drop (stream-drop-location (first ?source-configuration)))
+        (if $drop
+          (list (list 'jump ?source-configuration nil (list $drop 'ground)))))))
+
+
+(register-configuration-transition-provider 'floor-stream-exit-transitions)

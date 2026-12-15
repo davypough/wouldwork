@@ -21,8 +21,9 @@ below and the locations it sees are read with fences passing, tagged "through fe
 fixture is seen only from its facing side.  A sightline passing within 0.3 m of a barrier
 end is flagged.  Fixture coordinates for the spec: wall line (whole metre, as walls stand on
 the 100 cm grid) plus 1/10 on the facing side.
-Locations: anchors first (entrance, plate, ladder foot and landing, connector starting
-places), leaving out any area south of the entrance (outside the puzzle), then grid points added area by area, most newly seen fixtures first, until every
+Locations: anchors first (the entrance's inside, a screen's side where a wall-blower stream stops
+an object (the agent passes a screen empty-handed, so no other screen side is an anchor; D,
+2026-12-13), plate, ladder foot and landing, connector starting places), leaving out any area south of the entrance (outside the puzzle), then grid points added area by area, most newly seen fixtures first, until every
 fixture seen directly from the area is seen from one of its locations.  Then gated
 transmitters: each transmitter the area sees through exactly one gate must be seen through
 that gate from one of its locations (counted per route, so a sightline through a window
@@ -42,10 +43,27 @@ area until every gate and mine the area can jam directly is jammed from one of i
 fixture and fed-receiver rules are not used.  Anchors also include jammer starting places and time
 recorders.  Each fixed beam gets a location on it in every area it crosses (a body there blocks
 it), placed before the jamming coverage: on the beam, the point jamming the most targets with the
-fewest flagged lines.  Mine starting places are anchors (a mine can be blown elsewhere).  In every mode the puzzle's sigil (the collectible that works a device) and platforms
-(pedestals) are anchors too."""
+fewest flagged lines.  Mine starting places are anchors (a mine can be blown elsewhere).  In every mode
+the starting places of boxes, fans, axes and trays, trees (cut down there), floor blowers and floor gears, and for a wall blower
+the point in front of it and the end of its stream (cut short 0.5 m before the first wall) are anchors
+(D, 2026-12-13), and so are a switch (1 m out from its wall, on its facing side) and each side of a window
+the agent reaches through (1 m out from its middle, unless another anchor lies within 1 m; a grated window says "not the agent or reach").
+A location holds the objects within 1 m of its point, a ladder and a switch included (not a wall blower).
+Areas reaching the frame's edge are outside, and areas under 0.5 m across (between
+twin gates) get no location.  In every mode the puzzle's sigil (the collectible that works a device) and platforms
+(pedestals) are anchors too.
+Hover locations (D, 2026-12-14): each floor blower and floor gears also gets a location in the air
+above its point, at its stream's height from the level file (floor gears blow only with a fan
+mounted).  They are numbered after every ground location, get no sightlines (the floor-level sight
+rules do not apply in the air; check in game if a plan needs one), take a has-elevation spec line,
+and are drawn as an ordinary location region set 2.5 m beside their point (north first, else
+south, east, west: the first clear of barriers, objects and other locations), with a dashed grey
+callout line to the point, labelled with the height.  The names file's `hover` (object -> [blower,
+note]) names objects that start in the air above a blower (escort-mission: box1 held by an always-on
+stream, sigil2 floating above its blower): each is drawn in its hover location's square, with its
+own point kept as style key at=x,y, and its starting-place anchor moves to the hover location."""
 import re,sys,math,json,html
-from talos_labels import place_labels,canonical,with_offset,CENTRED
+from talos_labels import place_labels,canonical,with_offset,CENTRED,kept_object_labels
 from fractions import Fraction
 PX=20; M=40
 KIND={'#555555':'wall','#8B4513':'fence','#00AACC':'window','#3366FF':'gate','#9933CC':'screen','#FF9900':'lowering','#FF0000':'unknown'}
@@ -66,23 +84,25 @@ def main():
     pts=grid(lv['W'],lv['H'],walk)
     area,groups=flood(pts,walk)
     out=outside(lv,pts,area)
+    excl=out|{a for a,g in enumerate(groups) if max(pts[k] for k in g)<0.25}   # and areas too narrow to stand in (under 0.5 m across), e.g. between twin gates
     fix=fixtures_for_spec(lv['fixtures'])
     vis={k:{f['name']:r for f in fix for r in [sight((k[0]/2,k[1]/2),f['spec'],sel_opaque,sel_clear,hz,f['faces'])] if r} for k in pts}
     bvis={k:{f['name']:r for f in fix for r in [sight((k[0]/2,k[1]/2),f['spec'],opaque,clear,hz,f['faces'])] if r} for k in pts}
-    locs=anchors(lv,pts,area,opaque,out)
+    locs=anchors(lv,pts,area,opaque,excl)
     jam=None
     if any(o['kind']=='jammer' for o in lv['objs']) and not any(o['kind']=='connector' for o in lv['objs']):
         targets=jam_targets(lv,clear); cache={}
         jv=lambda k: cache[k] if k in cache else cache.setdefault(k,jams((k[0]/2,k[1]/2),targets,opaque,hz))
         jam=(jv,targets)
-        block_beams(fix,pts,area,groups,locs,opaque,clear,hz,out,jv)
+        block_beams(fix,pts,area,groups,locs,opaque,clear,hz,excl,jv)
         for a,g in enumerate(groups):
-            if len(g)>=8 and a not in out: cover_jam(a,g,pts,jv,locs)
+            if len(g)>=8 and a not in excl: cover_jam(a,g,pts,jv,locs)
     else:
         tra={f['name'] for f in fix if f['kind']=='transmitter'}
         for a,g in enumerate(groups):
-            if len(g)>=8 and a not in out: cover(a,g,pts,vis,bvis,locs,tra)
-        feed(groups,pts,bvis,locs,fix,opaque,clear,hz,out)
+            if len(g)>=8 and a not in excl: cover(a,g,pts,vis,bvis,locs,tra)
+        feed(groups,pts,bvis,locs,fix,opaque,clear,hz,excl)
+    hover(lv,pts,area,excl,locs,names.get('hover',{}))
     for n,L in enumerate(locs,1): L['name']='location%d'%n
     for L in locs:
         for f,k in L.get('fed',[]):
@@ -95,13 +115,44 @@ def main():
 
 
 def outside(lv,pts,area):
-    """Areas south of the entrance screen: outside the puzzle (the diagram's up is the direction of entry)."""
-    out=set()
+    """Areas outside the puzzle: south of the entrance screen (the diagram's up is the direction of
+    entry), and any area touching the frame's edge, since the frame lies just outside the enclosing
+    walls (D, 2026-12-13)."""
+    out={area[k] for k in pts if k[0]==0 or k[1]==0 or k[0]==int(lv['W']*2) or k[1]==int(lv['H']*2)}
     for s in lv['segs']:
         if s[0]=='screen' and s[1] in lv['entrances']:
             p=((s[2][0]+s[3][0])/2,(s[2][1]+s[3][1])/2-0.75)
             if 0<p[0]<lv['W'] and 0<p[1]<lv['H']: out.add(area[snap(p,pts)])
     return out
+
+
+def hover(lv,pts,area,out,locs,aloft):
+    """Append a hover location above each floor blower and floor gears, at its stream's height
+    (D, 2026-12-14), after every ground location so their numbers stand.  It holds the objects the
+    names file's `hover` puts above its blower, and takes over their starting-place anchors."""
+    for o in lv['objs']:
+        if o['kind'] not in ('floorblower','floorgears'): continue
+        m=re.search(r'stream ([\d.]+) m',o['tip']) or re.search(r'blows up ([\d.]+) m',o['tip'])
+        k=snap(o['pos'],pts)
+        if area[k] in out: continue
+        h=float(m[1]); x,y=k[0]/2,k[1]/2
+        side=next(((dx,dy) for dx,dy in ((0,2.5),(0,-2.5),(2.5,0),(-2.5,0))
+                   if (j:=(round((x+dx)*2),round((y+dy)*2))) in pts and pts[j]>=1.0 and area[j]==area[k]
+                   and not any(math.dist(q['pos'],(x+dx,y+dy))<1.2 for q in lv['objs'])
+                   and not any(math.dist((L['key'][0]/2+L.get('draw',(0,0))[0],L['key'][1]/2+L.get('draw',(0,0))[1]),(x+dx,y+dy))<1.5 for L in locs)),(0,2.5))
+        held=[n for n,(b,_) in aloft.items() if b==o['name']]
+        why=[f"anchor: hover above {o['name']} ({fm(h)} m)"]
+        for n in held:
+            w='anchor: starting place of '+n
+            for L in locs:
+                if w in L['why']: L['why'].remove(w)
+            why.append(w)
+        locs.append({'key':k,'area':area[k],'elev':h,'draw':side,'holds':held,'why':why})
+
+
+def label(L):
+    """A location's label: its name, with its height when in the air."""
+    return L['name']+(f" ({fm(L['elev'])} m)" if 'elev' in L else '')
 
 
 def cover(a,g,pts,vis,bvis,locs,tra):
@@ -273,14 +324,29 @@ def anchors(lv,pts,area,opaque,out):
         if area[k] in out: return
         if old: old['why'].append(why)
         else: res.append({'key':k,'area':area[k],'why':[why]})
-    for s in lv['segs']:
+    streams=[]   # wall-blower streams, uncut: an object a stream carries into a screen stops in front of it
+    for o in lv['objs']:
+        m=re.search(r'blows (north|south|east|west), stream ([\d.]+) m',o.get('tip','')) if o['kind']=='fan' else None
+        if m: v=DIRS[m[1]]; streams.append((o['pos'],(o['pos'][0]+float(m[2])*v[0],o['pos'][1]+float(m[2])*v[1])))
+    for s in lv['segs']:   # the agent passes a screen empty-handed (tech/-passability), so a screen's sides are anchors only for the entrance and for a stream's stop (D, 2026-12-13)
         if s[0]=='screen':
             mx,my=(s[2][0]+s[3][0])/2,(s[2][1]+s[3][1])/2; nx,ny=normal(s)
             for sg in (1,-1):
                 p=(mx+sg*nx,my+sg*ny)
-                if 0<p[0]<lv['W'] and 0<p[1]<lv['H']: add(p,'anchor: side of '+s[1])
+                if not (0<p[0]<lv['W'] and 0<p[1]<lv['H']): continue
+                if s[1] in lv['entrances'] or any(cross(a,b,s[2],s[3]) and math.dist(p,a)<math.dist((mx-sg*nx,my-sg*ny),a) for a,b in streams): add(p,'anchor: side of '+s[1])
     for o in lv['objs']:
         if o['kind']=='plate': add(o['pos'],'anchor: '+o['name'])
+    for s in lv['reach']:   # a window the agent reaches through: a location 1 m out from its middle on each side
+        mx,my=(s[2][0]+s[3][0])/2,(s[2][1]+s[3][1])/2; nx,ny=normal(s)
+        for sg in (1,-1):
+            p=(mx+sg*nx,my+sg*ny)
+            k=snap(p,pts) if 0<p[0]<lv['W'] and 0<p[1]<lv['H'] else None
+            if k and not any(L['key']!=k and math.dist((k[0]/2,k[1]/2),(L['key'][0]/2,L['key'][1]/2))<=1.0 for L in res): add(p,'anchor: side of '+s[1]+' (reach through)')   # not where another anchor within 1 m serves it (D, 2026-12-13)
+    for o in lv['objs']:
+        if o['kind']=='switch':   # 1 m out from its wall, on the side it faces, as a ladder's foot
+            d,c,_=min((near(o['pos'],s[2],s[3])+(s,) for s in opaque),key=lambda t:t[0])
+            add((c[0]+(o['pos'][0]-c[0])/d,c[1]+(o['pos'][1]-c[1])/d),'anchor: '+o['name'])
     for o in lv['objs']:
         if o['kind']=='ladder':
             d,c,s=min((near(o['pos'],s[2],s[3])+(s,) for s in opaque),key=lambda t:t[0])
@@ -289,8 +355,24 @@ def anchors(lv,pts,area,opaque,out):
             add((c[0]-nx,c[1]-ny),'anchor: landing of '+o['name']+' (one-way, empty-handed)')
     for o in lv['objs']:
         if o['kind'] in ('connector','jammer','mine'): add(o['pos'],'anchor: starting place of '+o['name'])   # a mine can be blown elsewhere
-        if o['kind'] in ('timerecorder','platform','sigil'): add(o['pos'],'anchor: '+o['name'])
+        if o['kind'] in ('timerecorder','platform','sigil','tree'): add(o['pos'],'anchor: '+o['name'])   # a tree: the agent cuts it down there (D, 2026-12-13)
+        if o['kind'] in ('cube','fancover','axe','tray'): add(o['pos'],'anchor: starting place of '+o['name'])   # every movable object (D, 2026-12-13)
+        if o['kind'] in ('floorblower','floorgears'): add(o['pos'],'anchor: '+o['name'])   # an object is set on it
+        m=re.search(r'blows (north|south|east|west), stream ([\d.]+) m',o.get('tip','')) if o['kind']=='fan' else None
+        if m:   # a wall blower: in front of it, and the end of its stream (cut short by the first wall)
+            v=DIRS[m[1]]; p0=(o['pos'][0]+0.75*v[0],o['pos'][1]+0.75*v[1])
+            add(p0,'anchor: in front of '+o['name']); add(stream_end(p0,v,float(m[2])-0.75,opaque),'anchor: end of '+o['name']+"'s stream")
     return res
+
+
+def stream_end(p,v,L,opaque):
+    """The end of a stream from p along v for L m: L m out, or 0.5 m short of the first opaque barrier."""
+    t=0.25
+    while t<=L+1e-9:
+        if any(cross((p[0]+(t-0.25)*v[0],p[1]+(t-0.25)*v[1]),(p[0]+t*v[0],p[1]+t*v[1]),b[2],b[3]) for b in opaque):
+            t=max(0,t-0.75); return (p[0]+t*v[0],p[1]+t*v[1])
+        t+=0.25
+    return (p[0]+L*v[0],p[1]+L*v[1])
 
 
 def write_report(path,names,lv,posts,pts,area,groups,fix,vis,locs,opaque,clear,hz,out,jam):
@@ -302,7 +384,9 @@ def write_report(path,names,lv,posts,pts,area,groups,fix,vis,locs,opaque,clear,h
         if len(g)<8:
             L.append(f'  pocket {box(g)}, {len(g)} grid points: ignored'); continue
         if a in out:
-            L.append(f'  outside {box(g)} (south of the entrance): ignored'); continue
+            L.append(f'  outside {box(g)} (south of the entrance, or reaching the frame\'s edge): ignored'); continue
+        if max(pts[k] for k in g)<0.25:
+            L.append(f'  narrow {box(g)} (under 0.5 m across, e.g. between twin gates): ignored'); continue
         inside=[f['name'] for f in fix if area[snap(f['spec'],pts)]==a]+[o['name'] for o in lv['objs'] if o['kind'] in ('plate','connector','ladder','jammer','mine','fan','timerecorder','platform','sigil') and area[snap(o['pos'],pts)]==a]
         L.append(f"  area {box(g)}, about {len(g)/4:.0f} m2: {', '.join(inside) or 'no apparatus'}")
     L.append('')
@@ -326,21 +410,27 @@ def write_report(path,names,lv,posts,pts,area,groups,fix,vis,locs,opaque,clear,h
     L.append('Candidate locations (* = sightline passes within 0.3 m of a barrier end, to confirm in game):')
     for Lc in locs:
         x,y=Lc['key'][0]/2,Lc['key'][1]/2
+        if 'elev' in Lc:
+            L.append(f"  {Lc['name']} ({fm(x)}, {fm(y)}) at {fm(Lc['elev'])} m  above area {box(groups[Lc['area']])}; {'; '.join(Lc['why'])}")
+            if Lc['holds']: L.append('      holds: '+', '.join(Lc['holds']))
+            L.append('      sightlines: not computed (in the air)'); continue
         L.append(f"  {Lc['name']} ({fm(x)}, {fm(y)})  area {box(groups[Lc['area']])}; {'; '.join(Lc['why'])}")
         L.append('      sees: '+('; '.join(sightdesc(f,r) for f,r in sorted(vis[Lc['key']].items())) or 'no fixture'))
         if jam: L.append('      jams: '+('; '.join(sightdesc(f,r) for f,r in sorted(jam[0](Lc['key']).items())) or 'nothing'))
         seen=[]
         for M2 in locs:
-            if M2 is Lc: continue
+            if M2 is Lc or 'elev' in M2: continue
             r=sight((x,y),(M2['key'][0]/2,M2['key'][1]/2),opaque,clear,hz,None)
             if r: seen.append(sightdesc(M2['name'],r))
         L.append('      sees locations: '+('; '.join(seen) or 'none'))
     L.append('')
-    L.append('Fixtures not seen from any candidate location: '+(', '.join(f['name'] for f in fix if not any(f['name'] in vis[Lc['key']] for Lc in locs)) or 'none'))
+    L.append('Fixtures not seen from any candidate location: '+(', '.join(f['name'] for f in fix if not any(f['name'] in vis[Lc['key']] for Lc in locs if 'elev' not in Lc)) or 'none'))
     if jam: L.append('Gates and mines not jammed from any candidate location: '+(', '.join(t['name'] for t in jam[1] if not any(t['name'] in jam[0](Lc['key']) for Lc in locs)) or 'none'))
     L.append('')
     L.append('Spec lines (diagram metres):')
-    for Lc in locs: L.append(f"  (location-coords> {Lc['name']} {lisp(Lc['key'][0]/2)} {lisp(Lc['key'][1]/2)})")
+    for Lc in locs:
+        L.append(f"  (location-coords> {Lc['name']} {lisp(Lc['key'][0]/2)} {lisp(Lc['key'][1]/2)})")
+        if 'elev' in Lc: L.append(f"  (has-elevation {Lc['name']} {lisp(Lc['elev'])})")
     for f in fix: L.append(f"  (apparatus-coords> {f['name']} {lisp(f['spec'][0])} {lisp(f['spec'][1])})   ;faces {f['faces']}")
     out=re.sub(r'\.drawio$','',path)+'-locations.txt'
     open(out,'w').write('\n'.join(L)+'\n'); print(len(locs),'locations ->',out)
@@ -348,24 +438,34 @@ def write_report(path,names,lv,posts,pts,area,groups,fix,vis,locs,opaque,clear,h
 
 def write_drawio(path,lv,locs,vis,jam):
     """Add the locations to the level diagram, replacing those of an earlier run: each a region
-    (about 1.4 m square, grown to hold the objects within 1 m of its point) with a dot at its
-    reference point, drawn beneath everything so the objects it holds show inside it."""
-    cells=[]
+    (about 1.4 m square, grown to hold the objects within 1 m of its point), with no dot at its
+    point (D, 2026-12-13), drawn beneath everything so the objects it holds show inside it."""
+    cells=[]; moves=[]
+    aloft={n for Lc in locs for n in Lc.get('holds',[])}
     for n,Lc in enumerate(locs):
         x,y=Lc['key'][0]/2,Lc['key'][1]/2; px,py=M+x*PX,M+(lv['H']-y)*PX
-        mem=[o for o in lv['objs'] if o['kind'] not in ('ladder','fan') and math.dist(o['pos'],(x,y))<=1.0]   # wall fixtures are not held
+        mem=[] if 'elev' in Lc else [o for o in lv['objs'] if o['kind']!='fan' and o['name'] not in aloft and math.dist(o['pos'],(x,y))<=1.0]   # a wall blower is not held; a ladder and a switch are, by the location the agent uses them from (D, 2026-12-13)
         x0,x1,y0,y1=x-0.7,x+0.7,y-0.7,y+0.7
-        for o in mem: x0,x1,y0,y1=min(x0,o['pos'][0]-0.35),max(x1,o['pos'][0]+0.35),min(y0,o['pos'][1]-0.35),max(y1,o['pos'][1]+0.35)
-        tip=f"{Lc['name']} ({fm(x)}, {fm(y)}): {'; '.join(Lc['why'])}."+(f" Holds: {', '.join(o['name'] for o in mem)}." if mem else '')+" Sees: "+('; '.join(sightdesc(f,r) for f,r in sorted(vis[Lc['key']].items())) or 'no fixture')
-        if jam: tip+='. Jams: '+('; '.join(sightdesc(f,r) for f,r in sorted(jam[0](Lc['key']).items())) or 'nothing')
+        for o in mem:   # grown to hold its objects, but not for a ladder: the region keeps its size (D, 2026-12-13)
+            if o['kind']!='ladder': x0,x1,y0,y1=min(x0,o['pos'][0]-0.35),max(x1,o['pos'][0]+0.35),min(y0,o['pos'][1]-0.35),max(y1,o['pos'][1]+0.35)
+        if 'elev' in Lc:   # in the air: an ordinary region set beside its point, with a callout line to it (D, 2026-12-14)
+            dx,dy=Lc['draw']; x0,x1,y0,y1=x+dx-0.7,x+dx+0.7,y+dy-0.7,y+dy+0.7
+            tip=f"{Lc['name']} ({fm(x)}, {fm(y)}) at {fm(Lc['elev'])} m: {'; '.join(Lc['why'])}."+(f" Holds: {', '.join(Lc['holds'])}." if Lc['holds'] else '')+" Drawn beside its point, with a callout line to it. Sightlines not computed (in the air)"
+            for i,h in enumerate(Lc['holds']): moves.append((h,M+(x+dx+(i-(len(Lc['holds'])-1)/2)*0.5)*PX,M+(lv['H']-y-dy)*PX))
+            ex,ey=x+dx-0.7*(dx>0)+0.7*(dx<0),y+dy-0.7*(dy>0)+0.7*(dy<0)   # the region's edge facing the point
+            H=lv['H']
+            cells.insert(0,f'<mxCell id="loc{n+1}-line" value="" tooltip="" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;dashed=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="{M+x*PX:.1f}" y="{M+(H-y)*PX:.1f}" as="sourcePoint"/><mxPoint x="{M+ex*PX:.1f}" y="{M+(H-ey)*PX:.1f}" as="targetPoint"/></mxGeometry></mxCell>')
+        else:
+            tip=f"{Lc['name']} ({fm(x)}, {fm(y)}): {'; '.join(Lc['why'])}."+(f" Holds: {', '.join(o['name'] for o in mem)}." if mem else '')+" Sees: "+('; '.join(sightdesc(f,r) for f,r in sorted(vis[Lc['key']].items())) or 'no fixture')
+            if jam: tip+='. Jams: '+('; '.join(sightdesc(f,r) for f,r in sorted(jam[0](Lc['key']).items())) or 'nothing')
         gy=M+(lv['H']-y1)*PX
-        cells.append(f'<mxCell id="loc{n+1}" value="{html.escape(Lc["name"])}" tooltip="{html.escape(tip)}" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;labelPosition=right;align=left;" vertex="1" parent="1"><mxGeometry x="{M+x0*PX:.1f}" y="{gy:.1f}" width="{(x1-x0)*PX:.1f}" height="{(y1-y0)*PX:.1f}" as="geometry"/></mxCell>')
-        cells.append(f'<mxCell id="locpt{n+1}" value="" tooltip="{html.escape(Lc["name"])} reference point ({fm(x)}, {fm(y)})" style="ellipse;fillColor=#660099;strokeColor=none;" vertex="1" parent="1"><mxGeometry x="{px-2:.1f}" y="{py-2:.1f}" width="4" height="4" as="geometry"/></mxCell>')
+        cells.append(f'<mxCell id="loc{n+1}" value="{html.escape(label(Lc))}" tooltip="{html.escape(tip)}" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;labelPosition=right;align=left;" vertex="1" parent="1"><mxGeometry x="{M+x0*PX:.1f}" y="{gy:.1f}" width="{(x1-x0)*PX:.1f}" height="{(y1-y0)*PX:.1f}" as="geometry"/></mxCell>')
     kept=kept_labels(lv['xml'])
     base=re.sub(r'<mxCell id="loc(pt|lbl)?\d+(-line)?".*?</mxCell>','',lv['xml'])
-    xml,overlaps=place_labels(base.replace('<mxCell id="1" parent="0"/>','<mxCell id="1" parent="0"/>'+''.join(cells),1))
+    for h,cx,cy in moves: base=move_aloft(base,h,cx,cy,lv['H'])
+    xml,overlaps=place_labels(base.replace('<mxCell id="1" parent="0"/>','<mxCell id="1" parent="0"/>'+''.join(cells),1),kept_object_labels(lv['xml']))   # object labels moved by hand stay
     for n,Lc in enumerate(locs):   # a label placed by hand stays where it was put, while its location keeps its name and point
-        key=(Lc['name'],fm(Lc['key'][0]/2),fm(Lc['key'][1]/2))
+        key=(label(Lc),fm(Lc['key'][0]/2),fm(Lc['key'][1]/2))
         if key not in kept: continue
         c=re.search(rf'<mxCell id="loc{n+1}" .*?</mxCell>',xml)[0]
         g=re.search(r'<mxGeometry x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)"',c)
@@ -375,6 +475,16 @@ def write_drawio(path,lv,locs,vis,jam):
         xml=xml.replace(c,with_offset(c.replace(f'style="{st}"',f'style="{st2}"',1),(kept[key][0]-cx,kept[key][1]-cy)),1)
     open(path,'w').write(xml); print('locations added to',path)
     return overlaps
+
+
+def move_aloft(xml,name,cx,cy,H):
+    """Centre object name's icon on (cx, cy) px, in its hover location's square, keeping its own point
+    as style key at=x,y (diagram m, read back by read_level)."""
+    c=re.search(r'<mxCell id="(?!loc)[^"]+" value="'+re.escape(html.escape(name))+r'" tooltip="[^"]*" style="([^"]*)" vertex="1" parent="1"><mxGeometry x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)"',xml)
+    st,gx,gy,w,h=c[1],float(c[2]),float(c[3]),float(c[4]),float(c[5])
+    st2=st if re.search(r'(^|;)at=',st) else st+f'at={round((gx+w/2-M)/PX*20)/20:g},{round((H-(gy+h/2-M)/PX)*20)/20:g};'
+    new=c[0].replace(f'style="{st}"',f'style="{st2}"',1).replace(f'x="{c[2]}" y="{c[3]}"',f'x="{cx-w/2:.1f}" y="{cy-h/2:.1f}"',1)
+    return xml.replace(c[0],new,1)
 
 
 def kept_labels(xml):
@@ -401,7 +511,7 @@ def read_level(path):
     H=(float(re.search(r'pageHeight="(\d+)"',s).group(1))-2*M)/PX
     W=(float(re.search(r'pageWidth="(\d+)"',s).group(1))-2*M-300)/PX
     mm=lambda x,y:(round((float(x)-M)/PX*20)/20,round((H-(float(y)-M)/PX)*20)/20)   # to 5 cm: undoes the diagram's pixel rounding
-    segs=[]; fixtures=[]; objs=[]; entrances={'entrance'}
+    segs=[]; fixtures=[]; objs=[]; entrances={'entrance'}; reach=[]
     for c in re.finditer(r'<mxCell id="([^"]+)" value="([^"]*)" tooltip="([^"]*)" style="([^"]*)" (edge|vertex)="1".*?</mxCell>',s):
         cid,val,tip,st,kind=c.groups(); val,tip=html.unescape(val),html.unescape(tip)
         col=(re.search(r'strokeColor=([^;]*)',st) or [0,''])[1]
@@ -416,6 +526,7 @@ def read_level(path):
                 if b>0: segs.append(('wall','post, %.1f m'%b,q2,q))
                 p,q=p2,q2
             segs.append((KIND[col],val or tip.split(' (')[0].split(':')[0],p,q))
+            if KIND[col]=='window' and 'not the agent or reach' not in tip: reach.append(segs[-1])   # a window the agent reaches through
             if 'entrance screen' in tip: entrances.add(segs[-1][1])
             continue
         g=re.search(r'<mxGeometry x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)"',c.group(0))
@@ -428,10 +539,11 @@ def read_level(path):
         elif 'shape=hexagon' in st: objs.append({'kind':'connector','name':val,'pos':pos})
         elif 'fillColor=#FFD700' in st: objs.append({'kind':'plate','name':val,'pos':pos})
         elif 'mxgraph.basic.rect' in st: objs.append({'kind':'ladder','name':val.split(',')[0],'pos':pos})
-        elif (('rhombus' in st or 'triangle' in st) and 'fillColor=#FF9900' in st) or any(k in st for k in ('mxgraph.basic.sun','mxgraph.basic.flash','shape=image','fillColor=#A0522D')):
-            m=re.search(r'\((\w+)\) at',tip); objs.append({'kind':m[1] if m else 'unknown','name':val,'pos':pos})
+        elif (('rhombus' in st or 'triangle' in st or 'ellipse' in st) and 'fillColor=#FF9900' in st) or any(k in st for k in ('mxgraph.basic.sun','mxgraph.basic.flash','shape=image','fillColor=#A0522D')):
+            m=re.search(r'\((\w+)\) at',tip); objs.append({'kind':m[1] if m else 'unknown','name':val,'pos':pos,'tip':tip})
+        elif 'triangle' in st and 'fillColor=#2E8B57' in st: objs.append({'kind':'tree','name':val,'pos':pos,'tip':tip})   # a tree (green triangle)
         elif 'ellipse' in st and 'fillColor=#CCCCCC' in st and "puzzle's goal" in tip: objs.append({'kind':'sigil','name':val,'pos':pos})
-    return {'W':W,'H':H,'segs':segs,'fixtures':fixtures,'objs':objs,'entrances':entrances,'xml':s}
+    return {'W':W,'H':H,'segs':segs,'fixtures':fixtures,'objs':objs,'entrances':entrances,'reach':reach,'xml':s}
 
 
 def fixtures_for_spec(fixtures):

@@ -24,6 +24,14 @@
 ;;; once.  Mounting a fan on gears is an attachment, not a support placement, so it is
 ;;; -gears-fan's own mount-fan action rather than a case here.
 ;;;
+;;; Putting down at a hover (told by D, 2026-12-14): nothing rests on the bare air of a
+;;; location held up only by a stream, so there the ground is never offered -- only the top
+;;; of a support hovering there, such as a box.  An agent hovering at such a location instead
+;;; drops what it puts down to the ground at the location below it, named as the
+;;; placement's location: PLACEMENT-REACHABLE admits that location, and PLACEMENT-OPTIONS
+;;; offers only the ground there.  STREAM-DROP-LOCATION is the seam naming the location
+;;; below; it names none here, and -floor-blowing overrides it for floor-stream hovers.
+;;;
 ;;; REQUIRES:
 ;;;   types     : agent, location
 ;;;   nested    : -vertical (top, location-elevation); -support-elevation
@@ -31,8 +39,12 @@
 ;;;               (support, on, cleartop); -location (has-location);
 ;;;               -position (has-position); -holding (cargo, holding);
 ;;;               -interaction-policy (object-manipulation-allowed,
-;;;               support-use-allowed)
+;;;               support-use-allowed); -reachability (reachable)
 ;;; PROVIDES:
+;;;   queries   : stream-drop-location -- overridable seam: the location below a hover, or
+;;;               NIL (always NIL here)
+;;;               placement-reachable -- REACHABLE, or the drop from the agent's hover to
+;;;               the location below it; the reach precondition of every put action
 ;;;   queries   : placement-choice-allowed -- shared policy gate used by both option
 ;;;               generation and the placement update
 ;;;               placement-options  --  legal plate/fan/fixed-blower/box/tray/ground
@@ -60,6 +72,7 @@
 (include-tech -position)
 (include-tech -holding)
 (include-tech -interaction-policy)
+(include-tech -reachability)
 
 (in-package :ww)
 
@@ -75,7 +88,32 @@
                 (support-use-allowed ?object ?place)))))
 
 
+(define-query stream-drop-location (?location location)
+  ;; The overridable seam behind a drop from a hover: the location directly below
+  ;; ?LOCATION when ?LOCATION is held up only by a stream, else NIL.  -floor-blowing
+  ;; redefines it for floor-stream hovers.  A redefinition may read only static relations.
+  (do ?location nil))
+
+
+(define-query placement-reachable (?agent agent ?location location ?a-location location)
+  ;; Whether ?AGENT at ?A-LOCATION can set something down at ?LOCATION: ordinary reach, or
+  ;; ?LOCATION is below the hover ?A-LOCATION, where what is put down drops to.
+  (or (reachable ?agent ?location ?a-location)
+      (eql ?location (stream-drop-location ?a-location))))
+
+
 (define-query placement-options (?agent agent ?location location ?self cargo)
+  ;; From a hover, the location below takes only the ground: a dropped object lands there.
+  (if (and (bind (has-location ?agent $a-location))
+           (eql ?location (stream-drop-location $a-location)))
+    (if (placement-choice-allowed ?agent ?self 'ground)
+      (list 'ground))
+    (resting-placement-options ?agent ?location ?self)))
+
+
+(define-query resting-placement-options (?agent agent ?location location ?self cargo)
+  ;; The supports at ?LOCATION within placement reach, and the ground unless ?LOCATION is a
+  ;; hover, where nothing rests on the bare air.
   (do (assign $places nil)
       (assign $surfaces (physical-supports-at ?location t))
       (ww-loop for $surface in $surfaces
@@ -84,7 +122,8 @@
                     (placement-choice-allowed ?agent ?self $surface)
                     (within-agent-placement-reach ?agent (top $surface)))
              (push $surface $places)))
-      (if (and (placement-choice-allowed ?agent ?self 'ground)
+      (if (and (not (stream-drop-location ?location))
+               (placement-choice-allowed ?agent ?self 'ground)
                (within-agent-placement-reach ?agent (location-elevation ?location)))
         (push 'ground $places))
       $places))

@@ -1,0 +1,300 @@
+PROBLEM / REVISION / SOURCES / AUTHORIZED SCOPE
+  Problem: escort-mission -- Talos Workshop puzzle "Escort Mission" (Escape from the Pit
+  Reawakened, Workshop 3718130504, 10.level).
+  Revision 2, 2026-12-14: problem 1 description, objective, design J1-J9 and mapping agreed;
+  conditionally ready (tech/ work M6-M10 first).
+  Sources: Handoff.md, Briefing.md, escort-mission-level.drawio,
+  escort-mission-level-locations.txt (37 ground candidates; hover locations 38-40 added
+  2026-12-14), escort-mission-level-names.json.
+  Scope: problem-advisor problem definition (D, 2026-12-14).  No spec writing, tech/ changes,
+  measurements or searches.
+
+AGREED PROBLEM DESCRIPTION
+  Agreed by D, 2026-12-14 (with the box1 pickup-by-buzzer rule added at agreement).
+  Problem 1:
+  - Goal: agent1 at location14 (111.5, 11), on pressure-plate12 in the goal bay.  Problem 2
+    (sigil2 at location39) is posed separately afterwards.
+  - Given: the level as drawn in escort-mission-level.drawio and the Briefing; 40 candidate
+    locations (37 ground, 3 hover: location38-40).  Standard Talos objects follow tech/.
+  - Start: agent1 empty-handed at location1.  Every gate closed except gate19; receiver1 and
+    receiver2 lit, receiver3 and receiver4 unlit; switch1 off; wall-blower1 and
+    floor-blower2 on, floor-blower1 off (pressure-plate12 empty), floor-gears1 turning with
+    no fan; tree1 standing; buzzer1 shuttling between gate12 and gate13.
+  - Movable objects: box1 (hovering at location38), connector1 (location30), jammer1 (on
+    pedestal2, location27), fan1 (location34), tray1 (on pedestal1, location32), axe1
+    (location29).
+  - buzzer1 shuttles along the y 11 line between the nearest stops on either side: a closed
+    gate, standing tree1, an object set in its path (not a small flat one: axe, tray, fan),
+    or its path ends (3, 11) and (111.5, 11).  It passes screens and open gates and ignores
+    the agent.  It presses each plate it passes, briefly, and the agent can pass a gate in
+    that moment; trapped between objects on a plate it holds the plate pressed.  It blocks
+    a beam at 0.5-1.5 m briefly while passing, and a running floor blower lifts it briefly.
+    A box set on it rides until the agent takes it off (from the ground); setting one on
+    needs the agent within 1 m below its top (1.5 m).
+  - Timing assumption (D, 2026-12-14): nothing requires racing buzzer1; the agent can always
+    wait for it.  So time is not modelled: buzzer1's state is its stretch (or the plate it
+    is trapped on) and its rider, and every plate in its stretch is pressed from time to time.
+  - tree1 blocks buzzer1 and beams while standing; the agent holding axe1 at location28 cuts
+    it down for good with a cut action, after which it blocks nothing.  axe1 is carried and
+    presses a plate it rests on, but blocks neither beams nor buzzer1.
+  - The agent riding floor-blower2's stream up knocks box1 to the ground at location31 and
+    hovers at location38; leaving the stream it lands at location31.
+  - With box1 hovering at location38, buzzer1 (or a mine) crossing floor-blower2 is lifted up
+    under box1 and, moving on, carries box1 away as its rider (told, D, 2026-12-14).
+  - gate19 closes only while pressure-plate12 is pressed and pressure-plate13 is empty.
+  - Wouldwork scope: yes, as a discrete planning problem under the timing assumption.
+
+USER OBJECTIVE AND ANSWER IDENTITY
+  Problem 1: any plan that brings agent1 to location14 (told, D, 2026-12-14).  A shortest
+  plan is not required (told, D, 2026-12-14).
+  Answer: the sequence of agent1's actions from location1 to location14.  Any two goal
+  plans are equally acceptable; no ties or costs to compare.  Coverage: one plan suffices,
+  so a reduction need only keep some plan, not plan length (deduction, A, 2026-12-14).
+  Under the timing assumption, future legality depends only on the current arrangement, not
+  the route, so repeated situations may be merged (graph search) (deduction, A, 2026-12-14).
+  Problem 2 (later, separate): reach sigil2 at floor-blower1's hover destination.
+
+INTENDED RULES AND EXAMPLES
+  Talos rules from tech/ for gates, plates, receivers, transmitters, connector, jammer,
+  ladders, screens, floor and wall blowers, floor gears with fan, pedestals, tray, box.
+  New behaviours (no tech type yet): buzzer1, tree1, axe1, as told in the Briefing.
+
+CURRENT IMPLEMENTATION
+  None.
+
+STRUCTURE AND GROWTH
+  Drafted by A and presented to D, 2026-12-14 (not disputed; item 4 told by D).
+  1. One fixed level; no larger instance family.  Growth means this level's branching and
+     plan length only.
+  2. Set by the agent: agent1's location and held object; the six movable objects' places
+     (including on box1 or riding buzzer1); switch1; jammer1's target; connector1's pairing;
+     tree1 standing or down.
+  3. Derived each step by tech/ propagation: plates, receivers, gates, blower and floor-gears1
+     streams, hovering occupants.
+  4. buzzer1: its stretch (two current stops), any plate it is trapped on, and its rider.
+     A new stop the agent creates inside the stretch (a gate closing, an object set on its
+     path) leaves buzzer1 on whichever side the agent chooses, by timing that action (told,
+     D, 2026-12-14).
+  5. No route history: under the timing assumption the arrangement decides what can happen
+     next.  Irreversible: tree1 cut down.  Reversible: box1 knocked down (tech/
+     -floor-blowing.lisp relaunches a box set on floor-blower2 to location38).
+  6. Choices per state (estimate, A): about 10 to 20 -- walk within the current area, pick up,
+     put down, connector1 pairing, jammer1 target, switch1, cut, ride a stream, set a box on or
+     take it off buzzer1.
+  7. Plan length: likely several dozen actions (estimate, A); see hint 1.
+  8. Termination: finitely many states, so graph search under D's depth cutoff ends.
+
+JUSTIFIED DESIGN
+  Part 1 agreed by D, 2026-12-14.
+  J1. Graph search (merge repeated states).  Premises: any plan suffices; no recorder in the
+      level, so no validity condition is read from the route.  Alternative: tree search
+      (repeats states for nothing).
+  J2. buzzer1 is stored as its stretch, not its position.  Premise: timing assumption, so its
+      place within the stretch never changes what the agent can do.  Alternative: a position
+      on the path (multiplies equivalent states).
+  J3. Sometimes-pressed plates: take each plate in buzzer1's stretch singly as pressed, the
+      rest as they stand; a gate that this opens is passable by the agent (waiting for the
+      press) but still stops buzzer1.  One press at a time: gate15 (pressure-plate6 AND
+      pressure-plate7) opens by buzzer1 only if an object holds the other plate.
+      Alternative: model buzzer1's phases (more states, no new possibilities).
+  J4. Other momentary effects omitted, since each only delays the agent or serves problem 2
+      only: (a) buzzer1 blocking a beam -- no fixed beam crosses the y 11 line, so only a
+      connector1 relay can be blocked, briefly unlighting receiver3 or receiver4 and so
+      briefly closing gate10 or gate13; (b) buzzer1 on pressure-plate12 briefly closing
+      gate19; (c) its brief run of floor-blower1, whose ride reaches only location39 and falls
+      back to location33 (sigil2, problem 2).  Reconsider for problem 2, or if a relayed beam
+      crosses the y 11 line at gate10 or gate13.
+  J5. buzzer1 trapped on a plate holds it pressed steadily, as an object does.
+  Part 2 agreed by D, 2026-12-14.
+  J6. One move action carries agent1 along any open route to any reachable location (tech/
+      -mobility-action MOVE); gates open only during buzzer1's presses (J3) count as open
+      for the route.  Alternative: single-step moves (much deeper plans, nothing gained).
+  J7. All 40 candidate locations kept in the first model (far under the 999-object limit);
+      each subgoal may cull what it does not need.  location16 and location18 never hold the
+      agent (the blower strip has no entry); they stay as reach-through places for objects
+      via window3 and window4.  location39 stays as floor-blower1's destination (problem 2).
+      Alternative: cull now (may drop a location a later subgoal needs).
+  J8. buzzer1 gains a rider only by the told hover pickup: with box1 hovering at location38,
+      buzzer1 takes it whenever its stretch includes floor-blower2.  The agent takes a rider
+      off from the ground.  The agent setting a box on buzzer1 is omitted: it needs a
+      standing level of 0.5 m or more over the path; neither pedestal is over the path,
+      box1 is the only box, and hovering at location38 holding box1 adds nothing, since
+      box1 set on floor-blower2 returns to location38 and buzzer1 takes it, with the agent
+      free at location31.  Reconsider if a second box or a raised standing place over the
+      path appears.
+  J9. gate19 is modelled as always open for problem 1 (agreed, D, 2026-12-14).  Premises: the
+      agent enters the goal bay empty-handed through screen1 in the same opening; nothing
+      can rest on pressure-plate12 before the agent stands there; buzzer1's press closes it
+      only momentarily (J4b).  Alternative: copy the level's hidden logic (hidden transmitter,
+      two hidden gates, hidden receiver; B parts).  Reconsider for problem 2, which needs it,
+      or if buzzer1 is seen held at pressure-plate12 in game.
+
+WOULDWORK MAPPING
+  Source-checked by A, 2026-12-14 (header contracts and named queries; no execution).
+  M1. J1 graph search: B -- *tree-or-graph* graph (src/problem.lisp).
+  M2. Standard objects: B -- gate, plate, beam-direct/receiver, beam-relay (connector1),
+      jammer, ladder, screen, wall-blower, floor-blower, floor-gears with fan, pedestal, tray,
+      box, switch (tech/ public files).
+  M3. Inverted and AND controllers: B -- -controls.lisp CONTROLS DNF with mode
+      normal/inverted (gate1, gate2, gate9 inverted; gate8, gate15, gate17 AND).
+  M4. gate19: S -- J9, always open in problem 1 (e.g. CONTROLS (()) normal, or omitted from
+      the traversal).  The real rule needs a negated plate, which CONTROLS cannot express;
+      problem 2 copies the hidden logic with B parts.
+  M5. Reach-through placement at window3, window4, window5: B -- reachability reach-via.
+  M6. J6 movement: B -- -mobility-action MOVE.  Passage during buzzer1's presses (J3): A --
+      -passability obstacle-clear reads only gate-open-for-object (-gate).
+  M7. buzzer1: A -- new tech type: stretch and stops (closed gates, standing tree1, objects
+      other than small flat ones, path ends (3, 11) and (111.5, 11)); agent's side choice at
+      a new stop; presses from time to time (J3); trapping (J5); hover pickup of box1 at
+      floor-blower2 (J8); rider taken off from the ground under -pickup reach limits.  Spec
+      note: a rider has no single location; the agent may take it from any path location in
+      the stretch.
+  M8. tree1: A -- new type: stops buzzer1 and blocks beams while standing (-beam-occlusion's
+      beam-blocker union has no tree), nothing once cut.
+  M9. axe1: A -- carried type for -pickup/-placement, presses plates, cut action at
+      location28; neither a beam-blocker nor a buzzer1 stop.
+  M10. Floor-blower arrival displacing a hovering box (issue 4): A -- -floor-blowing
+      blow-occupants-away! does not displace an occupant at the destination.
+  M11. Locations and sightlines: S -- 40 location-coords> lines (has-elevation for
+      location38-40); derived sightlines must reproduce the reviewed list (Briefing).
+  M12. Omissions J4 and J8 (agent setting a box on buzzer1): S -- not modelled.
+  M6-M10 are tech/ work, separately authorized, before the spec.
+  M7 done 2026-12-14 (design agreed by D): tech/buzzer.lisp.  Trapping left out (no location
+  within 1 m of a path plate; one object on the plate presses it as steadily).  The side choice
+  is the action TIME-BUZZER, which must follow the split, so V7 reads: one unsettled
+  successor, then one TIME-BUZZER successor per side.  A rider in a stretch holding screen1
+  drops the state.  Spec: (buzzer-path buzzer1 (location33 (gate1 gate2) (gate4 gate5)
+  location35 (gate6 gate7) location3 location6 gate9 gate10 gate12 location4 gate13 location31
+  gate14 location10 location11 location28 location13 gate16 gate17 location34 location7 gate18
+  screen1 gate19 location14)), (buzzer-stretch> buzzer1 gate12 gate13).
+  M6 done 2026-12-14 (design agreed by D): a gate opened only by a buzzer1 press is
+  MOMENTARILY-OPEN (-gate, set by tech/buzzer.lisp), passable by the agent only; one press at a
+  time (J3).  Riders on a held tray are stopped at such a gate (not needed in problem 1).
+  M8, M9, M10 done 2026-12-14 (designs agreed by D): tech/tree.lisp (felled, CUT-TREE),
+  tech/axe.lisp, -floor-blowing knock/stack rule.  Spec: (has-position tree1 location28);
+  axe1 is cargo at location29.  Told at agreement: a box rising under a hovering agent or box
+  carries it on top; other objects are pushed off the blower.  All of M6-M10 done.
+  Plate stance (told, D, 2026-12-14; tech/ step SHIFT-STANCE): on pressure-plate3 the agent may
+  stand in or clear of transmitter3's beam, keeping the plate pressed; off the plate it never
+  blocks there.  Spec: (beam-plate pressure-plate3).
+
+INITIAL SETTINGS AND DEFERRED MEASUREMENTS
+  Semantic: *tree-or-graph* graph (J1); goal agent1 at location14; any plan (first found is
+  acceptable).
+  D's standing practice (not semantic): searches run with *solution-type* min-length at the
+  depth cutoff D supplies, *threads* 16 (full searches in D's Windows REPL); no states limit.
+  Parallel: no recorder and no route-dependent rule, so the 16-thread baseline is expected to
+  be compatible; recheck once the buzzer tech type exists (its update must be pure state).
+  Deferred (search advisor): depth per subgoal; branching from MOVE over 40 locations, and
+  whether subgoal-specific culling (J7) pays.
+
+EVIDENCE
+  Deduction (A, 2026-12-14): at the start the agent's only way on from the central hall is
+  gate12 (pressure-plate4); nothing movable is in the hall, so the first step depends on
+  buzzer1, which crosses pressure-plate4 on its patrol.  Premise to confirm (issue 2).
+  Confirmed (told, D, 2026-12-14): buzzer1 presses pressure-plate4 twice each round trip
+  between gate12 and gate13, and the agent can pass gate12 during a press.
+
+OPEN ISSUES AND CAPABILITY GAPS
+  1. Settled (D, 2026-12-14): problem 1 goal is agent1 at location14; sigil2 is problem 2.
+  2. buzzer1 behaviour.  Settled part (told, D, 2026-12-14): it presses each pressure plate
+     it rolls over, while on it, and the agent can get through a gate in that brief opening.
+     It rebounds from a closed gate it reaches after leaving the plate, and presses the plate
+     again on the way back: from the start it shuttles between gate12 and gate13, pressing
+     pressure-plate4 twice each round trip.  It rebounds from anything set in its path (a box,
+     a jammer, ...) but ignores the agent and small flat objects (axe, tray, fan) (told, D,
+     2026-12-14).  Objects set close on both
+     sides of a plate can trap it there, holding the plate pressed (told, D, 2026-12-14).
+     A box set on it stays on, through every rebound, until the agent takes it off.  It rides
+     0.5 m above the ground with object height 1, so its top is at 1.5 m; the agent can set a
+     box on it only from within reach of that top, not from the ground (told, D, 2026-12-14).
+     tech/ reach (-support-elevation.lisp, checked 2026-12-14): set down at most
+     *vertical-reach-limit* 1 m above the agent's standing level; pick up at most
+     *pickup-reach-limit* 1.5 m above.  From the ground the agent can take a box off buzzer1
+     (confirmed, D, 2026-12-14) but cannot set one on.  buzzer1 blocks a beam crossing its path at
+     its height (0.5 to 1.5 m), momentarily while passing (told, D, 2026-12-14).  Crossing a
+     running floor blower, it is lifted briefly and then rolls on (told, D, 2026-12-14).
+     A new stop the agent creates inside buzzer1's stretch leaves it on the side the agent
+     chooses, by timing (told, D, 2026-12-14).
+     Timing: assumed (D, 2026-12-14) that nothing requires racing buzzer1, so the agent can
+     always wait for it and time is not modelled.  Reconsider if a plan needs two of its
+     brief presses at once, or an action finished before it arrives.
+  3. Reach.  Settled by tech/ (2026-12-14): sigil1 needs no reach rule, since the goal is
+     agent1 at location14.  tray1 and jammer1 on their pedestals follow tech/'s pickup and
+     jump rules (-pickup.lisp, pedestal.lisp, -support-elevation.lisp) from the pedestal top
+     heights in the Briefing (pedestal1 about 2.7 m, pedestal2 1.4 m); pedestal1's exact top
+     is a measurement for the spec, not a rule question.
+  4. box1 on floor-blower2 (always on): starts hovering at location38 (told, D, 2026-12-14).
+     The agent riding floor-blower2's stream up knocks box1 out of the stream onto the ground
+     at location31 and hovers at location38 in its place (told, D, 2026-12-14).  Leaving the
+     stream, the agent lands on the ground at location31 (told, D, 2026-12-14).
+     Capability gap (A, source-checked 2026-12-14): -floor-blowing.lisp's blow-occupants-away!
+     launches the agent to the destination without displacing an occupant already hovering
+     there; the displacement rule needs tech/ support.
+  5. jammer1 targets.  Settled by tech/ (jammer.lisp, -gears-fan.lisp, checked 2026-12-14):
+     a jammer jams gates (forced open), blower drives (forced stopped: wall-blower1, both
+     floor blowers, floor-gears1), guns and mines, one target at a time, only while it sees
+     the target; it cannot jam a transmitter or receiver.  wall-blower1 can be jammed
+     (told, D, 2026-12-13).
+  6. Settled by tech/ (-beam-occlusion.lisp: a connector is a beam-blocker at its location)
+     and confirmed by D (2026-12-14): connector1 on pressure-plate3 blocks transmitter3's
+     fixed beam to receiver4.
+  7. Settled: switch1 is off at the start, so gate6 and gate7 are closed (told, D,
+     2026-12-14); it toggles per tech/ switch.lisp.
+  8. tree1 and axe1.  Settled part: once cut down, tree1 stays down (told, D, 2026-12-14).
+     Felled, it blocks nothing: not buzzer1, beams, the agent or objects (told, D,
+     2026-12-14).  The agent cuts tree1 down by carrying axe1 to location28 and performing
+     a cut action there (told, D, 2026-12-14).  Set down, axe1 presses a plate under it
+     (told).  Small flat objects (axe, tray, fan) block neither beams nor buzzers or mines
+     (told, D, 2026-12-14); tech/'s beam-blocker type already leaves out fans and trays.
+     Assumed, as for other cargo: axe1 can rest on a box top (to settle with its tech type).
+  Tech types for buzzer1, tree1, axe1: separate authorized work (mapping M6-M10).
+  No analysis blockers remain for problem 1.
+
+VALIDATION PLAN
+  Fidelity examples for the spec advisor (allowed / forbidden):
+  V1. Start: agent1 passes gate12 from the central hall during buzzer1's press of
+      pressure-plate4 (allowed); buzzer1 still rebounds at gate12.
+  V2. pressure-plate3 held (gate11 open, receiver4 lit, gate13 open): buzzer1's stretch
+      reaches gate14, crosses floor-blower2 and takes box1 from location38 as rider (allowed).
+  V3. gate8 opened by buzzer1 alone (forbidden: needs pressure-plate1 AND pressure-plate2,
+      one press at a time); with an object on one of them, buzzer1's press of the other lets
+      the agent pass (allowed).
+  V4. Agent carrying an object through screen1 (forbidden).
+  V5. Agent rides floor-blower2: box1 drops to location31, agent at location38; leaving, the
+      agent lands at location31; box1 put on floor-blower2 returns to location38.
+  V6. tree1 cut at location28 with axe1: buzzer1 then passes x 85; tree1 never stands again.
+  V7. Agent closes a gate inside buzzer1's stretch: two successors, one per side.
+  V8. axe1, tray1, fan1 on the path do not stop buzzer1; box1, jammer1, connector1 do.
+  Reduction checks: J4, J8, J9 omissions recorded with premises; no optional reductions.
+  Growth: not applicable (fixed level).
+
+HINTS FOR DOWNSTREAM ADVISORS
+  1. Expected plan length is long; D expects to solve it as a series of short, promising
+     subgoals, one at a time (told, D, 2026-12-14).  Owner: solving and search advisors.
+
+AGREEMENT AND HANDOFF
+  Agreed by D, 2026-12-14: problem 1 description, objective (any plan), design J1-J9.
+  Status: conditionally ready for the spec advisor, covering problem 1 only.  Condition:
+  tech/ support for M6-M10 (buzzer, tree, axe types; passage during presses; floor-blower
+  displacement), as separately authorized work, before spec writing.
+  Spec-advisor obligations: the agreed rules (description and issue 2-8 settlements); J1-J9
+  with their premises; state per Structure items 2-4; V1-V8 as acceptance examples; the
+  reviewed sightline list reproduced; requirements kept apart from D's search practice.
+  Excluded: problem 2 (sigil2, floor-blower1 ride, gate19's real logic).
+  Next step (needs authorization): design and add the tech/ types for M6-M10.
+  Confirmed by D, 2026-12-14: conditionally ready.  Snapshot (conditionally ready, problem 1):
+  problem-analysis-2026-12-14-before-spec.txt.
+
+DIALOGUE EVALUATION
+  Friction (D, 2026-12-14): an either/or question ("can it ..., or does it ...?") cannot be
+  answered with a simple yes or no.  Advisor improvement (applied to problem-advisor.md 2026-12-14, standing permission): in
+  "Conduct an adaptive dialogue", ask each question so that yes or no answers it, one
+  proposition per question.
+  Friction (D, 2026-12-14): asked whether connector1 on pressure-plate3 blocks a fixed beam,
+  which tech/ already settles.  Advisor improvement (applied to problem-advisor.md 2026-12-14, standing permission): for a Talos
+  problem, check each open rule against tech/ first and ask D only about what tech/ leaves
+  open (new objects, level facts, behaviour tech/ does not model).
+
+CORRECTIONS
+  None.
