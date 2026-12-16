@@ -77,8 +77,14 @@
 ;;; a buzzer with a rider passing under another hovering box; a rider meeting a screen, which
 ;;; would knock it off at no known place, so a settled stretch holding a screen and a rider
 ;;; drops the state; more than one hovering box to take, or a loaded one (errors); an initial
-;;; rider or unsettled buzzer, and the recorder (rejected at init); objects riding a held
-;;; tray through a momentarily open gate (they are stopped there, as at a closed gate).
+;;; rider or unsettled buzzer, and the recorder (rejected at init).
+;;;
+;;; Timing exceptions (told by D, 2026-12-16): a load riding the agent's held tray goes
+;;; through a momentarily open gate with the agent.  The agent can set a box hovering over
+;;; a floor drive in the stretch and catch it on a tray just after the buzzer has passed,
+;;; so the buzzer does not take a hovering box while an agent and a tray are at that
+;;; drive's location (UPDATE-BUZZER-RIDER!); once they leave, the next pass takes it.
+;;; Not modelled: the agent there with a tray letting the buzzer take the box instead.
 ;;;
 ;;; REQUIRES:
 ;;;   types     : agent, location, buzzer (optional here)
@@ -339,7 +345,8 @@
 
 (define-update update-buzzer-rider! ()
   ;; A settled buzzer with no rider takes a box hovering in the stream of a floor drive
-  ;; whose location is inside its stretch.
+  ;; whose location is inside its stretch, unless an agent and a tray are at the drive's
+  ;; location: the agent times the catch between passes (told by D, 2026-12-16).
   (doall (?buzzer buzzer)
     (if (and (not (bind (buzzer-unsettled ?buzzer $stamp)))
              (not (bind (buzzer-rider ?buzzer $rider))))
@@ -348,6 +355,12 @@
           (doall (?drive (either floor-blower floor-gears))
             (if (and (bind (has-position ?drive $source))
                      (member $source $places)
+                     (not (and (exists (?agent agent)
+                                 (and (bind (has-location ?agent $agent-place))
+                                      (eql $agent-place $source)))
+                               (exists (?tray tray)
+                                 (and (bind (has-location ?tray $tray-place))
+                                      (eql $tray-place $source)))))
                      (bind (aimed-at ?drive $destination)))
               (doall (?box box)
                 (if (and (bind (has-location ?box $box-place))

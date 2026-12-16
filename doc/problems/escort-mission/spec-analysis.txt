@@ -315,3 +315,33 @@ CORRECTIONS AND HISTORY
   location3 and location25, each validates, box1 stays at location41.  C27 C23 and C21
   unchanged; children along the 36 accepted actions and the 7-move boarding unchanged; C20's
   sequence still ends with receiver2 active and gate9 closed.
+  2026-12-16 (solving, told by D): box1 rides tray1 through gate9 with the jumping agent.
+  tech/jump-in-place.lisp asserts OPEN (not MOMENTARILY-OPEN) on the gate for the passage,
+  so GATE-STOPPED-RIDERS no longer stops the load there; buzzer1's momentary gates still
+  stop it (D's gate12 answer).  Checks (A): C28 C22's copy: the same three children, each
+  validates, and each ends with box1 on tray1 at the destination, receiver2 lit, gate9
+  closed.  C29 from C28's location6 state, (holding agent1 jammer1) in 6 moves: tray1 put
+  down at location6 (box1 drops onto pressure-plate2), tray1 carried to pressure-plate1,
+  gate8 opens, walk to location27, PICKUP-JAMMER (1,491 states).
+  C30 C26 (both copies), C23 and C21 unchanged; children along the 36 accepted
+  actions and the 7-move boarding unchanged; C20's sequence unchanged.
+  2026-12-16 (solving, told by D): a load riding the agent's held tray passes a momentarily
+  open gate with the agent (buzzer1 opens gate12 briefly).  tech/-mobility-action.lisp is
+  back to the origin/main version (GATE-STOPPED-RIDERS no longer stops a tray's load at a
+  momentarily open gate).  Timing: the agent can set box1 hovering over floor-blower2 and
+  catch it on tray1 just after buzzer1 leaves the blower toward gate12, so
+  tech/buzzer.lisp UPDATE-BUZZER-RIDER! does not take a box hovering over a floor drive in
+  its stretch while an agent and a tray are both at that drive's location.  Checks (A):
+  C31 children along the 36 accepted actions and the 7-move boarding unchanged (an agent
+  alone at the drive's location is not enough; the boarding puts box1 on the blower with no
+  tray there).  C32 C28, C26 (both copies), C23, C21 and C20 unchanged.  C33 from the SG3
+  end, 18 actions by hand (validated): seq7's 5 moves to connector1 on pressure-plate3;
+  tray1 to location31, set down; box1 from pressure-plate5 at location19; TIME-BUZZER
+  GATE12 GATE14; PUT-BOX on floor-blower2; pick up tray1; step onto floor-blower2 (catch:
+  box1 on tray1); jump off to location31; TIME-BUZZER GATE12 LOCATION31; walk through
+  gates 13, 12 and 10 to location41.  Then the search: (holding agent1 jammer1) in 7 moves
+  (381,222 states): JUMP-IN-PLACE through gate9 to location3, tray1 down (box1 onto
+  pressure-plate1), tray1 to pressure-plate2, gate8 opens, walk to location27,
+  PICKUP-JAMMER.  The 25 actions validate together from the SG3 end.  Model quirk, not
+  changed: after the catch, box1 on the held tray at location31 counts as a stop on
+  buzzer1's path, so one extra TIME-BUZZER step is needed.

@@ -338,3 +338,11 @@ REVISION 2026-12-16 (solving, told by D)
   T2 revised: jumping in place counts the agent's own body, from the ground or from a box,
       in general; here receiver2 counts only the load on a held tray (box1 on tray1),
       because the game's solution needs that configuration.
+  T2 revised again (2026-12-16): box1 rides the tray through gate9 with the agent; the
+      load is stopped only at buzzer1's momentary gates.
+  T2 revised a third time (2026-12-16): the tray's load also passes buzzer1's momentary
+      gates (gate12) with the agent.
+  T3 (2026-12-16, timing).  The agent puts box1 on floor-blower2 and catches it on tray1
+      after buzzer1 has left the blower toward gate12; buzzer1 does not pick box1 up while
+      the agent and the tray are there.  The agent then passes gate12 when buzzer1 opens it
+      briefly.

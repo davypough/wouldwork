@@ -8,7 +8,7 @@
 ;;; tray's load.  If the agent's body or something on the tray, so raised, spans the beam's
 ;;; elevation at that location, the beam's receiver goes dark for a moment, and a closed
 ;;; gate that the darkness opens -- an inverted gate every energized clause of whose controls
-;;; names such a receiver -- is momentarily open for the agent there.  A jump from a box
+;;; names such a receiver -- opens for a moment.  A jump from a box
 ;;; brings the agent down off it to the ground on the way through.
 ;;;
 ;;; A problem can name a receiver in JUMP-IN-PLACE-TRAY-LOAD-ONLY>: for that receiver's beam
@@ -16,11 +16,11 @@
 ;;; 2026-12-16, for escort-mission's receiver2, where the game's solution needs box1 on
 ;;; the tray).  JUMP-IN-PLACE is that jump followed by the agent's passage through
 ;;; the gate: one successor per destination the passage reaches beyond it, found as MOVE
-;;; finds routes.  As at any momentarily open gate, what rides the held tray is stopped at
-;;; the gate (-mobility-action's GATE-STOPPED-RIDERS) and falls there; the agent goes on
-;;; holding the empty tray.  When it has passed, the receiver lights again and the gate
-;;; closes, so MOMENTARILY-OPEN holds only inside this action's own effect, where the
-;;; closing propagation clears it.
+;;; finds routes.  The agent goes through with its tray and the tray's load (told by D,
+;;; 2026-12-16: box1 rides tray1 through gate9), as at buzzer1's momentary gates.  The
+;;; gate is OPEN during the passage.  When the agent has passed, the receiver lights
+;;; again and the gate closes: OPEN holds only inside this action's own effect, where the
+;;; closing propagation (-gate's controls) clears it.
 ;;;
 ;;; Not counted: a jump from a pedestal, plate or hover.  Not modelled: a receiver also lit by another beam (it is
 ;;; taken to go dark), a normal-mode gate that a dark receiver would close, the jump
@@ -29,7 +29,7 @@
 ;;; REQUIRES:
 ;;;   types     : agent, location, tray, gate, transmitter, receiver
 ;;;   nested    : -mobility-action (departure-route, carry-along-route!); -gate
-;;;               (momentarily-open); -controls (controls, energized); beam-direct
+;;;               (open); -controls (controls, energized); beam-direct
 ;;;               (fixed-beam-elevation-at, beam-via, active); -support-motion
 ;;;               (support-group); -passability (obstacle-clear, all-clear); -placement
 ;;;               (stream-drop-location)
@@ -154,7 +154,7 @@
        $moves)
   (">" ?agent "jumps in place at" $location "and goes through" $gate "to" $destination)
   (ww-loop for ($gate $destination) in $moves
-           do (assert (momentarily-open $gate)
+           do (assert (open $gate)  ;for the passage only; the final propagation closes it
                       (if (bind (on ?agent $box))
                         (apply-agent-configuration! ?agent (list $location 'ground)))
                       (assign $route (jump-in-place-route ?agent $gate $destination))

@@ -69,3 +69,30 @@ Delete vals.lisp before staging a renamed spec copy (stale vals.lisp re-stages t
 - tech/jump-in-place.lisp counts the agent's own body in every problem; spec fact (jump-in-place-tray-load-only> receiver2) keeps box1 on tray1 required here. Checks C25-C27 in spec-analysis.txt.
 - Open: the loaded tray still has to get past gate12 to location41, which needs pressure-plate4 held by a fourth object (see open item 2).
 - Next: D names the next subgoal.
+
+## 2026-12-16 05:40 PT: subgoal (holding agent1 jammer1) (named by D)
+- From the SG3 end: no plan within 14 moves (4,604,905 states, min-length, graph search; needs --dynamic-space-size 12000).
+- From jiptest's JUMP-IN-PLACE to location6 (agent west of gate9 holding the empty tray, box1 left at location41): no plan at all (search space exhausted at depth 8, 173 states). West of gate9 the agent reaches only location3, location6, location25 and ladder2.
+- Why (deduction, A): jammer1 is behind gate8, which needs pressure-plate1 AND pressure-plate2 held while the agent walks through; only tray1 comes west, and buzzer1 cannot pass gate9. switch1 (gate6, gate7, axe1) is west of gate6.
+- Next: D says whether, in the game, the agent can step off one of those plates and get through gate8 before it closes, with tray1 on the other.
+
+## 2026-12-16 08:55 PT: box1 rides the tray through gate9 (told, D)
+- tech/jump-in-place.lisp opens the gate (OPEN) for the passage, so box1 stays on tray1; buzzer1's momentary gates still stop a tray's load. Checks C28-C30 in spec-analysis.txt.
+- From the jump to location6: (holding agent1 jammer1) in 6 moves (tray1 down at location6 drops box1 on pressure-plate2, tray1 to pressure-plate1, gate8 opens, PICKUP-JAMMER).
+- From the SG3 end: still no plan within 14 moves (4,609,153 states).
+- Open (deduction, A): the loaded tray is made only at floor-blower2 (location31, x 69), and reaching location41 means passing gate13 and gate12 westward; gate12 needs pressure-plate4 held by a fourth object, since buzzer1's momentary opening stops box1 (D).
+- Next: D says how the loaded tray gets past gate12, or names another subgoal.
+
+## 2026-12-16 09:25 PT: loaded tray toward location41 (D: yes)
+- (and (on box1 tray1) (holding agent1 tray1)) from the SG3 end: no plan within 13 moves (3,104,383 states).
+- By hand it takes 15 moves (validated by hand): seq7's 5 moves; carry tray1 to location31 and set it down; take box1 from pressure-plate5 at location19; TIME-BUZZER GATE14 LOCATION28 (buzzer1 kept east, so it does not lift box1 off floor-blower2); PUT-BOX on floor-blower2 (hovers at location38); pick up tray1; step onto floor-blower2: (on box1 tray1) at location38. Gates 10, 11, 13 open; gate12 closed.
+- From that catch, (on box1 tray1) (holding agent1 tray1) at location41: no plan within 14 moves (928,654 states). gate12 is the block: buzzer1 is east of gate14, and pressure-plate4 has nothing on it.
+- Next: D says how the loaded tray passes gate12 in the game.
+
+## 2026-12-16 10:40 PT: agent holding jammer1 in 25 moves (told, D)
+- D: the catch comes after buzzer1 leaves floor-blower2 toward gate12; the loaded tray then passes gate12 when buzzer1 opens it briefly. tech/-mobility-action.lisp back to origin/main; tech/buzzer.lisp timing exception. Checks C31-C33 in spec-analysis.txt.
+- Plan from the SG3 end (validated, 25 actions; file /mnt/project-files/escort-mission-solving/seq25.lisp): connector1 onto pressure-plate3 (gates 10, 11, 13 open); tray1 to location31; box1 from pressure-plate5; TIME-BUZZER GATE12 GATE14; PUT-BOX on floor-blower2; catch on tray1; TIME-BUZZER GATE12 LOCATION31; walk to location41; JUMP-IN-PLACE through gate9 to location3; tray1 down (box1 on pressure-plate1); tray1 on pressure-plate2; gate8 opens; PICKUP-JAMMER at location27.
+- Quirk (A): one extra TIME-BUZZER step after the catch, because box1 on the held tray counts as a stop on buzzer1's path.
+- D accepted it as SG4 ("yes update actions.lisp too"). Actions.lisp now holds 61 actions; they validate from the start state (success T).
+- Next: D names the next subgoal.
+
