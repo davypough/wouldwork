@@ -102,6 +102,7 @@
 (include-tech floor-blower)
 (include-tech floor-gears)   ;fan1 mounts on floor-gears1
 (include-tech buzzer)
+(include-tech jump-in-place) ;jumping in place breaks a beam (D, 2026-12-15); receiver2 tray-only below (D, 2026-12-16)
 (include-tech tree)
 (include-tech axe)
 
@@ -131,6 +132,19 @@
                         location34 location7 gate18 screen1 gate19 location14))
   (buzzer-stretch> buzzer1 gate12 gate13)
   (buzzer-jump> buzzer1 gate10 gate12 pedestal1)  ;riding agent jumps to and from pedestal1 (told, D, 2026-12-15)
+  ;; Riding agent jumps over a closed gate ending the stretch (told, D, 2026-12-15): each
+  ;; landing is the nearest location one gate group beyond.  gate9 is too tall to clear.
+  (buzzer-gate-jumps> buzzer1 ((gate1 west location33) (gate1 east location15)
+                               (gate4 west location15) (gate4 east location35)
+                               (gate6 west location35) (gate6 east location3)
+                               (gate9 west location6)  (gate9 east location41)
+                               (gate10 west location41) (gate10 east location2)
+                               (gate12 west location2) (gate12 east location4)
+                               (gate13 west location4) (gate13 east location31)
+                               (gate14 west location31) (gate14 east location10)
+                               (gate16 west location13) (gate16 east location8)
+                               (gate17 west location8) (gate17 east location34)
+                               (gate18 west location7) (gate18 east location22)))
 
   ;; Fixed positions
   (has-position tree1 location28)
@@ -188,6 +202,9 @@
   (controls ((switch1)) gate7 normal)
   (controls ((pressure-plate1 pressure-plate2)) gate8 normal)
   (controls ((receiver2)) gate9 inverted)
+  ;; Jumping in place breaks receiver2's beam only with box1 on the held tray, not by the
+  ;; agent's own body (told, D, 2026-12-16): the game's solution needs box1 on the tray
+  (jump-in-place-tray-load-only> receiver2)
   (controls ((receiver3)) gate10 normal)
   (controls ((pressure-plate3)) gate11 normal)
   (controls ((pressure-plate4)) gate12 normal)
@@ -246,10 +263,10 @@
   ;; Fixed beam apparatus, on the wall behind each
   (apparatus-coords> transmitter1 169/10 17)  ;faces west
   (apparatus-coords> receiver1 91/10 17)      ;faces east
-  ;; transmitter2's beam runs at 2.4 m: an agent on a box blocks it, one on the floor
-  ;; does not (D, 2026-12-14)
-  (apparatus-coords> transmitter2 409/10 17 12/5)   ;faces west
-  (apparatus-coords> receiver2 331/10 17 12/5)      ;faces east
+  ;; transmitter2's beam runs at 2.6 m, just above an agent standing on a box (2.5 m), so
+  ;; nothing at location41 reaches it (told, D, 2026-12-15; was 2.4 m from D, 2026-12-14)
+  (apparatus-coords> transmitter2 409/10 17 13/5)   ;faces west
+  (apparatus-coords> receiver2 331/10 17 13/5)      ;faces east
   (apparatus-coords> transmitter3 411/10 5)   ;faces east
   (apparatus-coords> receiver3 411/10 33/2)   ;faces east
   (apparatus-coords> receiver4 649/10 5)      ;faces west
@@ -264,6 +281,27 @@
   ;; Pedestal tops
   (has-height pedestal1 5/2)  ;top within pickup reach from box1 (told, D, 2026-12-15); was 27/10
   (has-height pedestal2 7/5)
+
+  ;; Gate heights (told, D, 2026-12-15): gate9 is taller than every other gate and keeps
+  ;; the 4 m default; the rest stand 3 m, low enough to jump over from box1 riding buzzer1
+  (has-height gate1 3)
+  (has-height gate2 3)
+  (has-height gate3 3)
+  (has-height gate4 3)
+  (has-height gate5 3)
+  (has-height gate6 3)
+  (has-height gate7 3)
+  (has-height gate8 3)
+  (has-height gate10 3)
+  (has-height gate11 3)
+  (has-height gate12 3)
+  (has-height gate13 3)
+  (has-height gate14 3)
+  (has-height gate15 3)
+  (has-height gate16 3)
+  (has-height gate17 3)
+  (has-height gate18 3)
+  (has-height gate19 3)
 
   ;; Outer walls, the entrance passage, and the blower strip behind the south wall
   (wall-segment> wall32 1 19 113 19)

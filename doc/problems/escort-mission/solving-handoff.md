@@ -45,3 +45,27 @@ Delete vals.lisp before staging a renamed spec copy (stale vals.lisp re-stages t
 - Note: stage keys a problem copy by its ";;; Filename:" header; a test copy needs its own.
 - Open: the ride cannot pass gate9 (it stays closed); jumping over a closed gate from box1 is still omitted.
 - Next: D names the next subgoal.
+
+## 2026-12-15 14:10 PT: gate heights and gate jump (told, D)
+- Spec: every gate but gate9 is 3 m; buzzer-gate-jumps> lists 22 (gate side landing) entries.
+- tech/buzzer.lisp rule 11: JUMP-OVER-GATE-FROM-BUZZER-RIDER. Checks C17, C18 in spec-analysis.txt.
+- Open item 1b is now modelled. gate9 still cannot be jumped, so the ride does not get west of gate9.
+- Next: D names the next subgoal.
+
+## 2026-12-15 14:20 PT: transmitter2's beam raised to 2.6 m (told, D)
+- The agent on box1 at location41 no longer blocks it; gate9 no longer opens that way. Checks C19, C20.
+- Open item 1a is now modelled. No modelled way to open gate9 is known (none within 10 moves of the SG3 end).
+- Next: D names the next subgoal.
+
+## 2026-12-15 16:40 PT: tray catch and JUMP-IN-PLACE added (told, D)
+- tech/-floor-blowing.lisp catch; new tech/jump-in-place.lisp; tech/-mobility-action.lisp stops a held tray's load at a momentarily open gate. Checks C21-C24 in spec-analysis.txt.
+- Both rules work in test copies: catch at floor-blower2; JUMP-IN-PLACE at location41 takes the agent past gate9 to location6, location3 or location25, leaving box1 at location41.
+- connector1 on pressure-plate3 keeps gates 10, 11, 13 open in tray1's place.
+- Open (deduction, A, not searched): the loaded tray must pass gate12 to reach location41, and only buzzer1 opens gate12, momentarily, which stops box1. Holding pressure-plate4 would need a fourth object (see open item 2).
+- Next: D says whether box1 can ride the tray through gate12 while buzzer1 holds it open.
+
+## 2026-12-16 01:40 PT: gate12 answer and JUMP-IN-PLACE split (told, D)
+- D: gate12 bounces buzzer1 and its load unless something else is on pressure-plate4.
+- tech/jump-in-place.lisp counts the agent's own body in every problem; spec fact (jump-in-place-tray-load-only> receiver2) keeps box1 on tray1 required here. Checks C25-C27 in spec-analysis.txt.
+- Open: the loaded tray still has to get past gate12 to location41, which needs pressure-plate4 held by a fourth object (see open item 2).
+- Next: D names the next subgoal.

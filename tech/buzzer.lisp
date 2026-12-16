@@ -59,8 +59,19 @@
 ;;;      *BUZZER-TOP* plus the box's height; the jump up may rise at most
 ;;;      *vertical-reach-limit* (JUMP-FROM-BUZZER-RIDER), and the jump down is unrestricted
 ;;;      (JUMP-ONTO-BUZZER-RIDER).
+;;;  11. Jumping over a gate (told by D, 2026-12-15: from the rider the agent can jump over
+;;;      every gate but gate9, which is taller).  (BUZZER-GATE-JUMPS> buzzer list), authored
+;;;      in the spec, lists (gate side landing) entries: the gate names a path element (a
+;;;      group by its first gate), SIDE is WEST or EAST, and LANDING is a ground location
+;;;      just beyond that element on that side.  When that element is the settled stretch's
+;;;      bound on that side, the buzzer rebounds beside it, and the agent can jump from the
+;;;      rider over it to LANDING (JUMP-OVER-GATE-FROM-BUZZER-RIDER), provided every gate in
+;;;      the element tops out at most *vertical-reach-limit* above the rider's top, taken
+;;;      over the gate's own floor (that floor plus *BUZZER-TOP* plus the box's height).
+;;;      One successor per qualifying entry.
 ;;;
-;;; Not modelled: trapping the buzzer on a plate between two objects (placing one of them on
+;;; Not modelled: a mine at a gate jump's landing (GET-OFF-BUZZER-RIDER ignores one too);
+;;; trapping the buzzer on a plate between two objects (placing one of them on
 ;;; the plate presses it as steadily); the agent setting a box on the buzzer; the buzzer
 ;;; blocking a beam, or a floor stream lifting it, in passing; buzzers stopping each other;
 ;;; a buzzer with a rider passing under another hovering box; a rider meeting a screen, which
@@ -89,12 +100,14 @@
 ;;;               (buzzer-rider buzzer $box)
 ;;;               (buzzer-passenger buzzer $agent) -- the agent riding the rider
 ;;;               (buzzer-jump> buzzer $symbol $symbol pedestal) -- static; named jumps
+;;;               (buzzer-gate-jumps> buzzer $list) -- static; gate jumps, rule 11
 ;;;   queries   : buzzer-presses -- for passage; buzzer-stretch-elements,
 ;;;               buzzer-stretch-choices, buzzer-element-stop, buzzer-rider-reach
 ;;;   updates   : update-buzzer-stretch!, update-buzzer-rider!,
 ;;;               update-gate-momentary-status! (sole asserter of MOMENTARILY-OPEN)
 ;;;   actions   : time-buzzer, pickup-box-from-buzzer, board-buzzer-rider,
-;;;               get-off-buzzer-rider, jump-from-buzzer-rider, jump-onto-buzzer-rider
+;;;               get-off-buzzer-rider, jump-from-buzzer-rider, jump-onto-buzzer-rider,
+;;;               jump-over-gate-from-buzzer-rider
 ;;;   init check: buzzer-init-check
 
 (include-tech -propagation)
@@ -120,7 +133,8 @@
 
 (define-static-relations
   (buzzer-path buzzer $list)
-  (buzzer-jump> buzzer $symbol $symbol pedestal))
+  (buzzer-jump> buzzer $symbol $symbol pedestal)
+  (buzzer-gate-jumps> buzzer $list))
 
 
 (define-dynamic-relations
@@ -170,6 +184,7 @@
           (check-init-buzzer-path buzzer path)
           (check-init-buzzer-stretch stretch path)))
       (check-init-buzzer-jumps paths literals)
+      (check-init-buzzer-gate-jumps paths literals)
       (check-init-buzzer-toggle-plates paths literals))))
 
 
@@ -185,6 +200,25 @@
         (unless (and index (eql (nth (1+ index) names) next))
           (fail-init-check literal "~%A BUZZER-JUMP> does not name two consecutive path ~
                   elements, west first."))))))
+
+
+(define-init-check-helper check-init-buzzer-gate-jumps (paths literals)
+  "Each BUZZER-GATE-JUMPS> entry is (gate side landing): GATE names a gate element of its
+   buzzer's path (a group by its first gate), SIDE is WEST or EAST, LANDING a location."
+  (dolist (literal (positive-init-literals-with-relation 'buzzer-gate-jumps> literals))
+    (destructuring-bind (buzzer entries) (rest (init-literal-proposition literal))
+      (let ((names (mapcar (lambda (item) (if (consp item) (first item) item))
+                           (gethash buzzer paths))))
+        (dolist (entry entries)
+          (unless (and (consp entry)
+                       (= (length entry) 3)
+                       (member (first entry) names)
+                       (init-type-member-p (first entry) 'gate)
+                       (member (second entry) '(west east))
+                       (init-type-member-p (third entry) 'location))
+            (fail-init-check literal "~%A BUZZER-GATE-JUMPS> entry ~S is not (gate side ~
+                    landing) with a gate on the path, WEST or EAST, and a location."
+                             entry)))))))
 
 
 (define-init-check-helper check-init-buzzer-path (buzzer path)
@@ -500,6 +534,47 @@
           (not (has-location ?agent $site))
           (buzzer-passenger ?buzzer ?agent)
           (finally (propagate-changes!))))
+
+
+(define-problem-helper buzzer-gate-jump-candidates (entries west east)
+  "The (gate landing) pairs of the BUZZER-GATE-JUMPS> ENTRIES whose gate is the stretch's
+   bound on the entry's side: WEST for a westward jump, EAST for an eastward one."
+  (loop for (gate side landing) in entries
+        when (eql gate (if (eq side 'west) west east))
+          collect (list gate landing)))
+
+
+(define-query buzzer-gate-jump-clear (?buzzer buzzer ?gate gate ?box box)
+  ;; Whether an agent on ?BOX riding ?BUZZER clears the path element named ?GATE: every gate
+  ;; in it tops out at most *vertical-reach-limit* above the rider's top (rule 11).
+  (do (bind (buzzer-path ?buzzer $path))
+      (assign $element (nth (buzzer-bound-index $path ?gate) $path))
+      (assign $gates (if (consp $element) $element (list $element)))
+      (assign $launch (+ (base ?gate) *buzzer-top* (object-height ?box)))
+      (ww-loop for $member in $gates
+               always (<= (- (top $member) $launch) *vertical-reach-limit*))))
+
+
+(define-action jump-over-gate-from-buzzer-rider
+  ;; Rule 11: from the rider over the closed gate bounding the stretch, to the ground beyond.
+  1
+  (?agent agent ?buzzer buzzer)
+  (and (bind (buzzer-passenger ?buzzer $passenger))
+       (eql $passenger ?agent)
+       (not (bind (buzzer-unsettled ?buzzer $stamp)))
+       (bind (buzzer-rider ?buzzer $box))
+       (bind (buzzer-gate-jumps> ?buzzer $entries))
+       (bind (buzzer-stretch> ?buzzer $west $east))
+       (assign $landings (ww-loop for $pair in (buzzer-gate-jump-candidates $entries $west $east)
+                                  for $landing = (second $pair)
+                                  when (buzzer-gate-jump-clear ?buzzer (first $pair) $box)
+                                    collect $landing))
+       $landings)
+  (">" ?agent "jumps from" ?buzzer "over the gate ending its stretch to" $landing)
+  (ww-loop for $landing in $landings
+           do (assert (not (buzzer-passenger ?buzzer ?agent))
+                      (has-location ?agent $landing)
+                      (finally (propagate-changes!)))))
 
 
 (define-query buzzer-presses (?plate pressure-plate)

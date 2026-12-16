@@ -310,3 +310,31 @@ REVISION 2026-12-15 (solving, agreed by D): J8 revised
       2.5 m default) and back.  A screen in a stretch with a rider still drops the state.
       Still omitted: jumping over a closed gate from box1 (tested in game at gate10); the
       agent setting a box on buzzer1.  Draft: rule-change-J8-draft.md.
+
+REVISION 2026-12-15 (solving, told by D): gate heights and the gate jump
+  G-heights.  gate9 is taller than every other gate and keeps the 4 m default; the other
+      gates stand 3 m (D's example value; D tested a jump over gate10 from box1).
+  J8 (addendum).  From box1 riding buzzer1, the agent jumps over the closed gate (or gate
+      group) ending the stretch, to the ground one gate group beyond (landings authored in
+      the spec).  It clears a gate whose top is at most 1 m above box1's top (2.5 m over the
+      floor), so 3 m gates clear and gate9 does not.  Replaces the omission noted above.
+
+REVISION 2026-12-15 (solving, told by D): transmitter2's beam
+  The agent standing on box1 at location41 cannot block transmitter2's beam; its height
+  falls just short.  transmitter2 and receiver2 raised from 2.4 m to 2.6 m, above the
+  agent's 2.5 m top on a box.  Undoes R4's purpose: nothing modelled now opens gate9.
+
+REVISION 2026-12-15 (solving, told by D): tray catch and jumping in place
+  T1 (catch).  An agent holding a tray, carried up a floor stream to where a box hovers,
+      catches the box on the tray instead of knocking it down (revises the 2026-12-14 knock
+      rule for this case only).  box1 can hover over floor-blower2 and the agent holding
+      tray1 can step onto the blower.
+  T2 (JUMP-IN-PLACE, D's name).  The agent on the ground at location41 holding tray1 with
+      box1 on it jumps 0.5 m in place; box1 (top 2.5 m, raised to 3.0 m) breaks
+      transmitter2's beam (2.6 m) for a moment, gate9 opens long enough for the agent to
+      get through.  The load riding the held tray is stopped at the gate.
+REVISION 2026-12-16 (solving, told by D)
+  gate12 bounces buzzer1 and its load unless something else holds pressure-plate4.
+  T2 revised: jumping in place counts the agent's own body, from the ground or from a box,
+      in general; here receiver2 counts only the load on a held tray (box1 on tray1),
+      because the game's solution needs that configuration.

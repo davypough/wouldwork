@@ -271,3 +271,47 @@ CORRECTIONS AND HISTORY
   covered).  C16 (test copy with the jump on the covered gap location4-gate13): jump onto
   pedestal1, back onto box1, get off at location4 all succeed; PICKUP-BOX-FROM-BUZZER then
   offered again.  The 36 accepted actions still replay.
+  2026-12-15 (solving, told by D): gate heights and gate jump.  Spec: (has-height gateN 3)
+  for every gate but gate9 (4 m default); (buzzer-gate-jumps> buzzer1 (...)), 22 entries,
+  each landing one gate group beyond (checked against TRAVERSE-VIA: every landing is
+  reached from the path location or bay on the other side through that group alone).
+  tech/buzzer.lisp rule 11: JUMP-OVER-GATE-FROM-BUZZER-RIDER; init check of the entries.
+  Checks (A): C17 the 3 m heights change no static fact but HAS-HEIGHT, and the children of
+  every state along the 36 accepted actions plus the 7-move boarding are unchanged.  C18
+  riding with stretch gate12-gate14: jumps offered over gate12 to location2 and over gate14
+  to location10, both succeed; clearance true for gate10, 12, 13, 14, 16 and false for
+  gate9 (top 4 against 3.5).  With rule 11 the only new children on that path are those two
+  jumps.  Not run: a stretch bounded by gate10 (same entry mechanism, clearance true).
+  2026-12-15 (solving, told by D): transmitter2 and receiver2 raised from 2.4 m to 2.6 m
+  (R4 revised).  Checks (A): C19 static facts differ only in the two APPARATUS-COORDS>; at
+  2.6 m the lines over fence3 (3 m) stay blocked.  C20 the 6-move sequence from the SG3 end
+  (box1 to location41, agent onto it) now ends with receiver2 active and gate9 closed (it
+  opened gate9 at 2.4 m).  Children along the 36 accepted actions and the boarding are
+  unchanged.  (open gate9) from the SG3 end: no plan within 10 moves (682,854 states).
+  2026-12-15 (solving, told by D): tray catch and JUMP-IN-PLACE.  tech/-floor-blowing.lisp:
+  CATCH-HOVERING-BOXES! (an arriving agent holding a tray catches the hovering box).  New
+  tech/jump-in-place.lisp: action JUMP-IN-PLACE, *jump-in-place-height* 1/2; it sets
+  MOMENTARILY-OPEN only inside its own effect.  tech/-mobility-action.lisp
+  GATE-STOPPED-RIDERS: a momentarily open gate stops what rides a held tray (this also
+  covers buzzer1's gate12, which buzzer.lisp listed as not modelled).  Spec: (include-tech
+  jump-in-place).  Checks (A): C21 test copy, agent holding tray1 at location31, box1
+  hovering at location38: stepping onto floor-blower2 gives (on box1 tray1) at location38;
+  the jump off lands at location31 with box1 still on tray1.  C22 test copy, agent at
+  location41 holding tray1 with box1 on it: JUMP-IN-PLACE through gate9 to location6,
+  location3 and location25, each validates; box1 is left on the ground at location41, the
+  agent holds the empty tray, receiver2 is lit and gate9 closed after.  C23 same copy with
+  box1 on the ground: no JUMP-IN-PLACE.  C24 children along the 36 accepted actions and the
+  7-move boarding are unchanged.  From the SG3 end, (on box1 tray1): no plan within 12 moves
+  (2,005,522 states).  By hand: connector1 can move onto pressure-plate3 in tray1's place,
+  keeping gates 10, 11 and 13 open, which frees tray1.
+  2026-12-16 (solving, told by D): gate12 stops buzzer1 and anything it carries unless
+  pressure-plate4 is held by something else.  JUMP-IN-PLACE now counts the jumping agent's
+  own body (from the ground or from a box) in every problem; a receiver listed in the new
+  static relation JUMP-IN-PLACE-TRAY-LOAD-ONLY> counts only a held tray's load, with the
+  agent on the ground.  Spec: (jump-in-place-tray-load-only> receiver2), since this problem
+  needs box1 on the tray (D).  Checks (A): C25 C22's copy: the same three JUMP-IN-PLACE
+  children, each validates.  C26 test copy, agent on box1 at location41, no tray: no
+  JUMP-IN-PLACE; the same copy without the receiver2 fact: through gate9 to location6,
+  location3 and location25, each validates, box1 stays at location41.  C27 C23 and C21
+  unchanged; children along the 36 accepted actions and the 7-move boarding unchanged; C20's
+  sequence still ends with receiver2 active and gate9 closed.
