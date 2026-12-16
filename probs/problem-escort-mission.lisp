@@ -78,7 +78,8 @@
             location15 location16 location17 location18 location19 location20 location21
             location22 location23 location24 location25 location26 location27 location28
             location29 location30 location31 location32 location33 location34 location35
-            location36 location37 location38 location39 location40 location41))
+            location36 location37 location38 location39 location40 location41
+            location42))
 
 
 ;;;; TECHNOLOGY INCLUDES ;;;;
@@ -127,18 +128,18 @@
 
   ;; buzzer1 rolls along the corridor's middle line, starting between gate12 and gate13
   (buzzer-path buzzer1 (location33 (gate1 gate2) (gate4 gate5) location35 (gate6 gate7)
-                        location3 location6 gate9 gate10 gate12 location4 gate13 location31
-                        gate14 location10 location11 location28 location13 gate16 gate17
-                        location34 location7 gate18 screen1 gate19 location14))
+                        location3 location6 gate9 gate10 location42 gate12 location4 gate13
+                        location31 gate14 location10 location11 location28 location13 gate16
+                        gate17 location34 location7 gate18 screen1 gate19 location14))
   (buzzer-stretch> buzzer1 gate12 gate13)
-  (buzzer-jump> buzzer1 gate10 gate12 pedestal1)  ;riding agent jumps to and from pedestal1 (told, D, 2026-12-15)
+  (buzzer-jump> buzzer1 location42 gate12 pedestal1)  ;riding agent jumps to and from pedestal1 (told, D, 2026-12-15)
   ;; Riding agent jumps over a closed gate ending the stretch (told, D, 2026-12-15): each
   ;; landing is the nearest location one gate group beyond.  gate9 is too tall to clear.
   (buzzer-gate-jumps> buzzer1 ((gate1 west location33) (gate1 east location15)
                                (gate4 west location15) (gate4 east location35)
                                (gate6 west location35) (gate6 east location3)
                                (gate9 west location6)  (gate9 east location41)
-                               (gate10 west location41) (gate10 east location2)
+                               (gate10 west location41) (gate10 east location42)
                                (gate12 west location2) (gate12 east location4)
                                (gate13 west location4) (gate13 east location31)
                                (gate14 west location31) (gate14 east location10)
@@ -207,8 +208,10 @@
   (jump-in-place-tray-load-only> receiver2)
   (controls ((receiver3)) gate10 normal)
   ;; buzzer1 passing connector1's beam from pressure-plate3 to receiver3 darkens receiver3,
-  ;; so gate10 closes as buzzer1 reaches it and turns it back (told, D, 2026-12-16)
-  (buzzer-beam-cut> gate10 location2 receiver3)
+  ;; so gate10 closes as buzzer1 reaches it and turns it back (told, D, 2026-12-16).  The
+  ;; beam crosses buzzer1's line near x 43.7, east of location42, so an object at location42
+  ;; keeps buzzer1 west of the crossing (told, D, 2026-12-16)
+  (buzzer-beam-cut> gate10 (location42) location2 receiver3)
   (controls ((pressure-plate3)) gate11 normal)
   (controls ((pressure-plate4)) gate12 normal)
   (controls ((receiver4)) gate13 normal)
@@ -262,6 +265,7 @@
   (location-coords> location39 3 11 10)     ;over floor-blower1
   (location-coords> location40 37/2 11 5)   ;over floor-gears1
   (location-coords> location41 37 17)       ;under transmitter2's beam (D, 2026-12-14)
+  (location-coords> location42 42 11)       ;buzzer1's line between gate10 and the beam crossing
 
   ;; Fixed beam apparatus, on the wall behind each
   (apparatus-coords> transmitter1 169/10 17)  ;faces west

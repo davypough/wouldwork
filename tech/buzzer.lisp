@@ -89,10 +89,14 @@
 ;;;
 ;;; Beam cut (told by D, 2026-12-16): a buzzer rolling past a connector's beam to a receiver
 ;;; darkens the receiver for a moment, so a gate that receiver holds open closes just as the
-;;; buzzer reaches it, and the buzzer rebounds.  (BUZZER-BEAM-CUT> gate place receiver),
-;;; authored in the spec, says that a beam from a connector at PLACE to RECEIVER crosses the
-;;; buzzer's line next to GATE; while a connector at PLACE is paired with RECEIVER, GATE is
-;;; a stop (rule 2) even when open.  The agent still passes the open gate.
+;;; buzzer reaches it, and the buzzer rebounds.  (BUZZER-BEAM-CUT> gate between place
+;;; receiver), authored in the spec, says that a beam from a connector at PLACE to RECEIVER
+;;; crosses the buzzer's line next to GATE, beyond the path elements listed in BETWEEN; while
+;;; a connector at PLACE is paired with RECEIVER and none of BETWEEN is a stop, GATE is a
+;;; stop (rule 2) even when open.  A stop in BETWEEN keeps the buzzer off the crossing, so
+;;; the gate stays open for it (told, D, 2026-12-16).  The agent still passes the open gate.
+;;; Not modelled: a buzzer starting on the gate's far side, which in the game passes the
+;;; gate, cuts the beam on its way back and is then held on the crossing's side.
 ;;;
 ;;; REQUIRES:
 ;;;   types     : agent, location, buzzer (optional here)
@@ -116,8 +120,9 @@
 ;;;               (buzzer-passenger buzzer $agent) -- the agent riding the rider
 ;;;               (buzzer-jump> buzzer $symbol $symbol pedestal) -- static; named jumps
 ;;;               (buzzer-gate-jumps> buzzer $list) -- static; gate jumps, rule 11
-;;;               (buzzer-beam-cut> gate location receiver) -- static; beam cut, a single
-;;;               gate (not a double-gate group)
+;;;               (buzzer-beam-cut> gate $list location receiver) -- static; beam cut, a
+;;;               single gate (not a double-gate group) and the path elements between it
+;;;               and the crossing
 ;;;   queries   : buzzer-presses -- for passage; buzzer-stretch-elements,
 ;;;               buzzer-stretch-choices, buzzer-element-stop, buzzer-rider-reach
 ;;;   updates   : update-buzzer-stretch!, update-buzzer-rider!,
@@ -152,7 +157,7 @@
   (buzzer-path buzzer $list)
   (buzzer-jump> buzzer $symbol $symbol pedestal)
   (buzzer-gate-jumps> buzzer $list)
-  (buzzer-beam-cut> gate location receiver))
+  (buzzer-beam-cut> gate $list location receiver))
 
 
 (define-dynamic-relations
@@ -663,8 +668,11 @@
              (exists (?connector connector)
                (and (bind (has-location ?connector $connector-place))
                     (exists (?receiver receiver)
-                      (and (buzzer-beam-cut> ?element $connector-place ?receiver)
-                           (paired ?connector ?receiver))))))
+                      (and (bind (buzzer-beam-cut> ?element $between $connector-place
+                                                   ?receiver))
+                           (paired ?connector ?receiver)
+                           (not (ww-loop for $other in $between
+                                         thereis (buzzer-element-stop $other))))))))
         (and (location ?element)
              (or (exists (?object (either box connector jammer stationary-mine))
                    (and (bind (has-location ?object $place))

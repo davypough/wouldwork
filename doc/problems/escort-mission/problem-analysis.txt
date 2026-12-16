@@ -349,3 +349,7 @@ REVISION 2026-12-16 (solving, told by D)
   T4 (2026-12-16).  buzzer1 rolling west past connector1's beam from pressure-plate3 to
       receiver3 darkens receiver3 for a moment; gate10 closes as buzzer1 reaches it and
       buzzer1 turns back.
+  T5 (2026-12-16).  With jammer1 on gate9 and tray1 on pressure-plate4, the agent sets
+      box1 on buzzer1's line between gate10 and connector1's beam just after buzzer1
+      rebounds from gate10; buzzer1 then rebounds from box1 without reaching the beam,
+      gate10 stays open, and buzzer1 runs west through gate10 and gate9.

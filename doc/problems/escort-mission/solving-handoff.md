@@ -111,3 +111,10 @@ Delete vals.lisp before staging a renamed spec copy (stale vals.lisp re-stages t
 - Deduction (A): jammer1 opens only one of gate9 and gate10. gate10 otherwise needs a connector relay from transmitter3 (y 5) to receiver3 (y 16.5), and any such relay crosses buzzer1's line (y 11), so the buzzer closes gate10 on itself. gate9 otherwise needs receiver2 dark, which only JUMP-IN-PLACE at location41 gives.
 - Next: D says how buzzer1 gets west past both gate10 and gate9 to reach gate6.
 
+## 2026-12-16 15:40 PT: box1 holds buzzer1 off the beam (told, D; searched, A)
+- D: from the jammer point, tray1 on pressure-plate4, box1 set on the line between gate10 and the beam just after buzzer1 rebounds; buzzer1 then rebounds from box1 and runs west through gate10 and gate9.
+- Model: location42 (42, 11) on buzzer1's path; the beam cut at gate10 now needs nothing standing at location42. Checks C36-C38 in spec-analysis.txt.
+- Search: buzzer1 between gate6 and box1 in 9 moves from the jammer point; then no plan to holding axe1 within 10 more moves (333,640 states).
+- Open (deduction, A): box1 is now the blocker, so there is no box for the agent to ride over gate6, and boarding needs a floor drive inside the stretch gate6..location42, where there is none.
+- Next: D says how the agent gets onto buzzer1 west of gate10.
+

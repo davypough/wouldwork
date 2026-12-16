@@ -355,3 +355,15 @@ CORRECTIONS AND HISTORY
   unchanged.  C35 the 15-move axe1 plan now fails at its 13th action: from the rider the
   agent jumps over gate10 to location41, not over gate6 to location35.
 
+  2026-12-16 (solving, told by D): an object on buzzer1's line between gate10 and the beam
+  crossing (x 43.7) keeps buzzer1 off the crossing, so gate10 stays open for it.  Spec: new
+  path location location42 (42, 11) between gate10 and gate12; buzzer-jump> to pedestal1
+  now spans location42..gate12 (pedestal1 is at x 45); gate10's east jump landing is
+  location42 (nearest).  tech/buzzer.lisp: BUZZER-BEAM-CUT> gains a list of path elements
+  between the gate and the crossing, (gate10 (location42) location2 receiver3); the gate is
+  a stop only while none of them is.  Checks (A): C36 the 61 accepted actions still
+  validate; children along the 36 SG1-SG3 actions and the 7-move boarding unchanged except
+  new walks to location42.  C37 from the jammer point (SG4 end plus walk to location25 and
+  JAM-TARGET gate9), buzzer1 runs between gate6 and box1 in 9 moves: tray1 to
+  pressure-plate4, box1 from pressure-plate1 to location42, TIME-BUZZER GATE6 LOCATION42
+  (216,193 states).  C38 from there, (holding agent1 axe1): none within 10 (333,640 states).
