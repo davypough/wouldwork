@@ -10,7 +10,8 @@
 ;;;      known by its first gate.  Beyond each end of the list is a fixed path end.
 ;;;   2. Stops.  A path end; a closed gate (a group: any of its gates closed); a path
 ;;;      location where a box, jammer, connector or stationary mine rests, or where a tree
-;;;      stands (tree.lisp; a felled tree is no stop).  The agent and
+;;;      stands (tree.lisp; a felled tree is no stop); a gate whose relayed beam the buzzer
+;;;      cuts beside it (BUZZER-BEAM-CUT>, below).  The agent and
 ;;;      flat objects (tray, fan) are not stops.  Screens and open gates are passed.  A gate
 ;;;      held open only by the buzzer's own press still stops it, since BUZZER-PRESSES
 ;;;      asserts no DEPRESSED.
@@ -73,7 +74,7 @@
 ;;; Not modelled: a mine at a gate jump's landing (GET-OFF-BUZZER-RIDER ignores one too);
 ;;; trapping the buzzer on a plate between two objects (placing one of them on
 ;;; the plate presses it as steadily); the agent setting a box on the buzzer; the buzzer
-;;; blocking a beam, or a floor stream lifting it, in passing; buzzers stopping each other;
+;;; blocking any other beam, or a floor stream lifting it, in passing; buzzers stopping each other;
 ;;; a buzzer with a rider passing under another hovering box; a rider meeting a screen, which
 ;;; would knock it off at no known place, so a settled stretch holding a screen and a rider
 ;;; drops the state; more than one hovering box to take, or a loaded one (errors); an initial
@@ -86,11 +87,19 @@
 ;;; drive's location (UPDATE-BUZZER-RIDER!); once they leave, the next pass takes it.
 ;;; Not modelled: the agent there with a tray letting the buzzer take the box instead.
 ;;;
+;;; Beam cut (told by D, 2026-12-16): a buzzer rolling past a connector's beam to a receiver
+;;; darkens the receiver for a moment, so a gate that receiver holds open closes just as the
+;;; buzzer reaches it, and the buzzer rebounds.  (BUZZER-BEAM-CUT> gate place receiver),
+;;; authored in the spec, says that a beam from a connector at PLACE to RECEIVER crosses the
+;;; buzzer's line next to GATE; while a connector at PLACE is paired with RECEIVER, GATE is
+;;; a stop (rule 2) even when open.  The agent still passes the open gate.
+;;;
 ;;; REQUIRES:
 ;;;   types     : agent, location, buzzer (optional here)
 ;;;   nested    : -propagation (derived-state driver); -location (has-location);
 ;;;               -position (has-position); -holding (holding); -plate-types
 ;;;               (pressure-plate, toggle-plate); -gate (open, momentarily-open);
+;;;               beam-relay (paired; only where BUZZER-BEAM-CUT> facts are given);
 ;;;               -controls (controls, energized); -gears-fan (aimed-at,
 ;;;               blower-active-for-object, floor drives); -vertical (location-elevation);
 ;;;               -support-occupancy (on); -support-elevation (*pickup-reach-limit*,
@@ -107,6 +116,8 @@
 ;;;               (buzzer-passenger buzzer $agent) -- the agent riding the rider
 ;;;               (buzzer-jump> buzzer $symbol $symbol pedestal) -- static; named jumps
 ;;;               (buzzer-gate-jumps> buzzer $list) -- static; gate jumps, rule 11
+;;;               (buzzer-beam-cut> gate location receiver) -- static; beam cut, a single
+;;;               gate (not a double-gate group)
 ;;;   queries   : buzzer-presses -- for passage; buzzer-stretch-elements,
 ;;;               buzzer-stretch-choices, buzzer-element-stop, buzzer-rider-reach
 ;;;   updates   : update-buzzer-stretch!, update-buzzer-rider!,
@@ -134,13 +145,14 @@
 
 
 (define-optional-types buzzer box jammer connector stationary-mine screen tree pedestal
-                       floor-blower floor-gears tray)
+                       floor-blower floor-gears tray receiver)
 
 
 (define-static-relations
   (buzzer-path buzzer $list)
   (buzzer-jump> buzzer $symbol $symbol pedestal)
-  (buzzer-gate-jumps> buzzer $list))
+  (buzzer-gate-jumps> buzzer $list)
+  (buzzer-beam-cut> gate location receiver))
 
 
 (define-dynamic-relations
@@ -647,6 +659,12 @@
              thereis (not (open $gate)))
     (or (and (gate ?element)
              (not (open ?element)))
+        (and (gate ?element)
+             (exists (?connector connector)
+               (and (bind (has-location ?connector $connector-place))
+                    (exists (?receiver receiver)
+                      (and (buzzer-beam-cut> ?element $connector-place ?receiver)
+                           (paired ?connector ?receiver))))))
         (and (location ?element)
              (or (exists (?object (either box connector jammer stationary-mine))
                    (and (bind (has-location ?object $place))

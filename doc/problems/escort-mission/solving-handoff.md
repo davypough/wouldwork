@@ -96,3 +96,18 @@ Delete vals.lisp before staging a renamed spec copy (stale vals.lisp re-stages t
 - D accepted it as SG4 ("yes update actions.lisp too"). Actions.lisp now holds 61 actions; they validate from the start state (success T).
 - Next: D names the next subgoal.
 
+## 2026-12-16 11:35 PT: subgoals fan1 and axe1 (named by D)
+- (holding agent1 fan1) from the SG4 end: no plan within 12 moves (2,027,840 states). jammer1 can't cross gate9 eastward with the agent (none within 13 moves, 3,857,775 states); D: the agent can't set jammer1 on the tray it holds. Set aside.
+- (holding agent1 axe1): no plan within 12 moves. D: gate6 and gate7 are low; the agent riding buzzer1's box jumps over them (the model already has buzzer-gate-jumps for gate6).
+- Staged searches, then a 15-move plan by hand (validated from the SG4 end; /mnt/project-files/escort-mission-solving/seq-axe15.lisp): jam gate9 with jammer1 from location25; tray1 from pressure-plate2 onto pressure-plate4 (gate12 open, so buzzer1 can roll west); box1 from pressure-plate1 onto floor-blower2; step onto the blower; BOARD-BUZZER-RIDER; buzzer1 rolls west to gate6/7; JUMP-OVER-GATE-FROM-BUZZER-RIDER to location35; walk to location29; PICKUP-AXE.
+- D (11:28 PT): buzzer1 cuts connector1's beam to receiver3, so gate10 closes and stops it. Modelled (C34-C35); the 15-move plan now ends with the agent at location41, east of gate9.
+- Open (deduction, A): for buzzer1 to reach gate6/7, gate10 must be open without connector1's beam to receiver3 (jammer1 on gate10, connector1 off pressure-plate3 so transmitter3 lights receiver4 directly), and gate9 must open with jammer1 elsewhere. The model has no way for buzzer1 to pass gate9 then.
+- Next: D says whether the agent riding the box on buzzer1 past location41 breaks transmitter2's beam so gate9 opens for it.
+
+## 2026-12-16 13:10 PT: buzzer1 cannot get west of gate9 (told, D; searched, A)
+- D: the agent riding box1 on buzzer1 past location41 does not break transmitter2's beam, so gate9 stays shut for it.
+- Search: (open gate9) and (open gate10) with no connector paired to receiver3: none within 10 (455,230 states).
+- Search: buzzer1's stretch reaching gate6, no rider required: none within 12 (2,025,542 states).
+- Deduction (A): jammer1 opens only one of gate9 and gate10. gate10 otherwise needs a connector relay from transmitter3 (y 5) to receiver3 (y 16.5), and any such relay crosses buzzer1's line (y 11), so the buzzer closes gate10 on itself. gate9 otherwise needs receiver2 dark, which only JUMP-IN-PLACE at location41 gives.
+- Next: D says how buzzer1 gets west past both gate10 and gate9 to reach gate6.
+

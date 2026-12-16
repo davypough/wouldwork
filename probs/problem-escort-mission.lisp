@@ -206,6 +206,9 @@
   ;; agent's own body (told, D, 2026-12-16): the game's solution needs box1 on the tray
   (jump-in-place-tray-load-only> receiver2)
   (controls ((receiver3)) gate10 normal)
+  ;; buzzer1 passing connector1's beam from pressure-plate3 to receiver3 darkens receiver3,
+  ;; so gate10 closes as buzzer1 reaches it and turns it back (told, D, 2026-12-16)
+  (buzzer-beam-cut> gate10 location2 receiver3)
   (controls ((pressure-plate3)) gate11 normal)
   (controls ((pressure-plate4)) gate12 normal)
   (controls ((receiver4)) gate13 normal)

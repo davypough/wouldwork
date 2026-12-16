@@ -346,3 +346,6 @@ REVISION 2026-12-16 (solving, told by D)
       after buzzer1 has left the blower toward gate12; buzzer1 does not pick box1 up while
       the agent and the tray are there.  The agent then passes gate12 when buzzer1 opens it
       briefly.
+  T4 (2026-12-16).  buzzer1 rolling west past connector1's beam from pressure-plate3 to
+      receiver3 darkens receiver3 for a moment; gate10 closes as buzzer1 reaches it and
+      buzzer1 turns back.

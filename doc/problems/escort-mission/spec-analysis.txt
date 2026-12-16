@@ -345,3 +345,13 @@ CORRECTIONS AND HISTORY
   PICKUP-JAMMER.  The 25 actions validate together from the SG3 end.  Model quirk, not
   changed: after the catch, box1 on the held tray at location31 counts as a stop on
   buzzer1's path, so one extra TIME-BUZZER step is needed.
+  2026-12-16 (solving, told by D): buzzer1 passing connector1's beam from pressure-plate3
+  to receiver3 darkens receiver3, so gate10 closes as buzzer1 reaches it and turns it back.
+  tech/buzzer.lisp: new static relation BUZZER-BEAM-CUT> (gate place receiver); while a
+  connector at PLACE is paired with RECEIVER, GATE is a stop for the buzzer even when open
+  (the agent still passes it).  Spec: (buzzer-beam-cut> gate10 location2 receiver3).
+  Checks (A): C34 the 61 accepted actions still validate; children along the 36 SG1-SG3
+  actions and the 7-move boarding unchanged; the jump-in-place and catch test copies
+  unchanged.  C35 the 15-move axe1 plan now fails at its 13th action: from the rider the
+  agent jumps over gate10 to location41, not over gate6 to location35.
+

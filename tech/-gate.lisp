@@ -12,7 +12,9 @@
 ;;; PROVIDES:
 ;;;   types     : gate  --  declared optional here
 ;;;   nested    : -recording-shadow-policy (neutral recording-side state hooks)
-;;;   relations : (open gate)  --  asserted only by gate.lisp's update-gate-status!
+;;;   relations : (open gate)  --  asserted by gate.lisp's update-gate-status!, and inside
+;;;               jump-in-place.lisp's JUMP-IN-PLACE effect only, where the propagation
+;;;               that ends the action clears it again
 ;;;               (momentarily-open gate)  --  a closed gate that opens briefly, from time
 ;;;               to time, while something else presses its plate; the agent can wait and
 ;;;               pass (-passability), but it stays closed for every other reader.

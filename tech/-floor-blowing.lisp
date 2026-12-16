@@ -30,6 +30,10 @@
 ;;; fall; propagation re-derives the effect from its new location.  Any other object resting
 ;;; on the source is pushed aside onto the source location's ground (D, 2026-12-09).
 ;;;
+;;; An agent riding the stream up holding a tray catches a box hovering at the destination
+;;; on the tray rather than knocking it down (told by D, 2026-12-15); the box then rides the
+;;; tray as any load does, through a jump off the hover too.
+;;;
 ;;; An agent hovering unsupported at a floor drive's destination can jump off, back to the
 ;;; ground at the drive's location, holding something or not (told by D, 2026-12-14).  It
 ;;; lands beside the source, not on it, so it is not relaunched.  FLOOR-STREAM-EXIT-
@@ -56,7 +60,7 @@
 ;;;               reads only static relations -- LOCATION-COORDS>, HAS-ELEVATION, AIMED-AT
 ;;;               -- which is what keeps that memo sound
 ;;;   updates   : update-floor-blowing-status!, blow-occupants-away!, drop-occupants!,
-;;;               knock-hovering-boxes!
+;;;               knock-hovering-boxes!, catch-hovering-boxes!
 ;;;   query     : floor-stream-hovering-occupants
 ;;;   query     : stream-drop-location -- overrides -placement's seam: a floor drive's
 ;;;               location for its destination, else NIL.  Static relations only
@@ -73,7 +77,7 @@
 (in-package :ww)
 
 
-(define-optional-types agent box)
+(define-optional-types agent box tray)
 
 
 (define-init-check floor-blowing-init-check (literals)
@@ -197,15 +201,19 @@
   ;; it.  Any other active-view occupant is pushed aside onto the ground at the source.  An
   ;; arriving agent first knocks a box hovering at the destination down to the ground at
   ;; the drive's location; an arriving box takes a hovering agent or box on its top, both
-  ;; then hovering (told by D, 2026-12-14).  A loaded box arriving under a hovering occupant,
-  ;; or two hovering occupants, are not modelled.
+  ;; then hovering (told by D, 2026-12-14).  An arriving agent holding a tray instead
+  ;; catches the hovering box on the tray (told by D, 2026-12-15).  A loaded box arriving
+  ;; under a hovering occupant, or two hovering occupants, are not modelled.
   (do (bind (aimed-at ?drive $destination))
       (doall (?x support-occupant)
         (if (and (on ?x ?source)
                  (blower-active-for-object ?x ?drive))
           (do (not (on ?x ?source))
               (if (agent ?x)
-                (do (knock-hovering-boxes! ?drive $destination)
+                (do (if (and (bind (holding ?x $held))
+                             (tray $held))
+                      (catch-hovering-boxes! ?drive $destination $held)
+                      (knock-hovering-boxes! ?drive $destination))
                     (relocate-stack! ?x $destination)))
               (if (box ?x)
                 (do (assign $hovering (floor-stream-hovering-occupants $destination))
@@ -230,6 +238,25 @@
                  (eql $place ?destination)
                  (not (bind (on ?box $support))))
           (relocate-stack! ?box $g-location)))))
+
+
+(define-update catch-hovering-boxes!
+    (?drive (either floor-gears floor-blower) ?destination location ?tray tray)
+  ;; An agent riding the stream up holding ?TRAY catches the box hovering at ?DESTINATION,
+  ;; with anything on it, on the tray (told by D, 2026-12-15).  A box the tray cannot take
+  ;; is knocked down as usual.  BLOW-OCCUPANTS-AWAY! then moves the tray and its new load
+  ;; up with the agent.  Two hovering boxes are not modelled.
+  (do (assign $boxes (ww-loop for $x in (floor-stream-hovering-occupants ?destination)
+                              when (box $x)
+                                collect $x))
+      (if (rest $boxes)
+        (error "Several boxes hover at ~A; not modelled." ?destination))
+      (assign $box (first $boxes))
+      (if (and $box
+               (cleartop ?tray $box)
+               (support-use-allowed $box ?tray))
+        (on $box ?tray)
+        (knock-hovering-boxes! ?drive ?destination))))
 
 
 (define-query floor-stream-hovering-occupants (?destination location)
