@@ -353,3 +353,7 @@ REVISION 2026-12-16 (solving, told by D)
       box1 on buzzer1's line between gate10 and connector1's beam just after buzzer1
       rebounds from gate10; buzzer1 then rebounds from box1 without reaching the beam,
       gate10 stays open, and buzzer1 runs west through gate10 and gate9.
+  T6 (2026-12-17).  The agent with jammer1 can freeze buzzer1 at a spot that both see;
+      jammed on pressure-plate1, buzzer1 presses it continually, and with jammer1 on
+      pressure-plate2, gate8 opens.  The agent must wait until buzzer1 is over the plate.
+  T7 (2026-12-17).  The agent can set box1 on a frozen buzzer1 from the ground.

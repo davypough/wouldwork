@@ -118,3 +118,10 @@ Delete vals.lisp before staging a renamed spec copy (stale vals.lisp re-stages t
 - Open (deduction, A): box1 is now the blocker, so there is no box for the agent to ride over gate6, and boarding needs a floor drive inside the stretch gate6..location42, where there is none.
 - Next: D says how the agent gets onto buzzer1 west of gate10.
 
+
+## 2026-12-17 freezing buzzer1 (told, D; searched, A)
+- D: a jammer freezes a buzzer (or mine) at a spot both see; a frozen buzzer presses the plate under it; the agent can set a box on a frozen buzzer from the ground. Modelled for buzzers (JAM-BUZZER, PUT-BOX-ON-BUZZER); mines not. Checks C39-C42 in spec-analysis.txt.
+- Works: buzzer1 frozen on pressure-plate1 with jammer1 on pressure-plate2, so gate8 opens; box1 set on frozen buzzer1 at location3.
+- Search: (holding agent1 axe1) from the C37 end: none within 12 (1,752,183 states).
+- Open (deduction, A): the box top on a frozen buzzer is 1.5 m plus the box, above the agent's 1 m climb limit, and the west stretch has no floor drive, so the agent cannot get onto the box there.
+- Next: D says how the agent gets onto box1 on buzzer1 west of gate10.

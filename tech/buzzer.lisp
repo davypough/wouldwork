@@ -70,6 +70,20 @@
 ;;;      the element tops out at most *vertical-reach-limit* above the rider's top, taken
 ;;;      over the gate's own floor (that floor plus *BUZZER-TOP* plus the box's height).
 ;;;      One successor per qualifying entry.
+;;;  12. Freezing (told by D, 2026-12-16).  A jammer can jam a buzzer: placed where both the
+;;;      agent and the jammer see the buzzer, it stops the buzzer at a path location inside
+;;;      the settled stretch, the one the agent picks by timing (JAM-BUZZER; the buzzer is
+;;;      seen at that location, *BUZZER-TOP* up).  The frozen buzzer (BUZZER-FROZEN) holds a
+;;;      pressure plate under it down steadily (ENERGIZED, overridden below), presses no
+;;;      other plate, takes no hovering box and no boarding agent, and offers no named or
+;;;      gate jump; its stored stretch is kept as the stops around the frozen location.  It
+;;;      moves on again within that stretch when its jammer is picked up or loses sight of
+;;;      it, and the jam ends then.
+;;;  13. Box onto a frozen buzzer (told by D, 2026-12-16).  The agent can set a held,
+;;;      unloaded box on top of a frozen buzzer with no rider, from a location that reaches
+;;;      the frozen location, within the agent's pickup reach of the buzzer's top
+;;;      (PUT-BOX-ON-BUZZER); the box is then the rider.  D told the same for a frozen mine;
+;;;      that is not modelled here.
 ;;;
 ;;; Not modelled: a mine at a gate jump's landing (GET-OFF-BUZZER-RIDER ignores one too);
 ;;; trapping the buzzer on a plate between two objects (placing one of them on
@@ -104,6 +118,9 @@
 ;;;               -position (has-position); -holding (holding); -plate-types
 ;;;               (pressure-plate, toggle-plate); -gate (open, momentarily-open);
 ;;;               beam-relay (paired; only where BUZZER-BEAM-CUT> facts are given);
+;;;               jammer (jammer; rule 12); -placement (placement-reachable,
+;;;               placement-options, placement-elevation, place-held-object!);
+;;;               -visibility (elevation-visible-for-object);
 ;;;               -controls (controls, energized); -gears-fan (aimed-at,
 ;;;               blower-active-for-object, floor drives); -vertical (location-elevation);
 ;;;               -support-occupancy (on); -support-elevation (*pickup-reach-limit*,
@@ -127,9 +144,13 @@
 ;;;               buzzer-stretch-choices, buzzer-element-stop, buzzer-rider-reach
 ;;;   updates   : update-buzzer-stretch!, update-buzzer-rider!,
 ;;;               update-gate-momentary-status! (sole asserter of MOMENTARILY-OPEN)
+;;;               (buzzer-frozen buzzer $symbol) -- jammed at a path location (rule 12)
+;;;               (buzzer-jammer buzzer $jammer) -- the jammer freezing it (JAMMING takes
+;;;               only jammer.lisp's TARGET types)
+;;;   queries   : energized (overrides -controls: a frozen buzzer's plate, rule 12)
 ;;;   actions   : time-buzzer, pickup-box-from-buzzer, board-buzzer-rider,
 ;;;               get-off-buzzer-rider, jump-from-buzzer-rider, jump-onto-buzzer-rider,
-;;;               jump-over-gate-from-buzzer-rider
+;;;               jump-over-gate-from-buzzer-rider, jam-buzzer, put-box-on-buzzer
 ;;;   init check: buzzer-init-check
 
 (include-tech -propagation)
@@ -164,7 +185,9 @@
   (buzzer-stretch> buzzer $symbol $symbol)
   (buzzer-unsettled buzzer $real)
   (buzzer-rider buzzer $box)
-  (buzzer-passenger buzzer $agent))
+  (buzzer-passenger buzzer $agent)
+  (buzzer-frozen buzzer $symbol)
+  (buzzer-jammer buzzer $jammer))
 
 
 (define-derived-relations
@@ -337,8 +360,17 @@
   ;; drop the state.  Otherwise settle the buzzer on its one possible stretch, or mark it
   ;; unsettled when a new stop leaves several.  A settled rider meeting a screen is not
   ;; modelled, so that state is dropped too.
+  ;; A frozen buzzer keeps the stops around its location as its stretch, and is released
+  ;; there when its jam no longer holds (rule 12).
   (doall (?buzzer buzzer)
     (do (assign $now (problem-state.time state))
+        (if (bind (buzzer-frozen ?buzzer $spot))
+          (do (if (not (buzzer-jam-holds ?buzzer $spot))
+                (do (not (buzzer-frozen ?buzzer $spot))
+                    (if (bind (buzzer-jammer ?buzzer $old-jammer))
+                      (not (buzzer-jammer ?buzzer $old-jammer)))))
+              (assign $bounds (buzzer-frozen-stretch ?buzzer $spot))
+              (buzzer-stretch> ?buzzer (first $bounds) (second $bounds)))
         (if (and (bind (buzzer-unsettled ?buzzer $stamp))
                  (/= $stamp $now))
           (inconsistent-state)
@@ -357,7 +389,7 @@
                        (ww-loop for $element in (buzzer-stretch-elements ?buzzer)
                                 thereis (and (symbolp $element)
                                              (screen $element))))
-                (inconsistent-state)))))))
+                (inconsistent-state))))))))
 
 
 (define-update update-buzzer-rider! ()
@@ -366,6 +398,7 @@
   ;; location: the agent times the catch between passes (told by D, 2026-12-16).
   (doall (?buzzer buzzer)
     (if (and (not (bind (buzzer-unsettled ?buzzer $stamp)))
+             (not (bind (buzzer-frozen ?buzzer $spot)))
              (not (bind (buzzer-rider ?buzzer $rider))))
       (do (assign $places (buzzer-stretch-elements ?buzzer))
           (assign $hovering nil)
@@ -457,6 +490,7 @@
   ;; ?BUZZER is settled, carries an unloaded rider and no passenger, and ?AGENT holds no
   ;; tray (rule 8).
   (and (not (bind (buzzer-unsettled ?buzzer $stamp)))
+       (not (bind (buzzer-frozen ?buzzer $spot)))
        (bind (buzzer-rider ?buzzer $box))
        (not (bind (buzzer-passenger ?buzzer $passenger)))
        (not (exists (?load support-occupant)
@@ -534,6 +568,7 @@
   (and (bind (buzzer-passenger ?buzzer $passenger))
        (eql $passenger ?agent)
        (not (bind (buzzer-unsettled ?buzzer $stamp)))
+       (not (bind (buzzer-frozen ?buzzer $spot)))
        (bind (buzzer-rider ?buzzer $box))
        (bind (buzzer-jump> ?buzzer $element $next ?pedestal))
        (buzzer-gap-covered ?buzzer $element)
@@ -592,6 +627,7 @@
   (and (bind (buzzer-passenger ?buzzer $passenger))
        (eql $passenger ?agent)
        (not (bind (buzzer-unsettled ?buzzer $stamp)))
+       (not (bind (buzzer-frozen ?buzzer $spot)))
        (bind (buzzer-rider ?buzzer $box))
        (bind (buzzer-gate-jumps> ?buzzer $entries))
        (bind (buzzer-stretch> ?buzzer $west $east))
@@ -612,6 +648,7 @@
   (and (bind (has-position ?plate $place))
        (exists (?buzzer buzzer)
          (and (not (bind (buzzer-unsettled ?buzzer $stamp)))
+              (not (bind (buzzer-frozen ?buzzer $spot)))
               (member $place (buzzer-stretch-elements ?buzzer))))))
 
 
@@ -646,15 +683,18 @@
 
 
 (define-query buzzer-stretch-elements (?buzzer buzzer)
-  ;; The path elements strictly inside the buzzer's stored stretch, in path order.
-  (do (bind (buzzer-path ?buzzer $path))
+  ;; The path elements strictly inside the buzzer's stored stretch, in path order; for a
+  ;; frozen buzzer, only its location (rule 12).
+  (if (bind (buzzer-frozen ?buzzer $spot))
+    (list $spot)
+   (do (bind (buzzer-path ?buzzer $path))
       (bind (buzzer-stretch> ?buzzer $west $east))
       (assign $low (buzzer-bound-index $path $west))
       (assign $high (buzzer-bound-index $path $east))
       (ww-loop for $element in $path
                for $index from 0
                when (< $low $index $high)
-                 collect $element)))
+                 collect $element))))
 
 
 (define-query buzzer-element-stop (?element)
@@ -680,3 +720,127 @@
                  (exists (?tree tree)
                    (and (has-position ?tree ?element)
                         (not (felled ?tree)))))))))
+
+
+;;;; FREEZING (rule 12) AND A BOX ONTO A FROZEN BUZZER (rule 13) ;;;;
+
+
+(define-problem-helper buzzer-frozen-bounds (path stops index)
+  "The (west east) stop names around the element at INDEX: the nearest stop on each side,
+   or the path's end."
+  (let ((low (1- index))
+        (high (1+ index))
+        (count (length stops)))
+    (loop while (and (>= low 0) (not (nth low stops)))
+          do (decf low))
+    (loop while (and (< high count) (not (nth high stops)))
+          do (incf high))
+    (list (buzzer-bound-name path low) (buzzer-bound-name path high))))
+
+
+(define-query buzzer-frozen-stretch (?buzzer buzzer ?spot)
+  ;; The stretch a buzzer frozen at ?SPOT keeps: the stops around it (rule 12).
+  (do (bind (buzzer-path ?buzzer $path))
+      (assign $stops (ww-loop for $element in $path
+                              collect (buzzer-element-stop $element)))
+      (buzzer-frozen-bounds $path $stops (buzzer-bound-index $path ?spot))))
+
+
+(define-query buzzer-visible-at (?view ?location location ?viewer-elevation ?spot)
+  ;; Sight from ?VIEWER-ELEVATION over ?LOCATION to a buzzer at the path location ?SPOT,
+  ;; seen at its top.
+  (or (eql ?location ?spot)
+      (elevation-visible-for-object
+        ?view ?location ?viewer-elevation ?spot (+ (location-elevation ?spot) *buzzer-top*))))
+
+
+(define-query buzzer-jam-holds (?buzzer buzzer ?spot)
+  ;; Some placed jammer jamming ?BUZZER still sees it at ?SPOT (rule 12).
+  (and (bind (buzzer-jammer ?buzzer $jammer))
+       (bind (has-location $jammer $j-location))
+       (buzzer-visible-at nil $j-location (top $jammer) ?spot)))
+
+
+(define-query energized
+    (?controller (either receiver pressure-plate toggle-plate switch))
+  ;; -controls' ENERGIZED, overridden here: a pressure plate is also energized while a
+  ;; frozen buzzer stands on its location (rule 12).  Keep the rest in step with -controls.
+  (or (and (receiver ?controller)
+           (active ?controller))
+      (and (pressure-plate ?controller)
+           (or (depressed ?controller)
+               (and (bind (has-position ?controller $plate-place))
+                    (exists (?buzzer buzzer)
+                      (and (bind (buzzer-frozen ?buzzer $spot))
+                           (eql $spot $plate-place))))))
+      (and (toggle-plate ?controller)
+           (latched ?controller))
+      (and (switch ?controller)
+           (switched-on ?controller))))
+
+
+(define-query buzzer-jam-options
+    (?agent agent ?a-location location ?location location ?jammer jammer ?buzzer buzzer)
+  ;; The (spot placement) pairs for JAM-BUZZER: a path location inside the stretch that the
+  ;; agent sees from ?A-LOCATION, and a placement at ?LOCATION from whose jammer top it is
+  ;; seen too.
+  (do (assign $places (placement-options ?agent ?location ?jammer))
+      (assign $pairs nil)
+      (ww-loop for $spot in (buzzer-stretch-elements ?buzzer)
+               do (if (and (symbolp $spot)
+                           (location $spot)
+                           (buzzer-visible-at ?agent ?a-location (top ?agent) $spot))
+                    (ww-loop for $option in $places
+                             do (if (buzzer-visible-at
+                                      ?agent ?location
+                                      (+ (placement-elevation ?location $option)
+                                         (object-height ?jammer))
+                                      $spot)
+                                  (push (list $spot $option) $pairs)))))
+      (reverse $pairs)))
+
+
+(define-action jam-buzzer
+  ;; Rule 12: set the held jammer down where both the agent and the jammer see the buzzer,
+  ;; freezing it at a path location inside its settled stretch: one successor per frozen
+  ;; location and jammer placement.
+  1
+  (?agent agent ?buzzer buzzer ?location location)
+  (and (bind (holding ?agent $jammer))
+       (jammer $jammer)
+       (not (bind (buzzer-unsettled ?buzzer $stamp)))
+       (not (bind (buzzer-frozen ?buzzer $old-spot)))
+       (not (bind (buzzer-passenger ?buzzer $passenger)))
+       (bind (has-location ?agent $a-location))
+       (placement-reachable ?agent ?location $a-location)
+       (assign $pairs (buzzer-jam-options ?agent $a-location ?location $jammer ?buzzer))
+       $pairs)
+  (">" ?agent "jams" ?buzzer "at" $spot "with" $jammer "at" ?location "on" $place)
+  (ww-loop for $pair in $pairs
+           do (assert (assign $spot (first $pair))
+                      (assign $place (second $pair))
+                      (buzzer-jammer ?buzzer $jammer)
+                      (buzzer-frozen ?buzzer $spot)
+                      (place-held-object! ?agent $jammer ?location $place)
+                      (finally (propagate-changes!)))))
+
+
+(define-action put-box-on-buzzer
+  ;; Rule 13: set the held box on top of a frozen buzzer with no rider.
+  1
+  (?agent agent ?buzzer buzzer)
+  (and (bind (buzzer-frozen ?buzzer $spot))
+       (not (bind (buzzer-rider ?buzzer $rider)))
+       (bind (holding ?agent $box))
+       (box $box)
+       (not (exists (?load support-occupant)
+              (on ?load $box)))
+       (bind (has-location ?agent $a-location))
+       (reachable ?agent $spot $a-location)
+       (assign $limit *pickup-reach-limit*)
+       (assign $buzzer-top (+ (location-elevation $spot) *buzzer-top*))
+       (within-agent-pickup-reach ?agent $buzzer-top $limit))
+  (">" ?agent "puts" $box "on" ?buzzer "frozen at" $spot)
+  (assert (not (holding ?agent $box))
+          (buzzer-rider ?buzzer $box)
+          (finally (propagate-changes!))))

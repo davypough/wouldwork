@@ -367,3 +367,21 @@ CORRECTIONS AND HISTORY
   JAM-TARGET gate9), buzzer1 runs between gate6 and box1 in 9 moves: tray1 to
   pressure-plate4, box1 from pressure-plate1 to location42, TIME-BUZZER GATE6 LOCATION42
   (216,193 states).  C38 from there, (holding agent1 axe1): none within 10 (333,640 states).
+
+  2026-12-17 (solving, told by D): an agent holding a jammer can freeze a buzzer by placing
+  the jammer where both see it; the buzzer then stops where it is (pressing any pressure
+  plate under it) until the jammer leaves or loses sight of it.  Once a buzzer is frozen,
+  the agent can set a box on it from the ground.  The same holds for a mine (D); not
+  modelled.  tech/buzzer.lisp: dynamic relations BUZZER-FROZEN and BUZZER-JAMMER; action
+  JAM-BUZZER (agent holding a jammer; buzzer settled, no passenger; the jammer placed
+  where the agent and the jammer both see the buzzer's spot from the jammer's top); action
+  PUT-BOX-ON-BUZZER (frozen, no rider, box within the agent's pickup reach of the buzzer's
+  top); ENERGIZED overridden so a frozen buzzer presses the plate at its spot; a frozen
+  buzzer cannot be boarded or jumped from, and it releases when its jam no longer holds.
+  Checks (A): C39 the 61 accepted actions still validate; children along the 36 SG1-SG3
+  actions and the 7-move boarding unchanged.  C40 from the C37 end, an 8-move extension
+  (box1 back to location25, PICKUP-JAMMER, TIME-BUZZER GATE6 GATE9, walk to location6,
+  JAM-BUZZER at location3 with jammer1 on pressure-plate2) freezes buzzer1 on
+  pressure-plate1, and gate8 opens.  C41 with jammer1 on the ground at location25 instead,
+  the agent walks to location3 and PUT-BOX-ON-BUZZER sets box1 on frozen buzzer1.  C42
+  from the C37 end, (holding agent1 axe1): none within 12 (1,752,183 states).
