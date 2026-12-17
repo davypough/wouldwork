@@ -376,6 +376,11 @@
         (if (> between-index gate-index) 1 -1)))))
 
 
+(define-problem-helper buzzer-bound-gate-p (bound)
+  "Whether the stretch bound BOUND names a gate; PATH-START and PATH-END name no object."
+  (and (member bound (gethash 'gate *types*)) t))
+
+
 (define-problem-helper buzzer-step-bound-name (path gate direction)
   "The stop name of the path element one step from GATE in DIRECTION (+1 or -1)."
   (buzzer-bound-name path (+ (buzzer-bound-index path gate) direction)))
@@ -501,7 +506,8 @@
   (do (bind (buzzer-path ?buzzer $path))
       (bind (buzzer-stretch> ?buzzer $west $east))
       (assign $options nil)
-      (if (and (gate $east)
+      (if (and (eql (buzzer-bound-gate-p $east) t)  ;PATH-END is no object
+               (gate $east)
                (open $east)
                (buzzer-element-stop $east)
                (exists (?connector connector)
@@ -512,7 +518,8 @@
                (eql (buzzer-crossing-direction $path $east $east-between) 1))
         (assign $options
                 (cons (list $east (buzzer-step-bound-name $path $east 1) $east) $options)))
-      (if (and (gate $west)
+      (if (and (eql (buzzer-bound-gate-p $west) t)  ;PATH-START is no object
+               (gate $west)
                (open $west)
                (buzzer-element-stop $west)
                (exists (?connector connector)

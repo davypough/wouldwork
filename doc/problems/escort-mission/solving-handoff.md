@@ -1,19 +1,19 @@
 # escort-mission — Solving Handoff
-Updated 2026-12-15.  Status: solving advisor, PAUSED after SG3 (no way past gate9 known).
+Updated 2026-12-17.  Status: solving advisor, CLOSED. Goal (agent1 at location14) reached in 130 actions.
 Problem spec: probs/problem-escort-mission.lisp (pedestal1 top changed 27/10 -> 5/2, told, D, 2026-12-15).
 Corresponding diagram: doc/problems/escort-mission/escort-mission-level.drawio.
-Search depth: subgoal searches used cutoffs 12-16, min-length, serial, min-steps pruning off (2026-12-15).
+Search depth: subgoal searches used cutoffs 2-16, min-length, serial, min-steps pruning off.
 Briefing.md and Handoff.md in this folder are the diagram advisor's; the solving records are
 solving-briefing.md and this file.
 
 ## Next step
-D: find in the game how the agent gets west past gate9; then agree the rule changes below with the spec advisor and resume at SG4.
+None. The solution is closed; solving-briefing.md's Result lists its premises and gaps.
 
 ## State
-Actions.lisp: SG1-SG3 accepted, 36 actions, replay from the start SUCCESS-P T, goal not yet reached.
-Endpoint: agent at location2, free.  tray1 on pressure-plate3 (gate11 open); connector1 on the
-ground at location2 relaying transmitter3 to receiver3 and receiver4 (gate10, gate13 open); box1 on
-pressure-plate5 (gate14 open); buzzer1 between gate12 and gate14; gate9 closed (receiver2 lit).
+Actions.lisp: SG1-SG9 accepted, 130 actions. Replay from the start: SUCCESS-P T, GOAL-CHECKED-P T,
+GOAL-SATISFIED-P T (2026-12-17); Validation.txt written. No recorder, so no solution validator applies.
+Endpoint: agent1 at location14; fan1 on pressure-plate11 (gate18 open); tray1 on pressure-plate9 and
+box1 on pressure-plate10 (gate17 open).
 
 ## Checkpoints
 None (state starts from replaying Actions.lisp; no recorder).
@@ -25,6 +25,7 @@ Endpoint: (action-sequence-validation-final-state *accepted-validation*)
 Delete vals.lisp before staging a renamed spec copy (stale vals.lisp re-stages the original).
 
 ## Open items
+(Items 1 and 2 are historical, from the SG3 pause; the later sections record how each was settled.)
 1. Rule changes waiting for the spec advisor (told, D, 2026-12-15), none applied:
    a. transmitter2's beam (2.4 m) cannot be blocked, even by the agent on box1 at location41.
       The spec comment says it can; the model opens gate9 that way.
@@ -158,3 +159,8 @@ Delete vals.lisp before staging a renamed spec copy (stale vals.lisp re-stages t
 - D: buzzer1 can press pressure-plate8 now the tree is down; jammer1 can jam gate9 from off the line; eastbound buzzer1 passes gate10 before the beam. Model: LET-BUZZER-PASS (spec-analysis C49-C51).
 - Found, 18 moves in 3 parts: (a) axe1 down at location28, jammer1 from pressure-plate2 jams gate9 from location25, LET-BUZZER-PASS gate10 (buzzer1 gate10..gate16); (b) tray1 from pressure-plate4 to pressure-plate9 through gate16 while buzzer1 holds it open; (c) box1 from pressure-plate5 (location5) to pressure-plate10, gate17 opens, PICKUP-FAN at location34. 127 actions validate. D accepted ("yes, this works", 13:43 PT); Actions.lisp holds 127 actions.
 - Next: D names the next subgoal.
+
+## 2026-12-17 13:55 PT: SG9 goal reached, CLOSED (route chosen by D)
+- Look-ahead from the SG8 end: (has-location agent1 location14) in 3 moves by either route: fan1 down, ladder3 past gate18 (42 states); or fan1 on pressure-plate11, gate18 opens (5,236 states). Screen1 and ladders pass only an empty-handed agent.
+- The pressure-plate11 search first crashed: BUZZER-BEAM-PASS-OPTIONS tested (gate PATH-END) once buzzer1's stretch reached the path's end. Fixed in tech/buzzer.lisp (helper buzzer-bound-gate-p guards both bounds); 127 actions still validated, start-state children unchanged.
+- D chose fan1 on pressure-plate11. Actions.lisp holds 130 actions; the replay satisfies the goal and writes Validation.txt.
