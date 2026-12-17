@@ -126,3 +126,9 @@ Delete vals.lisp before staging a renamed spec copy (stale vals.lisp re-stages t
 - Open (deduction, A): the box top on a frozen buzzer is 1.5 m plus the box, above the agent's 1 m climb limit, and the west stretch has no floor drive, so the agent cannot get onto the box there.
 - Next: D says how the agent gets onto box1 on buzzer1 west of gate10.
 - 18:05 PT (told, D): buzzer1 sits on the floor, top 1 m (was 1.5 m). Changed *BUZZER-TOP*; the box goes onto a frozen buzzer under the normal 1 m set-down limit. The agent cannot climb onto box1 on frozen buzzer1 (D). Check C43.
+
+## 2026-12-16 18:25 PT agent holding axe1 in 33 moves (told, D; searched, A)
+- D: pedestal2 is 1 m high; only a box rides a buzzer or a mine; buzzers and mines share traits (riding height, pressing plates).
+- Model: pedestal2 1 m; named jump between pedestal2 and buzzer1's rider across gate8 (open or momentarily open). Checks C44-C45.
+- Plan from the SG4 end (validated, 33 actions; /mnt/project-files/escort-mission-solving/seq-axe33.lisp): jam gate9 from location25; tray1 to pressure-plate4; box1 at location42 so buzzer1 runs west past gate10; box1 back to location25; jammer1 picked up (gate9 closes; stretch gate6..gate9); JAM-BUZZER freezes buzzer1 on pressure-plate1 at location3; PUT-BOX-ON-BUZZER; pick up jammer1 (unfreezes); jammer1 onto pressure-plate2; gate8 opens as buzzer1 passes pressure-plate1; agent onto pedestal2; JUMP-ONTO-BUZZER-RIDER; JUMP-OVER-GATE-FROM-BUZZER-RIDER over gate6 to location35; PICKUP-AXE at location29.
+- Next: D accepts it as SG5 (then append to Actions.lisp) or not.

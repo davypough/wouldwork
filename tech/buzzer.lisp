@@ -59,7 +59,9 @@
 ;;;      floor there is taken at the pedestal's level, so the rider's top is that level plus
 ;;;      *BUZZER-TOP* plus the box's height; the jump up may rise at most
 ;;;      *vertical-reach-limit* (JUMP-FROM-BUZZER-RIDER), and the jump down is unrestricted
-;;;      (JUMP-ONTO-BUZZER-RIDER).
+;;;      (JUMP-ONTO-BUZZER-RIDER).  (BUZZER-JUMP-GATE> pedestal gate), authored in the spec,
+;;;      says that the jump crosses GATE, so either jump needs that gate open or
+;;;      momentarily open (told by D, 2026-12-16: pedestal2, 1 m high, behind gate8).
 ;;;  11. Jumping over a gate (told by D, 2026-12-15: from the rider the agent can jump over
 ;;;      every gate but gate9, which is taller).  (BUZZER-GATE-JUMPS> buzzer list), authored
 ;;;      in the spec, lists (gate side landing) entries: the gate names a path element (a
@@ -136,6 +138,7 @@
 ;;;               (buzzer-rider buzzer $box)
 ;;;               (buzzer-passenger buzzer $agent) -- the agent riding the rider
 ;;;               (buzzer-jump> buzzer $symbol $symbol pedestal) -- static; named jumps
+;;;               (buzzer-jump-gate> pedestal $gate) -- static; a gate a named jump crosses
 ;;;               (buzzer-gate-jumps> buzzer $list) -- static; gate jumps, rule 11
 ;;;               (buzzer-beam-cut> gate $list location receiver) -- static; beam cut, a
 ;;;               single gate (not a double-gate group) and the path elements between it
@@ -177,6 +180,7 @@
 (define-static-relations
   (buzzer-path buzzer $list)
   (buzzer-jump> buzzer $symbol $symbol pedestal)
+  (buzzer-jump-gate> pedestal $gate)
   (buzzer-gate-jumps> buzzer $list)
   (buzzer-beam-cut> gate $list location receiver))
 
@@ -525,6 +529,14 @@
            (<= (1+ $index) (buzzer-bound-index $path $east)))))
 
 
+(define-query buzzer-jump-gate-clear (?pedestal pedestal)
+  ;; A named jump to or from ?PEDESTAL crosses no gate, or its gate is open or momentarily
+  ;; open (rule 10).
+  (or (not (bind (buzzer-jump-gate> ?pedestal $gate)))
+      (open $gate)
+      (momentarily-open $gate)))
+
+
 (define-action board-buzzer-rider
   ;; Rule 8: from a hover over a floor drive inside the stretch, onto the rider's top.
   1
@@ -573,6 +585,7 @@
        (bind (buzzer-rider ?buzzer $box))
        (bind (buzzer-jump> ?buzzer $element $next ?pedestal))
        (buzzer-gap-covered ?buzzer $element)
+       (buzzer-jump-gate-clear ?pedestal)
        (bind (has-position ?pedestal $site))
        (<= (- (top ?pedestal)
               (+ (location-elevation $site) *buzzer-top* (object-height $box)))
@@ -592,7 +605,8 @@
        (bind (has-location ?agent $site))
        (buzzer-boardable ?agent ?buzzer)
        (bind (buzzer-jump> ?buzzer $element $next ?pedestal))
-       (buzzer-gap-covered ?buzzer $element))
+       (buzzer-gap-covered ?buzzer $element)
+       (buzzer-jump-gate-clear ?pedestal))
   (">" ?agent "jumps from" ?pedestal "onto the rider of" ?buzzer)
   (assert (not (on ?agent ?pedestal))
           (if (standing-clear ?agent)

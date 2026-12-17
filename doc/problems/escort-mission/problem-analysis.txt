@@ -360,3 +360,7 @@ REVISION 2026-12-16 (solving, told by D)
   T8 (2026-12-16 18:05 PT).  buzzer1 sits on the floor; its top is 1 m (revises the
       2026-12-14 note that it blocks beams at 0.5-1.5 m and that its top is 1.5 m).  The
       agent cannot climb onto box1 resting on frozen buzzer1 (told, D).
+  T9 (2026-12-16 18:21 PT).  pedestal2 is 1 m high, so the agent climbs it from the
+      floor.  With jammer1 on pressure-plate2, gate8 opens briefly each time buzzer1
+      presses pressure-plate1; the agent passes gate8 then, and from pedestal2 jumps
+      through it onto box1 riding buzzer1.  Only a box rests on a buzzer or a mine.

@@ -394,3 +394,14 @@ CORRECTIONS AND HISTORY
   and pedestal1 (2.5 m) stay within the 1 m jump.  Checks (A): C43 the 61 accepted actions
   still validate; children along the 36 SG1-SG3 actions and the 7-move boarding unchanged;
   box1 still goes onto frozen buzzer1 from the ground at location3.
+
+  2026-12-16 18:21 PT (solving, told by D): pedestal2 is 1 m high (was 1.4 m); only a box
+  can rest on a buzzer or a mine.  The agent on pedestal2 can jump onto box1 riding
+  buzzer1, and back, across gate8 when gate8 is open or momentarily open.  Spec:
+  (has-height pedestal2 1); (buzzer-jump> buzzer1 location3 location6 pedestal2);
+  (buzzer-jump-gate> pedestal2 gate8).  tech/buzzer.lisp: static relation BUZZER-JUMP-GATE>
+  and query BUZZER-JUMP-GATE-CLEAR, required by JUMP-FROM-BUZZER-RIDER and
+  JUMP-ONTO-BUZZER-RIDER.  Checks (A): C44 the 61 accepted actions still validate;
+  children along the 36 SG1-SG3 actions and the 7-move boarding unchanged.  C45 from the
+  C41 end (box1 on frozen buzzer1 at location3), (holding agent1 axe1) in 12 moves
+  (265,585 states); the 33 actions from the SG4 end validate together.

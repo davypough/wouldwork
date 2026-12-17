@@ -132,6 +132,8 @@
                         location31 gate14 location10 location11 location28 location13 gate16
                         gate17 location34 location7 gate18 screen1 gate19 location14))
   (buzzer-stretch> buzzer1 gate12 gate13)
+  (buzzer-jump> buzzer1 location3 location6 pedestal2)  ;across gate8 (told, D, 2026-12-16)
+  (buzzer-jump-gate> pedestal2 gate8)
   (buzzer-jump> buzzer1 location42 gate12 pedestal1)  ;riding agent jumps to and from pedestal1 (told, D, 2026-12-15)
   ;; Riding agent jumps over a closed gate ending the stretch (told, D, 2026-12-15): each
   ;; landing is the nearest location one gate group beyond.  gate9 is too tall to clear.
@@ -287,7 +289,7 @@
 
   ;; Pedestal tops
   (has-height pedestal1 5/2)  ;top within pickup reach from box1 (told, D, 2026-12-15); was 27/10
-  (has-height pedestal2 7/5)
+  (has-height pedestal2 1)  ;told, D, 2026-12-16; was 7/5
 
   ;; Gate heights (told, D, 2026-12-15): gate9 is taller than every other gate and keeps
   ;; the 4 m default; the rest stand 3 m, low enough to jump over from box1 riding buzzer1
