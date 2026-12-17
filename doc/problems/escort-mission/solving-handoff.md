@@ -135,3 +135,8 @@ Delete vals.lisp before staging a renamed spec copy (stale vals.lisp re-stages t
 - 18:35 PT: D accepted it as SG5 ("yes"). Actions.lisp now holds 94 actions; they validate from the start state (success T). Next: D names the next subgoal.
 - 2026-12-17 11:15 PT (D): the 33 SG5 steps work in the game. Steps 12-16 are a timed run: after box1 leaves location42, jammer1 must be off gate9 before buzzer1, heading east, reaches gate9 (T10). Model left as is (step 13 stands in for the timing).
 - Next: D names the next subgoal.
+
+## 2026-12-17 11:25 PT: SG6 switch1 flipped (named by D)
+- D: "turn off the switch". Model: switch1 starts without SWITCHED-ON; TOGGLE-SWITCH sets it and opens gate6 and gate7 (naming differs from D's "off"; the effect is the same flip).
+- Plan from the SG5 end (search, 2 moves): walk location29 to location20, TOGGLE-SWITCH. D accepted ("yes"). Actions.lisp now holds 96 actions; they validate from the start.
+- Next (D): reopen gate9 and cut down tree1.
