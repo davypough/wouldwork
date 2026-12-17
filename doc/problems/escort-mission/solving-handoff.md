@@ -150,4 +150,5 @@ Delete vals.lisp before staging a renamed spec copy (stale vals.lisp re-stages t
 ## 2026-12-17: SG7 redone, axe1 presses no plate (told by D)
 - D: axe1 is too light to depress a plate. tech/ changed (spec-analysis C46-C48). The old SG7 failed at the walk through gate14.
 - Kept the gate9 part (4 moves). New tree part, 9 moves: TIME-BUZZER GATE4 LOCATION6, walk to location35, take box1 off buzzer1, walk to location19, box1 on pressure-plate5 through window5 (gate14 opens), back to location6 for axe1, walk through gate14 to location28, CUT-TREE. Actions.lisp holds 109 actions.
-- box1 stays on pressure-plate5 and buzzer1 runs without a rider. Waiting on D's review.
+- box1 stays on pressure-plate5 and buzzer1 runs without a rider. D accepted ("yes, this works", 2026-12-17 12:15 PT).
+- Next: D names the next subgoal.
