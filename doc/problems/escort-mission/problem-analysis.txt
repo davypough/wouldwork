@@ -53,6 +53,15 @@ USER OBJECTIVE AND ANSWER IDENTITY
   Under the timing assumption, future legality depends only on the current arrangement, not
   the route, so repeated situations may be merged (graph search) (deduction, A, 2026-12-14).
   Problem 2 (later, separate): reach sigil2 at floor-blower1's hover destination.
+  Revised (told, D, 2026-12-17): the goals may be reached in either order, and play
+  continues after each one rather than restarting from the initial state.  For this
+  problem, continue: problem 2 starts from problem 1's end state, since fan1 is likely
+  needed again at the west end.  gate19 is not a trap for the agent alone: it is closed
+  only while pressure-plate12 is pressed and pressure-plate13 is empty, so stepping off
+  pressure-plate12 reopens it.  It traps the agent only while something else holds
+  pressure-plate12 down (as running floor-blower1 for problem 2 may need); then
+  pressure-plate13, outside the goal bay (location12, walkable from location22), needs an
+  object (deduction, A, from the Briefing's hidden logic).
 
 INTENDED RULES AND EXAMPLES
   Talos rules from tech/ for gates, plates, receivers, transmitters, connector, jammer,
