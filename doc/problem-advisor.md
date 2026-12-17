@@ -71,6 +71,7 @@ For each consequential decision, record its premises, recommendation, a plausibl
 Use the problem's facts to address the applicable issues:
 
 - What an answer contains, when two answers differ, whether ties matter, and whether the objective is one answer, a best answer, all answers, a count, or an absence claim.
+- When there are several goals (e.g. two sigils in one level), they may be reached in any order. Play may continue after each goal from the state it left, or restart from the initial state, which resets everything. Prefer continuing when a later goal needs objects or progress from an earlier one, and record the choice for each problem (told, D, 2026-12-17).
 - What information determines future legality, goals, and cost, including resources, time, history, and outstanding obligations.
 - How choices are generated, whether order matters, whether choices are reversible, and what limits depth or repeated situations.
 - Which reductions preserve the requested answers, including canonical order, merged states, interchangeable objects, and decomposition.
