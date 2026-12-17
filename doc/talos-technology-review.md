@@ -651,6 +651,18 @@ A gate opened only by the buzzer's press is `MOMENTARILY-OPEN` (`-gate`): the ag
 nothing else does; objects riding a held tray are stopped there as at a closed gate.  The side choice at a new stop is the action `TIME-BUZZER`, which must come next; any other
 action after the split drops the state.  Tests: buzzer-rider-test, buzzer-split-test, buzzer-passage-test (with a mutation).
 
+Added in escort-mission's solving (2026-12-15 to 17, each told by D; rules 6-13 in the file
+header): a box hovering over a floor drive becomes the buzzer's rider, and the agent can ride
+the box; named jumps between the rider and a pedestal (`BUZZER-JUMP>`), crossing a gate only
+while it is open or momentarily open (`BUZZER-JUMP-GATE>`); jumps from the rider over a gate
+at the stretch's end (`BUZZER-GATE-JUMPS>`); a gate the buzzer shuts on itself by cutting a
+connector's beam (`BUZZER-BEAM-CUT>`); a jammer freezing the buzzer (`JAM-BUZZER`), which then
+holds the plate under it pressed; and the agent setting a box on a frozen buzzer
+(`PUT-BOX-ON-BUZZER`, under the normal 1 m set-down limit).  The buzzer is a 1 m body on the
+floor (`*BUZZER-TOP*` 1; was 1.5 m, from a note of A's before the spec).  Still left out: a
+box set on a moving buzzer, and freezing a mine or setting a box on one (D: mines behave
+like buzzers here); only a box rests on a buzzer or a mine (D, 2026-12-16).
+
 ## Ask
 
 Most consequential first.  Asked one at a time; answers go here.
