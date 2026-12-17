@@ -656,7 +656,8 @@ header): a box hovering over a floor drive becomes the buzzer's rider, and the a
 the box; named jumps between the rider and a pedestal (`BUZZER-JUMP>`), crossing a gate only
 while it is open or momentarily open (`BUZZER-JUMP-GATE>`); jumps from the rider over a gate
 at the stretch's end (`BUZZER-GATE-JUMPS>`); a gate the buzzer shuts on itself by cutting a
-connector's beam (`BUZZER-BEAM-CUT>`); a jammer freezing the buzzer (`JAM-BUZZER`), which then
+connector's beam (`BUZZER-BEAM-CUT>`), one way only: from the gate's far side the buzzer
+passes it and is then held on the crossing's side (`LET-BUZZER-PASS`, 2026-12-17); a jammer freezing the buzzer (`JAM-BUZZER`), which then
 holds the plate under it pressed; and the agent setting a box on a frozen buzzer
 (`PUT-BOX-ON-BUZZER`, under the normal 1 m set-down limit).  The buzzer is a 1 m body on the
 floor (`*BUZZER-TOP*` 1; was 1.5 m, from a note of A's before the spec).  Still left out: a

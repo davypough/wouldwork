@@ -372,3 +372,7 @@ REVISION 2026-12-16 (solving, told by D)
       GATE10), and assumes no racing; it reaches the same state.  D: the plan works.
   T11 (2026-12-17, told by D).  axe1 is too light to press a plate, so it cannot hold
       gate14 open from pressure-plate5; box1 does.
+  T12 (2026-12-17, told by D).  Heading east, buzzer1 reaches gate10 before connector1's
+      beam, so it passes; the beam cut then closes gate10 behind it, and buzzer1 shuttles
+      east of gate10.  With the tree felled it presses pressure-plate8, opening gate16 for
+      a moment on each pass.

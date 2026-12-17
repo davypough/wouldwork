@@ -111,8 +111,12 @@
 ;;; a connector at PLACE is paired with RECEIVER and none of BETWEEN is a stop, GATE is a
 ;;; stop (rule 2) even when open.  A stop in BETWEEN keeps the buzzer off the crossing, so
 ;;; the gate stays open for it (told, D, 2026-12-16).  The agent still passes the open gate.
-;;; Not modelled: a buzzer starting on the gate's far side, which in the game passes the
-;;; gate, cuts the beam on its way back and is then held on the crossing's side.
+;;; One way (told, D, 2026-12-17): a buzzer on the gate's far side, away from the crossing,
+;;; reaches the open gate before the beam, so it passes, cuts the beam beyond, and the gate
+;;; closes behind it; thereafter the gate holds it on the crossing's side.  LET-BUZZER-PASS
+;;; moves a settled stretch bounded by such a gate to the crossing's side.  It is an
+;;; action, not propagation, because the agent can act first while the buzzer is still on
+;;; the far side (as SG5's timed run relies on, problem analysis T10).
 ;;;
 ;;; REQUIRES:
 ;;;   types     : agent, location, buzzer (optional here)
@@ -144,7 +148,8 @@
 ;;;               single gate (not a double-gate group) and the path elements between it
 ;;;               and the crossing
 ;;;   queries   : buzzer-presses -- for passage; buzzer-stretch-elements,
-;;;               buzzer-stretch-choices, buzzer-element-stop, buzzer-rider-reach
+;;;               buzzer-stretch-choices, buzzer-element-stop, buzzer-rider-reach,
+;;;               buzzer-beam-pass-options
 ;;;   updates   : update-buzzer-stretch!, update-buzzer-rider!,
 ;;;               update-gate-momentary-status! (sole asserter of MOMENTARILY-OPEN)
 ;;;               (buzzer-frozen buzzer $symbol) -- jammed at a path location (rule 12)
@@ -153,7 +158,8 @@
 ;;;   queries   : energized (overrides -controls: a frozen buzzer's plate, rule 12)
 ;;;   actions   : time-buzzer, pickup-box-from-buzzer, board-buzzer-rider,
 ;;;               get-off-buzzer-rider, jump-from-buzzer-rider, jump-onto-buzzer-rider,
-;;;               jump-over-gate-from-buzzer-rider, jam-buzzer, put-box-on-buzzer
+;;;               jump-over-gate-from-buzzer-rider, jam-buzzer, put-box-on-buzzer,
+;;;               let-buzzer-pass
 ;;;   init check: buzzer-init-check
 
 (include-tech -propagation)
@@ -360,6 +366,21 @@
              (if (consp element) (first element) element)))))
 
 
+(define-problem-helper buzzer-crossing-direction (path gate between)
+  "+1 when BETWEEN, the path elements between GATE and its beam's crossing, lie after GATE
+   in PATH, -1 when they lie before it, NIL when BETWEEN is empty (no side known)."
+  (when between
+    (let ((gate-index (buzzer-bound-index path gate))
+          (between-index (position (first between) path)))
+      (when (and gate-index between-index)
+        (if (> between-index gate-index) 1 -1)))))
+
+
+(define-problem-helper buzzer-step-bound-name (path gate direction)
+  "The stop name of the path element one step from GATE in DIRECTION (+1 or -1)."
+  (buzzer-bound-name path (+ (buzzer-bound-index path gate) direction)))
+
+
 (define-update update-buzzer-stretch! ()
   ;; A stale unsettled stamp means an action other than TIME-BUZZER followed the split:
   ;; drop the state.  Otherwise settle the buzzer on its one possible stretch, or mark it
@@ -469,6 +490,58 @@
                       (assign $east (second $choice))
                       (not (buzzer-unsettled ?buzzer $stamp))
                       (buzzer-stretch> ?buzzer $west $east)
+                      (finally (propagate-changes!)))))
+
+
+(define-query buzzer-beam-pass-options (?buzzer buzzer)
+  ;; The one-way passages open to ?BUZZER (beam cut): for each bound of its stored stretch
+  ;; that is an open gate stopping it, which only a beam cut does, with the crossing on the far side
+  ;; of the gate from the stretch, a (west east gate) list giving the stretch's seed on the
+  ;; crossing's side; propagation widens it to the next stops.
+  (do (bind (buzzer-path ?buzzer $path))
+      (bind (buzzer-stretch> ?buzzer $west $east))
+      (assign $options nil)
+      (if (and (gate $east)
+               (open $east)
+               (buzzer-element-stop $east)
+               (exists (?connector connector)
+                 (and (bind (has-location ?connector $east-place))
+                      (exists (?receiver receiver)
+                        (bind (buzzer-beam-cut> $east $east-between $east-place
+                                                ?receiver)))))
+               (eql (buzzer-crossing-direction $path $east $east-between) 1))
+        (assign $options
+                (cons (list $east (buzzer-step-bound-name $path $east 1) $east) $options)))
+      (if (and (gate $west)
+               (open $west)
+               (buzzer-element-stop $west)
+               (exists (?connector connector)
+                 (and (bind (has-location ?connector $west-place))
+                      (exists (?receiver receiver)
+                        (bind (buzzer-beam-cut> $west $west-between $west-place
+                                                ?receiver)))))
+               (eql (buzzer-crossing-direction $path $west $west-between) -1))
+        (assign $options
+                (cons (list (buzzer-step-bound-name $path $west -1) $west $west) $options)))
+      $options))
+
+
+(define-action let-buzzer-pass
+  ;; The agent waits while a settled buzzer passes an open beam-cut gate from its far side;
+  ;; the gate closes behind it and the buzzer stays on the crossing's side.  One successor
+  ;; per such gate bounding the stretch.
+  1
+  (?agent agent ?buzzer buzzer)
+  (and (not (bind (buzzer-unsettled ?buzzer $stamp)))
+       (not (bind (buzzer-frozen ?buzzer $spot)))
+       (assign $options (buzzer-beam-pass-options ?buzzer))
+       $options)
+  (">" ?agent "lets" ?buzzer "pass" $gate "and stay beyond it")
+  (ww-loop for $option in $options
+           do (assert (assign $new-west (first $option))
+                      (assign $new-east (second $option))
+                      (assign $gate (third $option))
+                      (buzzer-stretch> ?buzzer $new-west $new-east)
                       (finally (propagate-changes!)))))
 
 

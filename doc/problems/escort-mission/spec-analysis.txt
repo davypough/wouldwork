@@ -420,3 +420,20 @@ CORRECTIONS AND HISTORY
   crelay-topo, rumin-topo and windtunnel-topo stage and expand.  C48 from the gate9 end
   of SG7, (felled tree1) in 9 moves (16,803 states): box1 taken off buzzer1 at location35
   goes onto pressure-plate5 through window5, opening gate14; the 109 actions validate.
+
+  2026-12-17 13:15 PT (solving, told by D): heading east, buzzer1 gets through gate10
+  before it cuts connector1's beam (the crossing, near x 43.7, lies east of gate10 at
+  x 41); gate10 then closes behind it, and buzzer1 stays east of gate10.  A beam-cut gate
+  is a stop only from the crossing's side.  tech/buzzer.lisp: query
+  BUZZER-BEAM-PASS-OPTIONS, helpers BUZZER-CROSSING-DIRECTION and BUZZER-STEP-BOUND-NAME,
+  and action LET-BUZZER-PASS, which moves a settled, unfrozen stretch bounded by an open
+  beam-cut gate on its far side to the crossing's side.  An action, not propagation, since
+  the agent may act first (SG5's timed run, T10).  The header's "Not modelled" note on a
+  buzzer starting on the far side is replaced.  Only escort-mission authors
+  BUZZER-BEAM-CUT>.  Checks (A): C49 the 109 accepted actions still validate; children
+  along the 36 SG1-SG3 actions and the 7-move boarding unchanged.  C50 with jammer1 moved
+  to jam gate9 from location25 (off buzzer1's line; also possible from location29, 24, 20),
+  buzzer1's stretch is gate4..gate10; LET-BUZZER-PASS gives gate10..gate16, and gate16 is
+  momentarily open (pressure-plate8).  C51 (holding agent1 fan1) from the SG7 end: 6 + 5 + 7
+  moves (tray1 to pressure-plate9, box1 to pressure-plate10, gate17 opens); 127 actions
+  validate.

@@ -152,3 +152,8 @@ Delete vals.lisp before staging a renamed spec copy (stale vals.lisp re-stages t
 - Kept the gate9 part (4 moves). New tree part, 9 moves: TIME-BUZZER GATE4 LOCATION6, walk to location35, take box1 off buzzer1, walk to location19, box1 on pressure-plate5 through window5 (gate14 opens), back to location6 for axe1, walk through gate14 to location28, CUT-TREE. Actions.lisp holds 109 actions.
 - box1 stays on pressure-plate5 and buzzer1 runs without a rider. D accepted ("yes, this works", 2026-12-17 12:15 PT).
 - Next: D names the next subgoal.
+
+## 2026-12-17 13:40 PT: SG8 holding fan1 (named by D)
+- First try: box1 to pressure-plate8, agent into pressure-plate9's bay (7). Dead end: gate14 closes behind, nothing for pressure-plate10.
+- D: buzzer1 can press pressure-plate8 now the tree is down; jammer1 can jam gate9 from off the line; eastbound buzzer1 passes gate10 before the beam. Model: LET-BUZZER-PASS (spec-analysis C49-C51).
+- Found, 18 moves in 3 parts: (a) axe1 down at location28, jammer1 from pressure-plate2 jams gate9 from location25, LET-BUZZER-PASS gate10 (buzzer1 gate10..gate16); (b) tray1 from pressure-plate4 to pressure-plate9 through gate16 while buzzer1 holds it open; (c) box1 from pressure-plate5 (location5) to pressure-plate10, gate17 opens, PICKUP-FAN at location34. 127 actions validate. Not yet in Actions.lisp: waiting on D.
