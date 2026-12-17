@@ -3,7 +3,8 @@
 > **Usage:** The last resort among the four advisors.  Invoke it when the
 > [search advisor](search-advisor.md) has found no strategy that makes one search solve the
 > whole problem, or to resume a problem already in progress here.  Revised 2026-10-15 to work
-> with the search advisor; corner-topo's subgoal lessons added 2026-11-16; the history is in git.
+> with the search advisor; corner-topo's subgoal lessons added 2026-11-16; *Stuck points*
+> added 2026-12-17 from escort-mission; the history is in git.
 
 **Place among the advisors.**  The problem advisor defines and characterizes the problem; the
 [spec advisor](spec-advisor.md) builds a faithful spec for forward search; the search advisor
@@ -71,9 +72,9 @@ A checks these documents rather than asking D what they contain.
 Reuse the records already in the problem's folder (`problem-analysis.txt`,
 `spec-analysis.txt`, `search-analysis.txt` and their handoffs); no repeated problem
 interview is needed. Preserve the agreed objective, reductions, evidence limits and
-current authorization. A handoff does not itself authorize searches. Return
-consequential rule or objective changes to the relevant analysis for D's agreement (a
-change to the rules or the goal goes to the spec advisor), preserving prior evidence.
+current authorization. A handoff does not itself authorize searches. Consequential
+rule or objective changes are agreed with D and made within this advisor (*Stuck points*,
+*Revising the model*), recorded in the relevant analysis, preserving prior evidence.
 
 From the search advisor's *Hand-off to the solving advisor* section, carry into the
 Briefing the spec (and any spec copy) its decisive runs used, the depth it used, each
@@ -152,7 +153,8 @@ questions.
 4. Record the result and its evidence in the Briefing's subgoal log, keep the
    accepted actions in `Actions.lisp` and any exported checkpoint in
    `Checkpoint.txt` (see Records), and update the Handoff. An exhaustion is a bound relative
-   to its start, settings and cutoff, never a refutation. Record termination and
+   to its start, settings and cutoff, never a refutation; a subgoal that finds no plan is a
+   stuck point (*Stuck points*). Record termination and
    truncation separately; an out-of-memory crash is neither a bound nor a result.
    Discuss a lower cutoff with D after such a crash; do not silently retry.
 5. On a surprise, read the semantics and file the missing general question in
@@ -180,9 +182,9 @@ plan's 31), moved here from the search advisor:
   per level recorded in the search hand-off for the problem at hand.
 - **Use the final resting state, not a waypoint.** A leg that set the box down was
   followed by one that picked it up again: 2 wasted moves.
-- **When a subgoal stalls, split it at its hard precondition** rather than raising the
-  cutoff. If it does not split naturally, hand it to the search advisor (*Realizing a
-  subgoal*, route 3).
+- **When a subgoal is stuck by a search limit, split it at its hard precondition**
+  rather than raising the cutoff (*Stuck points*). If it does not split naturally, use
+  route 3 (*Realizing a subgoal*).
 - In Talos recorder problems, add `(recorder-cycle-ended)` only where a cycle should
   close; legs may run inside one cycle.
 
@@ -318,6 +320,9 @@ each check with its verdict in the Briefing, next to the claim it tests.
 Standing rule: when a step turns up a mechanism the analysis had not listed, redo the
 option lists of the earlier steps with it before going on.
 
+These checks test an argument.  The diagnostic relaxations in *Stuck points* use spec
+copies as R6 and R7 do, but to locate a model fault behind a stuck subgoal.
+
 Examples (crelay-topo, 2026-10-16 to 17).  The options for the last crossing of gate8
 assumed agent1 carries one object; probe CARRY confirmed it by an exhaustive search, but
 without a recording running (an R3 failure).  R2 on the tray rules found a second way to
@@ -355,9 +360,10 @@ in the subgoal's evidence.
    checked, D may validate it whole.
 2. **One plain search.** Otherwise one min-length search, at the cutoff A sets for the
    subgoal, from the accepted endpoint (*Search form*, below).
-3. **The search advisor.** When the plain search exhausts or stalls, or the measured
-   growth says it will, and the subgoal does not split at a natural precondition, hand
-   it to the [search advisor](search-advisor.md) as a problem of its own:
+3. **The search advisor.** When the plain search is stuck by a search limit (*Stuck
+   points*), or the measured growth says it will be, and the subgoal does not split at a
+   natural precondition, A runs the [search advisor](search-advisor.md) on it as a problem
+   of its own, internally, so that D stays in this dialogue:
    - It receives the same spec, the accepted endpoint as its start, the agreed subgoal
      as its goal, the plain search's cutoff, and its result.
    - It records its work in the problem's `search-analysis.txt`, in a section headed
@@ -371,9 +377,9 @@ in the subgoal's evidence.
      or the Handoff.
    - It returns a path, or a bounded failure with the fields of its hand-off section.
    This advisor appends a returned path to `Actions.lisp` as the subgoal's candidate,
-   replays it from the start, and reviews the endpoint. A bounded failure returns to
-   the dialogue: split the subgoal, choose another, or search deeper (asking D when the
-   run would exceed A's limit).
+   replays it from the start, and reviews the endpoint. A bounded failure is a stuck
+   point (*Stuck points*): split the subgoal, choose another, search deeper (asking D
+   when the run would exceed A's limit), or look for a model fault.
 
 ### Starting a search from an endpoint
 
@@ -421,6 +427,119 @@ search-found actions to `Actions.lisp` as that subgoal's segment. Segments found
 this form remain REALIZED, validated NIL, until separate replay; do not routinely
 replay them unless D requests it. Segments found by other routes are replayed from the
 start, since their endpoint is the next start. Checkpoint details: *Wouldwork User Manual (26.8)*, Goal Chaining, “Manual continuation from saved checkpoints”.
+
+## Stuck points
+
+A *stuck point* is a subgoal whose realization finds no plan: a hand sequence fails, the
+plain search exhausts at its cutoff, or a search on route 3 returns a bounded failure. An
+exhaustion is a bound relative to its start, settings and cutoff, never a refutation. The
+task at a stuck point is to find, cheaply, which of four causes holds, and to turn it into
+one specific question for D or one specific change.
+
+### Causes
+
+| Cause | What holds | What to do |
+|---|---|---|
+| **Model fault** | The spec or `tech/` differs from the real problem: a wrong value (a height, reach, coordinate or count), a missing action or effect, or a rule written more broadly or narrowly than the real one. A model that forbids too much hides plans; one that allows too much yields false plans and false openings | Ask D one specific question, then revise the model with D's agreement (*Revising the model*, below) |
+| **Search limit** | A plan exists in the model but lies beyond the cutoff, the time or the memory | Split the subgoal at its hard precondition rather than raising the cutoff; if it does not split naturally, use route 3 (*Realizing a subgoal*) |
+| **Poor subgoal** | A plan exists, but not from the accepted endpoint, or the subgoal's wording admits only useless endpoints | Restart from the last sound endpoint, reword the subgoal as a fact of the state, or choose another subgoal (*Choosing a subgoal*) |
+| **Dead end** | No plan exists in the real problem from the accepted endpoint | Conclude it only after the other three causes are ruled out; then return to the last endpoint from which the goal is still reachable |
+
+The failure alone rarely shows the cause. In escort-mission (2026-12-15 to 17) every stuck
+point but one was a model fault, and each was settled only when D supplied a missing fact
+about the game (*Example*, below).
+
+### Telling the causes apart
+
+Take the checks cheapest first:
+1. **Read the reachable set.** Compare the locations reached, objects moved and facts
+   ever made true in the failed search with what the problem offers. A small reachable
+   space, or a region, object or fact never touched, points to a model fault rather than
+   a search limit; a space still growing at the cutoff points to a search limit. At
+   escort-mission's intake the search stored 1,017 states and the agent reached five
+   locations; the cause was pedestal1's height.
+2. **Write the premise ledger (R5)** for any counting or impossibility argument behind
+   the stuck point, and test its least certain premise first.
+3. **Run a diagnostic relaxation** (below) on the obstacle, limit or rule that the first
+   two checks point to.
+4. **Ask D a specific question**, one that names an object, an action and a place:
+   "can box1 ride the held tray through gate9?", not "how does the agent get past gate9?".
+   A specific question can be answered from the real problem at once; a broad one leaves
+   D to do the diagnosis.
+
+### Diagnostic relaxations
+
+A *relaxation* is a spec copy that allows more than the original in one respect (a copy
+needs its own problem name and file header, as in R7; the original spec is never
+changed). Search the copy from the stuck endpoint toward the stuck subgoal. If a plan
+appears, the cause lies in what was relaxed, and the step where the plan uses the
+relaxation is the question for D; the relaxed plan itself is never accepted. If none
+appears within the cutoff, that relaxation is cleared at that bound, and the cause lies
+elsewhere or is a search limit.
+
+Three rules keep the results readable. First, relax one thing at a time, so that a plan
+shows which relaxation it used. Second, set the relaxed search's cutoff as for any
+subgoal search, since a relaxation can enlarge the state space sharply. Third, record
+each relaxation in the Briefing's subgoal log: the copy, start, cutoff, result and the
+question it produced. These relaxations locate a fault; the search advisor's relaxation
+(C1 there) speeds a search, and the two should not be confused.
+
+| ID | Relaxation | What is relaxed | What it locates | Example |
+|---|---|---|---|---|
+| X1 | **Obstacle** | One thing that blocks movement or access is removed or held open: a gate, wall, door, closed passage, occupied place, or a guard condition on a move | Which obstacle the plan really needs to pass, and what lies beyond it | escort-mission: gate9 held open in a copy would have shown at once that gate8 came next, and what had to cross gate9 to open it (not run) |
+| X2 | **Resource** | One spare object, agent or unit of a consumed resource is added | Whether a shortage claim (R5, R8) is real, and which role is short | escort-mission: "the east is one object short" was argued but never tested |
+| X3 | **Limit** | One numeric limit is loosened a little: reach, climb, jump, capacity, distance, height or time | A wrong value; the objects or places that newly become usable name it | escort-mission: pedestal1 (2.7 m) and pedestal2 (1.4 m) would both have shown as newly reachable tops |
+| X4 | **Rule** | One precondition of one action, or one constraint, is dropped | A rule written too broadly | escort-mission, 2026-12-16: dropping the stop on a tray's load at a momentarily open gate showed that rule was not the only cause at gate12 |
+| X5 | **Goal** | One part of a subgoal with several parts is dropped | Which part cannot be reached | escort-mission: the agent at location41 holding jammer1 had no plan within 13 moves; with the jammer part dropped, the agent reached location10, east of gate9, in 12, which showed jammer1 was the part that could not cross gate9 |
+
+New relaxations from later problems are added to the table with their problem and date.
+
+### Revising the model
+
+When a stuck point proves to be a model fault, the revision is made within this advisor,
+so that the subgoal dialogue continues from the same endpoint afterwards (D, 2026-12-17).
+D does not switch advisors. A applies the other advisors' methods internally where the
+work properly belongs to them: the spec advisor's fidelity checks and *Investigating a
+discrepancy* (spec-advisor 2.6) for a change to values, rules or `tech/`, with its records
+in `spec-analysis.txt`; and the search advisor's strategies for a search limit (route 3),
+with its records in `search-analysis.txt`.
+
+1. Set the intended rule (D's fact about the real problem, quoted with its date) beside
+   the modelled rule, with the evidence: the relaxed plan, or the failing step replayed.
+2. Propose the change in domain terms and make it only after D agrees. A change to
+   `tech/` applies to every problem that includes it, so say which problems it affects;
+   a fact true of this problem only goes in the spec (escort-mission's
+   `jump-in-place-tray-load-only>` kept a general rule general).
+3. Record the change as a numbered check in `spec-analysis.txt` and in
+   `problem-analysis.txt`; record a `tech/` gap in `doc/talos-technology-review.md`
+   (*Subgoal dialogue*, step 5).
+4. Replay `Actions.lisp` from the start, and rerun the earlier probes the change could
+   affect (escort-mission compared the next moves offered along the accepted actions
+   before and after each change). An accepted segment that now fails is reopened.
+5. Resume the stuck subgoal from the same endpoint.
+
+Mark any value or rule that comes from A's reading rather than D's words when it is
+written, so that it is the first suspect at a stuck point: escort-mission's buzzer height
+came from a note written before the spec and was wrong. For a problem whose rules turn on
+heights and reaches, go over with D, at intake, every value that decides a climb, reach,
+jump or beam crossing; escort-mission found five wrong values (pedestal1, pedestal2,
+transmitter2's beam, the gates, buzzer1) only after searches failed.
+
+### Example: escort-mission (2026-12-15 to 17)
+
+| # | Stuck subgoal | First reading | Cause | What settled it | Relaxation that points there |
+|---|---|---|---|---|---|
+| 1 | The goal, at intake | No plan; agent reaches five locations | Model fault: pedestal1's height | D's fact | X3 |
+| 2 | Past gate9, after SG3 | Four ideas ruled out; paused | Model fault: transmitter2's beam height; no tray catch, no jump in place | D's tray idea; two new `tech/` rules | X1 on gate9, then X4 |
+| 3 | Loaded tray past gate12 | A fourth object needed on pressure-plate4 | Model fault: A's own rule too broad; timing not modelled | D's timing facts | X4 (run), X2 |
+| 4 | jammer1, behind gate8 | Only tray1 comes west | Model fault: A's JUMP-IN-PLACE dropped box1 at gate9 | D: box1 rides through | X4 |
+| 5 | Holding fan1 | jammer1 cannot cross gate9 eastward | Poor subgoal, set aside (D: the agent cannot carry jammer1 on its own tray) | Subgoal changed to axe1 | X5 |
+| 6 | buzzer1 past gate10 and gate9 | jammer1 holds only one of them | Model fault: no place on the line between gate10 and the beam | D's idea of box1 at location42 | X1 on gate10 |
+| 7 | Onto buzzer1 west of gate10 | No floor drive there | Model fault: no freezing, no box on a frozen buzzer, no jump from pedestal2; two wrong heights | D's facts | X3, X4 |
+
+Every stuck point ended with a broad question to D about how the game does it. The
+relaxations in the last column were mostly not run; they show where each would have
+pointed, and would likely have turned the broad questions into specific ones sooner.
 
 ## Closure — Validate the complete path from the start
 
