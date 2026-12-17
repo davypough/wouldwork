@@ -140,3 +140,9 @@ Delete vals.lisp before staging a renamed spec copy (stale vals.lisp re-stages t
 - D: "turn off the switch". Model: switch1 starts without SWITCHED-ON; TOGGLE-SWITCH sets it and opens gate6 and gate7 (naming differs from D's "off"; the effect is the same flip).
 - Plan from the SG5 end (search, 2 moves): walk location29 to location20, TOGGLE-SWITCH. D accepted ("yes"). Actions.lisp now holds 96 actions; they validate from the start.
 - Next (D): reopen gate9 and cut down tree1.
+
+## 2026-12-17 12:05 PT: SG7 gate9 open and tree1 felled (named by D)
+- Whole subgoal, cutoff 12: search ran out of time (1.38M states). Split: (open gate9) in 4 (axe1 down at location6, jammer1 from pressure-plate2 jams gate9); then tree1 in 8 (axe1 on pressure-plate5 opens gate14, through, axe1 back, CUT-TREE at location28). gate14 closes behind the agent.
+- D accepted ("yes"). Actions.lisp now holds 108 actions.
+- Look-ahead: (has-location agent1 location14) from the SG7 end: none within 8 (75,586 states).
+- Next: D names the next subgoal.
