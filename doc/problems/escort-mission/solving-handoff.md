@@ -164,3 +164,8 @@ Delete vals.lisp before staging a renamed spec copy (stale vals.lisp re-stages t
 - Look-ahead from the SG8 end: (has-location agent1 location14) in 3 moves by either route: fan1 down, ladder3 past gate18 (42 states); or fan1 on pressure-plate11, gate18 opens (5,236 states). Screen1 and ladders pass only an empty-handed agent.
 - The pressure-plate11 search first crashed: BUZZER-BEAM-PASS-OPTIONS tested (gate PATH-END) once buzzer1's stretch reached the path's end. Fixed in tech/buzzer.lisp (helper buzzer-bound-gate-p guards both bounds); 127 actions still validated, start-state children unchanged.
 - D chose fan1 on pressure-plate11. Actions.lisp holds 130 actions; the replay satisfies the goal and writes Validation.txt.
+
+## 2026-12-17 14:55 PT: gate19's real rule (told, D)
+- D: goals may be reached in either order; continue after each (problem-analysis USER OBJECTIVE; rule added to doc/problem-advisor.md). Problem 2 starts from problem 1's end.
+- The spec now copies gate19's hidden override (spec-analysis C52-C54): gate19 is closed only while pressure-plate12 is pressed and pressure-plate13 is empty. The 130 actions still validate.
+- Note (A): problem 1's goal is agent1 at location14, which the last move reaches on the ground beside pressure-plate12; stepping onto the plate closes gate19 and starts floor-blower1, and stepping off reopens gate19.

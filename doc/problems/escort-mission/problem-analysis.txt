@@ -137,6 +137,8 @@ JUSTIFIED DESIGN
       only momentarily (J4b).  Alternative: copy the level's hidden logic (hidden transmitter,
       two hidden gates, hidden receiver; B parts).  Reconsider for problem 2, which needs it,
       or if buzzer1 is seen held at pressure-plate12 in game.
+      Superseded 2026-12-17 (told, D): the hidden logic is now copied (transmitter4,
+      receiver5, gate20, gate21; spec-analysis C52-C54), so both sigils use the real rule.
 
 WOULDWORK MAPPING
   Source-checked by A, 2026-12-14 (header contracts and named queries; no execution).
@@ -148,7 +150,7 @@ WOULDWORK MAPPING
       normal/inverted (gate1, gate2, gate9 inverted; gate8, gate15, gate17 AND).
   M4. gate19: S -- J9, always open in problem 1 (e.g. CONTROLS (()) normal, or omitted from
       the traversal).  The real rule needs a negated plate, which CONTROLS cannot express;
-      problem 2 copies the hidden logic with B parts.
+      problem 2 copies the hidden logic with B parts.  Done 2026-12-17 (J9 note).
   M5. Reach-through placement at window3, window4, window5: B -- reachability reach-via.
   M6. J6 movement: B -- -mobility-action MOVE.  Passage during buzzer1's presses (J3): A --
       -passability obstacle-clear reads only gate-open-for-object (-gate).

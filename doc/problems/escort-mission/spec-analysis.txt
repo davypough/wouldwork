@@ -437,3 +437,17 @@ CORRECTIONS AND HISTORY
   momentarily open (pressure-plate8).  C51 (holding agent1 fan1) from the SG7 end: 6 + 5 + 7
   moves (tray1 to pressure-plate9, box1 to pressure-plate10, gate17 opens); 127 actions
   validate.
+
+  2026-12-17 14:55 PT (solving, told by D): gate19 follows the level's hidden override
+  logic, for the second sigil.  probs/problem-escort-mission.lisp: transmitter4 and
+  receiver5 (red), gate20 (open while pressure-plate12 is pressed) and gate21 (open while
+  pressure-plate13 is empty) on the beam between them; gate19 controlled by receiver5,
+  inverted.  So gate19 closes only while pressure-plate12 is pressed and pressure-plate13 is
+  empty.  The hidden parts stand far outside the level (x 200-210, y 200) inside a box of
+  four walls (wall60-wall63), since every gate needs a segment and walls block sight; no
+  location sees them.  No tech/ change.  Checks (A): C52 the 130 accepted actions still
+  validate with the goal satisfied; start-state children unchanged.  C53 at the end
+  (agent1 at location14 on the ground) gate19 is open; after the step onto
+  pressure-plate12, receiver5 is lit, gate19 is closed and floor-blower1 blows, and the only
+  move is the step back off, after which gate19 is open again.  C54 no static fact links
+  gate20 or gate21 to any location.

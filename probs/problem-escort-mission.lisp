@@ -22,9 +22,13 @@
 ;;; - Nothing requires racing buzzer1: the agent can always wait for it.  So buzzer1 is kept
 ;;;   as the stretch of path between its two current stops, not as a position, and each
 ;;;   plate in that stretch counts as pressed from time to time.
-;;; - gate19's override logic lies outside the level and closes it only while the goal plate
-;;;   is pressed with nothing on pressure-plate13; the agent reaches that plate empty-handed
-;;;   through screen1, so gate19 is treated as always open.
+;;; - gate19's override logic lies outside the level: a hidden red beam (transmitter4 to
+;;;   receiver5) passes two hidden gates, gate20 open while pressure-plate12 is pressed and
+;;;   gate21 open while pressure-plate13 is empty; gate19 is open while receiver5 is dark.
+;;;   So gate19 closes only while the goal plate is pressed with nothing on pressure-plate13
+;;;   (the "Emergency Door Override").  The hidden parts sit far outside the level, boxed in
+;;;   by four walls, so nothing in the level sees, walks past or jams them (modelled for the
+;;;   second sigil, told by D, 2026-12-17).
 ;;; - Repeated situations are merged.
 
 
@@ -60,11 +64,11 @@
                   pressure-plate5 pressure-plate6 pressure-plate7 pressure-plate8
                   pressure-plate9 pressure-plate10 pressure-plate11 pressure-plate12
                   pressure-plate13)
-  transmitter (transmitter1 transmitter2 transmitter3)
-  receiver (receiver1 receiver2 receiver3 receiver4)
+  transmitter (transmitter1 transmitter2 transmitter3 transmitter4)  ;transmitter4 hidden
+  receiver (receiver1 receiver2 receiver3 receiver4 receiver5)        ;receiver5 hidden
   hue (red blue)
   gate (gate1 gate2 gate3 gate4 gate5 gate6 gate7 gate8 gate9 gate10 gate11 gate12 gate13
-        gate14 gate15 gate16 gate17 gate18 gate19)
+        gate14 gate15 gate16 gate17 gate18 gate19 gate20 gate21)  ;gate20, gate21 hidden
   screen (screen1)
   open-window (window3 window4 window5)
   grated-window (window1 window2)
@@ -72,7 +76,8 @@
         wall14 wall15 wall16 wall17 wall18 wall19 wall20 wall21 wall22 wall23 wall24 wall25
         wall26 wall28 wall32 wall33 wall34 wall35 wall36 wall37 wall38 wall39 wall40 wall41
         wall42 wall43 wall44 wall45 wall46 wall47 wall48 wall49 wall50 wall51 wall52 wall53
-        wall54 wall55 wall56 wall57 wall58 wall59 fence1 fence2 fence3)
+        wall54 wall55 wall56 wall57 wall58 wall59 wall60 wall61 wall62 wall63  ;wall60-63 hidden
+        fence1 fence2 fence3)
   location (location1 location2 location3 location4 location5 location6 location7
             location8 location9 location10 location11 location12 location13 location14
             location15 location16 location17 location18 location19 location20 location21
@@ -196,6 +201,9 @@
   (beam-via transmitter2 (location41) receiver2)
   (coupled transmitter3 receiver4)
   (beam-via transmitter3 (location37 location2) receiver4)
+  ;; gate19's hidden override beam (design notes), through gate20 and gate21
+  (coupled transmitter4 receiver5)
+  (beam-via transmitter4 (gate20 gate21) receiver5)
 
   ;; Wiring.  gate3, gate4 and gate5 have no controller: each opens only while jammed.
   ;; wall-blower1, floor-blower2 and floor-gears1 always run.
@@ -222,7 +230,9 @@
   (controls ((pressure-plate8)) gate16 normal)
   (controls ((pressure-plate9 pressure-plate10)) gate17 normal)
   (controls ((pressure-plate11)) gate18 normal)
-  (controls (()) gate19 normal)  ;always open (see the design notes)
+  (controls ((receiver5)) gate19 inverted)        ;hidden override (see the design notes)
+  (controls ((pressure-plate12)) gate20 normal)    ;hidden
+  (controls ((pressure-plate13)) gate21 inverted)  ;hidden
   (controls ((pressure-plate12)) floor-blower1 normal)
 
   ;; Locations (diagram metres).  The last three are in the air, in the floor streams.
@@ -279,6 +289,8 @@
   (apparatus-coords> transmitter3 411/10 5)   ;faces east
   (apparatus-coords> receiver3 411/10 33/2)   ;faces east
   (apparatus-coords> receiver4 649/10 5)      ;faces west
+  (apparatus-coords> transmitter4 200 200)    ;hidden, far outside the level; faces east
+  (apparatus-coords> receiver5 210 200)       ;hidden; faces west
   (has-chroma transmitter1 red)
   (has-chroma receiver1 red)
   (has-chroma transmitter2 red)
@@ -286,6 +298,8 @@
   (has-chroma transmitter3 blue)
   (has-chroma receiver3 blue)
   (has-chroma receiver4 blue)
+  (has-chroma transmitter4 red)
+  (has-chroma receiver5 red)
 
   ;; Pedestal tops
   (has-height pedestal1 5/2)  ;top within pickup reach from box1 (told, D, 2026-12-15); was 27/10
@@ -311,6 +325,8 @@
   (has-height gate17 3)
   (has-height gate18 3)
   (has-height gate19 3)
+  (has-height gate20 3)
+  (has-height gate21 3)
 
   ;; Outer walls, the entrance passage, and the blower strip behind the south wall
   (wall-segment> wall32 1 19 113 19)
@@ -360,6 +376,10 @@
   (wall-segment> wall58 169/10 73/5 171/10 73/5)
   (wall-segment> wall45 249/10 37/5 251/10 37/5)
   (wall-segment> wall59 249/10 73/5 251/10 73/5)
+  (wall-segment> wall60 195 195 215 195)      ;box around the hidden override parts
+  (wall-segment> wall61 215 195 215 205)
+  (wall-segment> wall62 215 205 195 205)
+  (wall-segment> wall63 195 205 195 195)
 
   ;; Walls on y 15 from the cross walls to gate3 and gate8, over their end posts
   (wall-segment> wall42 9 15 47/5 15)
@@ -413,6 +433,8 @@
   (gate-segment> gate17 97 37/5 97 73/5)
   (gate-segment> gate18 105 37/5 105 73/5)
   (gate-segment> gate19 551/5 42/5 551/5 68/5)
+  (gate-segment> gate20 204 199 204 201)      ;hidden
+  (gate-segment> gate21 206 199 206 201)      ;hidden
   (screen-segment> screen1 110 42/5 110 68/5)
 )
 
