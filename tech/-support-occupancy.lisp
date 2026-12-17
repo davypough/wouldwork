@@ -20,8 +20,11 @@
 ;;; once two layers exist:
 ;;;   SUPPORT-OCCUPIED  --  is anything at all resting here.  This is the physical
 ;;;                         question, asked by consequences that do not care whose object
-;;;                         it is: a plate is depressed by a ghost's weight as surely as by
-;;;                         a live one.
+;;;                         it is.
+;;;   SUPPORT-WEIGHTED  --  is anything heavy enough to press a plate resting here.  This
+;;;                         is the question a plate asks: a ghost's weight presses it as
+;;;                         surely as a live one, but an axe is too light to press it at
+;;;                         all (told, D, 2026-12-17).
 ;;;   CLEARTOP          --  may this particular occupant take the top.  This is the
 ;;;                         manipulation question, asked by every action that mounts,
 ;;;                         places, lands, or lifts.  Contention is decided by
@@ -44,7 +47,7 @@
 ;;;              absent if it rests on the ground
 ;;;   nested   : -interaction-policy (neutral support-use-allowed and
 ;;;              support-occupancy-conflict-p hooks)
-;;;   queries  : support-occupied, cleartop
+;;;   queries  : support-occupied, plate-pressing-occupant, support-weighted, cleartop
 
 (include-tech -plate-types)
 (include-tech -interaction-policy)
@@ -53,7 +56,7 @@
 (in-package :ww)
 
 
-(define-optional-types box stationary-mine pedestal)
+(define-optional-types box stationary-mine pedestal axe)
 
 
 (define-types
@@ -72,6 +75,20 @@
   ;; obstruction rather than to whose object it is.
   (exists (?occupant support-occupant)
     (on ?occupant ?support)))
+
+
+(define-query plate-pressing-occupant (?occupant support-occupant)
+  ;; True when ?occupant is heavy enough to press a plate it rests on.  Every occupant is,
+  ;; except an axe, which is too light (told, D, 2026-12-17).
+  (not (axe ?occupant)))
+
+
+(define-query support-weighted (?support support)
+  ;; Occupancy by weight, layer-blind.  Read by a plate, which responds to what presses it
+  ;; rather than to whose object it is.
+  (exists (?occupant support-occupant)
+    (and (on ?occupant ?support)
+         (plate-pressing-occupant ?occupant))))
 
 
 (define-query cleartop (?support support ?occupant support-occupant)

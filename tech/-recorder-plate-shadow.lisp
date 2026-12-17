@@ -38,6 +38,7 @@
 (define-query recording-plate-occupied (?plate plate)
   (exists (?occupant support-occupant)
     (and (on ?occupant ?plate)
+         (plate-pressing-occupant ?occupant)  ;an axe is too light to press a plate
          (or (and (recorder-cycle-closed)
                   (live-recording-object ?occupant))
              (and (not (recorder-cycle-closed))

@@ -405,3 +405,18 @@ CORRECTIONS AND HISTORY
   children along the 36 SG1-SG3 actions and the 7-move boarding unchanged.  C45 from the
   C41 end (box1 on frozen buzzer1 at location3), (holding agent1 axe1) in 12 moves
   (265,585 states); the 33 actions from the SG4 end validate together.
+
+  2026-12-17 (solving, told by D): axe1 is too light to press a plate (was: it presses
+  one, from the 2026-12-14 design).  tech/-support-occupancy.lisp: query
+  PLATE-PRESSING-OCCUPANT (every occupant but an axe) and query SUPPORT-WEIGHTED (an
+  occupant of that kind rests on the support).  tech/plate.lisp's UPDATE-PLATE-STATUS!
+  reads SUPPORT-WEIGHTED in place of SUPPORT-OCCUPIED; tech/-recorder-plate-shadow.lisp's
+  RECORDING-PLATE-OCCUPIED also requires PLATE-PRESSING-OCCUPANT; tech/axe.lisp rule 2 and
+  tech/step.lisp's header follow.  Every problem with plates includes these files; only
+  those with an axe change (escort-mission and its test copies).  Checks (A): C46 the 108
+  accepted actions fail at action 106, the walk from location19 through gate14, since
+  axe1 on pressure-plate5 no longer opens gate14; the 96 through SG6 validate.  C47
+  children along the 36 SG1-SG3 actions and the 7-move boarding unchanged; leap-of-faith,
+  crelay-topo, rumin-topo and windtunnel-topo stage and expand.  C48 from the gate9 end
+  of SG7, (felled tree1) in 9 moves (16,803 states): box1 taken off buzzer1 at location35
+  goes onto pressure-plate5 through window5, opening gate14; the 109 actions validate.

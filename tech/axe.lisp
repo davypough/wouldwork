@@ -5,7 +5,8 @@
 ;;;
 ;;;   1. The agent picks it up and puts it down like other cargo, under the same reach and
 ;;;      placement rules; it rests on the ground, a plate or a box top.
-;;;   2. Resting on a plate, it presses the plate (plate's SUPPORT-OCCUPIED).
+;;;   2. It is too light to press a plate it rests on (told, D, 2026-12-17; was: presses
+;;;      it).  -support-occupancy's PLATE-PRESSING-OCCUPANT leaves it out of a plate's weight.
 ;;;   3. It is small and flat (height 0): it blocks no beam, stops no buzzer, and holds
 ;;;      nothing on top.
 ;;;   4. Held, it cuts down a standing tree at the tree's location (tree.lisp's CUT-TREE).
