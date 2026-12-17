@@ -80,7 +80,9 @@
 ;;;      other plate, takes no hovering box and no boarding agent, and offers no named or
 ;;;      gate jump; its stored stretch is kept as the stops around the frozen location.  It
 ;;;      moves on again within that stretch when its jammer is picked up or loses sight of
-;;;      it, and the jam ends then.
+;;;      it, and the jam ends then.  A patrolling mine freezes the same way (told by D,
+;;;      2026-12-17); no patrolling-mine technology exists yet.  A jammed stationary mine is
+;;;      not frozen: a wall blower's stream still carries it (told by D, 2026-12-17).
 ;;;  13. Box onto a frozen buzzer (told by D, 2026-12-16).  The agent can set a held,
 ;;;      unloaded box on top of a frozen buzzer with no rider, from a location that reaches
 ;;;      the frozen location, within the agent's placement reach of the buzzer's top

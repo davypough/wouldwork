@@ -44,5 +44,5 @@ jump between pedestal2 and buzzer1's rider; axe1 presses no plate; eastbound buz
 before cutting the beam (LET-BUZZER-PASS).
 Gaps: SG5 steps 12-16 are a timed run in the game (jammer1 off gate9 before buzzer1 reaches it heading
 east, D 2026-12-17); the model takes it as one step. gate19 is treated as always open (design notes).
-Mines do not freeze in the model. The length is not claimed shortest: subgoal searches were each
+Patrolling mines, which should freeze like buzzers (D, 2026-12-17), have no tech yet; none is in this level. The length is not claimed shortest: subgoal searches were each
 minimum-length, which says nothing about the whole.
