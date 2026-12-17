@@ -357,3 +357,6 @@ REVISION 2026-12-16 (solving, told by D)
       jammed on pressure-plate1, buzzer1 presses it continually, and with jammer1 on
       pressure-plate2, gate8 opens.  The agent must wait until buzzer1 is over the plate.
   T7 (2026-12-17).  The agent can set box1 on a frozen buzzer1 from the ground.
+  T8 (2026-12-16 18:05 PT).  buzzer1 sits on the floor; its top is 1 m (revises the
+      2026-12-14 note that it blocks beams at 0.5-1.5 m and that its top is 1.5 m).  The
+      agent cannot climb onto box1 resting on frozen buzzer1 (told, D).

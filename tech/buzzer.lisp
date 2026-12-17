@@ -39,7 +39,7 @@
 ;;;      carries it on.  The rider has no location.
 ;;;   7. Taking the rider off.  PICKUP-BOX-FROM-BUZZER, from any reachable path location
 ;;;      inside the stretch, within the agent's pickup reach of the rider's bottom: that
-;;;      location's level plus *BUZZER-TOP* (a 1 m body riding 0.5 m up).
+;;;      location's level plus *BUZZER-TOP* (a 1 m body on the floor).
 ;;;   8. Riding agent (told by D, 2026-12-15; revises problem-analysis J8).  An agent
 ;;;      hovering unsupported at a floor drive's destination boards the rider whenever the
 ;;;      settled stretch holds that drive's location: the buzzer carrying the box rises under
@@ -81,7 +81,7 @@
 ;;;      it, and the jam ends then.
 ;;;  13. Box onto a frozen buzzer (told by D, 2026-12-16).  The agent can set a held,
 ;;;      unloaded box on top of a frozen buzzer with no rider, from a location that reaches
-;;;      the frozen location, within the agent's pickup reach of the buzzer's top
+;;;      the frozen location, within the agent's placement reach of the buzzer's top
 ;;;      (PUT-BOX-ON-BUZZER); the box is then the rider.  D told the same for a frozen mine;
 ;;;      that is not modelled here.
 ;;;
@@ -194,9 +194,10 @@
   momentarily-open)
 
 
-(defparameter *buzzer-top* 3/2
-  "The buzzer's top above its path's floor: a 1 m body riding 0.5 m up (told, D,
-   2026-12-14).  A rider's bottom rests there.")
+(defparameter *buzzer-top* 1
+  "The buzzer's top above its path's floor: a 1 m body on the floor (told, D,
+   2026-12-16; was 3/2, a 1 m body riding 0.5 m up, from a 2026-12-14 note).  A rider's
+   bottom rests there.")
 
 
 (define-init-check buzzer-init-check (literals)
@@ -837,9 +838,8 @@
               (on ?load $box)))
        (bind (has-location ?agent $a-location))
        (reachable ?agent $spot $a-location)
-       (assign $limit *pickup-reach-limit*)
        (assign $buzzer-top (+ (location-elevation $spot) *buzzer-top*))
-       (within-agent-pickup-reach ?agent $buzzer-top $limit))
+       (within-agent-placement-reach ?agent $buzzer-top))
   (">" ?agent "puts" $box "on" ?buzzer "frozen at" $spot)
   (assert (not (holding ?agent $box))
           (buzzer-rider ?buzzer $box)

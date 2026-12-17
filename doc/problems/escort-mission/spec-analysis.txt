@@ -385,3 +385,12 @@ CORRECTIONS AND HISTORY
   pressure-plate1, and gate8 opens.  C41 with jammer1 on the ground at location25 instead,
   the agent walks to location3 and PUT-BOX-ON-BUZZER sets box1 on frozen buzzer1.  C42
   from the C37 end, (holding agent1 axe1): none within 12 (1,752,183 states).
+
+  2026-12-16 18:05 PT (solving, told by D): buzzer1 sits on the floor, a 1 m body; its top
+  is 1 m above its path's floor (was 1.5 m, a 1 m body riding 0.5 m up, from the
+  2026-12-14 problem analysis).  tech/buzzer.lisp: *BUZZER-TOP* 1; PUT-BOX-ON-BUZZER uses
+  the normal set-down limit (WITHIN-AGENT-PLACEMENT-REACH, 1 m above the agent) in place of
+  the 1.5 m pickup limit.  With box1 (1 m) as rider the rider's top is 2 m: gate6/7 (3 m)
+  and pedestal1 (2.5 m) stay within the 1 m jump.  Checks (A): C43 the 61 accepted actions
+  still validate; children along the 36 SG1-SG3 actions and the 7-move boarding unchanged;
+  box1 still goes onto frozen buzzer1 from the ground at location3.

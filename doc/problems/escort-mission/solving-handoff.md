@@ -125,3 +125,4 @@ Delete vals.lisp before staging a renamed spec copy (stale vals.lisp re-stages t
 - Search: (holding agent1 axe1) from the C37 end: none within 12 (1,752,183 states).
 - Open (deduction, A): the box top on a frozen buzzer is 1.5 m plus the box, above the agent's 1 m climb limit, and the west stretch has no floor drive, so the agent cannot get onto the box there.
 - Next: D says how the agent gets onto box1 on buzzer1 west of gate10.
+- 18:05 PT (told, D): buzzer1 sits on the floor, top 1 m (was 1.5 m). Changed *BUZZER-TOP*; the box goes onto a frozen buzzer under the normal 1 m set-down limit. The agent cannot climb onto box1 on frozen buzzer1 (D). Check C43.
