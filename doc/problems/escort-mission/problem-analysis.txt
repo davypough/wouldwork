@@ -364,3 +364,9 @@ REVISION 2026-12-16 (solving, told by D)
       floor.  With jammer1 on pressure-plate2, gate8 opens briefly each time buzzer1
       presses pressure-plate1; the agent passes gate8 then, and from pedestal2 jumps
       through it onto box1 riding buzzer1.  Only a box rests on a buzzer or a mine.
+  T10 (2026-12-17, timing, told by D).  In SG5, once the agent lifts box1 from location42
+      (step 12), nothing keeps buzzer1 from running east past location42.  The agent must
+      walk to location25, set box1 down and pick up jammer1 (steps 14-16) before buzzer1,
+      heading east, reaches gate9, so that gate9 closes in front of it.  The model instead
+      lets gate10's beam cut turn buzzer1 back from the west (step 13: TIME-BUZZER GATE6
+      GATE10), and assumes no racing; it reaches the same state.  D: the plan works.
