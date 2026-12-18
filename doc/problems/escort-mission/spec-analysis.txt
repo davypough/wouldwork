@@ -486,3 +486,12 @@ CORRECTIONS AND HISTORY
   gate20 open, receiver5 active, gate19 closed, floor-blower1 blowing.  C59 the same with
   connector1 on pressure-plate13: no trap, gate19 open.  C60 trapped, then connector1 on
   pressure-plate13: released, gate19 open, the stretch widens west.
+
+  2026-12-18 (solving, problem 2, told by D): transmitter1's beam to receiver1 crosses
+  location36 at 1.1 m, a little above box1's 1 m top, so box1 alone does not block it; and
+  an axe is 0.1 m high.  Spec: transmitter1 and receiver1 get APPARATUS-COORDS> level 11/10
+  (was the default 1).  tech/-vertical.lisp: the axe type's default height is 1/10 (was 0);
+  tech/axe.lisp rule 3 updated.  An axe is still not a beam-blocker (rule 3), so axe1 on
+  box1 does not yet block the beam; that waits on D.  Checks (A): C61 the 130 accepted
+  actions still validate with the goal satisfied, and Validation.txt is unchanged.  C62
+  problem 2's 27 accepted actions still validate; buzzer1 trapped, receiver1 active.

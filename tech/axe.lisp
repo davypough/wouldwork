@@ -7,8 +7,8 @@
 ;;;      placement rules; it rests on the ground, a plate or a box top.
 ;;;   2. It is too light to press a plate it rests on (told, D, 2026-12-17; was: presses
 ;;;      it).  -support-occupancy's PLATE-PRESSING-OCCUPANT leaves it out of a plate's weight.
-;;;   3. It is small and flat (height 0): it blocks no beam, stops no buzzer, and holds
-;;;      nothing on top.
+;;;   3. It is small and flat (0.1 m high, told, D, 2026-12-18; was 0): it blocks no beam,
+;;;      stops no buzzer, and holds nothing on top.
 ;;;   4. Held, it cuts down a standing tree at the tree's location (tree.lisp's CUT-TREE).
 ;;;
 ;;; REQUIRES:
@@ -19,7 +19,7 @@
 ;;; PROVIDES:
 ;;;   types     : axe -- declared optional here; joins cargo (-holding), mobile-object
 ;;;               (-location), support-occupant (-support-occupancy) and vertical-object
-;;;               (-vertical, height 0); not beam-blocker or support
+;;;               (-vertical, height 1/10); not beam-blocker or support
 ;;;   actions   : pickup-axe, put-axe
 
 (include-tech -propagation)

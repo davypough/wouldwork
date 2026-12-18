@@ -284,8 +284,8 @@
   (location-coords> location42 42 11)       ;buzzer1's line between gate10 and the beam crossing
 
   ;; Fixed beam apparatus, on the wall behind each
-  (apparatus-coords> transmitter1 169/10 17)  ;faces west
-  (apparatus-coords> receiver1 91/10 17)      ;faces east
+  (apparatus-coords> transmitter1 169/10 17 11/10)  ;faces west; beam 1.1 m up (told, D, 2026-12-18)
+  (apparatus-coords> receiver1 91/10 17 11/10)      ;faces east; beam 1.1 m up (told, D, 2026-12-18)
   ;; transmitter2's beam runs at 2.6 m, just above an agent standing on a box (2.5 m), so
   ;; nothing at location41 reaches it (told, D, 2026-12-15; was 2.4 m from D, 2026-12-14)
   (apparatus-coords> transmitter2 409/10 17 13/5)   ;faces west

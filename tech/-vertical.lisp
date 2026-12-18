@@ -93,7 +93,7 @@
     (pedestal          1   :vertical   0)   ;a fixed support standing on its location's floor
     (tray              0   :vertical   0)   ;zero-thickness: a top flush with its base
     (fan               0   :vertical   0)
-    (axe               0   :vertical   0)   ;flat: blocks no beam, stops no buzzer
+    (axe               1/10 :vertical  0)   ;0.1 m (told, D, 2026-12-18); stops no buzzer
     (pressure-plate    0   :vertical   0)   ;flush with the floor it is positioned on
     (toggle-plate      0   :vertical   0)
     (floor-blower      0   :vertical   0)
