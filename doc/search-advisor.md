@@ -77,7 +77,9 @@ finding, including searches that run out or stall, with its start, settings and 
 growth per depth level, the depth reached in the time available and states shown dead may
 later serve the [solving advisor](solving-advisor.md).  A complete solution found here goes
 in the folder's `Actions.lisp`, which writes `Validation.txt` when replayed (the solving
-advisor's Records format); such a problem needs no solving advisor.
+advisor's Records format); such a problem needs no solving advisor.  Write each of its
+actions as its printed phrase, which reads like a sentence, as the solving advisor's
+*Action phrases* says (told, D, 2026-12-18).
 Older `Analysis.txt` records retain their own
 status; do not resume withdrawn work or migrate unrelated records automatically.
 Return the conclusion, evidence and scope, assumptions, unresolved issues, affected

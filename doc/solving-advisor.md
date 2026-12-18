@@ -357,7 +357,8 @@ in the subgoal's evidence.
 1. **By hand.** When A can derive the sequence, write it and validate it: append it to
    `Actions.lisp` as the subgoal's candidate and replay from the start. Hand-derived
    sequences must be validated. When a hand outline reaches the goal and each step is
-   checked, D may validate it whole.
+   checked, D may validate it whole. Write each action as its printed phrase (*Action
+   phrases*).
 2. **One plain search.** Otherwise one min-length search, at the cutoff A sets for the
    subgoal, from the accepted endpoint (*Search form*, below).
 3. **The search advisor.** When the plain search is stuck by a search limit (*Stuck
@@ -377,7 +378,8 @@ in the subgoal's evidence.
      or the Handoff.
    - It returns a path, or a bounded failure with the fields of its hand-off section.
    This advisor appends a returned path to `Actions.lisp` as the subgoal's candidate,
-   replays it from the start, and reviews the endpoint. A bounded failure is a stuck
+   each action converted to its printed phrase (*Action phrases*), replays it from the
+   start, and reviews the endpoint. A bounded failure is a stuck
    point (*Stuck points*): split the subgoal, choose another, search deeper (asking D
    when the run would exceed A's limit), or look for a model fault.
 
@@ -423,7 +425,8 @@ Use the two-argument checkpoint form, not serial goal chaining. Exhaustion retur
 setting threads 16, then `(import-search-checkpoint <archive-path>)`, which replays
 without searching. The archive path is the problem's `Checkpoint.txt`; each export
 overwrites it. Record its SHA-256 in the Handoff. After endpoint review, append the
-search-found actions to `Actions.lisp` as that subgoal's segment. Segments found by
+search-found actions to `Actions.lisp` as that subgoal's segment, each as its printed
+phrase (*Action phrases*). Segments found by
 this form remain REALIZED, validated NIL, until separate replay; do not routinely
 replay them unless D requests it. Segments found by other routes are replayed from the
 start, since their endpoint is the next start. Checkpoint details: *Wouldwork User Manual (26.8)*, Goal Chaining, “Manual continuation from saved checkpoints”.
@@ -596,7 +599,11 @@ solves whole, which then never comes here.)
 - `Handoff.md` — current state (template below).
 - `Briefing.md` — analysis and subgoal log (template below).
 - `Actions.lisp` — every accepted action from the original start, once a subgoal
-  is accepted (template below). A candidate is appended after a
+  is accepted (template below). Each action is written as its printed phrase, which
+  reads like a sentence, whether written by hand or found by a search:
+  `(put-box > agent1 puts box1 on pressure-plate5 at location5)`, not
+  `(put-box agent1 box1 pressure-plate5 location5)` (*Action phrases*, below;
+  told, D, 2026-12-18). `Validation.txt` then prints the same phrases. A candidate is appended after a
   `;; SG<n> candidate` comment. A segment found by the checkpoint form is not
   routinely replayed (*Search form*); any other candidate is replayed from the start
   before acceptance. On acceptance the comment becomes `;; SG<n>`; on rejection the
@@ -628,9 +635,9 @@ form; a form that stages and loads together can see the previous problem's GOAL-
 
 (defparameter *accepted-actions*
   '(;; SG1 <endpoint in a few words>
-    (<action> ...)
+    (<action> > <agent> <phrase words and values> ...)
     ;; SG2 candidate <endpoint in a few words>
-    (<action> ...)))
+    (<action> > <agent> <phrase words and values> ...)))
 
 (loop for form in *accepted-actions*
       for index from 1
@@ -815,10 +822,24 @@ premise, which areas had never been swept.
 Before handing D a replay, A reads each action's current effect template in
 `tech/` and fills every non-string slot, including bound locations and selected
 placement outcomes. Replay arguments follow `action.effect-variables`, **not**
-the `define-action` parameter list. Prefer the exact printed phrase with its
+the `define-action` parameter list. Write the exact printed phrase with its
 `>` and connective words. A pickup, for example, needs the agent's location:
 `(pickup-jammer > agent1 picks up jammer1 at location1)`, not
-`(pickup-jammer agent1 jammer1)`. Plain MOVE remains supported.
+`(pickup-jammer agent1 jammer1)`. Replay still accepts a plain form, MOVE's
+included, but a record does not use one.
+
+##### Action phrases
+
+Every action recorded in `Actions.lisp` (and so in `Validation.txt`) is written as its
+printed phrase: the action name, `>`, then the action's effect template with each slot
+filled, so that it reads like a sentence with its prepositions (told, D, 2026-12-18).
+A MOVE reads `(move > agent1 moves via ((walk location2 (gate12) location4)))`. For a
+path a search returned, or any plain form, take the phrase from
+`(format-action-for-display <form>)`, read it back with `*package*` bound to `:ww`,
+and write it in lower case. That function gives the phrase but is not a syntax check:
+the preflight below still applies to every form. Example (escort-mission, 2026-12-18):
+problem 1's 130 actions and problem 2's 45, converted this way, replayed with the same
+results as their plain forms.
 
 Every prepared replay script must first preflight **all** its forms against
 the staged `*actions*`: find the action by `action.name`, parse its arguments
