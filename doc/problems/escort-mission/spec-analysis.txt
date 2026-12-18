@@ -12,7 +12,7 @@ PROBLEM / REVISION / AUTHORIZED SCOPE
 
 INPUT ANALYSIS AND OBJECTIVE
   problem-analysis.txt (revision 2, 2026-12-14; conditionally ready, condition M6-M10 met
-  2026-12-14).  Snapshot: problem-analysis-2026-12-14-before-spec.txt.
+  2026-12-14).
   Rules, J1-J9, mapping M1-M12, validation V1-V8: as there.
   Objective: any plan bringing agent1 to location14; every action costs 1.  Excluded:
   problem 2 (sigil2, floor-blower1 ride, gate19's real logic).
@@ -514,3 +514,7 @@ CORRECTIONS AND HISTORY
   validate with the goal satisfied.  C66 problem 2's 45 actions, with both jumps landing at
   location23 and the walks to location36 starting there, validate with the goal satisfied;
   Validation-2.txt rewritten.
+  2026-12-18 (wrap-up, D): deleted problem-analysis-2026-12-14-before-spec.txt (pre-spec
+  snapshot), rule-change-J8-draft.md and rule-change-jump-in-place.md (carried into the
+  revised J8, tech/buzzer.lisp, tech/jump-in-place.lisp and C15-C30), and the diagram
+  advisor's Handoff.md; references removed.

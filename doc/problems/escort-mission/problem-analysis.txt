@@ -3,7 +3,7 @@ PROBLEM / REVISION / SOURCES / AUTHORIZED SCOPE
   Reawakened, Workshop 3718130504, 10.level).
   Revision 2, 2026-12-14: problem 1 description, objective, design J1-J9 and mapping agreed;
   conditionally ready (tech/ work M6-M10 first).
-  Sources: Handoff.md, Briefing.md, escort-mission-level.drawio,
+  Sources: Briefing.md, escort-mission-level.drawio,
   escort-mission-level-locations.txt (37 ground candidates; hover locations 38-40 added
   2026-12-14), escort-mission-level-names.json.
   Scope: problem-advisor problem definition (D, 2026-12-14).  No spec writing, tech/ changes,
@@ -294,8 +294,7 @@ AGREEMENT AND HANDOFF
   reviewed sightline list reproduced; requirements kept apart from D's search practice.
   Excluded: problem 2 (sigil2, floor-blower1 ride, gate19's real logic).
   Next step (needs authorization): design and add the tech/ types for M6-M10.
-  Confirmed by D, 2026-12-14: conditionally ready.  Snapshot (conditionally ready, problem 1):
-  problem-analysis-2026-12-14-before-spec.txt.
+  Confirmed by D, 2026-12-14: conditionally ready.
 
 DIALOGUE EVALUATION
   Friction (D, 2026-12-14): an either/or question ("can it ..., or does it ...?") cannot be
@@ -320,7 +319,7 @@ REVISION 2026-12-15 (solving, agreed by D): J8 revised
       jumps from box1 onto pedestal1 (told: within a maximum jump of the line, beyond the
       2.5 m default) and back.  A screen in a stretch with a rider still drops the state.
       Still omitted: jumping over a closed gate from box1 (tested in game at gate10); the
-      agent setting a box on buzzer1.  Draft: rule-change-J8-draft.md.
+      agent setting a box on buzzer1.
 
 REVISION 2026-12-15 (solving, told by D): gate heights and the gate jump
   G-heights.  gate9 is taller than every other gate and keeps the 4 m default; the other

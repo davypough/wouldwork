@@ -3,7 +3,7 @@ Updated 2026-12-17.  Status: solving advisor, CLOSED. Goal (agent1 at location14
 Problem spec: probs/problem-escort-mission.lisp (pedestal1 top changed 27/10 -> 5/2, told, D, 2026-12-15).
 Corresponding diagram: doc/problems/escort-mission/escort-mission-level.drawio.
 Search depth: subgoal searches used cutoffs 2-16, min-length, serial, min-steps pruning off.
-Briefing.md and Handoff.md in this folder are the diagram advisor's; the solving records are
+Briefing.md in this folder is the diagram advisor's; the solving records are
 solving-briefing.md and this file.
 
 ## Next step
