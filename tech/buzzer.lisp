@@ -88,6 +88,20 @@
 ;;;      the frozen location, within the agent's placement reach of the buzzer's top
 ;;;      (PUT-BOX-ON-BUZZER); the box is then the rider.  D told the same for a frozen mine;
 ;;;      that is not modelled here.
+;;;  14. Trapping by a gate (told by D, 2026-12-18: buzzer1 and gate19).  A gate closes as
+;;;      soon as the buzzer presses a plate beyond it; the buzzer rebounds off the gate onto
+;;;      the plate again and again, so the plate is pressed steadily and the gate stays
+;;;      closed.  (BUZZER-TRAP> buzzer gate plate releases), authored in the spec, names the
+;;;      gate, the plate, and the pressure plates any one of which, pressed, keeps the gate
+;;;      open regardless; the spec states which, since the gate's closing may run through
+;;;      beams that a press does not follow.  A settled, unfrozen buzzer with no rider or
+;;;      passenger whose stretch holds both the open gate and the plate's location, with no
+;;;      release plate energized, is trapped there (BUZZER-TRAPPED, at the plate's
+;;;      location): its stretch runs from the gate to the next stop beyond the plate, it
+;;;      holds the plate down steadily (ENERGIZED, overridden below) and presses nothing
+;;;      else, and it cannot be jammed.  It is released when a release plate is energized;
+;;;      the gate then opens and the stretch widens as usual.  One trap per buzzer, at a
+;;;      single gate.
 ;;;
 ;;; Not modelled: a mine at a gate jump's landing (GET-OFF-BUZZER-RIDER ignores one too);
 ;;; trapping the buzzer on a plate between two objects (placing one of them on
@@ -155,6 +169,8 @@
 ;;;   updates   : update-buzzer-stretch!, update-buzzer-rider!,
 ;;;               update-gate-momentary-status! (sole asserter of MOMENTARILY-OPEN)
 ;;;               (buzzer-frozen buzzer $symbol) -- jammed at a path location (rule 12)
+;;;               (buzzer-trap> buzzer $gate $plate $list) -- static; a trap, rule 14
+;;;               (buzzer-trapped buzzer $symbol) -- trapped on a plate's location (rule 14)
 ;;;               (buzzer-jammer buzzer $jammer) -- the jammer freezing it (JAMMING takes
 ;;;               only jammer.lisp's TARGET types)
 ;;;   queries   : energized (overrides -controls: a frozen buzzer's plate, rule 12)
@@ -190,7 +206,8 @@
   (buzzer-jump> buzzer $symbol $symbol pedestal)
   (buzzer-jump-gate> pedestal $gate)
   (buzzer-gate-jumps> buzzer $list)
-  (buzzer-beam-cut> gate $list location receiver))
+  (buzzer-beam-cut> gate $list location receiver)
+  (buzzer-trap> buzzer $gate $plate $list))
 
 
 (define-dynamic-relations
@@ -199,6 +216,7 @@
   (buzzer-rider buzzer $box)
   (buzzer-passenger buzzer $agent)
   (buzzer-frozen buzzer $symbol)
+  (buzzer-trapped buzzer $symbol)
   (buzzer-jammer buzzer $jammer))
 
 
@@ -226,8 +244,9 @@
               The recorder does not model buzzers."))
     (dolist (literal (append (positive-init-literals-with-relation 'buzzer-rider literals)
                              (positive-init-literals-with-relation 'buzzer-passenger literals)
-                             (positive-init-literals-with-relation 'buzzer-unsettled literals)))
-      (fail-init-check literal "~%A buzzer starts with a rider, a passenger or unsettled.~%~
+                             (positive-init-literals-with-relation 'buzzer-unsettled literals)
+                             (positive-init-literals-with-relation 'buzzer-trapped literals)))
+      (fail-init-check literal "~%A buzzer starts with a rider, a passenger, unsettled or trapped.~%~
               None is modelled in the initial state."))
     (let ((paths (init-literal-map 'buzzer-path literals 1 2))
           (stretches (make-hash-table :test #'eq)))
@@ -244,7 +263,34 @@
           (check-init-buzzer-stretch stretch path)))
       (check-init-buzzer-jumps paths literals)
       (check-init-buzzer-gate-jumps paths literals)
+      (check-init-buzzer-traps paths literals)
       (check-init-buzzer-toggle-plates paths literals))))
+
+
+(define-init-check-helper check-init-buzzer-traps (paths literals)
+  "Each BUZZER-TRAP> names a single gate on its buzzer's path, a pressure plate positioned
+   at a path location, and a list of pressure plates; one trap per buzzer."
+  (let ((seen nil)
+        (positions (init-literal-map 'has-position literals 1 2)))
+    (dolist (literal (positive-init-literals-with-relation 'buzzer-trap> literals))
+      (destructuring-bind (buzzer gate plate releases) (rest (init-literal-proposition literal))
+        (let ((path (gethash buzzer paths)))
+          (when (member buzzer seen)
+            (fail-init-check literal "~%Buzzer ~S has more than one BUZZER-TRAP>." buzzer))
+          (push buzzer seen)
+          (unless (and (init-type-member-p gate 'gate)
+                       (member gate path))
+            (fail-init-check literal "~%A BUZZER-TRAP> gate ~S is not a single gate on the ~
+                    buzzer's path." gate))
+          (unless (and (init-type-member-p plate 'pressure-plate)
+                       (member (gethash plate positions) path))
+            (fail-init-check literal "~%A BUZZER-TRAP> plate ~S is not a pressure plate at a ~
+                    path location." plate))
+          (unless (and (listp releases)
+                       (every (lambda (release) (init-type-member-p release 'pressure-plate))
+                              releases))
+            (fail-init-check literal "~%A BUZZER-TRAP> release list ~S is not a list of ~
+                    pressure plates." releases)))))))
 
 
 (define-init-check-helper check-init-buzzer-jumps (paths literals)
@@ -394,9 +440,17 @@
   ;; unsettled when a new stop leaves several.  A settled rider meeting a screen is not
   ;; modelled, so that state is dropped too.
   ;; A frozen buzzer keeps the stops around its location as its stretch, and is released
-  ;; there when its jam no longer holds (rule 12).
+  ;; there when its jam no longer holds (rule 12).  A trapped buzzer keeps the stretch from
+  ;; its trap's gate to the next stop beyond the plate until a release plate is energized;
+  ;; a settled buzzer meeting its trap's conditions is trapped (rule 14).
   (doall (?buzzer buzzer)
     (do (assign $now (problem-state.time state))
+        (if (and (bind (buzzer-trapped ?buzzer $old-trap-spot))
+                 (buzzer-trap-released ?buzzer))
+          (not (buzzer-trapped ?buzzer $old-trap-spot)))
+        (if (bind (buzzer-trapped ?buzzer $trap-spot))
+          (do (assign $trap-bounds (buzzer-trapped-stretch ?buzzer $trap-spot))
+              (buzzer-stretch> ?buzzer (first $trap-bounds) (second $trap-bounds)))
         (if (bind (buzzer-frozen ?buzzer $spot))
           (do (if (not (buzzer-jam-holds ?buzzer $spot))
                 (do (not (buzzer-frozen ?buzzer $spot))
@@ -422,7 +476,13 @@
                        (ww-loop for $element in (buzzer-stretch-elements ?buzzer)
                                 thereis (and (symbolp $element)
                                              (screen $element))))
-                (inconsistent-state))))))))
+                (inconsistent-state))
+              (assign $new-trap-spot (buzzer-trap-entry ?buzzer))
+              (if $new-trap-spot
+                (do (buzzer-trapped ?buzzer $new-trap-spot)
+                    (assign $new-trap-bounds (buzzer-trapped-stretch ?buzzer $new-trap-spot))
+                    (buzzer-stretch> ?buzzer (first $new-trap-bounds)
+                                     (second $new-trap-bounds)))))))))))
 
 
 (define-update update-buzzer-rider! ()
@@ -432,6 +492,7 @@
   (doall (?buzzer buzzer)
     (if (and (not (bind (buzzer-unsettled ?buzzer $stamp)))
              (not (bind (buzzer-frozen ?buzzer $spot)))
+             (not (bind (buzzer-trapped ?buzzer $trap-spot)))
              (not (bind (buzzer-rider ?buzzer $rider))))
       (do (assign $places (buzzer-stretch-elements ?buzzer))
           (assign $hovering nil)
@@ -543,6 +604,7 @@
   (?agent agent ?buzzer buzzer)
   (and (not (bind (buzzer-unsettled ?buzzer $stamp)))
        (not (bind (buzzer-frozen ?buzzer $spot)))
+       (not (bind (buzzer-trapped ?buzzer $trap-spot)))
        (assign $options (buzzer-beam-pass-options ?buzzer))
        $options)
   (">" ?agent "lets" ?buzzer "pass" $gate "and stay beyond it")
@@ -742,10 +804,12 @@
 
 (define-query buzzer-presses (?plate pressure-plate)
   ;; ?PLATE lies inside some settled buzzer's stretch, so it is pressed from time to time.
+  ;; A frozen or trapped buzzer presses only its own plate, steadily (ENERGIZED).
   (and (bind (has-position ?plate $place))
        (exists (?buzzer buzzer)
          (and (not (bind (buzzer-unsettled ?buzzer $stamp)))
               (not (bind (buzzer-frozen ?buzzer $spot)))
+              (not (bind (buzzer-trapped ?buzzer $trap-spot)))
               (member $place (buzzer-stretch-elements ?buzzer))))))
 
 
@@ -781,8 +845,9 @@
 
 (define-query buzzer-stretch-elements (?buzzer buzzer)
   ;; The path elements strictly inside the buzzer's stored stretch, in path order; for a
-  ;; frozen buzzer, only its location (rule 12).
-  (if (bind (buzzer-frozen ?buzzer $spot))
+  ;; frozen or trapped buzzer, only its location (rules 12 and 14).
+  (if (or (bind (buzzer-frozen ?buzzer $spot))
+          (bind (buzzer-trapped ?buzzer $spot)))
     (list $spot)
    (do (bind (buzzer-path ?buzzer $path))
       (bind (buzzer-stretch> ?buzzer $west $east))
@@ -817,6 +882,60 @@
                  (exists (?tree tree)
                    (and (has-position ?tree ?element)
                         (not (felled ?tree)))))))))
+
+
+;;;; TRAPPING BY A GATE (rule 14) ;;;;
+
+
+(define-problem-helper buzzer-trap-bounds (path stops gate-index spot-index)
+  "The (west east) stop names of a stretch trapped between the gate at GATE-INDEX and the
+   next stop beyond the plate location at SPOT-INDEX, or the path's end."
+  (if (> spot-index gate-index)
+    (let ((high (1+ spot-index))
+          (count (length stops)))
+      (loop while (and (< high count) (not (nth high stops)))
+            do (incf high))
+      (list (buzzer-bound-name path gate-index) (buzzer-bound-name path high)))
+    (let ((low (1- spot-index)))
+      (loop while (and (>= low 0) (not (nth low stops)))
+            do (decf low))
+      (list (buzzer-bound-name path low) (buzzer-bound-name path gate-index)))))
+
+
+(define-query buzzer-trapped-stretch (?buzzer buzzer ?spot)
+  ;; The stretch a buzzer trapped at ?SPOT keeps: from its trap's gate to the next stop
+  ;; beyond ?SPOT (rule 14).
+  (do (bind (buzzer-path ?buzzer $path))
+      (bind (buzzer-trap> ?buzzer $gate $plate $releases))
+      (assign $stops (ww-loop for $element in $path
+                              collect (buzzer-element-stop $element)))
+      (buzzer-trap-bounds $path $stops (buzzer-bound-index $path $gate)
+                          (buzzer-bound-index $path ?spot))))
+
+
+(define-query buzzer-trap-released (?buzzer buzzer)
+  ;; Some release plate of ?BUZZER's trap is energized, so its gate stays open (rule 14).
+  (and (bind (buzzer-trap> ?buzzer $gate $plate $releases))
+       (ww-loop for $release in $releases
+                thereis (energized $release))))
+
+
+(define-query buzzer-trap-entry (?buzzer buzzer)
+  ;; The plate location where ?BUZZER is now trapped, or NIL: it is settled, unfrozen and
+  ;; untrapped, with no rider or passenger, its stretch holds the open trap gate and the
+  ;; plate's location, and no release plate is energized (rule 14).
+  (if (and (bind (buzzer-trap> ?buzzer $gate $plate $releases))
+           (not (bind (buzzer-unsettled ?buzzer $stamp)))
+           (not (bind (buzzer-frozen ?buzzer $spot)))
+           (not (bind (buzzer-trapped ?buzzer $trap-spot)))
+           (not (bind (buzzer-rider ?buzzer $rider)))
+           (not (bind (buzzer-passenger ?buzzer $passenger)))
+           (bind (has-position $plate $place))
+           (assign $elements (buzzer-stretch-elements ?buzzer))
+           (member $gate $elements)
+           (member $place $elements)
+           (not (buzzer-trap-released ?buzzer)))
+    $place))
 
 
 ;;;; FREEZING (rule 12) AND A BOX ONTO A FROZEN BUZZER (rule 13) ;;;;
@@ -861,15 +980,18 @@
 (define-query energized
     (?controller (either receiver pressure-plate toggle-plate switch))
   ;; -controls' ENERGIZED, overridden here: a pressure plate is also energized while a
-  ;; frozen buzzer stands on its location (rule 12).  Keep the rest in step with -controls.
+  ;; frozen or trapped buzzer stands on its location (rules 12 and 14).  Keep the rest in
+  ;; step with -controls.
   (or (and (receiver ?controller)
            (active ?controller))
       (and (pressure-plate ?controller)
            (or (depressed ?controller)
                (and (bind (has-position ?controller $plate-place))
                     (exists (?buzzer buzzer)
-                      (and (bind (buzzer-frozen ?buzzer $spot))
-                           (eql $spot $plate-place))))))
+                      (or (and (bind (buzzer-frozen ?buzzer $spot))
+                               (eql $spot $plate-place))
+                          (and (bind (buzzer-trapped ?buzzer $trap-spot))
+                               (eql $trap-spot $plate-place)))))))
       (and (toggle-plate ?controller)
            (latched ?controller))
       (and (switch ?controller)
@@ -907,6 +1029,7 @@
        (jammer $jammer)
        (not (bind (buzzer-unsettled ?buzzer $stamp)))
        (not (bind (buzzer-frozen ?buzzer $old-spot)))
+       (not (bind (buzzer-trapped ?buzzer $trap-spot)))
        (not (bind (buzzer-passenger ?buzzer $passenger)))
        (bind (has-location ?agent $a-location))
        (placement-reachable ?agent ?location $a-location)

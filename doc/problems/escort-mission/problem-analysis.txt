@@ -390,3 +390,7 @@ REVISION 2026-12-16 (solving, told by D)
   T13 (2026-12-18, problem 2, told by D).  The agent hovering at location40 can jump west
       over gate4 and gate5 into the bay between x 9 and x 17, holding an object or not.
       Modelled as a named jump to location15 (spec-analysis 2026-12-18).
+  T14 (2026-12-18, problem 2, told by D).  gate19 closes as soon as buzzer1 presses
+      pressure-plate12; buzzer1 keeps rebounding off gate19 onto the plate, so the plate is
+      pressed steadily and buzzer1 stays trapped east of gate19 while pressure-plate13 is
+      empty.  Models J5 for this case (tech/buzzer.lisp rule 14, spec-analysis 2026-12-18).

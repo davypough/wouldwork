@@ -464,3 +464,25 @@ CORRECTIONS AND HISTORY
   children unchanged.  C56 with fan1 mounted on floor-gears1 and the agent on it, the
   agent hovers at location40 and has two moves, the jump to location15 and the drop to
   location35, empty-handed and holding jammer1.
+
+  2026-12-18 (solving, problem 2, told by D): gate19 closes as soon as buzzer1 presses
+  pressure-plate12 (the east end of its path); buzzer1 rebounds off gate19 onto the plate
+  again and again, so pressure-plate12 is pressed steadily and buzzer1 is trapped east of
+  gate19.  This is problem-analysis J5, left out of M7.  tech/buzzer.lisp rule 14: static
+  relation BUZZER-TRAP> (buzzer gate plate release-plates), dynamic BUZZER-TRAPPED (at the
+  plate's location), queries BUZZER-TRAP-ENTRY, BUZZER-TRAPPED-STRETCH,
+  BUZZER-TRAP-RELEASED, helper BUZZER-TRAP-BOUNDS, init check CHECK-INIT-BUZZER-TRAPS.
+  UPDATE-BUZZER-STRETCH! traps a settled, unfrozen buzzer with no rider or passenger whose
+  stretch holds the open gate and the plate's location, with no release plate energized;
+  the stretch is then the gate to the next stop beyond the plate, ENERGIZED holds the plate
+  down, BUZZER-PRESSES and BUZZER-STRETCH-ELEMENTS treat it as frozen, and JAM-BUZZER,
+  LET-BUZZER-PASS and UPDATE-BUZZER-RIDER! skip it.  It is released when a release plate is
+  energized.  The release list is authored because gate19's closing runs through gate20,
+  transmitter4's beam and receiver5, which a press does not follow.  Spec:
+  (buzzer-trap> buzzer1 gate19 pressure-plate12 (pressure-plate13)).  Only escort-mission
+  includes buzzer.  Checks (A): C57 the 130 accepted actions still validate with the goal
+  satisfied; endpoint children unchanged.  C58 from the problem-1 end with the agent on
+  pressure-plate8 (gate16 open): buzzer1 trapped at location14, stretch gate19..PATH-END,
+  gate20 open, receiver5 active, gate19 closed, floor-blower1 blowing.  C59 the same with
+  connector1 on pressure-plate13: no trap, gate19 open.  C60 trapped, then connector1 on
+  pressure-plate13: released, gate19 open, the stretch widens west.
