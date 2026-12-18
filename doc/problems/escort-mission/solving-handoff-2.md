@@ -7,7 +7,7 @@ Start state: problem 1's end (Actions.lisp, 130 actions); this file's records ar
 solving-briefing-2.md and Actions-2.lisp.
 
 ## Next step
-None: problem 2 is solved. Raise open item 2 with D.
+None: problem 2 is solved.
 
 ## State
 Actions-2.lisp: SG1-SG5 accepted, 45 actions after problem 1's 130. Replay: SUCCESS-P T, problem 2
@@ -29,5 +29,6 @@ Endpoint: (action-sequence-validation-final-state *accepted-validation-2*)
 
 ## Open items
 1. Anything left on pressure-plate13 (location12) releases buzzer1's trap; after SG2 it is out of reach.
-2. To raise with D: derived reach and the jump to a top are bounded by *horizontal-reach-limit*
-   (2.5 m, tech/-reachability-coordinates.lisp); D said tech/ should have no operational distance limit.
+2. Settled (D, 2026-12-18): reach and a jump onto a top keep the 2.5 m *horizontal-reach-limit*;
+   a plain jump to a location goes to the nearest target location (location40's jump now lands at
+   location23).

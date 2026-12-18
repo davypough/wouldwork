@@ -505,3 +505,12 @@ CORRECTIONS AND HISTORY
   validate, buzzer1 trapped, receiver1 active.  C64 from that end, box1 carried to location36
   and axe1 put on box1 there: receiver1 inactive, gate1 and gate2 open.  corner-topo and
   intersect still stage.
+
+  2026-12-18 (solving, problem 2, told by D): reach and a jump onto a box top keep the 2.5 m
+  *horizontal-reach-limit*, but a plain jump to a location goes to the nearest target
+  location.  Spec: (floor-stream-jumps> location40 (location23)), was location15: location23
+  (16, 5) is the nearest location west of gate4 and gate5, about 6.5 m from the hover, where
+  location15 (10, 4) is about 11 m.  Checks (A): C65 problem 1's 130 accepted actions still
+  validate with the goal satisfied.  C66 problem 2's 45 actions, with both jumps landing at
+  location23 and the walks to location36 starting there, validate with the goal satisfied;
+  Validation-2.txt rewritten.

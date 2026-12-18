@@ -55,7 +55,7 @@
     ;; SG4 box1 and axe1 at location36, axe1 on box1, so transmitter1's 1.1 m beam to
     ;; receiver1 is blocked and gate1 and gate2 open (D chose the subgoal, 2026-12-18; staged
     ;; breadth searches: gate3 open at 4, box1 at 6, axe1 at 6).  jammer1 jams gate3 from
-    ;; location24; box1 and axe1 each ride fan1's stream and jump to location15
+    ;; location24; box1 and axe1 each ride fan1's stream and jump to location23
     (MOVE AGENT1 ((WALK LOCATION35 (GATE6 GATE7) LOCATION25)))
     (PICKUP-JAMMER AGENT1 JAMMER1 LOCATION25)
     (MOVE AGENT1 ((WALK LOCATION25 (GATE6 GATE7) LOCATION24)))
@@ -63,14 +63,14 @@
     (MOVE AGENT1 ((WALK LOCATION24 NIL LOCATION35)))
     (PICKUP-BOX AGENT1 BOX1 LOCATION35 LOCATION35)
     (MOVE AGENT1 ((STEP (LOCATION35 GROUND) NIL (LOCATION35 FAN1))))
-    (MOVE AGENT1 ((JUMP (LOCATION40 GROUND) NIL (LOCATION15 GROUND))))
-    (MOVE AGENT1 ((WALK LOCATION15 (GATE3) LOCATION36)))
+    (MOVE AGENT1 ((JUMP (LOCATION40 GROUND) NIL (LOCATION23 GROUND))))
+    (MOVE AGENT1 ((WALK LOCATION23 (GATE3) LOCATION36)))
     (PUT-BOX AGENT1 BOX1 GROUND LOCATION36)
     (MOVE AGENT1 ((WALK LOCATION36 (GATE3) LOCATION23) (LADDER LOCATION23 (LADDER1) LOCATION24) (WALK LOCATION24 NIL LOCATION35)))
     (PICKUP-AXE AGENT1 AXE1 LOCATION35 LOCATION35)
     (MOVE AGENT1 ((STEP (LOCATION35 GROUND) NIL (LOCATION35 FAN1))))
-    (MOVE AGENT1 ((JUMP (LOCATION40 GROUND) NIL (LOCATION15 GROUND))))
-    (MOVE AGENT1 ((WALK LOCATION15 (GATE3) LOCATION36)))
+    (MOVE AGENT1 ((JUMP (LOCATION40 GROUND) NIL (LOCATION23 GROUND))))
+    (MOVE AGENT1 ((WALK LOCATION23 (GATE3) LOCATION36)))
     (PUT-AXE AGENT1 AXE1 BOX1 LOCATION36)
     ;; SG5 sigil2: the agent walks to location33 and steps onto floor-blower1, still blowing
     ;; while buzzer1 is trapped on pressure-plate12, which lifts it to location39 (D chose the
