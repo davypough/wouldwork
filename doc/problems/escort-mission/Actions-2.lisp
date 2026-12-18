@@ -71,7 +71,12 @@
     (MOVE AGENT1 ((STEP (LOCATION35 GROUND) NIL (LOCATION35 FAN1))))
     (MOVE AGENT1 ((JUMP (LOCATION40 GROUND) NIL (LOCATION15 GROUND))))
     (MOVE AGENT1 ((WALK LOCATION15 (GATE3) LOCATION36)))
-    (PUT-AXE AGENT1 AXE1 BOX1 LOCATION36)))
+    (PUT-AXE AGENT1 AXE1 BOX1 LOCATION36)
+    ;; SG5 sigil2: the agent walks to location33 and steps onto floor-blower1, still blowing
+    ;; while buzzer1 is trapped on pressure-plate12, which lifts it to location39 (D chose the
+    ;; subgoal, 2026-12-18; breadth search, shortest at 2)
+    (MOVE AGENT1 ((WALK LOCATION36 (GATE1 GATE2 GATE3) LOCATION33)))
+    (MOVE AGENT1 ((STEP (LOCATION33 GROUND) NIL (LOCATION33 FLOOR-BLOWER1))))))
 
 (loop for form in *accepted-actions-2*
       for index from 1
