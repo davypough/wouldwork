@@ -929,6 +929,7 @@ whether a lowering fence can be jammed; what a buzzer does (answered, D, 2026-12
 | Blower blows while its controller is active; stream does not block beams | told | `-gears-fan`, `wall-blower`; see Missing 7 |
 | Blower launches agent, box and held cargo | tested | `angled-blower`, `RELOCATE-STACK!` |
 | An agent riding a floor stream up knocks a hovering box down to the drive's location; a box rising under a hovering agent or box carries it on its top; other objects are pushed off the blower | told (D, 2026-12-14) | `-floor-blowing` `BLOW-OCCUPANTS-AWAY!`.  Test: floor-blower-knock-test |
+| An agent hovering over a floor drive can jump off to a ground location the spec names, beyond gates lower than the hover, holding something or not | told (D, 2026-12-18, escort-mission) | `-floor-blowing` `FLOOR-STREAM-JUMPS>`, read by `FLOOR-STREAM-EXIT-TRANSITIONS`; no gate or distance test |
 | Ghost unaffected by live fans, affected by its own | text 21 | `BLOWER-ACTIVE-FOR-OBJECT`; see Missing 6 |
 | Mine: anchored, ridden out and back, presses a plate, blocks beams, not movement | told | `stationary-mine` |
 | Mine kills within 5 m, own level, clear line; jammed while seen | told | `stationary-mine`, `-threat`; see Differs 14 (fixed) and Missing 5 |

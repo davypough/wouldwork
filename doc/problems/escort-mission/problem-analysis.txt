@@ -387,3 +387,6 @@ REVISION 2026-12-16 (solving, told by D)
       beam, so it passes; the beam cut then closes gate10 behind it, and buzzer1 shuttles
       east of gate10.  With the tree felled it presses pressure-plate8, opening gate16 for
       a moment on each pass.
+  T13 (2026-12-18, problem 2, told by D).  The agent hovering at location40 can jump west
+      over gate4 and gate5 into the bay between x 9 and x 17, holding an object or not.
+      Modelled as a named jump to location15 (spec-analysis 2026-12-18).

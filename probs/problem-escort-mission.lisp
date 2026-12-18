@@ -177,6 +177,7 @@
   (aimed-at floor-blower2 location38)
   (has-position floor-gears1 location35)
   (aimed-at floor-gears1 location40)
+  (floor-stream-jumps> location40 (location15))  ;west over gate4 and gate5, holding something or not (told, D, 2026-12-18)
   (has-position wall-blower1 location16)  ;at the strip's west end, blowing east
   (aimed-at wall-blower1 location18)
   (apparatus-coords> switch1 487/20 37/5)  ;on the wall beside gate6, worked from the floor (D, 2026-12-14)

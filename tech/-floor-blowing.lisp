@@ -43,6 +43,13 @@
 ;;; 2026-12-14): this file overrides -placement's STREAM-DROP-LOCATION seam, which names
 ;;; that location and is also where the jump lands.
 ;;;
+;;; A problem can name farther jumps off a hover (told by D, 2026-12-18: from floor-gears1's
+;;; hover, west over gate4 and gate5, holding something or not).
+;;; (FLOOR-STREAM-JUMPS> destination landings), authored in the spec, lists ground locations
+;;; the agent can also jump to from that hover.  They are offered beside the drop to the
+;;; drive's location, with no gate or distance test: the hover is above whatever lies
+;;; between, and a jump down is unrestricted.
+;;;
 ;;; REQUIRES:
 ;;;   types     : agent, location
 ;;;   nested    : -gears-fan (types, mounting, shared blower state and cargo actions);
@@ -64,10 +71,13 @@
 ;;;   query     : floor-stream-hovering-occupants
 ;;;   query     : stream-drop-location -- overrides -placement's seam: a floor drive's
 ;;;               location for its destination, else NIL.  Static relations only
+;;;   relation  : (floor-stream-jumps> location $list) -- static; named jumps off a hover
 ;;;   provider  : floor-stream-exit-transitions, registered with -configuration-transition:
-;;;               the jump off a hover, back to the ground at the drive's location
+;;;               the jump off a hover, back to the ground at the drive's location, and
+;;;               each named jump
 ;;;   init check: floor-blowing-init-check -- destinations have unique drive owners,
-;;;               and geometry-known lifts rise vertically
+;;;               geometry-known lifts rise vertically, and each named jump leaves a
+;;;               floor drive's destination for a list of locations
 
 (include-tech -propagation)
 (include-tech -gears-fan)
@@ -80,9 +90,34 @@
 (define-optional-types agent box tray)
 
 
+(define-static-relations
+  (floor-stream-jumps> location $list))  ;hover destination, ground landings
+
+
 (define-init-check floor-blowing-init-check (literals)
   (check-init-floor-destinations-have-unique-drives literals)
-  (check-init-floor-drive-geometry literals))
+  (check-init-floor-drive-geometry literals)
+  (check-init-floor-stream-jumps literals))
+
+
+(define-init-check-helper check-init-floor-stream-jumps (literals)
+  "Each FLOOR-STREAM-JUMPS> names a floor drive's AIMED-AT destination and a nonempty list of
+   locations."
+  (let ((destinations
+          (loop for literal in (positive-init-literals-with-relation 'aimed-at literals)
+                for (drive destination) = (rest (init-literal-proposition literal))
+                when (init-floor-drive-p drive)
+                  collect destination)))
+    (dolist (literal (positive-init-literals-with-relation 'floor-stream-jumps> literals))
+      (destructuring-bind (hover landings) (rest (init-literal-proposition literal))
+        (unless (member hover destinations)
+          (fail-init-check literal "~%A FLOOR-STREAM-JUMPS> starts at ~S, which no floor ~
+                  drive is aimed at." hover))
+        (unless (and (consp landings)
+                     (every (lambda (landing) (init-type-member-p landing 'location))
+                            landings))
+          (fail-init-check literal "~%A FLOOR-STREAM-JUMPS> landing list ~S is not a ~
+                  nonempty list of locations." landings))))))
 
 
 (define-init-check-helper check-init-floor-destinations-have-unique-drives (literals)
@@ -313,11 +348,16 @@
 
 (define-query floor-stream-exit-transitions (?agent agent ?source-configuration)
   ;; From a hover -- unsupported at a floor drive's destination -- the jump back down to the
-  ;; ground at that drive's location.
+  ;; ground at that drive's location, then each jump FLOOR-STREAM-JUMPS> names from there.
   (if (eql (second ?source-configuration) 'ground)
-    (do (assign $drop (stream-drop-location (first ?source-configuration)))
+    (do (assign $hover (first ?source-configuration))
+        (assign $drop (stream-drop-location $hover))
         (if $drop
-          (list (list 'jump ?source-configuration nil (list $drop 'ground)))))))
+          (cons (list 'jump ?source-configuration nil (list $drop 'ground))
+                (if (bind (floor-stream-jumps> $hover $landings))
+                  (ww-loop for $landing in $landings
+                           collect (list 'jump ?source-configuration nil
+                                         (list $landing 'ground)))))))))
 
 
 (register-configuration-transition-provider 'floor-stream-exit-transitions)

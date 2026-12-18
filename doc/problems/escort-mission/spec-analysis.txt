@@ -451,3 +451,16 @@ CORRECTIONS AND HISTORY
   pressure-plate12, receiver5 is lit, gate19 is closed and floor-blower1 blows, and the only
   move is the step back off, after which gate19 is open again.  C54 no static fact links
   gate20 or gate21 to any location.
+
+  2026-12-18 (solving, problem 2, told by D): the agent hovering at location40, over
+  floor-gears1 with fan1 mounted, can jump west over gate4 and gate5 into the bay between
+  x 9 and x 17, holding an object or not.  The landing is location15, where the rider jump
+  over gate4 lands.  tech/-floor-blowing.lisp: static relation FLOOR-STREAM-JUMPS>
+  (destination, list of ground landings), init check CHECK-INIT-FLOOR-STREAM-JUMPS, and
+  FLOOR-STREAM-EXIT-TRANSITIONS offers each named jump beside the drop to the drive's
+  location.  No gate or distance test: the hover is 5 m up, the gates 3 m.  Spec:
+  (floor-stream-jumps> location40 (location15)).  Only escort-mission authors it.  Checks
+  (A): C55 the 130 accepted actions still validate with the goal satisfied; endpoint
+  children unchanged.  C56 with fan1 mounted on floor-gears1 and the agent on it, the
+  agent hovers at location40 and has two moves, the jump to location15 and the drop to
+  location35, empty-handed and holding jammer1.
