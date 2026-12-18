@@ -15,7 +15,7 @@
 ;;;            -recording-shadow-policy (recording-side object presence);
 ;;;            -position (has-position) and -plate-types (plate), for the agent's stance
 ;;; PROVIDES:
-;;;   types    : beam-blocker (either agent box jammer connector stationary-mine pedestal)  --
+;;;   types    : beam-blocker (either agent box jammer connector stationary-mine pedestal axe)  --
 ;;;              what can occlude a beam or sightline at a location: a movable body by its
 ;;;              HAS-LOCATION, a pedestal by its HAS-POSITION
 ;;;   queries  : beam-blocker-occludes-location,
@@ -27,7 +27,9 @@
 ;;; and standing on a plate in the STANDING-CLEAR stance (step's SHIFT-STANCE).  An agent on
 ;;; a box blocks as before.  Visibility reads the same test, so sightlines agree with beams.
 ;;; A standing tree (tree.lisp) blocks every beam over its location, at any height; a felled
-;;; one blocks nothing.  It is not a BEAM-BLOCKER, which needs a base and a top.
+;;; one blocks nothing.  It is not a BEAM-BLOCKER, which needs a base and a top.  An axe
+;;; blocks across its 0.1 m span, so one lying on a box top reaches a beam just above the
+;;; box (told by D, 2026-12-18, escort-mission transmitter1 at 1.1 m).
 
 (include-tech -vertical)
 (include-tech -recording-shadow-policy)
@@ -37,11 +39,11 @@
 (in-package :ww)
 
 
-(define-optional-types pedestal tree)
+(define-optional-types pedestal tree axe)
 
 
 (define-types
-  beam-blocker (either agent box jammer connector stationary-mine pedestal))  ;what can block/occlude a beam or sightline
+  beam-blocker (either agent box jammer connector stationary-mine pedestal axe))  ;what can block/occlude a beam or sightline
 
 
 (define-query beam-blocker-occludes-location (?location location ?beam-elevation)

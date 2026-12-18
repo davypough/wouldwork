@@ -495,3 +495,13 @@ CORRECTIONS AND HISTORY
   box1 does not yet block the beam; that waits on D.  Checks (A): C61 the 130 accepted
   actions still validate with the goal satisfied, and Validation.txt is unchanged.  C62
   problem 2's 27 accepted actions still validate; buzzer1 trapped, receiver1 active.
+
+  2026-12-18 (solving, problem 2, told by D): an axe lying on box1 at location36 blocks
+  transmitter1's beam to receiver1.  tech/-beam-occlusion.lisp: axe is an optional type and
+  a beam-blocker, blocking across its 0.1 m span, so one on a box top (1 m to 1.1 m) reaches
+  the 1.1 m beam.  tech/axe.lisp rule 3: it blocks a beam its span covers (was: blocks no
+  beam); PROVIDES lists beam-blocker.  tech/-vertical.lisp comment updated.  Checks (A):
+  C63 the 130 accepted actions still validate with the goal satisfied; problem 2's 27 still
+  validate, buzzer1 trapped, receiver1 active.  C64 from that end, box1 carried to location36
+  and axe1 put on box1 there: receiver1 inactive, gate1 and gate2 open.  corner-topo and
+  intersect still stage.
