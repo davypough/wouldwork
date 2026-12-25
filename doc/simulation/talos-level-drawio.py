@@ -10,8 +10,10 @@ unknown objects, names.json unknown spans), each with a check method.  names.jso
 lists spans settled as open by inspection, so their gaps are not reported again; "settled"
 maps ActorIDs to a note, and those facings and unknown objects are not reported again.
 Axis scales in diagram metres run along the bottom (x) and left (y) edges, a tick every metre
-(longer every 5 m) and a number every metre; the drawio grid (20 px) falls on the metres; hold Alt while
-dragging a label in draw.io to place it off the grid (D, 2026-12-13).
+(longer every 5 m) and a number every metre.  The draw.io grid is 0.1 m (2 px), so whatever is dragged snaps
+to 0.1 m (D, 2026-12-21); the metre squares are drawn as a locked background picture, cell metre-grid.
+An edge (names.json "edges": [gx1,gy1,gx2,gy2,name,note]) is the face between two floor levels, tech type
+edge: a solid magenta line, its note in the tooltip (D, 2026-12-21).
 An iron fence is a wall that selection sees through, but not beams, jamming, the agent or reach
 (told, D, 2026-12-11; talos-objects.md).  A low fence piece (top 1.5 m or less) with a fence hung
 upside down above it is an open window (the gap between them: the agent cannot pass but reaches
@@ -29,13 +31,15 @@ reports each fence run that meets or overlaps a wall run on its line, to confirm
 overlaps the wall with its base within 0.3 m of the wall's top, which shows it stands on the wall.
 A gate or screen end that stops short of the wall or opening it spans, by under 1 m, is drawn out to
 it over the post there (a post acts as a wall); the style key posts=a,b gives the post lengths in m at
-the source and target ends, so talos-level-locations.py keeps them opaque.  Windows and lowering fences
+the source and target ends, so talos-level-locations.py keeps them opaque.  A gate standing 1 m or more up has its base and top in its
+tooltip, which talos-level-locations.py reads.  Windows and lowering fences
 keep separate posts (extended, a window or a lowered fence would open them).
 A screen is labelled by its names.json name (unnamed: "entrance" for the entrance screen, else "screen
 <ActorID>"); the entrance screen's tooltip says "entrance screen of <Puzzle Name>", which
 talos-level-locations.py reads.
 Heights are not labelled on the diagram (D, 2026-12-06): they are in the tooltips, with positions to
-0.1 m.  No arrows (D, 2026-12-06): a transmitter's or receiver's facing and a blower's stream are in
+0.1 m.  A transmitter's or receiver's facing is read from its rotation in the file (D, 2026-12-21).
+No arrows (D, 2026-12-06): a transmitter's or receiver's facing and a blower's stream are in
 their tooltips.  A blower's tooltip and the wiring legend give its controller (or 'always on').
 Wall-mounted icons (D, 2026-12-07) lie with a flat side against their wall, 2 px clear of its drawn
 line (the 10 cm line its run is drawn on): a transmitter is a half disc filled in its colour, a receiver a
@@ -71,7 +75,7 @@ talos-level-locations.py adds its candidate locations to this same diagram."""
 import json,re,math,sys
 from xml.sax.saxutils import escape
 from talos_labels import place_labels,canonical,kept_object_labels
-import os
+import os,base64
 a=json.load(open(sys.argv[1])); out=sys.argv[2]
 GX0,GX1,GY0,GY1=[float(v) for v in sys.argv[3:7]]
 names=json.load(open(sys.argv[7])) if len(sys.argv)>7 else {}
@@ -109,6 +113,8 @@ def axes():
     tick='endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;'
     num='text;html=1;fontSize=7;fontColor=#777777;spacing=0;'
     y0=M+H*PX
+    svg=f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {W*PX:g} {H*PX:g}'><path d='"+''.join(f'M{i*PX} 0V{H*PX:g}' for i in range(int(W)+1))+''.join(f'M0 {H*PX-j*PX:g}H{W*PX:g}' for j in range(int(H)+1))+"' stroke='#E4E4E4' stroke-width='1' fill='none'/></svg>"
+    cells.append(f'<mxCell id="metre-grid" value="" tooltip="" style="shape=image;imageAspect=0;locked=1;pointerEvents=0;connectable=0;image=data:image/svg+xml,{base64.b64encode(svg.encode()).decode()};" vertex="1" parent="1"><mxGeometry x="{M}" y="{M}" width="{W*PX:g}" height="{H*PX:g}" as="geometry"/></mxCell>'); cells.insert(0,cells.pop())   # the metre squares, beneath everything
     cells.append(f'<mxCell id="ax-x" value="" tooltip="x axis, m" style="{tick}" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="{M}" y="{y0:.1f}" as="sourcePoint"/><mxPoint x="{M+W*PX:.1f}" y="{y0:.1f}" as="targetPoint"/></mxGeometry></mxCell>')
     cells.append(f'<mxCell id="ax-y" value="" tooltip="y axis, m" style="{tick}" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="{M}" y="{M}" as="sourcePoint"/><mxPoint x="{M}" y="{y0:.1f}" as="targetPoint"/></mxGeometry></mxCell>')
     for i in range(int(W)+1):
@@ -213,9 +219,12 @@ def facing(t):  # -> (unit vector away from the nearest wall, its distance, dist
         u=max(0,min(1,((t[0]-px)*dx+(t[1]-py)*dy)/L2)); cx,cy=px+u*dx,py+u*dy
         d=math.hypot(t[0]-cx,t[1]-cy); n=d or 1
         ds.append((d,(t[0]-cx)/n,(t[1]-cy)/n))
+    if not ds: return (1,0),1e9,1e9   # every wall of the file replaced by hand
     ds.sort(); d1,vx,vy=ds[0]
     d2=next((d for d,ux,uy in ds if ux*vx+uy*vy<0.7),1e9)
     return (vx,vy),d1,d2
+def stored(tr):   # the way a transmitter or receiver faces: its rotated local +Z axis, level part (agrees with every facing checked in game and every wired beam; approved by D, 2026-12-21)
+    qx,qy,qz,qw=tr.get('Rotation') or [0,0,0,1]; return (2*(qx*qz+qw*qy),2*(qy*qz-qw*qx))
 CARD={'north':(1,0),'south':(-1,0),'east':(0,1),'west':(0,-1)}   # compass word -> frame vector (up = +X)
 PIE={'east':(0,0.5),'south':(0.25,0.75),'west':(0.5,1),'north':(0.75,0.25)}   # half pie curving toward that side (angles clockwise from up)
 def on_wall(t,depth):
@@ -247,7 +256,7 @@ for x in sorted(a,key=lambda x:x['ActorID']):
         p,q=ends_door(t,yw,sc[1]); (m1,m2),(m3,m4)=mtr(*p),mtr(*q)
         lab=nm(x,'gate %d'%i); lines.append((p,q))
         cw=ctrl()
-        fields.append([p,q,'endArrow=none;html=1;strokeWidth=2;strokeColor=#3366FF;fontSize=10;labelBackgroundColor=#FFFFFF;',lab,lab,f'; open when {cw}' if cw else '; no controller in the file'])   # drawn below, over its posts
+        fields.append([p,q,'endArrow=none;html=1;strokeWidth=2;strokeColor=#3366FF;fontSize=10;labelBackgroundColor=#FFFFFF;',lab,lab,(f'; base {t[2]/100:g} m, top {(t[2]+sc[2])/100:g} m' if t[2]>=100 else '')+(f'; open when {cw}' if cw else '; no controller in the file')])   # drawn below, over its posts
         legend.append(f"{lab} <- {cw or 'no controller in the file'}")
     elif 'PlasmaBarrier' in c:
         p,q=ends_door(t,yw,100*sc[1]); lines.append((p,q))
@@ -263,12 +272,12 @@ for x in sorted(a,key=lambda x:x['ActorID']):
         (m1,m2),(m3,m4)=mtr(*p),mtr(*q)
         edge(p,q,'endArrow=none;html=1;strokeWidth=3;strokeColor=#00AACC;dashed=1;fontSize=9;labelBackgroundColor=#FFFFFF;',lab,f'{lab} (grated): ({m1:.1f},{m2:.1f})-({m3:.1f},{m4:.1f}) m; passes beams, not the agent or reach')
     elif 'Emitter' in c or 'Receiver' in c:
-        red='Red' in c; col='#E02020' if red else '#2050E0'; v,d1,d2=facing(t)
+        red='Red' in c; col='#E02020' if red else '#2050E0'; v=stored(tr); (wx0,wy0),d1,_=facing(t)
         kind='transmitter' if 'Emitter' in c else 'receiver'
         lab=nm(x,'%s %d'%(kind,i))
-        if (d1>50 or d2<100) and str(i) not in names.get('settled',{}):
-            checks.append(f'facing: {lab} at {at(t)}; faces {comp(v)} by the nearest wall ({d1:.0f} cm), but the next wall in another direction is {d2:.0f} cm. Which way does it face?  Check: console readout (stand in front of it, read the yaw).')
-        a1,a2=PIE[comp(v)]; wx,wy,_=on_wall(t,0)   # a half disc: its flat side (through the box centre) against the wall
+        if (math.hypot(*v)<0.5 or d1<=50 and v[0]*wx0+v[1]*wy0<-0.7) and str(i) not in names.get('settled',{}):
+            checks.append(f'facing: {lab} at {at(t)}; the file has it facing {comp(v)}, but '+('it points up or down' if math.hypot(*v)<0.5 else f'a wall stands {d1:.0f} cm in front of it')+'.  Which way does it face?  Check: console readout (stand in front of it, read the yaw).')
+        a1,a2=PIE[comp(v)]; wx,wy=on_wall(t,0)[:2] if d1<=50 and v[0]*wx0+v[1]*wy0>0.7 else (t[0],t[1])   # at its own point when no wall stands right behind it.  A half disc: its flat side (through the box centre) against the wall
         shape=f'shape=mxgraph.basic.pie;startAngle={a1};endAngle={a2};'+('fillColor=%s;strokeColor=%s;'%(col,col) if kind=='transmitter' else 'fillColor=#FFFFFF;strokeWidth=2;strokeColor=%s;'%col)
         vertex(wx,wy,14,14,shape+at_key(t)+'fontSize=9;labelPosition=right;align=left;',lab,f"{lab}: {'red' if red else 'blue'}, at ({mx:.1f},{my:.1f}) m, height {t[2]/100:.1f} m, faces {comp(v)}")
         legend.append(f"{lab}: {'red' if red else 'blue'} {kind}, faces {comp(v)}")
@@ -344,7 +353,7 @@ for x in a:   # fixed beams: a transmitter wired to a receiver in the file (Acto
             legend.append(f'fixed beam: {tn} -> {rn}, blocked by {gl} while closed')
         else:
             edge(t[:2],u[:2],bs,'',tip); cells.insert(0,cells.pop()); legend.append(f'fixed beam: {tn} -> {rn}')
-lines+=[((u[0],u[1]),(u[2],u[3])) for u in names.get('walls',[])+names.get('windows',[])]   # settled walls and windows, so gates extend to them too
+lines+=[((u[0],u[1]),(u[2],u[3])) for u in names.get('walls',[])+names.get('windows',[])+names.get('edges',[])]   # settled walls and windows, so gates extend to them too
 for p,q,st,lab,head,tail in fields:
     d=(q[0]-p[0],q[1]-p[1]); n=math.hypot(*d) or 1; ends=[]
     for e in (p,q):
@@ -387,6 +396,11 @@ for u in names.get('windows',[]):
 for u in names.get('walls',[]):
     (m1,m2),(m3,m4)=mtr(u[0],u[1]),mtr(u[2],u[3])
     edge((u[0],u[1]),(u[2],u[3]),'endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;',u[4],f'{u[4]}: ({m1:.1f},{m2:.1f})-({m3:.1f},{m4:.1f}) m'+(f'; {u[5]}' if len(u)>5 else ''))   # an optional note goes in the tooltip only (D, 2026-12-14)
+# ---- edges between floor levels (names.json "edges": [gx1,gy1,gx2,gy2,name,note]; D, 2026-12-21)
+for u in names.get('edges',[]):
+    (m1,m2),(m3,m4)=mtr(u[0],u[1]),mtr(u[2],u[3])
+    edge((u[0],u[1]),(u[2],u[3]),'endArrow=none;html=1;strokeWidth=3;strokeColor=#CC0066;fontSize=9;fontColor=#CC0066;labelBackgroundColor=#FFFFFF;',u[4],f'{u[4]} (edge): ({m1:.1f},{m2:.1f})-({m3:.1f},{m4:.1f}) m; {u[5]}')
+    cells[-1]=cells[-1].replace('<mxGeometry relative','<mxGeometry x="0.7" relative')   # its label toward one end, clear of what stands at the middle
 # ---- unknown openings (from names.json "unknown" list: [gx1,gy1,gx2,gy2,label])
 for u in names.get('unknown',[]):
     edge((u[0],u[1]),(u[2],u[3]),'endArrow=none;html=1;strokeWidth=3;strokeColor=#FF0000;dashed=1;fontSize=9;fontColor=#FF0000;',u[4],u[4])
@@ -394,10 +408,10 @@ for u in names.get('unknown',[]):
     checks.append(f'unsettled span: {u[4]}, {at((u[0],u[1]),(u[2],u[3]))}.  Check as noted in names.json.')
 title=names.get('title','Talos level layout')
 axes()
-text(M,8,f"{title}: generated from the Workshop level file. Up (north) = the direction of entry; 1 grid cell = 1 m; origin (0,0) = game ({GX0:g}, {GY0:g}) cm{f' in the puzzle frame (level turned by {-math.degrees(FY):g} degrees)' if FY else ''}. Hover an item for coordinates. Walls (iron fences included) solid grey, windows dashed cyan, gates blue, ? = unsettled. Heights are in the tooltips.",10,'#444444',int(W*PX),40)
+text(M,8,f"{title}: generated from the Workshop level file. Up (north) = the direction of entry; 1 drawn square = 1 m; draw.io grid 0.1 m; origin (0,0) = game ({GX0:g}, {GY0:g}) cm{f' in the puzzle frame (level turned by {-math.degrees(FY):g} degrees)' if FY else ''}. Hover an item for coordinates. Walls (iron fences included) solid grey, windows dashed cyan, gates blue, ? = unsettled. Heights are in the tooltips.",10,'#444444',int(W*PX),40)
 text(M+int(W*PX)+20,M,'Wiring and apparatus<br>'+'<br>'.join(legend),10,'#222222',260,int(14*len(legend)+30))
 cells+=ontop
-xml=f'''<mxfile host="Claude"><diagram id="level" name="{escape(title)}"><mxGraphModel dx="800" dy="600" grid="1" gridSize="20" guides="1" page="1" pageWidth="{int(W*PX+2*M+300)}" pageHeight="{int(H*PX+2*M)}" math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/>{"".join(cells)}</root></mxGraphModel></diagram></mxfile>'''
+xml=f'''<mxfile host="Claude"><diagram id="level" name="{escape(title)}"><mxGraphModel dx="800" dy="600" grid="1" gridSize="2" guides="1" page="1" pageWidth="{int(W*PX+2*M+300)}" pageHeight="{int(H*PX+2*M)}" math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/>{"".join(cells)}</root></mxGraphModel></diagram></mxfile>'''
 xml,label_overlaps=place_labels(xml,kept_object_labels(canonical(open(out).read())) if os.path.exists(out) else {})   # labels moved by hand in the diagram as last saved stay where they were put
 open(out,'w').write(xml)
 print(len(cells),'cells')

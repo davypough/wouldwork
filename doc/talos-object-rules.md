@@ -1,0 +1,322 @@
+# Talos Object Rules
+
+How each kind of object behaves in play.  For the exploration advisor, read through the index in
+`doc/talos-knowledge.md`, never whole.
+
+Transferred 2026-12-23 from the comments of `tech/`, which is frozen (*Freezing tech/*, at the end).
+Every rule below was told by D unless marked otherwise.  D has not yet reviewed the wording.
+- *engine*: used by `tech/`, but D is not recorded as having told it.  Test it before relying on it.
+
+A rule states what is known, not all that is possible.  What is not listed here is a question for D or a
+trial, not an impossibility.
+
+To print chosen sections, run from the project root:
+
+    awk -v want='Box|Tray' '/^## /{p=($0 ~ "^## (" want ")$")} p' doc/talos-object-rules.md
+
+
+## Limits
+
+*setting*: read from the running game's console, 2026-12-24 (cloud-bouncer).  These belong to the player character, not
+to the level, so they should hold in every puzzle; not yet checked in a second one.  *calculated*: from the settings.
+
+| limit | value | basis |
+|---|---|---|
+| Jump, feet rise | 1.25 m | setting (jump speed 8.66 m/s, gravity 30 m/s2); measured |
+| Jump, time in the air on the level | 0.58 s | calculated |
+| Vertical jump, highest landing | about 1.45 m | calculated: the round foot of the body adds about 0.2 m.  1.43 m works, 1.88 m does not |
+| Step up without jumping | 0.60 m | setting |
+| Walking speed | 3.2 m/s at D's setting (slow), 6.4 m/s at the fastest | setting |
+| Running speed | 12.75 m/s | setting; not yet measured |
+| Horizontal jump on the level | 1.8 m walking slow, 7.4 m at a full run | calculated |
+| The same from a standstill, as from a hover | about 5 m | calculated; 4 m works, 5 m does not |
+| Speed of a moving support | added to a jump off it | setting; but see *Tray*, the jump straight up |
+| Pick up, farthest | box, tray, fan 4.25 m; jammer 3.00 m | setting; probably from the eye, 1.65 m above the feet.  Connector not read |
+| Reach up | 1.75 m | setting; probably from the body's middle, 0.98 m above the feet.  1.54 m above the feet works |
+| Reach down | 3.00 m | setting; probably from the body's middle, so about 2.0 m below the feet.  A box's base 1.88 m below the feet works, 2.63 m does not |
+| Set down, farthest | 2.00 m | setting |
+| Body | radius 0.40 m, height 1.95 m | setting |
+| Box; held tray's top above the holder's feet | 1.00 m; 2.05 m | measured |
+
+Objects.  *default*: the engine's value in `tech/`, not measured in the game.  Check it before a calculation rests on it.
+
+| quantity | value | basis |
+|---|---|---|
+| Agent's eye above its feet | 1.65 m | setting; `tech/` sees from 1.5 m |
+| Connector: where its beam leaves and arrives | 1.00 m above its base | setting |
+| Connector, jammer: height of the object; where a jam leaves | 1 m | default |
+| Transmitter, receiver: where the beam leaves or arrives | 0.70 m, 0.20 m along its own axis from its point in the level file | setting |
+| Axe; tray: thickness | 0.1 m | told |
+| Transmitter, receiver: height | read each from the level file | file |
+| Pedestal, platform: height | read each from the level file, then by readout; about 0.8 m in leap-of-faith | file, seen |
+| Gate, screen, wall: height | read each from the level file; 4 m if not given | file; default |
+| Stream: where it holds an agent's feet, and a box's base | read by readout; in cloud-bouncer 2.74 m and 3.74 m above the blower's top, stream 3.6 m | seen, one level |
+| Blower: stream length and speed | read each; in cloud-bouncer 3.6 m at 4 m/s, elsewhere up to 24 m and 50 m/s | setting, per blower |
+| Stream: width | 1.5 m | setting |
+| Leaving a stream: sideways push | 5 m/s | setting; when it applies is not known |
+| Fan: highest mounting | 3.00 m | setting; measured from what is not known |
+| Receiver's charging delay | read each from the level file or the console; from 0.5 to 4 s in this one | setting, per receiver |
+| Mine: notices at, kills at | 10 m, 5 m | setting |
+| Turret (gun): fires at, kills at, turns | read each from the level file; in guillotine 6 to 10 m, 4 to 6 m, up to 75 degrees to a side.  Whether the distance is measured flat or straight from the gun is not known | file, per gun |
+| Mine, buzzer: patrol speed | 3.0 m/s | setting; a mine's movement allows 6.0 m/s, perhaps when chasing |
+| Mine, buzzer: radius of the body | 0.45 m, 0.48 m | setting |
+| Sigil: radius to touch | 0.22 m | setting |
+| Recording, longest | 5 minutes | recorder rules |
+
+Not known, and to be read or measured when a puzzle first needs them:
+- the height a connector or jammer has when carried, and where its beam leaves then;
+- how far an angled blower, a wall blower or a fan throws an agent or object: the stream speeds can be read, the flight not;
+- whether carrying something slows the agent;
+- the height at which a body or an object cuts a beam;
+- how high above the feet an object can be set down;
+- how wide a connector is where it blocks a beam.
+
+To read a setting: open the console (`doc/diagram-advisor.md`, *Position readout*; the grave key twice shows the log),
+then `getall <class> <setting>`, or `listprops <class> *` for the names.  Classes: `BP_EditorTestGameCharacter_C`
+(reach), `TalosCharacterMovementComponent` (movement), `CarriableComponent` (`MaxPickupRange`), `EnergyNodeComponent`
+(`RelativeConnectionPoint`), `ChargeableEnergyNodeComponent` (`ChargeDuration`), `FanStreamComponent` (`PushSpeed`),
+`BP_EditorFan_C` (`StreamSize`), `BP_Mine_C` and `BP_PassiveMine_C`, the buzzer (`MineSpeed`, `KillDistance`).  Add
+`showdefaults` to read a kind of object that the level does not contain.  Never use `set`.
+
+
+## Agent
+
+- It can jump straight from one top to another across open floor, when the landing is near enough.
+- Standing on something, it reaches over a wall or edge no higher than what it stands on, and sees over a low
+  wall from there.
+- It can lower or drop an object any distance below itself.
+- How high it jumps, how far it reaches and how fast it moves are in *Limits*.
+- It cannot pick up anything during its own jump (told).  It sets an object down at most about 1 m above its feet
+  (*engine*).
+- Its body blocks a beam where it stands.  On a plate that a beam passes over, it can stand either in the beam
+  or clear of it, with the plate still pressed.
+
+
+## Box
+
+- When a box is picked up, whatever rests on it drops onto what the box was resting on.  An agent standing on
+  a box holds it down.
+- Standing on a box, the agent can set an object down on that same box.  It then drops to the ground.
+
+
+## Tray
+
+- Nothing can rest on a tray that nobody is holding.
+- An agent can set an object on a tray that another agent holds, when it stands high enough.  From the ground
+  it can neither put one on nor take one off.
+- A holder cannot stand on its own tray.  Another agent can.
+- What a held tray carries goes wherever the holder goes, through a gate that is open only for a moment too.
+- A held tray's top is about 2.05 m above the holder's feet (measured, cloud-bouncer).
+- When the holder jumps in place, an agent standing on its tray, directly or on boxes, is raised by the height of the
+  jump (1.25 m).  It can pick up any loose object from there, with its usual reach.  (told, cloud-bouncer)
+- A load on a held tray does not change how its holder jumps.  (told)
+- A held tray has room for one stack, with nothing beside it.  (told, cloud-bouncer)
+- An agent on the tray can jump off while the holder is jumping.  In a jump in place, the two heights add.  In a
+  horizontal jump, a running jump forward carries much farther than either jump alone.  An agent that jumps straight up
+  from a moving tray is left behind.  (told, cloud-bouncer)
+
+
+## Pedestal
+
+- It is like a box that cannot move.  The agent jumps onto it and down from it within the usual heights.
+- Its top holds several things at once, the agent included.  An agent on it can set an object down beside
+  itself and stay there.
+- Its body blocks a beam that passes below its top.
+
+
+## Floor blower
+
+- It lifts an agent or a box, with everything stacked on it.  Any other object lying on it by itself is pushed
+  aside onto the ground.
+- When the stream stops, what it held falls back onto the blower.  If something is already there, it goes to
+  the ground.
+- An agent rising in the stream with no tray knocks down a box hovering there.  Holding a tray, it catches the
+  box, and anything on the box, on the tray.
+- A box rising in the stream takes an agent or box already hovering onto its top.
+- The hovering agent can jump off, holding something or not, to the ground beside the blower or farther.
+- An object put down by an agent hovering in the stream drops to the ground, unless it is put on something
+  hovering there.
+- A connector or jammer riding on a box keeps its pairings or its jam.
+- A blower built into a raised block has its top at the block's height.  Check whether there is room to stand
+  beside the stream.
+- With a recording, live and ghost bodies pass through each other in the stream (*engine*).  A ghost's held
+  tray does carry live things.
+
+
+## Wall blower
+
+- It carries whatever its stream strikes to the stream's end.  What is wholly below or above the stream passes
+  freely.
+- A screen across the stream stops every object except an agent, a mine and a buzzer.  An agent goes on through
+  it, but what it holds is left at the screen.
+- A closed gate across the stream stops everything in front of it.  When the gate opens with the blower still
+  on, the stream carries them on.
+- An agent can step into a running stream from the side, and lands where the stream ends.
+
+
+## Angled blower
+
+- It throws an agent, or a box with its stack, in an arc to a fixed landing place, over walls in between
+  (*engine*).
+- Any other object lying on it by itself is pushed aside onto the ground.
+
+
+## Fan
+
+- A blower with no cover set in the level file is bare gears.  It blows only with a fan mounted on it.
+- A fan can be taken from one mount and put on another (*engine*).
+
+
+## Gate
+
+- It closes as soon as what holds it open is lost: a plate released, a jammer picked up or out of sight, or a
+  receiver gone dark.  A gate run by a receiver also waits for that receiver's charging delay (rule G1).
+- Closed, it blocks walking, reach, objects and beams.  It does not block selection by a connector.
+- Any part of it that can be seen can be jammed.
+- A gate with no controller opens only with a jammer.
+- During playback a gate can be open to the ghost, as it was when recorded, and closed to live things.  A ghost
+  carrying a live agent or object on its tray then goes through without it.
+
+
+## Screen
+
+- An agent passes empty-handed.  Objects do not pass, except mines and buzzers.
+- A specially marked screen ends the recording as soon as the agent or the ghost passes through it.
+
+
+## Window and fence
+
+- Every window passes sight and beams, and blocks walking.  An open window also lets the agent reach through and
+  place objects.  A grated one does not.
+- A beam passes a window only if it stays inside the opening through the wall's whole thickness.  A steep beam may not.
+  (corner-topo)
+- An iron fence acts as a wall, except that a connector can select through it.
+
+
+## Transmitter and receiver
+
+- A receiver goes dark as soon as its beam is cut.  How long it takes to light again is set in the level file
+  (rule G1).
+- A blower or gate responds as soon as its receiver lights or goes dark.
+- An agent jumping in place can cut a beam for a moment.  If the receiver has a charging delay, a gate that opens when
+  it goes dark stays open long enough for another agent waiting near it.  (agreed, cloud-bouncer)
+
+
+## Connector
+
+- The agent selects what it can see from where it stands, through gates and fences but not walls.  From a box
+  it sees over a low wall.
+- When it is picked up and set down again, its pairings can be chosen anew, and old ones dropped.  (corner-topo)
+- When its transmitter's beam to it is cut, it takes the color passed on by another connector.  (corner-topo)
+- Two lit beams that cross both stop at the crossing, and cut nothing beyond it.  (corner-topo)
+- When two arrangements of crossing beams each hold themselves in place, the one already there stays.
+- Three beams crossing in a triangle go dark in turn, and nothing at their ends lights.
+- See also *Game behaviour worth knowing* in `doc/simulation/operations.md`.
+
+
+## Repeater
+
+- A fixed relay: it passes on the one color that reaches it, and stays dark when different colors reach it
+  (*engine*).
+
+
+## Jammer
+
+- It opens a gate and stops a blower, buzzer, mine or turret.  It jams one target at a time.
+- To start, both the agent and the place where the jammer goes must see the target.  Afterwards only the
+  jammer's own sight matters.
+- The jam holds only while the jammer sees its target.  It stops when a carried jammer loses sight, and starts
+  again when sight returns.
+- Some targets are shielded and cannot be jammed.
+
+
+## Pressure plate
+
+- Every object presses it except an axe.  A ghost object presses it too.
+- It holds one object at a time.
+- An agent standing on it can set an object down there.  The plate stays pressed throughout.
+
+
+## Switch
+
+- It is on a wall and is worked from within reach.  The agent can work it while holding something (*engine*).
+
+
+## Ladder
+
+- It crosses its wall one way, from the ladder's side, with empty hands, with no stop on top.
+
+
+## Recorder
+
+- The rules are in `tech/Recorder-ghost operations in the Talos Principle.txt`.  Read it whole.
+- The live agent can stand on a tray the ghost is holding, and can put live objects on it.  It cannot use any
+  other ghost object as a support.
+- The ghost can jump in place for the live agent's benefit, from the ground or from a ghost box.  Record several jumps,
+  to give several tries.  (told, cloud-bouncer; the advice on several jumps is A's)
+- A pause cannot be set during a jump.  (told, cloud-bouncer)
+
+
+## Mine
+
+- It is anchored to one place.  It moves only when a blower carries it, and returns when the stream stops.
+- Active, it kills an agent, live or ghost, at its own level, within range and in clear sight.  An agent
+  standing higher, as on a box, is safe.
+- A box can ride it.  No other object can.  A screen stops the box and lets the mine go on.
+- A jammed mine that a stream carries out of the jammer's sight is deadly there.
+- Its weight presses a plate.  Its body blocks a beam.
+
+
+## Buzzer
+
+- It rolls back and forth and turns back at a closed gate, a standing tree, or a box, jammer, connector or mine
+  on its path.  An agent, a tray and a fan do not stop it.  It passes screens.
+- It presses each plate it rolls over, for a moment.  A gate opened that way can be passed by waiting for it.
+- It takes a box hovering in a floor blower's stream as it passes beneath.  A box can also be set on it.
+- An agent can ride the box, get off anywhere on the path, and jump from it to a pedestal or over a gate that is
+  not too tall.
+- A jammer freezes it in place.  Frozen on a plate, it holds the plate down.
+- Rolling through a beam, it darkens the receiver for a moment, which can close a gate in front of it.
+- A gate that closes when the buzzer presses a plate beyond it traps the buzzer on that plate.
+
+
+## Axe
+
+- It cuts down a tree.
+- It is too light to press a plate, and it stops no buzzer.
+- It is 0.1 m high, so on a box top it can block a beam just above the box.
+
+
+## Tree
+
+- Standing, it blocks beams, sight and buzzers, but not agents or objects.  Once cut it is gone for good.
+
+
+## Turret
+
+- Also called a gun.  Armed, it kills the agent at once when the agent is in its sight, within its kill range and its
+  turning range.  (told, guillotine)
+- All of that area is deadly at every moment.  There is no gap to slip through.  (told, guillotine)
+- Beyond the kill range the agent is safe, even within the range at which the gun fires.  (told, guillotine)
+- A tray held by the agent does not shield it.  (told, guillotine)
+- A gun with no controller is always armed.  A jammer that sees it disarms it.  (told, guillotine)
+- Its ranges and how far it turns are set gun by gun in the level file.  (file, guillotine)
+
+
+## Sigil
+
+- The agent collects it only by walking or running over it, not from a distance.  (told)
+
+
+## Freezing tech/
+
+D decided on 2026-12-23 to freeze `tech/` while the exploration advisor is tested on two or three new puzzles.
+`tech/` stays usable, but it is no longer extended for each new puzzle.  It changes only when a puzzle truly needs a
+search and D agrees.  New game facts come here instead.
+
+These parts of `tech/` serve the engine only.  **Never use them to reject an idea:**
+- Time is not modelled.  A receiver relights at once, so nothing can be done during a charging delay.
+- An object is at a named place or not.  Distances, run-ups and aim within a place are not modelled.
+- Sideways reach and unwritten jumps are limited to 2.5 m.  Longer jumps are possible in play.
+- Which supports an agent can jump from, and what a jump in place achieves, are narrower than in the game.
+- Several cases are marked "not modelled" in the file headers.  They are not impossible.

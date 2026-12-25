@@ -54,8 +54,8 @@ fixed-beam-sink (either floor-repeater wall-repeater receiver)
 fixed-position-object (either pressure-plate toggle-plate ladder floor-gears wall-gears angled-gears floor-blower wall-blower angled-blower recorder pedestal tree)
 gears (either floor-gears wall-gears angled-gears)
 blower (either floor-blower wall-blower angled-blower)
-heighted-object (either box gate agent screen wall edge jammer connector floor-repeater wall-repeater stationary-mine pedestal)
-jump-landing-support (either box tray pedestal)
+heighted-object (either box gate agent screen wall edge jammer connector floor-repeater wall-repeater stationary-mine pedestal floor-blower)  ;has-height raises a floor blower above its floor
+jump-landing-support (either box tray pedestal floor-blower)  ;a floor blower only when raised
 mobile-object (either agent box jammer connector fan tray stationary-mine axe)
 plate (either pressure-plate toggle-plate)
 recording-blower-drive (either floor-blower wall-gears wall-blower)
@@ -90,6 +90,7 @@ window (either open-window grated-window)
 (has-location mobile-object $location)
 (holding $agent $cargo :bijective)  ;live cargo must be located, held, or mounted; a held tray retains its holder's location
 (jamming jammer $target)  ;an initial active jammer must be located and unheld; physical visibility also requires potential target topology
+(jumping agent)  ;in the air from jump-for-another until the next action; a rider on its tray then reaches *jump-in-place-height* higher
 (latched toggle-plate)
 (lethal threat)  ;a gun by its controls and jamming (a jam counts only while its jammer sees the gun); a mine unless a jammer jamming it sees its current position
 (mine-position stationary-mine $location)  ;derived copy of the mine's location, so cached walks see it move
@@ -121,6 +122,7 @@ window (either open-window grated-window)
 (in-stream> location $symbol)  ;derived from segment geometry: a location inside the band of the named wall drive's stream, swept while it runs
 (anchored-at stationary-mine $location)  ;a mine's starting place, to which it returns when no wall stream holds it away
 (apparatus-coords> (either transmitter receiver floor-repeater wall-repeater gun switch) $rational $rational $rational)  ;third is the mounting level, optional, default 1; a floor-repeater does not read it
+(box-hover-elevation> location $rational)  ;level of a box's base held up by the floor stream aimed at the location; without it, the location's own level, as for an agent
 (beam-crossing> crossing $los-endpoint $los-endpoint $los-endpoint $los-endpoint)
 (beam-via fixed-beam-source $list fixed-beam-sink)
 (beam-plate plate)  ;a beam or sightline passes over the plate; an agent on it may stand in or clear of the beams
@@ -144,6 +146,7 @@ window (either open-window grated-window)
 (jam-disallowed> location location target)
 (shielded target)  ;immune to jamming: jam-target never offers it
 (jam-dominates-put jammer)  ;problem-proved reduction: put-jammer offers only placements where jam-target offers no target
+(edge-jump-disallowed> location location)  ;authored: withholds one jump derived across an edge (*derive-edge-jumps*), read both ways
 (jump-via location $list location)  ;coordinate-derived: near enough, across open floor, to jump to a top; $list is the gates and screens to pass
 (location-coords> location $rational $rational $rational)  ;third is the location's own level, optional, default 0
 (los-via visibility-object $list visibility-object)  ;symmetric sightline; $list is a flat conjunction of gate and location occluders, all of which must be transparent
@@ -171,8 +174,10 @@ window (either open-window grated-window)
 
 (cut-tree ">" ?agent "cuts down" ?tree "with" $axe)  ;holding an axe, at the tree's location
 (jam-target ">" ?agent "jams" ?target "with" $any-jammer "at" ?location "on" $place)  ;both the agent and the jammer, once placed, must see the target
+(jump-for-another ">" ?agent "jumps in place at" $location)  ;for a rider on its tray, or to cut a beam; with a recorder the ghost only
 (mount-fan ">" ?agent "mounts" ?fan "on" ?gears "at" $g-location)
 (move ">" ?agent "moves via" $route)  ;includes jumping down from a floor-stream hover to the drive's location, holding or not
+(pass-gate-during-jump ">" ?agent "goes through" $gate "to" $destination "while another's jump cuts its beam")  ;a waiting agent, one walk from the gate
 (pickup-axe ">" ?agent "picks up" ?axe "at" $axe-location "from" $a-location)
 (pickup-box ">" ?agent "picks up" ?box "at" $box-location "from" $a-location)
 (pickup-connector ">" ?agent "picks up" ?connector "at" $a-location)  ;clears its pairings and any selections of it
@@ -211,9 +216,9 @@ level.  Only an object resting on nothing uses the base default below.
   jammer            1       :vertical    0
   stationary-mine   1       :vertical    0     ;a 1 m wall stream strikes it
   pedestal          1       :vertical    0     ;a fixed support on its location's floor
-  tray              0       :vertical    0     ;zero-thickness: top flush with base
+  tray              1/10    :vertical    0     ;held, its top is *held-tray-height* above its holder's base
   fan               0       :vertical    0
-  axe               0       :vertical    0     ;flat
+  axe               1/10    :vertical    0     ;flat
   pressure-plate    0       :vertical    0     ;flush with the floor it is positioned on
   toggle-plate      0       :vertical    0
   floor-blower      0       :vertical    0
@@ -250,6 +255,9 @@ Technology-owned default (DEFPARAMETER after INCLUDE-TECH to override):
 *gate-aim-spacing* 1/2  ;tech/-beam-los-coordinates.lisp; spacing of the points along a gate tried as jam targets, and the least height that must show
 *beam-occlusion-tolerance* 1/2  ;tech/-beam-los-coordinates.lisp; max perpendicular distance a location may sit off a beam's line and still count as a candidate occluder
 *boundary-wall-height* 6  ;tech/-segment-geometry.lisp; boundary polygon LOS height
+*derive-edge-jumps* NIL  ;tech/-jump-coordinates.lisp; T derives the jump clauses across each edge from coordinates; a jump clause already written for a pair stands
+*held-tray-height* NIL  ;tech/-vertical.lisp; how high a held tray's top is above its holder's base, thickness included; NIL for the holder's own height (cloud-bouncer 2.05)
+*jump-in-place-height* 1/2  ;tech/-support-elevation.lisp; how high a jump in place raises the agent and what it carries (cloud-bouncer 1.25)
 *horizontal-reach-limit* 5/2  ;tech/-reachability-coordinates.lisp; greatest horizontal separation for a derived reach-via, reach-over or jump-via edge
 *pickup-reach-limit* 3/2  ;tech/-support-elevation.lisp; max elevation above the agent's own at which it may pick cargo up, except off a held tray (*vertical-reach-limit*)
 *vertical-reach-limit* 1  ;tech/-support-elevation.lisp; max elevation gap for other manipulation (setting down, picking up below, switches), landing, and barrier clearance

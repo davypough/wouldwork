@@ -1,0 +1,2299 @@
+<mxfile host="Electron">
+  <diagram id="level" name="guillotine (A5: Guillotine, World A: Island Stronghold, Enter the Void)">
+    <mxGraphModel dx="1475" dy="959" grid="1" gridSize="2" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1740" pageHeight="1040" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="metre-grid" parent="1" style="shape=image;imageAspect=0;locked=1;pointerEvents=0;connectable=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMzYwIDk2MCc+PHBhdGggZD0nTTAgMFY5NjBNMjAgMFY5NjBNNDAgMFY5NjBNNjAgMFY5NjBNODAgMFY5NjBNMTAwIDBWOTYwTTEyMCAwVjk2ME0xNDAgMFY5NjBNMTYwIDBWOTYwTTE4MCAwVjk2ME0yMDAgMFY5NjBNMjIwIDBWOTYwTTI0MCAwVjk2ME0yNjAgMFY5NjBNMjgwIDBWOTYwTTMwMCAwVjk2ME0zMjAgMFY5NjBNMzQwIDBWOTYwTTM2MCAwVjk2ME0zODAgMFY5NjBNNDAwIDBWOTYwTTQyMCAwVjk2ME00NDAgMFY5NjBNNDYwIDBWOTYwTTQ4MCAwVjk2ME01MDAgMFY5NjBNNTIwIDBWOTYwTTU0MCAwVjk2ME01NjAgMFY5NjBNNTgwIDBWOTYwTTYwMCAwVjk2ME02MjAgMFY5NjBNNjQwIDBWOTYwTTY2MCAwVjk2ME02ODAgMFY5NjBNNzAwIDBWOTYwTTcyMCAwVjk2ME03NDAgMFY5NjBNNzYwIDBWOTYwTTc4MCAwVjk2ME04MDAgMFY5NjBNODIwIDBWOTYwTTg0MCAwVjk2ME04NjAgMFY5NjBNODgwIDBWOTYwTTkwMCAwVjk2ME05MjAgMFY5NjBNOTQwIDBWOTYwTTk2MCAwVjk2ME05ODAgMFY5NjBNMTAwMCAwVjk2ME0xMDIwIDBWOTYwTTEwNDAgMFY5NjBNMTA2MCAwVjk2ME0xMDgwIDBWOTYwTTExMDAgMFY5NjBNMTEyMCAwVjk2ME0xMTQwIDBWOTYwTTExNjAgMFY5NjBNMTE4MCAwVjk2ME0xMjAwIDBWOTYwTTEyMjAgMFY5NjBNMTI0MCAwVjk2ME0xMjYwIDBWOTYwTTEyODAgMFY5NjBNMTMwMCAwVjk2ME0xMzIwIDBWOTYwTTEzNDAgMFY5NjBNMTM2MCAwVjk2ME0wIDk2MEgxMzYwTTAgOTQwSDEzNjBNMCA5MjBIMTM2ME0wIDkwMEgxMzYwTTAgODgwSDEzNjBNMCA4NjBIMTM2ME0wIDg0MEgxMzYwTTAgODIwSDEzNjBNMCA4MDBIMTM2ME0wIDc4MEgxMzYwTTAgNzYwSDEzNjBNMCA3NDBIMTM2ME0wIDcyMEgxMzYwTTAgNzAwSDEzNjBNMCA2ODBIMTM2ME0wIDY2MEgxMzYwTTAgNjQwSDEzNjBNMCA2MjBIMTM2ME0wIDYwMEgxMzYwTTAgNTgwSDEzNjBNMCA1NjBIMTM2ME0wIDU0MEgxMzYwTTAgNTIwSDEzNjBNMCA1MDBIMTM2ME0wIDQ4MEgxMzYwTTAgNDYwSDEzNjBNMCA0NDBIMTM2ME0wIDQyMEgxMzYwTTAgNDAwSDEzNjBNMCAzODBIMTM2ME0wIDM2MEgxMzYwTTAgMzQwSDEzNjBNMCAzMjBIMTM2ME0wIDMwMEgxMzYwTTAgMjgwSDEzNjBNMCAyNjBIMTM2ME0wIDI0MEgxMzYwTTAgMjIwSDEzNjBNMCAyMDBIMTM2ME0wIDE4MEgxMzYwTTAgMTYwSDEzNjBNMCAxNDBIMTM2ME0wIDEyMEgxMzYwTTAgMTAwSDEzNjBNMCA4MEgxMzYwTTAgNjBIMTM2ME0wIDQwSDEzNjBNMCAyMEgxMzYwTTAgMEgxMzYwJyBzdHJva2U9JyNFNEU0RTQnIHN0cm9rZS13aWR0aD0nMScgZmlsbD0nbm9uZScvPjwvc3ZnPg==;" tooltip="" value="" vertex="1">
+          <mxGeometry height="960" width="1360" x="40" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="t3shape" parent="1" style="verticalLabelPosition=bottom;verticalAlign=top;html=1;shape=mxgraph.basic.polygon;polyCoords=[[0.0000,0.0833],[0.1840,0.2500],[0.7117,0.2500],[0.7607,0.2976],[0.7607,0.8899],[0.8742,1.0000],[0.8896,1.0000],[0.8896,0.8065],[1.0000,0.8065],[1.0000,0.1548],[0.8405,0.0000],[0.0859,0.0000]];polyline=0;fillColor=#F3EBD8;strokeColor=none;locked=1;" tooltip="terrace3, the raised walkway: 3.5 m above the ground" value="" vertex="1">
+          <mxGeometry height="672" width="652" x="204" y="104" as="geometry" />
+        </mxCell>
+        <mxCell id="fl0" parent="1" style="rounded=0;html=1;fillColor=#F7F1E3;strokeColor=#BBAA88;verticalAlign=top;align=left;spacingLeft=3;fontSize=8;fontColor=#887755;" tooltip="terrace1: (19.5,3.5)-(23.5,8.5) m; floor 0.9 m up; floor of the tray room" value="terrace1" vertex="1">
+          <mxGeometry height="100" width="80" x="430" y="830" as="geometry" />
+        </mxCell>
+        <mxCell id="fl1" parent="1" style="rounded=0;html=1;fillColor=#F7F1E3;strokeColor=#BBAA88;verticalAlign=top;align=left;spacingLeft=3;fontSize=8;fontColor=#887755;noLabel=1;" tooltip="terrace2: (10.55,14.3)-(12.4,16.05) m; floor 1.1 m up; step before switch1" value="terrace2" vertex="1">
+          <mxGeometry height="35" width="37" x="251" y="679" as="geometry" />
+        </mxCell>
+        <mxCell id="fl2" parent="1" style="rounded=0;html=1;fillColor=none;strokeColor=none;verticalAlign=top;align=left;spacingLeft=3;fontSize=8;fontColor=#887755;" tooltip="terrace3: (14.2,36.4)-(40.8,44.8) m; floor 3.5 m up; the raised walkway" value="terrace3" vertex="1">
+          <mxGeometry height="168" width="532" x="324" y="104" as="geometry" />
+        </mxCell>
+        <mxCell id="fl3" parent="1" style="rounded=0;html=1;fillColor=none;strokeColor=none;verticalAlign=top;align=left;spacingLeft=3;fontSize=8;fontColor=#887755;" tooltip="terrace3: (11,39.4)-(14.2,44.8) m; floor 3.5 m up; the raised walkway" value="" vertex="1">
+          <mxGeometry height="108" width="64" x="260" y="104" as="geometry" />
+        </mxCell>
+        <mxCell id="fl4" parent="1" style="rounded=0;html=1;fillColor=none;strokeColor=none;verticalAlign=top;align=left;spacingLeft=3;fontSize=8;fontColor=#887755;" tooltip="terrace3: (8.4,42)-(11,44.8) m; floor 3.5 m up; the raised walkway" value="" vertex="1">
+          <mxGeometry height="56" width="52" x="208" y="104" as="geometry" />
+        </mxCell>
+        <mxCell id="fl5" parent="1" style="rounded=0;html=1;fillColor=none;strokeColor=none;verticalAlign=top;align=left;spacingLeft=3;fontSize=8;fontColor=#887755;" tooltip="terrace3: (33,21.1)-(40.8,36.4) m; floor 3.5 m up; the raised walkway" value="" vertex="1">
+          <mxGeometry height="306" width="156" x="700" y="272" as="geometry" />
+        </mxCell>
+        <mxCell id="fl6" parent="1" style="rounded=0;html=1;fillColor=none;strokeColor=none;verticalAlign=top;align=left;spacingLeft=3;fontSize=8;fontColor=#887755;" tooltip="terrace3: (33,15.2)-(37.2,21.1) m; floor 3.5 m up; the raised walkway" value="" vertex="1">
+          <mxGeometry height="118" width="84" x="700" y="578" as="geometry" />
+        </mxCell>
+        <mxCell id="fl7" parent="1" style="rounded=0;html=1;fillColor=none;strokeColor=none;verticalAlign=top;align=left;spacingLeft=3;fontSize=8;fontColor=#887755;" tooltip="terrace3: (35,13.2)-(37.2,15.2) m; floor 3.5 m up; the raised walkway" value="" vertex="1">
+          <mxGeometry height="40" width="44" x="740" y="696" as="geometry" />
+        </mxCell>
+        <mxCell id="fl8" parent="1" style="rounded=0;html=1;fillColor=#E6D6B4;strokeColor=#E6D6B4;verticalAlign=top;align=left;spacingLeft=3;fontSize=8;fontColor=#887755;" tooltip="terrace4: (37.2,11.2)-(40.8,17.7) m; floor 5.7 m up; upper landing" value="terrace4" vertex="1">
+          <mxGeometry height="130" width="72" x="784" y="646" as="geometry" />
+        </mxCell>
+        <mxCell id="fl9" parent="1" style="rounded=0;html=1;fillColor=#E6D6B4;strokeColor=#E6D6B4;verticalAlign=top;align=left;spacingLeft=3;fontSize=8;fontColor=#887755;" tooltip="terrace4: (40.8,12.5)-(45.7,16.5) m; floor 5.7 m up; upper landing, through the gatehouse" value="" vertex="1">
+          <mxGeometry height="80" width="98" x="856" y="670" as="geometry" />
+        </mxCell>
+        <mxCell id="fl10" parent="1" style="rounded=0;html=1;fillColor=#E0CCA4;strokeColor=#BBAA88;verticalAlign=top;align=left;spacingLeft=3;fontSize=8;fontColor=#887755;noLabel=1;" tooltip="terrace5: (49.5,23)-(53.5,27) m, truly (19.5,23)-(23.5,27) m, directly above the ground floor of the jammer tower; floor 6.6 m up; upper floor of the jammer tower" value="terrace5" vertex="1">
+          <mxGeometry height="80" width="80" x="1030" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="fl11" parent="1" style="rounded=0;html=1;fillColor=#D9C294;strokeColor=#BBAA88;verticalAlign=top;align=left;spacingLeft=3;fontSize=8;fontColor=#887755;" tooltip="terrace6: (48.4,11.6)-(64,17.5) m; floor 8 m up; the bridge with sigil1" value="terrace6" vertex="1">
+          <mxGeometry height="118" width="312" x="1008" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="st-stairs1" parent="1" style="rounded=0;html=1;fillColor=#EEEEEE;strokeColor=#BBAA88;verticalAlign=top;align=left;spacingLeft=3;fontSize=8;fontColor=#887755;" tooltip="stairs1: (19.2,8.5)-(23.4,10.1) m; from the ground at its north end up to terrace1, 0.9 m" value="stairs1" vertex="1">
+          <mxGeometry height="32" width="84" x="424" y="798" as="geometry" />
+        </mxCell>
+        <mxCell id="st-stairs2" parent="1" style="rounded=0;html=1;fillColor=#EEEEEE;strokeColor=#BBAA88;verticalAlign=top;align=left;spacingLeft=3;fontSize=8;fontColor=#887755;" tooltip="stairs2: (10.55,12.5)-(12.4,14.3) m; from the ground at its south end up to terrace2, 1.1 m" value="stairs2" vertex="1">
+          <mxGeometry height="36" width="37" x="251" y="714" as="geometry" />
+        </mxCell>
+        <mxCell id="loc22-line" edge="1" parent="1" source="c8" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;dashed=1;locked=1;pointerEvents=0;" target="loc22" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="450" y="520" as="sourcePoint" />
+            <mxPoint x="450" y="558" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="hole1" parent="1" style="rounded=0;html=1;fillColor=#E8D5F5;strokeColor=#9933CC;dashed=1;fontSize=8;fontColor=#660099;noLabel=1;" tooltip="screen2 (horizontal): hole (49.5,23)-(51.5,25) m in terrace5, truly (19.5,23)-(21.5,25) m, filled by screen2 lying flat at 6.5 m; floor-blower1 stands beneath it; the agent passes empty-handed, objects do not" value="screen2" vertex="1">
+          <mxGeometry height="40" width="40" x="1030" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="hole2" parent="1" style="rounded=0;html=1;fillColor=#E8D5F5;strokeColor=#9933CC;dashed=1;fontSize=8;fontColor=#660099;noLabel=1;" tooltip="screen2 (horizontal): hole (51.5,25)-(53.5,27) m in terrace5, truly (21.5,25)-(23.5,27) m, filled by screen2 lying flat at 6.5 m; a drop to the ground floor; the agent passes empty-handed, objects do not" value="screen2" vertex="1">
+          <mxGeometry height="40" width="40" x="1070" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="loc1" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location1 (11.5, 3): anchor: side of screen1. Sees: no fixture. Jams: nothing" value="location1" vertex="1">
+          <mxGeometry height="24" width="24" x="258" y="928" as="geometry" />
+        </mxCell>
+        <mxCell id="loc2" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location2 (36.5, 6): anchor: pressure-plate3. Holds: pressure-plate3. Sees: no fixture. Jams: nothing" value="location2" vertex="1">
+          <mxGeometry height="24" width="24" x="758" y="868" as="geometry" />
+        </mxCell>
+        <mxCell id="loc3" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location3 (36.5, 9): anchor: pressure-plate2. Holds: pressure-plate2. Sees: no fixture. Jams: nothing" value="location3" vertex="1">
+          <mxGeometry height="24" width="24" x="758" y="808" as="geometry" />
+        </mxCell>
+        <mxCell id="loc4" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location4 (37, 41): anchor: pressure-plate1. Holds: pressure-plate1. Sees: no fixture. Jams: gate4; gate5; gun2; gun3 via gate5" value="location4" vertex="1">
+          <mxGeometry height="24" width="24" x="768" y="168" as="geometry" />
+        </mxCell>
+        <mxCell id="loc5" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location5 (11.5, 15): anchor: switch1; reaches it through window1. Sees: no fixture. Jams: gate3; gun1" value="location5" vertex="1">
+          <mxGeometry height="24" width="24" x="258" y="688" as="geometry" />
+        </mxCell>
+        <mxCell id="loc6" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location6 (4.5, 13.5): anchor: recorder1. Holds: recorder1. Sees: receiver1. Jams: gate3; gun1" value="location6" vertex="1">
+          <mxGeometry height="24" width="24" x="118" y="718" as="geometry" />
+        </mxCell>
+        <mxCell id="loc7" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location7 (20.5, 24): anchor: floor-blower1. Holds: floor-blower1. Sees: no fixture. Jams: gate4" value="location7" vertex="1">
+          <mxGeometry height="24" width="24" x="438" y="508" as="geometry" />
+        </mxCell>
+        <mxCell id="loc8" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location8 (52, 23.5): anchor: starting place of jammer1. Holds: jammer1. Sees: transmitter1 through window3 *near (20.9,23). Jams: gate3 through window3; gate4 through window4; gate5 through window5; gun1 through window3; gun2 through window5" value="location8" vertex="1">
+          <mxGeometry height="24" width="24" x="1068" y="518" as="geometry" />
+        </mxCell>
+        <mxCell id="loc9" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location9 (58, 14.5): anchor: sigil1. Holds: sigil1. Sees: no fixture. Jams: nothing" value="location9" vertex="1">
+          <mxGeometry height="24" width="24" x="1188" y="698" as="geometry" />
+        </mxCell>
+        <mxCell id="loc10" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location10 (21.5, 5): anchor: starting place of tray1. Holds: tray1. Sees: receiver1. Jams: gate3; gun1" value="location10" vertex="1">
+          <mxGeometry height="24" width="24" x="458" y="888" as="geometry" />
+        </mxCell>
+        <mxCell id="loc11" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location11 (14, 35.5): pair across edge1, lower side; pair across edge2, lower side. Sees: no fixture. Jams: nothing" value="location11" vertex="1">
+          <mxGeometry height="24" width="24" x="308" y="278" as="geometry" />
+        </mxCell>
+        <mxCell id="loc12" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location12 (14, 38): pair across edge1, upper side. Sees: no fixture. Jams: gate4; gun2 via gate4 *near (25.9,39.6); gun3" value="location12" vertex="1">
+          <mxGeometry height="24" width="24" x="308" y="228" as="geometry" />
+        </mxCell>
+        <mxCell id="loc13" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location13 (16, 37): pair across edge2, upper side. Sees: no fixture. Jams: gate4; gun3" value="location13" vertex="1">
+          <mxGeometry height="24" width="24" x="348" y="248" as="geometry" />
+        </mxCell>
+        <mxCell id="loc14" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location14 (36, 14): pair across edge3, lower side. Sees: no fixture. Jams: gate5; gun2 via gate5; gun3" value="location14" vertex="1">
+          <mxGeometry height="24" width="24" x="748" y="708" as="geometry" />
+        </mxCell>
+        <mxCell id="loc15" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location15 (38, 14): pair across edge3, upper side. Sees: receiver1 *near (19.5,23). Jams: gate4; gate5; gun2; gun3" value="location15" vertex="1">
+          <mxGeometry height="24" width="24" x="788" y="708" as="geometry" />
+        </mxCell>
+        <mxCell id="loc16" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location16 (19, 29): jams gun3. Sees: no fixture. Jams: gate4 over edge2; gun3" value="location16" vertex="1">
+          <mxGeometry height="24" width="24" x="408" y="408" as="geometry" />
+        </mxCell>
+        <mxCell id="loc17" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location17 (10, 42): jams gate5. Sees: no fixture. Jams: gate4; gate5; gun2 via gate4; gun3" value="location17" vertex="1">
+          <mxGeometry height="24" width="24" x="228" y="148" as="geometry" />
+        </mxCell>
+        <mxCell id="loc18" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location18 (17, 38): jams gun2. Sees: no fixture. Jams: gate4; gun2 *near (25.9,39.6); gun3" value="location18" vertex="1">
+          <mxGeometry height="24" width="24" x="368" y="228" as="geometry" />
+        </mxCell>
+        <mxCell id="loc19" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location19 (34, 38): jams gun3. Sees: no fixture. Jams: gate4; gate5; gun2; gun3 *near (35.8,28.5)" value="location19" vertex="1">
+          <mxGeometry height="24" width="24" x="708" y="228" as="geometry" />
+        </mxCell>
+        <mxCell id="loc20" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location20 (51, 26): jams gate4, gate5, gun1, gun2, gun3. Sees: transmitter1 through a fence *near (19.5,24.4). Jams: gate4 through window4; gate5 through window5 *near (23.5,26.6); gun1 through window3 *near (20.9,23); gun2 through window4; gun3 through window5" value="location20" vertex="1">
+          <mxGeometry height="24" width="24" x="1048" y="468" as="geometry" />
+        </mxCell>
+        <mxCell id="loc21" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location21 (53, 24): jams gun3. Sees: transmitter1 through window3. Jams: gate5 through window5; gun2 through window5; gun3 through window5 *near (23.5,23.4)" value="location21" vertex="1">
+          <mxGeometry height="24" width="24" x="1088" y="508" as="geometry" />
+        </mxCell>
+        <mxCell id="loc22" connectable="0" parent="1" style="rounded=1;arcSize=20;fillColor=#F5EBFF;strokeColor=#9933CC;dashed=1;fontSize=9;fontColor=#660099;noLabel=1;resizable=0;rotatable=0;" tooltip="location22 (20.5, 24) at 6.5 m: anchor: hover above floor-blower1 (6.5 m). Drawn beside its point, with a callout line to it. Sightlines not computed (in the air)" value="location22 (6.5 m)" vertex="1">
+          <mxGeometry height="24" width="24" x="438" y="558" as="geometry" />
+        </mxCell>
+        <mxCell id="st-stairs3" parent="1" style="rounded=0;html=1;fillColor=#EEEEEE;strokeColor=#BBAA88;verticalAlign=top;align=left;spacingLeft=3;fontSize=8;fontColor=#887755;" tooltip="stairs3: (37.2,17.7)-(40.8,21.1) m; stairs from terrace3 (3.5 m) at the north end to terrace4 (5.7 m)" value="stairs3" vertex="1">
+          <mxGeometry height="68" width="72" x="784" y="578" as="geometry" />
+        </mxCell>
+        <mxCell id="st-stairs4" parent="1" style="rounded=0;html=1;fillColor=#EEEEEE;strokeColor=#BBAA88;verticalAlign=top;align=left;spacingLeft=3;fontSize=8;fontColor=#887755;" tooltip="stairs4: (45.7,11.6)-(48.4,17.5) m; stairs from terrace4 (5.7 m) at the west end to terrace6 (8 m)" value="stairs4" vertex="1">
+          <mxGeometry height="118" width="54" x="954" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#E02020;dashed=1;" tooltip="fixed beam transmitter1 -&gt; receiver1: red, height 5.4 m; wired in the file (Actor Links); beyond gate2: reaches receiver1 only while gate2 is open" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="269" y="608.2" as="sourcePoint" />
+            <mxPoint x="269" y="466" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c18" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#E02020;" tooltip="fixed beam transmitter1 -&gt; receiver1: red, height 5.4 m; wired in the file (Actor Links); stopped at gate2 while it is closed" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="269" y="669" as="sourcePoint" />
+            <mxPoint x="269" y="608.2" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c5" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#FF9900;dashed=1;fontSize=9;labelBackgroundColor=#FFFFFF;noLabel=1;" tooltip="lowering-fence1: lowers when not receiver1; 4 m, centred (column to column)" value="lowering-fence1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="311.7" y="460" as="sourcePoint" />
+            <mxPoint x="231.7" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c10" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#00AACC;dashed=1;fontSize=9;labelBackgroundColor=#FFFFFF;noLabel=1;" tooltip="window2 (grated): (19.5,8.5)-(19.5,3.1) m; passes beams, not the agent or reach" value="window2">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="430.1" y="831" as="sourcePoint" />
+            <mxPoint x="430.1" y="939" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c16" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#FF9900;dashed=1;fontSize=9;labelBackgroundColor=#FFFFFF;noLabel=1;" tooltip="lowering-fence2: lowers when pressure-plate1 AND pressure-plate2 AND pressure-plate3; 4 m, centred (column to column)" value="lowering-fence2">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900.1" y="670" as="sourcePoint" />
+            <mxPoint x="900.1" y="750" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c20" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#3366FF;fontSize=10;labelBackgroundColor=#FFFFFF;posts=0.29,0.21;noLabel=1;" tooltip="gate2: (10.5,19.6)-(12.5,19.6) m over posts of 0.3 m and 0.2 m at its ends; open when not switch1; base 4.4 m, top 6.6 m; the guillotine&#39;s blade: a hanging field across the beam from transmitter1; nobody walks here" value="gate2">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="250" y="608.2" as="sourcePoint" />
+            <mxPoint x="290" y="608.2" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c21" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#3366FF;fontSize=10;labelBackgroundColor=#FFFFFF;posts=0.00,0.00;noLabel=1;" tooltip="gate1: (11.0,15.8)-(12.0,15.8) m; open when not switch1; base 1.7 m, top 2.7 m; a small field in front of window1: it covers switch1; no way through for walking" value="gate1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="259.3" y="684" as="sourcePoint" />
+            <mxPoint x="279.3" y="684" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c22" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#9933CC;dashed=1;fontSize=9;posts=0.00,0.00;noLabel=1;" tooltip="screen1 (entrance screen of A5: Guillotine): (10.1,2.0)-(12.9,2.0) m; agent passes, objects do not" value="screen1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="242.2" y="960" as="sourcePoint" />
+            <mxPoint x="298.2" y="960" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c23" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#3366FF;fontSize=10;labelBackgroundColor=#FFFFFF;posts=0.45,0.94;noLabel=1;" tooltip="gate3: (19.5,8.5)-(23.5,8.5) m over posts of 0.5 m and 0.9 m at its ends; no controller in the file; base 0.9 m, top 3.5 m; opens only while jammed; jammer1 jams it at the start (JammableActor in the file; seen open)" value="gate3">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="430.1" y="830" as="sourcePoint" />
+            <mxPoint x="510" y="830" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c24" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#3366FF;fontSize=10;labelBackgroundColor=#FFFFFF;posts=0.00,0.00;noLabel=1;" tooltip="gate5: (35.8,28.5)-(39.7,28.5) m; no controller in the file; base 3.5 m, top 7.5 m; opens only while jammed" value="gate5">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="756.6" y="429.2" as="sourcePoint" />
+            <mxPoint x="834.6" y="429.2" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c25" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#3366FF;fontSize=10;labelBackgroundColor=#FFFFFF;posts=0.00,0.04;noLabel=1;" tooltip="gate4: (25.9,43.5)-(25.9,39.6) m over posts of 0.0 m and 0.0 m at its ends; no controller in the file; base 3.5 m, top 7.5 m; opens only while jammed" value="gate4">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="558.7" y="129.2" as="sourcePoint" />
+            <mxPoint x="558.7" y="208" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c26" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#9933CC;dashed=1;fontSize=9;posts=0.00,0.00;noLabel=1;" tooltip="screen3 (screen): (57.0,11.6)-(59.5,11.6) m; agent passes, objects do not" value="screen3">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1181" y="768" as="sourcePoint" />
+            <mxPoint x="1229" y="768" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c27" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;" tooltip="post, 0.0 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="430.1" y="831" as="sourcePoint" />
+            <mxPoint x="430.1" y="830" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c28" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;" tooltip="post, 0.4 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="430.1" y="939" as="sourcePoint" />
+            <mxPoint x="430.1" y="930" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c29" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#00AACC;dashed=1;fontSize=9;labelBackgroundColor=#FFFFFF;noLabel=1;" tooltip="window1: (11.0,16.1)-(12.0,16.1) m; open: the agent reaches switch1 through it while gate1, just in front, is open; it does not walk through; 1.7 to 2.7 m up (A, photo-mode camera with its position readout, 2026-12-24)" value="window1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="259.2" y="679" as="sourcePoint" />
+            <mxPoint x="279.2" y="679" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c30" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (10.1,2.0)-(10.1,4.7) m; side of the entrance passage; top about 9 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="242" y="960" as="sourcePoint" />
+            <mxPoint x="242" y="906" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c31" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (12.9,2.0)-(12.9,4.7) m; side of the entrance passage; top about 9 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="298" y="960" as="sourcePoint" />
+            <mxPoint x="298" y="906" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c32" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (2.0,4.7)-(10.1,4.7) m; south castle towers; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="906" as="sourcePoint" />
+            <mxPoint x="242" y="906" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c33" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (12.9,4.7)-(17.4,4.7) m; south castle towers; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="298" y="906" as="sourcePoint" />
+            <mxPoint x="388" y="906" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c34" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (17.4,3.5)-(17.4,4.7) m; south castle towers; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="388" y="930" as="sourcePoint" />
+            <mxPoint x="388" y="906" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c35" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (17.4,3.5)-(23.5,3.5) m; south castle wall; top about 9 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="388" y="930" as="sourcePoint" />
+            <mxPoint x="510" y="930" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c36" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (23.5,2.0)-(23.5,3.5) m; south castle wall; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="510" y="960" as="sourcePoint" />
+            <mxPoint x="510" y="930" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c37" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (23.5,2.0)-(34.3,2.0) m; south castle wall; top about 9 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="510" y="960" as="sourcePoint" />
+            <mxPoint x="726" y="960" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c38" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (34.3,2.0)-(38.5,6.2) m; south-east castle wall; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="726" y="960" as="sourcePoint" />
+            <mxPoint x="810" y="876" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c39" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (38.5,6.2)-(38.5,9.4) m; foot of the south-east tower; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="810" y="876" as="sourcePoint" />
+            <mxPoint x="810" y="812" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c40" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (2.0,4.7)-(2.0,11.4) m; west castle wall; top about 8 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="906" as="sourcePoint" />
+            <mxPoint x="80" y="772" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c41" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (2.0,11.4)-(4.2,11.4) m; recorder building; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="772" as="sourcePoint" />
+            <mxPoint x="124" y="772" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c42" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (4.2,11.4)-(4.2,19.0) m; recorder building; its arch is barred; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="124" y="772" as="sourcePoint" />
+            <mxPoint x="124" y="620" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c43" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (2.0,19.0)-(4.2,19.0) m; recorder building; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="620" as="sourcePoint" />
+            <mxPoint x="124" y="620" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c44" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (2.0,19.0)-(2.0,35.8) m; west castle wall; top about 8 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="620" as="sourcePoint" />
+            <mxPoint x="80" y="284" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c45" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (2.0,35.8)-(11.0,44.8) m; north-west castle wall; top about 8 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="284" as="sourcePoint" />
+            <mxPoint x="260" y="104" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c46" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (11.0,44.8)-(35.6,44.8) m; north castle wall; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="260" y="104" as="sourcePoint" />
+            <mxPoint x="752" y="104" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c47" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (35.6,44.8)-(40.8,39.6) m; north-east castle wall, holding gun2; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="752" y="104" as="sourcePoint" />
+            <mxPoint x="856" y="208" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c48" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (40.8,16.5)-(40.8,39.6) m; east castle wall; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="856" y="670" as="sourcePoint" />
+            <mxPoint x="856" y="208" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c49" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (40.8,16.5)-(45.7,16.5) m; side of the gatehouse passage; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="856" y="670" as="sourcePoint" />
+            <mxPoint x="954" y="670" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c50" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (45.7,16.5)-(45.7,17.5) m; gatehouse; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="954" y="670" as="sourcePoint" />
+            <mxPoint x="954" y="650" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c51" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (45.7,17.5)-(64.0,17.5) m; low side wall of terrace6, a fence on it; top about 9.2 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="954" y="650" as="sourcePoint" />
+            <mxPoint x="1320" y="650" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c52" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (64.0,11.6)-(64.0,17.5) m; second gatehouse, barred; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1320" y="768" as="sourcePoint" />
+            <mxPoint x="1320" y="650" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c53" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (59.5,11.6)-(64.0,11.6) m; low side wall of terrace6, a fence on it; top about 9.2 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1229" y="768" as="sourcePoint" />
+            <mxPoint x="1320" y="768" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c54" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (45.7,11.6)-(57.0,11.6) m; low side wall of terrace6, a fence on it; top about 9.2 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="954" y="768" as="sourcePoint" />
+            <mxPoint x="1181" y="768" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c55" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (45.7,11.6)-(45.7,12.5) m; gatehouse; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="954" y="768" as="sourcePoint" />
+            <mxPoint x="954" y="750" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c56" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (40.8,12.5)-(45.7,12.5) m; side of the gatehouse passage; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="856" y="750" as="sourcePoint" />
+            <mxPoint x="954" y="750" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c57" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (40.8,11.2)-(40.8,12.5) m; gatehouse; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="856" y="776" as="sourcePoint" />
+            <mxPoint x="856" y="750" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c58" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (36.7,11.2)-(40.8,11.2) m; foot of the south-east tower, holding gun3; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="774" y="776" as="sourcePoint" />
+            <mxPoint x="856" y="776" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c59" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (2.0,27.0)-(9.6,27.0) m; north wall of the courtyard; top about 5.5 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="460" as="sourcePoint" />
+            <mxPoint x="231.6" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c60" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (13.6,27.0)-(19.5,27.0) m; north wall of the courtyard; top about 5.5 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="311.6" y="460" as="sourcePoint" />
+            <mxPoint x="430" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c61" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (23.5,3.5)-(23.5,23.0) m; east wall of the courtyard; top about 6 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="510" y="930" as="sourcePoint" />
+            <mxPoint x="510" y="540" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c62" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (19.5,23.0)-(19.5,27.0) m; jammer tower, ground floor; top about 6.5 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="430" y="540" as="sourcePoint" />
+            <mxPoint x="430" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c63" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (19.5,23.0)-(23.5,23.0) m; jammer tower, ground floor; top about 6.5 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="430" y="540" as="sourcePoint" />
+            <mxPoint x="510" y="540" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c64" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (19.5,27.0)-(20.4,27.0) m; jammer tower, beside its north doorway; top about 6.5 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="430" y="460" as="sourcePoint" />
+            <mxPoint x="448" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c65" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (22.6,27.0)-(23.5,27.0) m; jammer tower, beside its north doorway; top about 6.5 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="492" y="460" as="sourcePoint" />
+            <mxPoint x="510" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c66" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (23.5,23.0)-(23.5,23.9) m; jammer tower, beside its east doorway; top about 6.5 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="510" y="540" as="sourcePoint" />
+            <mxPoint x="510" y="522" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c67" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (23.5,26.1)-(23.5,27.0) m; jammer tower, beside its east doorway; top about 6.5 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="510" y="478" as="sourcePoint" />
+            <mxPoint x="510" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c68" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (10.5,16.1)-(10.5,20.0) m; body of the guillotine; top about 4.1 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="250" y="679" as="sourcePoint" />
+            <mxPoint x="250" y="600" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c69" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (12.5,16.1)-(12.5,20.0) m; body of the guillotine; top about 4.1 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="290" y="679" as="sourcePoint" />
+            <mxPoint x="290" y="600" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c70" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (10.5,20.0)-(12.5,20.0) m; body of the guillotine; top about 4.1 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="250" y="600" as="sourcePoint" />
+            <mxPoint x="290" y="600" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c71" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (10.5,16.1)-(11.0,16.1) m; body of the guillotine, beside window1; top about 4.1 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="250" y="679" as="sourcePoint" />
+            <mxPoint x="259.2" y="679" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c72" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (12.0,16.1)-(12.5,16.1) m; body of the guillotine, beside window1; top about 4.1 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="279.2" y="679" as="sourcePoint" />
+            <mxPoint x="290" y="679" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c73" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (10.5,16.5)-(12.5,16.5) m; back of the niche that holds switch1; top about 4.1 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="250" y="670" as="sourcePoint" />
+            <mxPoint x="290" y="670" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c74" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (25.9,36.4)-(25.9,39.6) m; cross wall of gate4; top about 8.5 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="558" y="272" as="sourcePoint" />
+            <mxPoint x="558" y="208" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c75" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (25.9,43.5)-(25.9,44.8) m; cross wall of gate4; top about 8.5 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="558" y="130" as="sourcePoint" />
+            <mxPoint x="558" y="104" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c76" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (31.9,28.5)-(35.8,28.5) m; cross wall of gate5; top about 8.5 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="678" y="430" as="sourcePoint" />
+            <mxPoint x="756.6" y="430" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c77" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (39.7,28.5)-(40.8,28.5) m; cross wall of gate5; top about 8.5 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="834.6" y="430" as="sourcePoint" />
+            <mxPoint x="856" y="430" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c78" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (25.9,36.4)-(31.4,36.4) m; retaining wall of terrace3; top about 4.7 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="558" y="272" as="sourcePoint" />
+            <mxPoint x="668" y="272" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c79" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (31.4,36.4)-(33.0,34.8) m; retaining wall of terrace3; top about 4.7 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="668" y="272" as="sourcePoint" />
+            <mxPoint x="700" y="304" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c80" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (33.0,14.9)-(33.0,34.8) m; retaining wall of terrace3; top about 4.7 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="700" y="702" as="sourcePoint" />
+            <mxPoint x="700" y="304" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c81" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip=": (33.0,14.9)-(38.5,9.4) m; retaining wall of terrace3; top about 4.7 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="700" y="702" as="sourcePoint" />
+            <mxPoint x="810" y="812" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c82" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#CC0066;fontSize=9;fontColor=#CC0066;labelBackgroundColor=#FFFFFF;noLabel=1;" tooltip="edge1 (edge): (8.2,42.0)-(14.2,36.4) m; ground (0) to terrace3 (3.5 m): a ledge at 3.4 m, then a parapet at 4.2 m; the agent drops down it, not up" value="edge1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="204" y="160" as="sourcePoint" />
+            <mxPoint x="324" y="272" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c83" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#CC0066;fontSize=9;fontColor=#CC0066;labelBackgroundColor=#FFFFFF;noLabel=1;" tooltip="edge2 (edge): (14.2,36.4)-(25.9,36.4) m; ground (0) to terrace3 (3.5 m), battlements: a parapet at 4.1 m between merlons of about 5.5 m; the agent drops down it, not up" value="edge2">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="324" y="272" as="sourcePoint" />
+            <mxPoint x="558" y="272" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c84" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#CC0066;fontSize=9;fontColor=#CC0066;labelBackgroundColor=#FFFFFF;noLabel=1;" tooltip="edge3 (edge): (37.2,11.2)-(37.2,17.7) m; terrace3 (3.5 m) to terrace4 (5.7 m), no parapet; the agent drops down it, not up" value="edge3">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="784" y="776" as="sourcePoint" />
+            <mxPoint x="784" y="646" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-x" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x axis, m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="1000" as="sourcePoint" />
+            <mxPoint x="1400" y="1000" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-y" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y axis, m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="40" as="sourcePoint" />
+            <mxPoint x="40" y="1000" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xt0" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 0 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="1000" as="sourcePoint" />
+            <mxPoint x="40" y="1007" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn0" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="0" vertex="1">
+          <mxGeometry height="10" width="20" x="30" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt1" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 1 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="60" y="1000" as="sourcePoint" />
+            <mxPoint x="60" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn1" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="1" vertex="1">
+          <mxGeometry height="10" width="20" x="50" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt2" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 2 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="1000" as="sourcePoint" />
+            <mxPoint x="80" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn2" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="2" vertex="1">
+          <mxGeometry height="10" width="20" x="70" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt3" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 3 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="1000" as="sourcePoint" />
+            <mxPoint x="100" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn3" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="3" vertex="1">
+          <mxGeometry height="10" width="20" x="90" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt4" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 4 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="120" y="1000" as="sourcePoint" />
+            <mxPoint x="120" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn4" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="4" vertex="1">
+          <mxGeometry height="10" width="20" x="110" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt5" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 5 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="140" y="1000" as="sourcePoint" />
+            <mxPoint x="140" y="1007" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn5" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="5" vertex="1">
+          <mxGeometry height="10" width="20" x="130" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt6" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 6 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="160" y="1000" as="sourcePoint" />
+            <mxPoint x="160" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn6" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="6" vertex="1">
+          <mxGeometry height="10" width="20" x="150" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt7" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 7 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="1000" as="sourcePoint" />
+            <mxPoint x="180" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn7" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="7" vertex="1">
+          <mxGeometry height="10" width="20" x="170" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt8" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 8 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="200" y="1000" as="sourcePoint" />
+            <mxPoint x="200" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn8" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="8" vertex="1">
+          <mxGeometry height="10" width="20" x="190" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt9" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 9 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="220" y="1000" as="sourcePoint" />
+            <mxPoint x="220" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn9" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="9" vertex="1">
+          <mxGeometry height="10" width="20" x="210" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt10" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 10 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="240" y="1000" as="sourcePoint" />
+            <mxPoint x="240" y="1007" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn10" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="10" vertex="1">
+          <mxGeometry height="10" width="20" x="230" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt11" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 11 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="260" y="1000" as="sourcePoint" />
+            <mxPoint x="260" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn11" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="11" vertex="1">
+          <mxGeometry height="10" width="20" x="250" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt12" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 12 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="280" y="1000" as="sourcePoint" />
+            <mxPoint x="280" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn12" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="12" vertex="1">
+          <mxGeometry height="10" width="20" x="270" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt13" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 13 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="300" y="1000" as="sourcePoint" />
+            <mxPoint x="300" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn13" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="13" vertex="1">
+          <mxGeometry height="10" width="20" x="290" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt14" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 14 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="320" y="1000" as="sourcePoint" />
+            <mxPoint x="320" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn14" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="14" vertex="1">
+          <mxGeometry height="10" width="20" x="310" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt15" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 15 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="340" y="1000" as="sourcePoint" />
+            <mxPoint x="340" y="1007" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn15" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="15" vertex="1">
+          <mxGeometry height="10" width="20" x="330" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt16" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 16 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="360" y="1000" as="sourcePoint" />
+            <mxPoint x="360" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn16" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="16" vertex="1">
+          <mxGeometry height="10" width="20" x="350" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt17" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 17 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="380" y="1000" as="sourcePoint" />
+            <mxPoint x="380" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn17" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="17" vertex="1">
+          <mxGeometry height="10" width="20" x="370" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt18" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 18 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="400" y="1000" as="sourcePoint" />
+            <mxPoint x="400" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn18" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="18" vertex="1">
+          <mxGeometry height="10" width="20" x="390" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt19" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 19 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="420" y="1000" as="sourcePoint" />
+            <mxPoint x="420" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn19" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="19" vertex="1">
+          <mxGeometry height="10" width="20" x="410" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt20" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 20 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="440" y="1000" as="sourcePoint" />
+            <mxPoint x="440" y="1007" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn20" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="20" vertex="1">
+          <mxGeometry height="10" width="20" x="430" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt21" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 21 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="460" y="1000" as="sourcePoint" />
+            <mxPoint x="460" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn21" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="21" vertex="1">
+          <mxGeometry height="10" width="20" x="450" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt22" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 22 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="480" y="1000" as="sourcePoint" />
+            <mxPoint x="480" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn22" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="22" vertex="1">
+          <mxGeometry height="10" width="20" x="470" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt23" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 23 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="500" y="1000" as="sourcePoint" />
+            <mxPoint x="500" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn23" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="23" vertex="1">
+          <mxGeometry height="10" width="20" x="490" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt24" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 24 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="520" y="1000" as="sourcePoint" />
+            <mxPoint x="520" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn24" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="24" vertex="1">
+          <mxGeometry height="10" width="20" x="510" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt25" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 25 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="540" y="1000" as="sourcePoint" />
+            <mxPoint x="540" y="1007" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn25" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="25" vertex="1">
+          <mxGeometry height="10" width="20" x="530" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt26" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 26 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="560" y="1000" as="sourcePoint" />
+            <mxPoint x="560" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn26" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="26" vertex="1">
+          <mxGeometry height="10" width="20" x="550" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt27" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 27 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="580" y="1000" as="sourcePoint" />
+            <mxPoint x="580" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn27" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="27" vertex="1">
+          <mxGeometry height="10" width="20" x="570" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt28" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 28 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="600" y="1000" as="sourcePoint" />
+            <mxPoint x="600" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn28" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="28" vertex="1">
+          <mxGeometry height="10" width="20" x="590" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt29" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 29 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="620" y="1000" as="sourcePoint" />
+            <mxPoint x="620" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn29" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="29" vertex="1">
+          <mxGeometry height="10" width="20" x="610" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt30" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 30 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="640" y="1000" as="sourcePoint" />
+            <mxPoint x="640" y="1007" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn30" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="30" vertex="1">
+          <mxGeometry height="10" width="20" x="630" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt31" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 31 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="660" y="1000" as="sourcePoint" />
+            <mxPoint x="660" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn31" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="31" vertex="1">
+          <mxGeometry height="10" width="20" x="650" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt32" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 32 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="680" y="1000" as="sourcePoint" />
+            <mxPoint x="680" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn32" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="32" vertex="1">
+          <mxGeometry height="10" width="20" x="670" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt33" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 33 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="700" y="1000" as="sourcePoint" />
+            <mxPoint x="700" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn33" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="33" vertex="1">
+          <mxGeometry height="10" width="20" x="690" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt34" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 34 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="720" y="1000" as="sourcePoint" />
+            <mxPoint x="720" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn34" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="34" vertex="1">
+          <mxGeometry height="10" width="20" x="710" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt35" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 35 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="740" y="1000" as="sourcePoint" />
+            <mxPoint x="740" y="1007" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn35" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="35" vertex="1">
+          <mxGeometry height="10" width="20" x="730" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt36" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 36 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="1000" as="sourcePoint" />
+            <mxPoint x="760" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn36" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="36" vertex="1">
+          <mxGeometry height="10" width="20" x="750" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt37" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 37 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="780" y="1000" as="sourcePoint" />
+            <mxPoint x="780" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn37" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="37" vertex="1">
+          <mxGeometry height="10" width="20" x="770" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt38" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 38 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="800" y="1000" as="sourcePoint" />
+            <mxPoint x="800" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn38" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="38" vertex="1">
+          <mxGeometry height="10" width="20" x="790" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt39" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 39 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="820" y="1000" as="sourcePoint" />
+            <mxPoint x="820" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn39" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="39" vertex="1">
+          <mxGeometry height="10" width="20" x="810" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt40" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 40 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="840" y="1000" as="sourcePoint" />
+            <mxPoint x="840" y="1007" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn40" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="40" vertex="1">
+          <mxGeometry height="10" width="20" x="830" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt41" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 41 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="860" y="1000" as="sourcePoint" />
+            <mxPoint x="860" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn41" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="41" vertex="1">
+          <mxGeometry height="10" width="20" x="850" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt42" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 42 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="880" y="1000" as="sourcePoint" />
+            <mxPoint x="880" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn42" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="42" vertex="1">
+          <mxGeometry height="10" width="20" x="870" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt43" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 43 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900" y="1000" as="sourcePoint" />
+            <mxPoint x="900" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn43" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="43" vertex="1">
+          <mxGeometry height="10" width="20" x="890" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt44" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 44 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="920" y="1000" as="sourcePoint" />
+            <mxPoint x="920" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn44" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="44" vertex="1">
+          <mxGeometry height="10" width="20" x="910" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt45" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 45 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="940" y="1000" as="sourcePoint" />
+            <mxPoint x="940" y="1007" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn45" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="45" vertex="1">
+          <mxGeometry height="10" width="20" x="930" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt46" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 46 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="960" y="1000" as="sourcePoint" />
+            <mxPoint x="960" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn46" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="46" vertex="1">
+          <mxGeometry height="10" width="20" x="950" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt47" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 47 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="980" y="1000" as="sourcePoint" />
+            <mxPoint x="980" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn47" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="47" vertex="1">
+          <mxGeometry height="10" width="20" x="970" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt48" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 48 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1000" y="1000" as="sourcePoint" />
+            <mxPoint x="1000" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn48" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="48" vertex="1">
+          <mxGeometry height="10" width="20" x="990" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt49" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 49 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1020" y="1000" as="sourcePoint" />
+            <mxPoint x="1020" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn49" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="49" vertex="1">
+          <mxGeometry height="10" width="20" x="1010" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt50" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 50 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1040" y="1000" as="sourcePoint" />
+            <mxPoint x="1040" y="1007" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn50" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="50" vertex="1">
+          <mxGeometry height="10" width="20" x="1030" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt51" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 51 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1060" y="1000" as="sourcePoint" />
+            <mxPoint x="1060" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn51" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="51" vertex="1">
+          <mxGeometry height="10" width="20" x="1050" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt52" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 52 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1080" y="1000" as="sourcePoint" />
+            <mxPoint x="1080" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn52" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="52" vertex="1">
+          <mxGeometry height="10" width="20" x="1070" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt53" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 53 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1100" y="1000" as="sourcePoint" />
+            <mxPoint x="1100" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn53" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="53" vertex="1">
+          <mxGeometry height="10" width="20" x="1090" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt54" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 54 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1120" y="1000" as="sourcePoint" />
+            <mxPoint x="1120" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn54" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="54" vertex="1">
+          <mxGeometry height="10" width="20" x="1110" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt55" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 55 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1140" y="1000" as="sourcePoint" />
+            <mxPoint x="1140" y="1007" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn55" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="55" vertex="1">
+          <mxGeometry height="10" width="20" x="1130" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt56" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 56 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1160" y="1000" as="sourcePoint" />
+            <mxPoint x="1160" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn56" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="56" vertex="1">
+          <mxGeometry height="10" width="20" x="1150" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt57" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 57 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1180" y="1000" as="sourcePoint" />
+            <mxPoint x="1180" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn57" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="57" vertex="1">
+          <mxGeometry height="10" width="20" x="1170" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt58" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 58 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1200" y="1000" as="sourcePoint" />
+            <mxPoint x="1200" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn58" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="58" vertex="1">
+          <mxGeometry height="10" width="20" x="1190" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt59" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 59 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1220" y="1000" as="sourcePoint" />
+            <mxPoint x="1220" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn59" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="59" vertex="1">
+          <mxGeometry height="10" width="20" x="1210" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt60" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 60 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1240" y="1000" as="sourcePoint" />
+            <mxPoint x="1240" y="1007" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn60" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="60" vertex="1">
+          <mxGeometry height="10" width="20" x="1230" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt61" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 61 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1260" y="1000" as="sourcePoint" />
+            <mxPoint x="1260" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn61" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="61" vertex="1">
+          <mxGeometry height="10" width="20" x="1250" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt62" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 62 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1280" y="1000" as="sourcePoint" />
+            <mxPoint x="1280" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn62" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="62" vertex="1">
+          <mxGeometry height="10" width="20" x="1270" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt63" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 63 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1300" y="1000" as="sourcePoint" />
+            <mxPoint x="1300" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn63" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="63" vertex="1">
+          <mxGeometry height="10" width="20" x="1290" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt64" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 64 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1320" y="1000" as="sourcePoint" />
+            <mxPoint x="1320" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn64" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="64" vertex="1">
+          <mxGeometry height="10" width="20" x="1310" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt65" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 65 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1340" y="1000" as="sourcePoint" />
+            <mxPoint x="1340" y="1007" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn65" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="65" vertex="1">
+          <mxGeometry height="10" width="20" x="1330" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt66" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 66 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1360" y="1000" as="sourcePoint" />
+            <mxPoint x="1360" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn66" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="66" vertex="1">
+          <mxGeometry height="10" width="20" x="1350" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt67" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 67 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1380" y="1000" as="sourcePoint" />
+            <mxPoint x="1380" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn67" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="67" vertex="1">
+          <mxGeometry height="10" width="20" x="1370" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xt68" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="x 68 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1400" y="1000" as="sourcePoint" />
+            <mxPoint x="1400" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-xn68" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=center;verticalAlign=top;" tooltip="" value="68" vertex="1">
+          <mxGeometry height="10" width="20" x="1390" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-xl" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=left;verticalAlign=top;" tooltip="" value="x, m" vertex="1">
+          <mxGeometry height="10" width="30" x="1412" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt0" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 0 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="1000" as="sourcePoint" />
+            <mxPoint x="33" y="1000" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn0" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="0" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="995" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt1" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 1 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="980" as="sourcePoint" />
+            <mxPoint x="36" y="980" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn1" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="1" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="975" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt2" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 2 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="960" as="sourcePoint" />
+            <mxPoint x="36" y="960" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn2" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="2" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="955" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt3" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 3 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="940" as="sourcePoint" />
+            <mxPoint x="36" y="940" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn3" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="3" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="935" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt4" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 4 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="920" as="sourcePoint" />
+            <mxPoint x="36" y="920" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn4" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="4" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="915" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt5" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 5 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="900" as="sourcePoint" />
+            <mxPoint x="33" y="900" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn5" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="5" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="895" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt6" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 6 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="880" as="sourcePoint" />
+            <mxPoint x="36" y="880" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn6" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="6" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="875" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt7" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 7 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="860" as="sourcePoint" />
+            <mxPoint x="36" y="860" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn7" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="7" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="855" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt8" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 8 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="840" as="sourcePoint" />
+            <mxPoint x="36" y="840" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn8" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="8" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="835" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt9" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 9 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="820" as="sourcePoint" />
+            <mxPoint x="36" y="820" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn9" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="9" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="815" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt10" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 10 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="800" as="sourcePoint" />
+            <mxPoint x="33" y="800" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn10" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="10" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="795" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt11" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 11 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="780" as="sourcePoint" />
+            <mxPoint x="36" y="780" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn11" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="11" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="775" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt12" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 12 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="760" as="sourcePoint" />
+            <mxPoint x="36" y="760" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn12" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="12" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="755" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt13" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 13 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="740" as="sourcePoint" />
+            <mxPoint x="36" y="740" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn13" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="13" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="735" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt14" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 14 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="720" as="sourcePoint" />
+            <mxPoint x="36" y="720" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn14" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="14" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="715" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt15" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 15 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="700" as="sourcePoint" />
+            <mxPoint x="33" y="700" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn15" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="15" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="695" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt16" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 16 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="680" as="sourcePoint" />
+            <mxPoint x="36" y="680" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn16" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="16" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="675" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt17" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 17 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="660" as="sourcePoint" />
+            <mxPoint x="36" y="660" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn17" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="17" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="655" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt18" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 18 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="640" as="sourcePoint" />
+            <mxPoint x="36" y="640" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn18" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="18" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="635" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt19" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 19 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="620" as="sourcePoint" />
+            <mxPoint x="36" y="620" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn19" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="19" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="615" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt20" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 20 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="600" as="sourcePoint" />
+            <mxPoint x="33" y="600" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn20" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="20" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="595" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt21" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 21 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="580" as="sourcePoint" />
+            <mxPoint x="36" y="580" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn21" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="21" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="575" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt22" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 22 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="560" as="sourcePoint" />
+            <mxPoint x="36" y="560" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn22" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="22" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt23" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 23 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="540" as="sourcePoint" />
+            <mxPoint x="36" y="540" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn23" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="23" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="535" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt24" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 24 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="520" as="sourcePoint" />
+            <mxPoint x="36" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn24" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="24" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="515" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt25" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 25 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="500" as="sourcePoint" />
+            <mxPoint x="33" y="500" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn25" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="25" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="495" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt26" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 26 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="480" as="sourcePoint" />
+            <mxPoint x="36" y="480" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn26" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="26" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="475" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt27" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 27 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="460" as="sourcePoint" />
+            <mxPoint x="36" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn27" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="27" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="455" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt28" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 28 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="440" as="sourcePoint" />
+            <mxPoint x="36" y="440" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn28" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="28" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="435" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt29" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 29 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="420" as="sourcePoint" />
+            <mxPoint x="36" y="420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn29" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="29" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="415" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt30" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 30 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="400" as="sourcePoint" />
+            <mxPoint x="33" y="400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn30" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="30" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="395" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt31" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 31 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="380" as="sourcePoint" />
+            <mxPoint x="36" y="380" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn31" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="31" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="375" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt32" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 32 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="360" as="sourcePoint" />
+            <mxPoint x="36" y="360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn32" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="32" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="355" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt33" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 33 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="340" as="sourcePoint" />
+            <mxPoint x="36" y="340" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn33" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="33" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="335" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt34" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 34 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="320" as="sourcePoint" />
+            <mxPoint x="36" y="320" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn34" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="34" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="315" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt35" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 35 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="300" as="sourcePoint" />
+            <mxPoint x="33" y="300" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn35" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="35" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="295" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt36" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 36 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="280" as="sourcePoint" />
+            <mxPoint x="36" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn36" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="36" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="275" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt37" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 37 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="260" as="sourcePoint" />
+            <mxPoint x="36" y="260" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn37" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="37" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="255" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt38" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 38 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="240" as="sourcePoint" />
+            <mxPoint x="36" y="240" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn38" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="38" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="235" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt39" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 39 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="220" as="sourcePoint" />
+            <mxPoint x="36" y="220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn39" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="39" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="215" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt40" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 40 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="200" as="sourcePoint" />
+            <mxPoint x="33" y="200" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn40" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="40" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt41" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 41 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="180" as="sourcePoint" />
+            <mxPoint x="36" y="180" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn41" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="41" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt42" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 42 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="160" as="sourcePoint" />
+            <mxPoint x="36" y="160" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn42" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="42" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="155" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt43" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 43 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="140" as="sourcePoint" />
+            <mxPoint x="36" y="140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn43" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="43" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt44" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 44 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="120" as="sourcePoint" />
+            <mxPoint x="36" y="120" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn44" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="44" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="115" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt45" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 45 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="100" as="sourcePoint" />
+            <mxPoint x="33" y="100" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn45" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="45" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt46" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 46 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="80" as="sourcePoint" />
+            <mxPoint x="36" y="80" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn46" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="46" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt47" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 47 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="60" as="sourcePoint" />
+            <mxPoint x="36" y="60" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn47" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="47" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yt48" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;" tooltip="y 48 m" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="40" as="sourcePoint" />
+            <mxPoint x="36" y="40" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ax-yn48" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=middle;" tooltip="" value="48" vertex="1">
+          <mxGeometry height="10" width="21" x="10" y="35" as="geometry" />
+        </mxCell>
+        <mxCell id="ax-yl" parent="1" style="text;html=1;fontSize=7;fontColor=#777777;spacing=0;align=right;verticalAlign=bottom;" tooltip="" value="y, m" vertex="1">
+          <mxGeometry height="10" width="25" x="6" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="c85" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=10;fontColor=#444444;whiteSpace=wrap;" tooltip="" value="guillotine (A5: Guillotine, World A: Island Stronghold, Enter the Void): generated from the Workshop level file. Up (north) = the direction of entry; 1 drawn square = 1 m; draw.io grid 0.1 m; origin (0,0) = game (2100, 2000) cm in the puzzle frame (level turned by -180 degrees). Hover an item for coordinates. Walls (iron fences included) solid grey, windows dashed cyan, gates blue, ? = unsettled. Heights are in the tooltips." vertex="1">
+          <mxGeometry height="40" width="1360" x="40" y="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c86" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=10;fontColor=#222222;whiteSpace=wrap;" tooltip="" value="Wiring and apparatus&lt;br&gt;gate3, gate4, gate5: opened only by a jammer&lt;br&gt;gun1, gun2, gun3: always armed, disarmed by a jammer&lt;br&gt;screen2: lies flat in the two holes of terrace5&lt;br&gt;terrace5 (6.6 m) is drawn 30 m east of its true place,&lt;br&gt;above the ground floor of the jammer tower&lt;br&gt;&lt;br&gt;gate2 &lt;- not switch1&lt;br&gt;gate1 &lt;- not switch1&lt;br&gt;receiver1: red receiver, faces south&lt;br&gt;lowering-fence1 &lt;- not receiver1&lt;br&gt;transmitter1: red transmitter, faces north&lt;br&gt;floor-blower1: always on&lt;br&gt;gate3 &lt;- no controller in the file&lt;br&gt;lowering-fence2 &lt;- pressure-plate1 AND pressure-plate2 AND pressure-plate3&lt;br&gt;gate5 &lt;- no controller in the file&lt;br&gt;gate4 &lt;- no controller in the file&lt;br&gt;fixed beam: transmitter1 -&gt; receiver1, blocked by gate2 while closed" vertex="1">
+          <mxGeometry height="184" width="260" x="1420" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="fence1" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#8B4513;dashed=1;dashPattern=1 2;fontSize=8;fontColor=#8B4513;labelBackgroundColor=#FFFFFF;" tooltip="fence1: (25.9,36.4)-(31.4,36.4) m, base 4.7 m, top 6.7 m, on the retaining wall of terrace3; iron fence: passes selection sight, not beams, jamming, the agent or reach" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="558" y="272" as="sourcePoint" />
+            <mxPoint x="668" y="272" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fence2" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#8B4513;dashed=1;dashPattern=1 2;fontSize=8;fontColor=#8B4513;labelBackgroundColor=#FFFFFF;" tooltip="fence2: (31.4,36.4)-(33,34.8) m, base 4.7 m, top 6.7 m, on the retaining wall of terrace3; iron fence: passes selection sight, not beams, jamming, the agent or reach" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="668" y="272" as="sourcePoint" />
+            <mxPoint x="700" y="304" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fence3" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#8B4513;dashed=1;dashPattern=1 2;fontSize=8;fontColor=#8B4513;labelBackgroundColor=#FFFFFF;" tooltip="fence3: (33,14.9)-(33,34.8) m, base 4.7 m, top 6.7 m, on the retaining wall of terrace3; iron fence: passes selection sight, not beams, jamming, the agent or reach" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="700" y="702" as="sourcePoint" />
+            <mxPoint x="700" y="304" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fence4" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#8B4513;dashed=1;dashPattern=1 2;fontSize=8;fontColor=#8B4513;labelBackgroundColor=#FFFFFF;" tooltip="fence4: (33,14.9)-(38.5,9.4) m, base 4.7 m, top 8 m, on the retaining wall of terrace3; iron fence: passes selection sight, not beams, jamming, the agent or reach" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="700" y="702" as="sourcePoint" />
+            <mxPoint x="810" y="812" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="twS0" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip="(49.5,23)-(50.9,23) m, truly (19.5,23)-(20.9,23) m; wall of the jammer tower, upper floor, top about 11.5 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1030" y="540" as="sourcePoint" />
+            <mxPoint x="1058" y="540" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="window3" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#00AACC;dashed=1;fontSize=9;labelBackgroundColor=#FFFFFF;noLabel=1;" tooltip="window3 (grated): (50.9,23)-(52.1,23) m, truly (20.9,23)-(22.1,23) m, 7.1 to 8.9 m up; passes beams, not the agent or reach" value="window3">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1058" y="540" as="sourcePoint" />
+            <mxPoint x="1082" y="540" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="twS2" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip="(52.1,23)-(53.5,23) m, truly (22.1,23)-(23.5,23) m; wall of the jammer tower, upper floor, top about 11.5 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1082" y="540" as="sourcePoint" />
+            <mxPoint x="1110" y="540" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="twW0" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip="(49.5,23)-(49.5,24.4) m, truly (19.5,23)-(19.5,24.4) m; wall of the jammer tower, upper floor, top about 11.5 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1030" y="540" as="sourcePoint" />
+            <mxPoint x="1030" y="512" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fence5" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#8B4513;dashed=1;dashPattern=1 2;fontSize=8;fontColor=#8B4513;labelBackgroundColor=#FFFFFF;" tooltip="fence5: (49.5,24.4)-(49.5,25.6) m, truly (19.5,24.4)-(19.5,25.6) m, base 7.3 m, top 8.9 m; iron fence in the arched opening of the jammer tower: passes selection sight, not beams, jamming, the agent or reach" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1030" y="512" as="sourcePoint" />
+            <mxPoint x="1030" y="488" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="twW2" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip="(49.5,25.6)-(49.5,27) m, truly (19.5,25.6)-(19.5,27) m; wall of the jammer tower, upper floor, top about 11.5 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1030" y="488" as="sourcePoint" />
+            <mxPoint x="1030" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="twN0" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip="(49.5,27)-(49.9,27) m, truly (19.5,27)-(19.9,27) m; wall of the jammer tower, upper floor, top about 11.5 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1030" y="460" as="sourcePoint" />
+            <mxPoint x="1038" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="window4" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#00AACC;dashed=1;fontSize=9;labelBackgroundColor=#FFFFFF;noLabel=1;" tooltip="window4 (grated): (49.9,27)-(53.1,27) m, truly (19.9,27)-(23.1,27) m, 6.9 to 8.8 m up; passes beams, not the agent or reach" value="window4">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1038" y="460" as="sourcePoint" />
+            <mxPoint x="1102" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="twN2" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip="(53.1,27)-(53.5,27) m, truly (23.1,27)-(23.5,27) m; wall of the jammer tower, upper floor, top about 11.5 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1102" y="460" as="sourcePoint" />
+            <mxPoint x="1110" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="twE0" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip="(53.5,23)-(53.5,23.4) m, truly (23.5,23)-(23.5,23.4) m; wall of the jammer tower, upper floor, top about 11.5 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1110" y="540" as="sourcePoint" />
+            <mxPoint x="1110" y="532" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="window5" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#00AACC;dashed=1;fontSize=9;labelBackgroundColor=#FFFFFF;noLabel=1;" tooltip="window5 (grated): (53.5,23.4)-(53.5,26.6) m, truly (23.5,23.4)-(23.5,26.6) m, 6.9 to 8.8 m up; passes beams, not the agent or reach" value="window5">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1110" y="532" as="sourcePoint" />
+            <mxPoint x="1110" y="468" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="twE2" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=4;strokeColor=#555555;fontSize=8;fontColor=#555555;" tooltip="(53.5,26.6)-(53.5,27) m, truly (23.5,26.6)-(23.5,27) m; wall of the jammer tower, upper floor, top about 11.5 m (A, photo-mode camera with its position readout, 2026-12-24)" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1110" y="468" as="sourcePoint" />
+            <mxPoint x="1110" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c1" connectable="0" parent="1" style="rhombus;fillColor=#FF9900;fontSize=9;noLabel=1;resizable=0;rotatable=0;" tooltip="gun1 (gun) at (21.5,3.2) m, height 4.5 m, faces north; drawn just inside its wall, its mount at the point given; fires within 6 m, kills within 4 m (settings in the file); no controller; a jammer disarms it" value="gun1" vertex="1">
+          <mxGeometry height="10" width="10" x="465" y="918" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" connectable="0" parent="1" style="shape=image;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMCAyMic+PHBhdGggZD0nTTIgMjFWOWE4IDggMCAwIDEgMTYgMFYyMWwtMy0yLjUtMi41IDIuNS0yLjUtMi41LTIuNSAyLjUtMi41LTIuNXonIGZpbGw9JyNGRkZGRkYnIHN0cm9rZT0nIzMzMzMzMycgc3Ryb2tlLXdpZHRoPScxLjUnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnLz48Y2lyY2xlIGN4PSc3LjUnIGN5PSc5JyByPScxLjYnIGZpbGw9JyMzMzMzMzMnLz48Y2lyY2xlIGN4PScxMi41JyBjeT0nOScgcj0nMS42JyBmaWxsPScjMzMzMzMzJy8+PC9zdmc+;fontSize=9;noLabel=1;resizable=0;rotatable=0;" tooltip="recorder1 (timerecorder) at (4.5,13.6) m" value="recorder1" vertex="1">
+          <mxGeometry height="11" width="10" x="125.1" y="721.5" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" connectable="0" parent="1" style="rhombus;fillColor=#FF9900;fontSize=9;noLabel=1;resizable=0;rotatable=0;" tooltip="switch1 (switch) at (11.5,16.3) m" value="switch1" vertex="1">
+          <mxGeometry height="10" width="10" x="264.7" y="669.9" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" connectable="0" parent="1" style="shape=mxgraph.basic.pie;startAngle=0.25;endAngle=0.75;fillColor=#FFFFFF;strokeWidth=2;strokeColor=#E02020;at=11.45,26.7;fontSize=9;noLabel=1;resizable=0;rotatable=0;" tooltip="receiver1: red, at (11.4,26.7) m, height 5.4 m, faces south" value="receiver1" vertex="1">
+          <mxGeometry height="14" width="14" x="262" y="459" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" connectable="0" parent="1" style="shape=mxgraph.basic.pie;startAngle=0.75;endAngle=0.25;fillColor=#E02020;strokeColor=#E02020;at=11.45,16.55;fontSize=9;noLabel=1;resizable=0;rotatable=0;" tooltip="transmitter1: red, at (11.5,16.5) m, height 5.4 m, faces north" value="transmitter1" vertex="1">
+          <mxGeometry height="14" width="14" x="262" y="662" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" connectable="0" parent="1" style="ellipse;fillColor=#FF9900;strokeColor=#CC6600;fontSize=9;noLabel=1;resizable=0;rotatable=0;" tooltip="floor-blower1 (floorblower) at (20.6,24.1) m, blows up, stream 6.5 m; always on; cover fixed" value="floor-blower1" vertex="1">
+          <mxGeometry height="12" width="12" x="447" y="511.1" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" connectable="0" parent="1" style="shape=mxgraph.basic.flash;fillColor=#FFE600;strokeColor=#AA8800;fontSize=9;noLabel=1;resizable=0;rotatable=0;" tooltip="jammer1 (jammer) at (51.9,23.6) m, truly (21.9,23.6) m, on terrace5; at the start it jams gate3 through window3" value="jammer1" vertex="1">
+          <mxGeometry height="13" width="8" x="1073" y="520.4" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" connectable="0" parent="1" style="rhombus;fillColor=#FF9900;fontSize=9;noLabel=1;resizable=0;rotatable=0;" tooltip="gun2 (gun) at (38.4,42.2) m, height 9.2 m, faces south-west; drawn just inside its wall, its mount at the point given; fires within 7.5 m, kills within 6 m (settings in the file); no controller; a jammer disarms it" value="gun2" vertex="1">
+          <mxGeometry height="10" width="10" x="793" y="163" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" connectable="0" parent="1" style="rounded=0;fillColor=#FFD700;strokeColor=#AA8800;fontSize=9;noLabel=1;resizable=0;rotatable=0;" tooltip="pressure-plate3 at (36.6,6.0) m" value="pressure-plate3" vertex="1">
+          <mxGeometry height="14" width="14" x="766" y="873" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" connectable="0" parent="1" style="rounded=0;fillColor=#FFD700;strokeColor=#AA8800;fontSize=9;noLabel=1;resizable=0;rotatable=0;" tooltip="pressure-plate2 at (36.6,9.0) m" value="pressure-plate2" vertex="1">
+          <mxGeometry height="14" width="14" x="766" y="813" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" connectable="0" parent="1" style="rounded=0;fillColor=#FFD700;strokeColor=#AA8800;fontSize=9;noLabel=1;resizable=0;rotatable=0;" tooltip="pressure-plate1 at (37.1,40.8) m" value="pressure-plate1" vertex="1">
+          <mxGeometry height="14" width="14" x="775.8" y="176.2" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" connectable="0" parent="1" style="rhombus;fillColor=#FF9900;fontSize=9;noLabel=1;resizable=0;rotatable=0;" tooltip="gun3 (gun) at (39.5,10.3) m, height 9.5 m, faces north-west; drawn just inside its wall, its mount at the point given; fires within 10 m, kills within 6 m (settings in the file); no controller; a jammer disarms it" value="gun3" vertex="1">
+          <mxGeometry height="10" width="10" x="817" y="761" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" connectable="0" parent="1" style="ellipse;fillColor=#CCCCCC;strokeColor=#999999;fontSize=8;fontColor=#999999;noLabel=1;resizable=0;rotatable=0;" tooltip="sigil1: the puzzle&#39;s goal, on terrace6, height 9 m" value="sigil1" vertex="1">
+          <mxGeometry height="8" width="8" x="1201" y="706" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" connectable="0" parent="1" style="rounded=1;fillColor=#A0522D;strokeColor=#5C2E0E;fontSize=9;noLabel=1;resizable=0;rotatable=0;" tooltip="tray1 (tray) at (21.5,5.0) m, lying on the floor of terrace1" value="tray1" vertex="1">
+          <mxGeometry height="10" width="14" x="463.1" y="895" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c4-line" edge="1" parent="1" source="c4" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c4" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="269" y="466" as="sourcePoint" />
+            <mxPoint x="279" y="473" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c4" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=279.0,473.0;" tooltip="label of receiver1" value="receiver1" vertex="1">
+          <mxGeometry height="13.2" width="45.4" x="279" y="473" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c6-line" edge="1" parent="1" source="c6" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c6" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="269" y="669" as="sourcePoint" />
+            <mxPoint x="279" y="662" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c6" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=279.0,648.8;" tooltip="label of transmitter1" value="transmitter1" vertex="1">
+          <mxGeometry height="13.2" width="60.5" x="279" y="648.8" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c12-line" edge="1" parent="1" source="c12" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c12" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="798" y="168" as="sourcePoint" />
+            <mxPoint x="790" y="163" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c12" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=769.8,149.8;" tooltip="label of gun2" value="gun2" vertex="1">
+          <mxGeometry height="13.2" width="20.2" x="769.8" y="149.8" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c15-line" edge="1" parent="1" source="c15" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c15" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="782.8" y="183.2" as="sourcePoint" />
+            <mxPoint x="782.8" y="193.2" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c15" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=745.0,193.2;" tooltip="label of pressure-plate1" value="pressure-plate1" vertex="1">
+          <mxGeometry height="13.2" width="75.6" x="745" y="193.2" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c8-line" edge="1" parent="1" source="c8" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c8" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="453" y="517.1" as="sourcePoint" />
+            <mxPoint x="462" y="511.1" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c8" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=462.0,497.9;" tooltip="label of floor-blower1" value="floor-blower1" vertex="1">
+          <mxGeometry height="13.2" width="65.5" x="462" y="497.9" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c9-line" edge="1" parent="1" source="c9" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c9" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1077" y="526.9" as="sourcePoint" />
+            <mxPoint x="1018.7" y="494" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c9" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=983.5,480.7;" tooltip="label of jammer1" value="jammer1" vertex="1">
+          <mxGeometry height="13.2" width="35.3" x="983.5" y="480.7" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c3-line" edge="1" parent="1" source="c3" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c3" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="269.7" y="674.9" as="sourcePoint" />
+            <mxPoint x="251.9" y="674.9" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c3" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=216.7,661.6;" tooltip="label of switch1" value="switch1" vertex="1">
+          <mxGeometry height="13.2" width="35.3" x="216.7" y="661.6" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c2-line" edge="1" parent="1" source="c2" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c2" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="130.1" y="727" as="sourcePoint" />
+            <mxPoint x="149.1" y="727" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c2" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=149.1,720.4;" tooltip="label of recorder1" value="recorder1" vertex="1">
+          <mxGeometry height="13.2" width="45.4" x="149.1" y="720.4" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c17-line" edge="1" parent="1" source="c17" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c17" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="822" y="766" as="sourcePoint" />
+            <mxPoint x="830" y="766" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c17" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=830.0,759.4;" tooltip="label of gun3" value="gun3" vertex="1">
+          <mxGeometry height="13.2" width="20.2" x="830" y="759.4" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c14-line" edge="1" parent="1" source="c14" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c14" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="773" y="820" as="sourcePoint" />
+            <mxPoint x="773" y="832.3" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c14" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=722.1,832.3;" tooltip="label of pressure-plate2" value="pressure-plate2" vertex="1">
+          <mxGeometry height="13.2" width="75.6" x="722.1" y="832.3" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c13-line" edge="1" parent="1" source="c13" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c13" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="773" y="880" as="sourcePoint" />
+            <mxPoint x="773" y="867.7" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c13" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=722.1,854.4;" tooltip="label of pressure-plate3" value="pressure-plate3" vertex="1">
+          <mxGeometry height="13.2" width="75.6" x="722.1" y="854.4" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c11-line" edge="1" parent="1" source="c11" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c11" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470.1" y="900" as="sourcePoint" />
+            <mxPoint x="458" y="900" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c11" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=432.8,897.9;" tooltip="label of tray1" value="tray1" vertex="1">
+          <mxGeometry height="13.2" width="25.2" x="432.8" y="897.9" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c1-line" edge="1" parent="1" source="c1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c1" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470" y="923" as="sourcePoint" />
+            <mxPoint x="485.1" y="916.8" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c1" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=485.1,903.6;" tooltip="label of gun1" value="gun1" vertex="1">
+          <mxGeometry height="13.2" width="20.2" x="485.1" y="903.6" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c7-line" edge="1" parent="1" source="c7" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c7" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1205" y="710" as="sourcePoint" />
+            <mxPoint x="1212" y="710" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c7" connectable="0" parent="1" style="text;html=1;fontSize=8;fontColor=#999999;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=1212.0,704.0;" tooltip="label of sigil1" value="sigil1" vertex="1">
+          <mxGeometry height="12" width="26.9" x="1212" y="704" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c25-line" edge="1" parent="1" source="c25" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c25" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="558.7" y="168.6" as="sourcePoint" />
+            <mxPoint x="565.7" y="168.6" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c25" connectable="0" parent="1" style="text;html=1;fontSize=10;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=565.7,161.3;" tooltip="label of gate4" value="gate4" vertex="1">
+          <mxGeometry height="14.5" width="28" x="565.7" y="161.3" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c82-line" edge="1" parent="1" source="c82" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c82" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="264" y="216" as="sourcePoint" />
+            <mxPoint x="271" y="212" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c82" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#CC0066;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=271.0,198.8;" tooltip="label of edge1" value="edge1" vertex="1">
+          <mxGeometry height="13.2" width="25.2" x="271" y="198.8" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c83-line" edge="1" parent="1" source="c83" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c83" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="441" y="272" as="sourcePoint" />
+            <mxPoint x="441" y="265" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c83" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#CC0066;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=428.4,251.8;" tooltip="label of edge2" value="edge2" vertex="1">
+          <mxGeometry height="13.2" width="25.2" x="428.4" y="251.8" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c24-line" edge="1" parent="1" source="c24" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c24" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="795.6" y="429.2" as="sourcePoint" />
+            <mxPoint x="795.6" y="422.2" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c24" connectable="0" parent="1" style="text;html=1;fontSize=10;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=781.6,407.7;" tooltip="label of gate5" value="gate5" vertex="1">
+          <mxGeometry height="14.5" width="28" x="781.6" y="407.7" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c5-line" edge="1" parent="1" source="c5" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c5" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="271.7" y="460" as="sourcePoint" />
+            <mxPoint x="271.7" y="453" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c5" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=233.9,439.8;" tooltip="label of lowering-fence1" value="lowering-fence1" vertex="1">
+          <mxGeometry height="13.2" width="75.6" x="233.9" y="439.8" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-window4-line" edge="1" parent="1" source="window4" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-window4" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1070" y="460" as="sourcePoint" />
+            <mxPoint x="1070" y="453" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-window4" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=1052.4,439.8;" tooltip="label of window4" value="window4" vertex="1">
+          <mxGeometry height="13.2" width="35.3" x="1052.4" y="439.8" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-window5-line" edge="1" parent="1" source="window5" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-window5" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1110" y="500" as="sourcePoint" />
+            <mxPoint x="1117" y="500" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-window5" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=1117.0,493.4;" tooltip="label of window5" value="window5" vertex="1">
+          <mxGeometry height="13.2" width="35.3" x="1117" y="493.4" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-window3-line" edge="1" parent="1" source="window3" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-window3" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1070" y="540" as="sourcePoint" />
+            <mxPoint x="1070" y="547" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-window3" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=1052.4,547.0;" tooltip="label of window3" value="window3" vertex="1">
+          <mxGeometry height="13.2" width="35.3" x="1052.4" y="547" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c20-line" edge="1" parent="1" source="c20" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c20" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="270" y="608.2" as="sourcePoint" />
+            <mxPoint x="270" y="615.2" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c20" connectable="0" parent="1" style="text;html=1;fontSize=10;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=256.0,615.2;" tooltip="label of gate2" value="gate2" vertex="1">
+          <mxGeometry height="14.5" width="28" x="256" y="615.2" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c29-line" edge="1" parent="1" source="c29" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c29" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="269.2" y="679" as="sourcePoint" />
+            <mxPoint x="297.2" y="679" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c29" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=297.2,672.4;" tooltip="label of window1" value="window1" vertex="1">
+          <mxGeometry height="13.2" width="35.3" x="297.2" y="672.4" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c21-line" edge="1" parent="1" source="c21" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c21" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="269.3" y="684" as="sourcePoint" />
+            <mxPoint x="295.9" y="685.9" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c21" connectable="0" parent="1" style="text;html=1;fontSize=10;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=295.9,685.9;" tooltip="label of gate1" value="gate1" vertex="1">
+          <mxGeometry height="14.5" width="28" x="295.9" y="685.9" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c16-line" edge="1" parent="1" source="c16" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c16" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900.1" y="710" as="sourcePoint" />
+            <mxPoint x="907.1" y="710" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c16" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=907.1,703.4;" tooltip="label of lowering-fence2" value="lowering-fence2" vertex="1">
+          <mxGeometry height="13.2" width="75.6" x="907.1" y="703.4" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c84-line" edge="1" parent="1" source="c84" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c84" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="784" y="711" as="sourcePoint" />
+            <mxPoint x="787.4" y="705.9" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c84" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#CC0066;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=787.4,692.6;" tooltip="label of edge3" value="edge3" vertex="1">
+          <mxGeometry height="13.2" width="25.2" x="787.4" y="692.6" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c26-line" edge="1" parent="1" source="c26" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c26" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1205" y="768" as="sourcePoint" />
+            <mxPoint x="1205" y="761" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c26" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=1187.4,747.8;" tooltip="label of screen3" value="screen3" vertex="1">
+          <mxGeometry height="13.2" width="35.3" x="1187.4" y="747.8" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c23-line" edge="1" parent="1" source="c23" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c23" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470.1" y="830" as="sourcePoint" />
+            <mxPoint x="477.1" y="826" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c23" connectable="0" parent="1" style="text;html=1;fontSize=10;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=477.1,811.5;" tooltip="label of gate3" value="gate3" vertex="1">
+          <mxGeometry height="14.5" width="28" x="477.1" y="811.5" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c10-line" edge="1" parent="1" source="c10" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c10" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="430.1" y="885" as="sourcePoint" />
+            <mxPoint x="423.1" y="885" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c10" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=387.8,878.4;" tooltip="label of window2" value="window2" vertex="1">
+          <mxGeometry height="13.2" width="35.3" x="387.8" y="878.4" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c22-line" edge="1" parent="1" source="c22" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-c22" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="270.2" y="960" as="sourcePoint" />
+            <mxPoint x="270.2" y="967" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-c22" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=252.6,967.0;" tooltip="label of screen1" value="screen1" vertex="1">
+          <mxGeometry height="13.2" width="35.3" x="252.6" y="967" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc17-line" edge="1" parent="1" source="loc17" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc17" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="240" y="160" as="sourcePoint" />
+            <mxPoint x="255" y="160" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc17" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=255.0,153.4;" tooltip="label of location17" value="location17" vertex="1">
+          <mxGeometry height="13.2" width="50.4" x="255" y="153.4" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc4-line" edge="1" parent="1" source="loc4" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc4" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="780" y="180" as="sourcePoint" />
+            <mxPoint x="765" y="180" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc4" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=719.6,173.4;" tooltip="label of location4" value="location4" vertex="1">
+          <mxGeometry height="13.2" width="45.4" x="719.6" y="173.4" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc12-line" edge="1" parent="1" source="loc12" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc12" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="320" y="240" as="sourcePoint" />
+            <mxPoint x="335" y="228" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc12" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=335.0,214.8;" tooltip="label of location12" value="location12" vertex="1">
+          <mxGeometry height="13.2" width="50.4" x="335" y="214.8" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc18-line" edge="1" parent="1" source="loc18" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc18" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="380" y="240" as="sourcePoint" />
+            <mxPoint x="395" y="240" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc18" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=395.0,233.4;" tooltip="label of location18" value="location18" vertex="1">
+          <mxGeometry height="13.2" width="50.4" x="395" y="233.4" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc19-line" edge="1" parent="1" source="loc19" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc19" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="720" y="240" as="sourcePoint" />
+            <mxPoint x="735" y="240" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc19" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=735.0,233.4;" tooltip="label of location19" value="location19" vertex="1">
+          <mxGeometry height="13.2" width="50.4" x="735" y="233.4" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc13-line" edge="1" parent="1" source="loc13" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc13" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="360" y="260" as="sourcePoint" />
+            <mxPoint x="375" y="260" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc13" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=375.0,253.4;" tooltip="label of location13" value="location13" vertex="1">
+          <mxGeometry height="13.2" width="50.4" x="375" y="253.4" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc11-line" edge="1" parent="1" source="loc11" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc11" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="320" y="290" as="sourcePoint" />
+            <mxPoint x="335" y="290" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc11" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=335.0,283.4;" tooltip="label of location11" value="location11" vertex="1">
+          <mxGeometry height="13.2" width="50.4" x="335" y="283.4" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc16-line" edge="1" parent="1" source="loc16" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc16" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="420" y="420" as="sourcePoint" />
+            <mxPoint x="435" y="420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc16" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=435.0,413.4;" tooltip="label of location16" value="location16" vertex="1">
+          <mxGeometry height="13.2" width="50.4" x="435" y="413.4" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc20-line" edge="1" parent="1" source="loc20" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc20" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1060" y="480" as="sourcePoint" />
+            <mxPoint x="1021.8" y="500.7" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc20" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=971.4,500.7;" tooltip="label of location20" value="location20" vertex="1">
+          <mxGeometry height="13.2" width="50.4" x="971.4" y="500.7" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc7-line" edge="1" parent="1" source="loc7" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc7" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="450" y="520" as="sourcePoint" />
+            <mxPoint x="450" y="495.1" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc7" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=439.9,481.9;" tooltip="label of location7" value="location7" vertex="1">
+          <mxGeometry height="13.2" width="45.4" x="439.9" y="481.9" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc21-line" edge="1" parent="1" source="loc21" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc21" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1100" y="520" as="sourcePoint" />
+            <mxPoint x="1115" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc21" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=1115.0,513.4;" tooltip="label of location21" value="location21" vertex="1">
+          <mxGeometry height="13.2" width="50.4" x="1115" y="513.4" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc8-line" edge="1" parent="1" source="loc8" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc8" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1080" y="530" as="sourcePoint" />
+            <mxPoint x="1091.7" y="546.4" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc8" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=1091.7,546.4;" tooltip="label of location8" value="location8" vertex="1">
+          <mxGeometry height="13.2" width="45.4" x="1091.7" y="546.4" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc22-line" edge="1" parent="1" source="loc22" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc22" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="450" y="570" as="sourcePoint" />
+            <mxPoint x="435" y="570" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc22" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=344.3,563.4;" tooltip="label of location22 (6.5 m)" value="location22 (6.5 m)" vertex="1">
+          <mxGeometry height="13.2" width="90.7" x="344.3" y="563.4" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc5-line" edge="1" parent="1" source="loc5" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc5" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="270" y="700" as="sourcePoint" />
+            <mxPoint x="294.3" y="701.8" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc5" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=294.3,701.8;" tooltip="label of location5" value="location5" vertex="1">
+          <mxGeometry height="13.2" width="45.4" x="294.3" y="701.8" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc9-line" edge="1" parent="1" source="loc9" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc9" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1200" y="710" as="sourcePoint" />
+            <mxPoint x="1185" y="710" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc9" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=1139.6,703.4;" tooltip="label of location9" value="location9" vertex="1">
+          <mxGeometry height="13.2" width="45.4" x="1139.6" y="703.4" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc14-line" edge="1" parent="1" source="loc14" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc14" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="720" as="sourcePoint" />
+            <mxPoint x="760" y="705.3" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc14" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=713.2,692.0;" tooltip="label of location14" value="location14" vertex="1">
+          <mxGeometry height="13.2" width="50.4" x="713.2" y="692" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc15-line" edge="1" parent="1" source="loc15" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc15" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="800" y="720" as="sourcePoint" />
+            <mxPoint x="815" y="720" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc15" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=815.0,713.4;" tooltip="label of location15" value="location15" vertex="1">
+          <mxGeometry height="13.2" width="50.4" x="815" y="713.4" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc6-line" edge="1" parent="1" source="loc6" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc6" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="130" y="730" as="sourcePoint" />
+            <mxPoint x="145" y="742" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc6" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=145.0,742.0;" tooltip="label of location6" value="location6" vertex="1">
+          <mxGeometry height="13.2" width="45.4" x="145" y="742" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc3-line" edge="1" parent="1" source="loc3" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc3" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="770" y="820" as="sourcePoint" />
+            <mxPoint x="755" y="820" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc3" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=709.6,813.4;" tooltip="label of location3" value="location3" vertex="1">
+          <mxGeometry height="13.2" width="45.4" x="709.6" y="813.4" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc2-line" edge="1" parent="1" source="loc2" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc2" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="770" y="880" as="sourcePoint" />
+            <mxPoint x="755" y="880" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc2" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=709.6,873.4;" tooltip="label of location2" value="location2" vertex="1">
+          <mxGeometry height="13.2" width="45.4" x="709.6" y="873.4" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc10-line" edge="1" parent="1" source="loc10" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc10" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470" y="900" as="sourcePoint" />
+            <mxPoint x="470" y="885" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc10" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=444.8,871.8;" tooltip="label of location10" value="location10" vertex="1">
+          <mxGeometry height="13.2" width="50.4" x="444.8" y="871.8" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-loc1-line" edge="1" parent="1" source="loc1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-loc1" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="270" y="940" as="sourcePoint" />
+            <mxPoint x="270" y="925" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-loc1" connectable="0" parent="1" style="text;html=1;fontSize=9;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=247.3,911.8;" tooltip="label of location1" value="location1" vertex="1">
+          <mxGeometry height="13.2" width="45.4" x="247.3" y="911.8" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-fl10-line" edge="1" parent="1" source="fl10" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-fl10" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1070" y="500" as="sourcePoint" />
+            <mxPoint x="1113.8" y="492.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-fl10" connectable="0" parent="1" style="text;html=1;fontSize=8;fontColor=#887755;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=1113.8,480.5;" tooltip="label of terrace5" value="terrace5" vertex="1">
+          <mxGeometry height="12" width="35.8" x="1113.8" y="480.5" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-hole2-line" edge="1" parent="1" source="hole2" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-hole2" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1090" y="480" as="sourcePoint" />
+            <mxPoint x="1114.6" y="477.7" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-hole2" connectable="0" parent="1" style="text;html=1;fontSize=8;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=1114.6,465.7;" tooltip="label of screen2" value="screen2" vertex="1">
+          <mxGeometry height="12" width="31.4" x="1114.6" y="465.7" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-hole1-line" edge="1" parent="1" source="hole1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-hole1" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1050" y="520" as="sourcePoint" />
+            <mxPoint x="1025.4" y="522.3" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-hole1" connectable="0" parent="1" style="text;html=1;fontSize=8;fontColor=#660099;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=994.1,522.3;" tooltip="label of screen2" value="screen2" vertex="1">
+          <mxGeometry height="12" width="31.4" x="994.1" y="522.3" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-fl1-line" edge="1" parent="1" source="fl1" style="endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;locked=1;pointerEvents=0;" target="lbl-fl1" tooltip="" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="269.5" y="696.5" as="sourcePoint" />
+            <mxPoint x="248" y="696.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-fl1" connectable="0" parent="1" style="text;html=1;fontSize=8;fontColor=#887755;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;placed=212.2,690.5;" tooltip="label of terrace2" value="terrace2" vertex="1">
+          <mxGeometry height="12" width="35.8" x="212.2" y="690.5" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

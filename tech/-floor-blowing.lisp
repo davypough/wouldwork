@@ -25,6 +25,9 @@
 ;;; destination must also be strictly above the source.  Problems omitting either piece of
 ;;; geometry retain the abstract source/destination representation.
 ;;;
+;;; A blower raised by HAS-HEIGHT (-height) lifts from its top, and what falls when the stream
+;;; stops lands there; what is put down or jumps off at the hover lands on the ground around it.
+;;;
 ;;; Only an agent or a box catches the stream, and a launched box carries its stack.  A
 ;;; jamming jammer or paired connector riding a box retains its relation through launch and
 ;;; fall; propagation re-derives the effect from its new location.  Any other object resting
@@ -50,6 +53,15 @@
 ;;; drive's location, with no gate or distance test: the hover is above whatever lies
 ;;; between, and a jump down is unrestricted.
 ;;;
+;;; A stream can hold a box higher than an agent (measured in cloud-bouncer, 2026-12-22: a
+;;; box's base 1 m above an agent's feet).  (BOX-HOVER-ELEVATION> destination level), authored
+;;; in the spec, gives the level of a box's base at that destination; without it a box hovers at
+;;; the destination's own level, as an agent does.
+;;;
+;;; With a recorder, only bodies that meet affect each other in the stream: an arriving agent
+;;; knocks down a hovering box, and an arriving box lifts a hovering occupant, of its own layer
+;;; only.  A ghost's held tray is the exception, catching a live box as it carries one elsewhere.
+;;;
 ;;; REQUIRES:
 ;;;   types     : agent, location
 ;;;   nested    : -gears-fan (types, mounting, shared blower state and cargo actions);
@@ -66,6 +78,8 @@
 ;;;               entry point, and overriding it would discard the memo.  This override
 ;;;               reads only static relations -- LOCATION-COORDS>, HAS-ELEVATION, AIMED-AT
 ;;;               -- which is what keeps that memo sound
+;;;   query     : unsupported-base -- overrides -vertical's seam for a hovering box
+;;;   relation  : (box-hover-elevation> location $rational) -- static; see above
 ;;;   updates   : update-floor-blowing-status!, blow-occupants-away!, drop-occupants!,
 ;;;               knock-hovering-boxes!, catch-hovering-boxes!
 ;;;   query     : floor-stream-hovering-occupants
@@ -91,13 +105,29 @@
 
 
 (define-static-relations
-  (floor-stream-jumps> location $list))  ;hover destination, ground landings
+  (floor-stream-jumps> location $list)  ;hover destination, ground landings
+  (box-hover-elevation> location $rational))  ;hover destination, level of a hovering box's base
 
 
 (define-init-check floor-blowing-init-check (literals)
   (check-init-floor-destinations-have-unique-drives literals)
   (check-init-floor-drive-geometry literals)
-  (check-init-floor-stream-jumps literals))
+  (check-init-floor-stream-jumps literals)
+  (check-init-box-hover-elevations literals))
+
+
+(define-init-check-helper check-init-box-hover-elevations (literals)
+  "Each BOX-HOVER-ELEVATION> names a floor drive's AIMED-AT destination."
+  (let ((destinations
+          (loop for literal in (positive-init-literals-with-relation 'aimed-at literals)
+                for (drive destination) = (rest (init-literal-proposition literal))
+                when (init-floor-drive-p drive)
+                  collect destination)))
+    (dolist (literal (positive-init-literals-with-relation 'box-hover-elevation> literals))
+      (let ((hover (second (init-literal-proposition literal))))
+        (unless (member hover destinations)
+          (fail-init-check literal "~%A BOX-HOVER-ELEVATION> names ~S, which no floor drive ~
+                  is aimed at." hover))))))
 
 
 (define-init-check-helper check-init-floor-stream-jumps (literals)
@@ -155,7 +185,8 @@
   "Require a geometry-known floor stream to rise vertically above its source."
   (let ((positions (init-literal-map 'has-position literals 1 2))
         (coordinates (init-location-xy-map literals))
-        (levels (init-location-level-map literals)))
+        (levels (init-location-level-map literals))
+        (heights (init-literal-map 'has-height literals 1 2)))
     (dolist (literal (positive-init-literals-with-relation 'aimed-at literals))
       (destructuring-bind (drive destination) (rest (init-literal-proposition literal))
         (when (init-floor-drive-p drive)
@@ -163,7 +194,7 @@
             (check-init-floor-drive-coordinate-pair
               literal drive source destination coordinates)
             (check-init-floor-drive-level-pair
-              literal drive source destination levels)))))))
+              literal drive source destination levels (gethash drive heights 0))))))))
 
 
 (define-init-check-helper check-init-floor-drive-coordinate-pair
@@ -183,15 +214,16 @@
 
 
 (define-init-check-helper check-init-floor-drive-level-pair
-    (literal drive source destination levels)
+    (literal drive source destination levels height)
   (multiple-value-bind (source-level source-known-p) (gethash source levels)
     (multiple-value-bind (destination-level destination-known-p)
         (gethash destination levels)
       (when (and source-known-p destination-known-p
-                 (not (< source-level destination-level)))
+                 (not (< (+ source-level height) destination-level)))
         (fail-init-check
           literal
-          "~%A level-known floor stream destination must be above its source.~%~
+          "~%A level-known floor stream destination must be above its source, a raised ~
+          blower's height included.~%~
            Drive:       ~S~%~
            Source:      ~S at level ~S~%~
            Destination: ~S at level ~S~%~
@@ -212,6 +244,15 @@
                (eql $dest ?location)))
       10
       0)))
+
+
+(define-query unsupported-base (?object vertical-object ?location location)
+  ;; Overrides -vertical's seam: a box hovering where BOX-HOVER-ELEVATION> gives a level has
+  ;; its base there.
+  (if (and (box ?object)
+           (bind (box-hover-elevation> ?location $level)))
+    $level
+    (fixed-base ?location)))
 
 
 (define-update update-floor-blowing-status! ()
@@ -247,11 +288,14 @@
               (if (agent ?x)
                 (do (if (and (bind (holding ?x $held))
                              (tray $held))
-                      (catch-hovering-boxes! ?drive $destination $held)
-                      (knock-hovering-boxes! ?drive $destination))
+                      (catch-hovering-boxes! $destination $held))
+                    (knock-hovering-boxes! ?drive $destination ?x)
                     (relocate-stack! ?x $destination)))
               (if (box ?x)
-                (do (assign $hovering (floor-stream-hovering-occupants $destination))
+                (do (assign $hovering
+                            (ww-loop for $occupant in (floor-stream-hovering-occupants $destination)
+                                     when (support-use-allowed $occupant ?x)
+                                       collect $occupant))
                     (if (rest $hovering)
                       (error "Several occupants hover at ~A; not modelled." $destination))
                     (if (and $hovering
@@ -264,34 +308,35 @@
                              do (on $rider ?x)))))))))
 
 
-(define-update knock-hovering-boxes! (?drive (either floor-gears floor-blower) ?destination location)
+(define-update knock-hovering-boxes!
+    (?drive (either floor-gears floor-blower) ?destination location ?agent agent)
   ;; Move each box hovering at ?DESTINATION, with anything on it, down to the ground at
-  ;; ?DRIVE's location (told by D, 2026-12-14: an agent riding the stream up knocks it out).
+  ;; ?DRIVE's location (told by D, 2026-12-14: an agent riding the stream up knocks it out),
+  ;; unless it is of the other recorder layer than ?AGENT, which then passes through it.
   (do (bind (has-position ?drive $g-location))
       (doall (?box box)
         (if (and (bind (has-location ?box $place))
                  (eql $place ?destination)
-                 (not (bind (on ?box $support))))
+                 (not (bind (on ?box $support)))
+                 (support-occupancy-conflict-p ?agent ?box))
           (relocate-stack! ?box $g-location)))))
 
 
-(define-update catch-hovering-boxes!
-    (?drive (either floor-gears floor-blower) ?destination location ?tray tray)
+(define-update catch-hovering-boxes! (?destination location ?tray tray)
   ;; An agent riding the stream up holding ?TRAY catches the box hovering at ?DESTINATION,
-  ;; with anything on it, on the tray (told by D, 2026-12-15).  A box the tray cannot take
-  ;; is knocked down as usual.  BLOW-OCCUPANTS-AWAY! then moves the tray and its new load
-  ;; up with the agent.  Two hovering boxes are not modelled.
+  ;; with anything on it, on the tray (told by D, 2026-12-15).  BLOW-OCCUPANTS-AWAY! knocks
+  ;; down a box the tray cannot take, then moves the tray and its new load up with the
+  ;; agent.  Two hovering boxes the tray may carry are not modelled.
   (do (assign $boxes (ww-loop for $x in (floor-stream-hovering-occupants ?destination)
-                              when (box $x)
+                              when (and (box $x)
+                                        (support-use-allowed $x ?tray))
                                 collect $x))
       (if (rest $boxes)
         (error "Several boxes hover at ~A; not modelled." ?destination))
       (assign $box (first $boxes))
       (if (and $box
-               (cleartop ?tray $box)
-               (support-use-allowed $box ?tray))
-        (on $box ?tray)
-        (knock-hovering-boxes! ?drive ?destination))))
+               (cleartop ?tray $box))
+        (on $box ?tray))))
 
 
 (define-query floor-stream-hovering-occupants (?destination location)

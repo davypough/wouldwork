@@ -74,6 +74,11 @@ Lessons by problem:
   through-one-gate rule came from it.  Its ladders showed that a wall top is not a standing
   place.
 - **Leap-of-faith**: D's note on transmitter1 -> receiver1 gave the fixed-beam rule.
+- **Cloud-bouncer**: one location per raised floor left floors out of reach of each other; D's edge-pair rule
+  (2026-12-22) came from it.
 
 Open items:
-- **Elevated floor areas**: none met yet.
+- **Elevated floor areas**: first met in cloud-bouncer (2026-12-21).  Edges are drawn and separate areas
+  (`diagram-advisor.md`, Section 4, *Floor levels*); since the same day the locations script uses floor
+  heights (Section 6, *Floor heights*).  Raised floors and stairs are still drawn by hand, and wall heights are
+  not used.

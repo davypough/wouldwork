@@ -22,10 +22,11 @@
 ;;;
 ;;; Jumping handles exclusively elevation-related moves: local support changes involve box
 ;;; tops, pedestal tops (a pedestal is a fixed box, found by HAS-POSITION), and trays
-;;; currently held by another agent (mounting and dismounting flush supports
+;;; currently held by another agent, and the top of a raised floor blower (-height), which is
+;;; fixed like a pedestal (mounting and dismounting flush supports
 ;;; like plates and gears-mounted fans belongs to the step technology; a fan resting on a
 ;;; box top is not a jump landing).  A grounded tray remains inert.
-;;; A jump across open floor to another top -- a box, pedestal or held tray at a location
+;;; A jump across open floor to another top -- a box, pedestal, raised blower or held tray at a location
 ;;; near enough -- needs no clause (told by D, 2026-12-10).  -jump-coordinates finds which
 ;;; locations are near enough, so only a problem with coordinates has such jumps.  Every
 ;;; gate and screen on the way must be passable.  They are not offered from a plate, fan or
@@ -49,23 +50,25 @@
 ;;;               this file reuses rather than defining its own jump-specific parameter);
 ;;;               -passability (holding and
 ;;;               obstacle-clear, all-clear); -threat (safe-at-level); -traversal;
-;;;               -mobility-action; -jump-coordinates (jump-via)
+;;;               -mobility-action; -jump-coordinates (jump-via); -height
+;;;               (raised-floor-blower)
 ;;; PROVIDES:
 ;;;   types     : box, tray, pedestal, wall, edge, floor-blower, floor-gears  --  declared
 ;;;               optional; jumping remains usable without them; jump-landing-support
-;;;               (either box tray pedestal); vaultable-object
+;;;               (either box tray pedestal floor-blower); vaultable-object
 ;;;               (either gate screen wall)
 ;;;   kind      : jump, registered with -traversal
 ;;;   cache     : *vertical-reach-limit*, registered with -traversal's segment cache
 ;;;   queries   : jump-elevation-reachable, vaultable-object-passable,
 ;;;               jump-barrier-top-elevation, vaultable-object-list,
 ;;;               jump-required-clearance-height, jump-path-clear,
-;;;               jump-landing-support-at, jump-crossing-transition,
+;;;               jump-landing-support-at, jump-support, jump-crossing-transition,
 ;;;               jump-open-floor-transition, jump-configuration-transitions
 ;;;   provider  : jump-configuration-transitions registered with
 ;;;               -configuration-transition
 ;;;   action    : move (grounded routes and support changes)
 
+(include-tech -height)
 (include-tech -vertical)
 (include-tech -support-elevation)
 (include-tech -passability)
@@ -81,7 +84,7 @@
 
 
 (define-types
-  jump-landing-support (either box tray pedestal)
+  jump-landing-support (either box tray pedestal floor-blower)  ;a floor blower only when raised
   vaultable-object (either gate screen wall))
 
 
@@ -204,13 +207,21 @@
   ;; mount its own tray would create a recursive support cycle.  SUPPORT-USE-ALLOWED below
   ;; applies recorder-side policy separately, including live playback's use of a ghost-held
   ;; tray.
-  (or (and (pedestal ?support)
+  (or (and (or (pedestal ?support)
+               (raised-floor-blower ?support))
            (has-position ?support ?location))
       (and (has-location ?support ?location)
            (or (box ?support)
                (and (tray ?support)
                     (bind (holding $holder ?support))
                     (different $holder ?agent))))))
+
+
+(define-query jump-support (?place)
+  ;; Whether ?PLACE is a top an agent jumps from; a flush floor blower is stepped off.
+  (and (jump-landing-support ?place)
+       (or (not (floor-blower ?place))
+           (raised-floor-blower ?place))))
 
 
 (define-problem-helper jump-crossing-for-families
@@ -270,7 +281,7 @@
   ;; The transition straight across open floor to a top at ?DESTINATION, or NIL.
   (do (assign $source-place (second ?source-configuration))
       (if (and (or (eql $source-place 'ground)
-                   (jump-landing-support $source-place))
+                   (jump-support $source-place))
                (bind (jump-via ?source $barriers ?destination))
                (all-clear ?agent $barriers)
                (jump-elevation-reachable ?agent ?source-elevation ?target-elevation)
@@ -311,7 +322,7 @@
       ;; A local drop belongs to jump only from a raised jump support.  Flush plate/fan
       ;; dismounts are supplied by the step provider.
       (if (and (not (eql $source-place 'ground))
-               (jump-landing-support $source-place))
+               (jump-support $source-place))
         (assign $transitions
                 (cons
                   (list 'jump ?source-configuration nil
@@ -322,7 +333,8 @@
       ;; grounded or supported.  For a tray, the destination remains legal only while a
       ;; different agent holds it.  A written jump is preferred to one across open floor.
       (doall (?landing-support jump-landing-support)
-        (if (and (if (pedestal ?landing-support)
+        (if (and (if (or (pedestal ?landing-support)
+                         (floor-blower ?landing-support))
                    (bind (has-position ?landing-support $destination))
                    (bind (has-location ?landing-support $destination)))
                  (different $source-location $destination)

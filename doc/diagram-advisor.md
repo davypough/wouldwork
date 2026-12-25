@@ -12,7 +12,7 @@
 > **Status:** Written 2026-12-06 from the method used on corner-topo, intersect and
 > leap-of-faith, previously spread over `doc/simulation/operations.md`, `mapping-design.md`
 > and the problem Briefings.  First followed from start to finish on a new puzzle with
-> escort-mission (2026-12-13/14).
+> escort-mission (2026-12-13/14); followed again on cloud-bouncer and, through Stage 4, on guillotine (2026-12-24).
 
 **Companion documents.**  `doc/simulation/talos-objects.md`, the object catalog: how each
 kind of object looks, how the level file gives its place and size, and how it treats walking,
@@ -134,8 +134,7 @@ plate).  Where a spec or hand diagram of the puzzle already exists, the file win
 intersect's hand diagram was stretched about 1.25 times along one axis, and its spec's
 apparatus was off by up to 1.9 spec units.
 
-**What it cannot settle.**  Three kinds of fact are left for the check list (Section 5):
-- the facing of transmitters and receivers, which the file's rotations do not give;
+**What it cannot settle.**  Two kinds of fact are left for the check list (Section 5):
 - decor standing in a wall line (intersect's altar), which has no size in the file;
 - the look and behaviour of a class not met before.
 
@@ -152,7 +151,7 @@ frame is fixed, in diagram metres (Section 4).
 
 ## 4. Stage 2: Frame and diagram
 
-**The frame.**  Every diagram is a true top view, never mirrored, with 1 grid cell = 1 m.
+**The frame.**  Every diagram is a true top view, never mirrored, with 1 drawn square = 1 m.
 It is turned so that up (north) is the direction the agent walks when it first enters the
 puzzle through its entrance screen.  The turn is `frame_yaw` in the names file, in degrees
 (omitted = 0, which puts up along game +X).  The script first turns the level by
@@ -186,7 +185,8 @@ it, the check list `<problem-name>-level-checks.txt` (Section 5).  The script:
   does (D, 2026-12-11): fence runs of one base and top are named fence1, fence2, ... in the
   same order, and a wall with a fence on top becomes a wall run and a fence run whose base is
   the wall's top.  A low fence with a fence hung above it is an open window;
-- derives each fixture's facing from its nearest wall;
+- reads each transmitter's and receiver's facing from its rotation in the file (its rotated local +Z
+  axis; D, 2026-12-21), and draws one with no wall right behind it at its own point;
 - extends a gate or screen over a gap under 1 m at either end, out to the wall it spans, so
   no separate post is drawn (a post acts as a wall, and the gate or screen now covers it; the
   post lengths go with it, so the locations script still treats the posts as walls).  Windows
@@ -209,14 +209,30 @@ re-run keeps it:
 - `open`: spans settled as open, not drawn;
 - `settled`: ActorID to a note, for a facing or identity that is settled, so it leaves the
   check list;
+- `edges`: the faces between two floor levels, each `[x1, y1, x2, y2, name, note]`, named edge1, edge2, ...
+  from the lowest up; the note gives the two levels and any parapet's top (cloud-bouncer);
 - `extra`: objects with no actor in the file, each with its name, kind, host ActorID and a
   note (leap-of-faith: tray1, on pedestal1);
+- `hover-height`: a blower's measured hover height, `[height of the agent's feet above the ground, note]`, used
+  in place of the level file's.  The file's is too high for an agent: cloud-bouncer's stream tops out at 5.6 m but
+  holds the feet at 4.7 m, the middle of the body being near the top (*seen*, 2026-12-22);
 - `hover`: objects that start in the air above a floor blower or floor gears, each with the
   blower and a note; each is drawn in that blower's hover location (escort-mission: box1, sigil2).
 
 A span is `[x1, y1, x2, y2, "note"]` in frame centimetres.  Every note says what was settled,
 by whom (A or D), how, and when, for example
 `"plate corridor mouth: open, plate1 lies in it (A, photo mode, 2026-12-06)"`.
+
+**Floor levels.**  Where a puzzle has floors at several heights (cloud-bouncer: the ground and
+terrace1 to terrace3), each face between two levels is drawn explicitly as an edge, tech type `edge`,
+because it decides where the agent can go: the agent drops down any edge, but jumps up at most 1 m
+(`*vertical-reach-limit*`).  The level file gives floor heights only roughly, so they are measured in game:
+stand on the floor and subtract the ground's Z from the readout's, or, for a floor out of reach, work from
+photo-mode views that show fixtures of known position.  Each raised floor is a pale box beneath the
+walls, named terrace1, terrace2, ... from the lowest up, its height in the tooltip.  Two floors one above the
+other cannot both show in a top view: the upper is drawn beside the lower's true place, with an edge between
+them, and the tooltips give the true places of the floors, of the edge, and of whatever stands on them (D,
+2026-12-21).  The Briefing says where a drop from the upper floor really lands.
 
 **Names.**  An object is named by its base type in `tech/Talos Technology  Summary.txt`
 followed by a number, in full: gate1, transmitter2, screen3, pressure-plate1, toggle-plate1,
@@ -238,8 +254,8 @@ is the model.
 ## 5. Stage 3: Check list and in-game checks
 
 **The check list.**  `<problem-name>-level-checks.txt` lists what the file leaves unsettled,
-each item with its place and a check method: a fixture whose facing is in doubt (more than
-50 cm from a wall, or a second wall within 1 m), a gap in a wall line, a fence run that meets or overlaps a wall
+each item with its place and a check method: a fixture whose facing is in doubt (the file
+has it facing a wall within 50 cm, or pointing up or down), a gap in a wall line, a fence run that meets or overlaps a wall
 run on its line (a fence on top of the wall, or beside it), unless the file shows it standing on the wall (its base within
 0.3 m of the wall's top), an object of a class not met before, a span in the names file's `unknown`, and a frame that breaks the rule of
 Section 4.  The in-game work is limited to this list, plus one confirmation of the frame.
@@ -288,14 +304,22 @@ climbs a ladder.  A may move objects during the checks, and records in the Hando
 leaves changed in the game.
 
 **Photo-mode camera.**  F3 opens the camera at the agent with the agent's facing, H hides its
-panel, and Esc closes it.  Set its field of view to the minimum, 60 degrees, for the least
-distortion.  The camera moves relative to its facing: W and S along it, A and D sideways, E
+panel, and Esc closes it.  Set its field of view to the minimum, 30 degrees (drag the slider to its left end), for the
+least distortion.  The camera moves relative to its facing: W and S along it, A and D sideways, E
 and Q up and down, so when it looks straight down W and S lower and raise it.  About 1.5 s of
 A slides it about 6 m; it moves faster on screen as it descends, so use holds of about 1 s
 when low.  Slow vertical drags with the mouse button held tilt it (roughly 300 px per 30
 degrees), but horizontal drags rarely turn it, so A first turns the agent to face the target
 and then opens the camera.  Typical route: face the target, F3, H, E to rise above the walls,
 A or D to slide, W to come down and in.
+
+**Measuring from a picture.**  `ShowDebug CAMERA`, typed after `ShowDebug`, adds the camera's own position, angles
+and field of view (`CamLoc`, `CamRot`, `FOV`) to the readout, in photo mode too.  With them any pixel is a line in
+space: where it meets a known height, or passes over a known point, gives a position or a height.  Check the sums
+on two objects whose place the file gives.  In guillotine such objects came out within about 4 pixels, some 10 cm,
+from 70 m up, so castle walls with no size in the file were all measured from five straight-down pictures and a few
+slanted ones, without walking (2026-12-24).  A drag done as one action turns the camera both ways, by an amount that
+varies, so read the angle after each.
 
 **What each check method settles.**
 - From above (photo mode): what a structure spans, and whether a gap in a wall line is open
@@ -341,7 +365,7 @@ run of the diagram script.  Location numbers can change on a re-run, which is wh
 Briefing refers to the report for the current list (Section 10).
 
 **Areas and sightlines.**  The walkable areas are found with every gate closed: walls,
-fences, windows, gates, raised lowering fences, screens and unsettled spans block walking.
+fences, windows, gates, raised lowering fences, screens, edges and unsettled spans block walking.
 Areas outside the puzzle get no locations (below).  The report
 lists each area, what it contains, and what joins it to others.  A sightline is blocked by
 walls, fences, raised lowering fences and unsettled spans, and passes windows and screens; a
@@ -350,6 +374,45 @@ passes selection sight only (D, 2026-12-11): what a location sees, the fixture c
 locations it sees are read through fences, tagged "through fence<n>", while the gated-transmitter
 and fed-receiver rules use beam sight, which a fence stops, as it stops jamming.  A fixture is seen only from the side it faces.  A sightline passing within 0.3 m of a barrier end is
 flagged for D to confirm.
+
+**Floor heights.**  In a diagram with raised floors (Section 4, *Floor levels*), and only there, the script
+reads the heights from the tooltips and uses them (D, 2026-12-21):
+- walking joins only points whose levels differ by at most 0.5 m, so stairs join two levels and the top of a
+  pedestal is an area of its own;
+- a sightline runs between heights: 1.5 m above the floor for an agent, 1 m for a connector or jammer, and a
+  fixture's own height.  A solid floor or pedestal in the way blocks it, and so does an edge passed below its
+  top; it meets a gate only between the gate's base and top.  "over edge<n>" marks one that clears an edge by
+  under 0.5 m, to confirm in game.  Walls count as full height, and stairs block no sight;
+- a floor or edge drawn off its true place is used at its true place, given in its tooltip;
+- every raised floor (terrace) gets at least one candidate, near its middle, even when stairs make it part of
+  an area already covered (D, 2026-12-21);
+- the report adds the floor levels, the drop at each edge and where it lands, each fixed beam's height over
+  every floor, and the locations where a standing body cuts it.  Spec lines carry the levels.
+
+**Edge pairs.**  In a diagram with raised floors, every edge gets two locations facing each other across it, one
+on each floor, so that the model can offer jumping and reaching from one level to the other (D, 2026-12-22):
+1. The two are at most 2.5 m apart (`*horizontal-reach-limit*`), each about 1 m from the edge.  Both are added
+   whatever the rise, since boxes or a held tray can make a high edge climbable; the heights decide later what is
+   possible.
+2. An edge that joins more than one pair of areas gets a pair for each.
+3. A location already there is reused if it is close enough, but not one on a plate or a blower, nor one where a
+   standing body cuts a fixed beam: using the edge would then have a side effect, so a clear place is added.
+4. On a narrow floor between two edges one location can serve both pairs.
+5. An edge drawn off its true place is paired by true places.  The spec's coordinates are the drawn ones, so the
+   report says when the reach must be authored.
+6. A pedestal keeps its single location: it stands for the ground beside it, with the pedestal inside (D,
+   2026-12-22).  Stairs need no pair.
+The report lists each pair with its distance, its rise and the jump clause for the spec.  A spec that sets
+`*derive-edge-jumps*` (`tech/-jump-coordinates.lisp`) needs to write only the clause of a pair drawn too far apart;
+it must disallow a pair that the diagram draws side by side but that a solid floor parts (`edge-jump-disallowed>`).
+An edge drawn off its true place cannot be an edge in the spec if it is not drawn between its pair, since tech/
+rejects the clause: the spec uses a wall of the same base and height, and names that wall in the clause
+(cloud-bouncer's edge3, 2026-12-22).  In cloud-bouncer,
+terrace1 had one location in its middle, 4 m from the nearest on the ground, which is what led to this rule.
+
+The tooltips must hold these phrases: "floor 2.6 m up"; "footprint of pedestal1, top 2 m; solid"; "from the
+ground at its west end up to terrace1, 2.6 m"; "parapet at 3 m"; "base 5.5 m, top 10.5 m" for a gate; "truly
+(x1,y1)-(x2,y2) m"; "True place: y 33"; and "overhead" for a lowering fence that hangs clear of the floor.
 
 **Anchors.**  Some places must be locations whatever the coverage rules say, because an
 object starts or acts there.  The anchors are the entrance's inside, the side of a screen where a
@@ -395,6 +458,10 @@ the signal reaches any point of its span.  After the anchors, two rules hold:
    it).  On the beam, the point chosen jams the most targets with the fewest flagged lines.
 2. Locations are added area by area until every gate and mine the area can jam directly is
    jammed from one of its locations.
+
+**Levels with neither connectors nor jammers.**  Their beams are fixed as well, so rule 1 of jammer mode, a
+location on each fixed beam in every area it crosses, runs before the connector-mode coverage (D, 2026-12-22).
+With floor heights it applies only where a standing body reaches the beam.
 
 **What the report gives.**  For each location: its point, its area, the reason it exists (an
 anchor and which, or the target it was added for), and what it sees or jams, with every
@@ -462,7 +529,7 @@ Whether the game's packaged files can be read instead is untested (`mapping-desi
 Section 2).  Stages 4 and 5 run as for a Workshop puzzle once the diagram exists.
 
 **Frame and positions.**  The frame is the same as in Section 4: up is the direction of entry,
-1 grid cell = 1 m.  At the entrance A reads the agent's yaw from the position readout and
+1 drawn square = 1 m.  At the entrance A reads the agent's yaw from the position readout and
 takes it as `frame_yaw`, then chooses the origin just outside the south-west corner of the
 enclosure.  Positions come from the readout, converted as in Section 5: A stands the agent at
 each fixture, wall corner and opening end, and reads its location.  This replaces counting
@@ -500,8 +567,10 @@ The scripts follow them; a diagram drawn by hand (Section 8) follows them too.
 **Frame and scale.**
 - A true top view, as seen looking down on the level: turned so that up (north) is the
   direction of entry, never mirrored (Section 4).
-- 1 grid cell = 1 m, with metre scales along the bottom (x) and left (y) edges, a tick every
-  metre and a longer one every 5 m.
+- 1 drawn square = 1 m, with metre scales along the bottom (x) and left (y) edges, a tick every
+  metre and a longer one every 5 m.  The squares are a locked background picture.
+- The draw.io grid is 0.1 m by default (`gridSize` 2 px, 20 px to the metre), so whatever D drags snaps to
+  0.1 m; walls, gates, stairs, edges and floors are all given to 0.1 m (D, 2026-12-21).
 - Positions are given to 0.1 m: on the diagram, in tooltips, in the Briefing and in the
   locations report.  The check list keeps game centimetres for use with the readout, and the
   names file keeps frame centimetres.  Candidate locations lie on a half-metre grid.
@@ -517,6 +586,8 @@ The scripts follow them; a diagram drawn by hand (Section 8) follows them too.
 | gate | thin (2 px) blue line on the span it closes, so two gates 0.2 m apart show as parallel lines, extended over any end gap under 1 m; the tooltip says what opens it |
 | screen | dashed purple line, extended like a gate |
 | lowering fence | dashed orange line; the tooltip says what lowers it |
+| edge | solid magenta line, labelled with its name; the two levels in the tooltip (D, 2026-12-21) |
+| raised floor, stairs | pale box beneath the walls, labelled with its name; height in the tooltip |
 | unsettled span | dashed red line |
 | transmitter | half disc filled in its colour, flat side against its wall, curving toward the side it faces |
 | receiver | white half disc rimmed in its colour, placed like a transmitter |
@@ -536,7 +607,8 @@ The scripts follow them; a diagram drawn by hand (Section 8) follows them too.
 | pedestal (platform) | translucent orange diamond 1 m across; what rests on it is drawn inside it |
 | object with no actor (`extra`) | brown rounded box on its host's point (inside a pedestal's diamond); an extra pedestal is drawn as a pedestal |
 | class not met before | orange diamond |
-| candidate location | dashed purple square about 1.4 m across, centred on its point |
+| candidate location | dashed purple square about 1.2 m across, centred on its point (D, 2026-12-24) |
+| gun | orange diamond, drawn just inside the wall it is mounted on, never outside the enclosure; its mount, facing and reach in the tooltip (D, 2026-12-24) |
 | hover location | an ordinary location square set 2.5 m beside its point (north first, else south, east, west, wherever clear), with a dashed grey callout line to the point, labelled with its height ("location39 (10 m)"), so its ground location keeps the objects there; an object the names file's `hover` puts in the air is drawn inside it (D, 2026-12-14) |
 
 An icon mounted on a wall (transmitter, receiver, blower, ladder) lies with a flat side against
@@ -546,19 +618,25 @@ streams are in the tooltips, and wall heights are recorded in the Briefing.
 **Locations.**  A location is drawn as a region around its point, grown to hold every object
 within 1 m of it, so the objects at a location are seen inside it: what rests on a pedestal, and
 the ladder or switch the agent uses from there (a ladder's foot, not its landing) (D, 2026-12-13).  Its tooltip lists what it
-holds.  Its name is a movable label: D selects the square and drags the label's handle, and
-the label stays with the square across re-runs.
+holds.  Its name is a label of its own, as every object's is (below), and a label D has moved stays where he put
+it across re-runs.
 
 **Names and labels.**
 - Full object names, never abbreviations (Section 4, *Names*).
-- Labels are placed so they overlap no other label, marker or line, and stay on their
-  marker's side of a wall; a label with no clear spot gets a grey leader line to its marker.
+- Labels are placed so they overlap no other label or marker, and lie near their marker and on its side of a wall
+  where there is room; in a crowded place they are moved out around it (D, 2026-12-24).
 - Hovering over any item shows its name, its coordinates and, where it has one, its height.
-- Every object label is centred on its marker and offset to its place, as a location's label is, so
-  draw.io can drag it.  D can drag any label in draw.io (an object's label by its handle, a label set
-  apart, or a gate's or wall's label) and save the diagram uncompressed: both scripts keep a moved label where it was
-  put, while its object keeps its name and point (D, 2026-12-13).  The grid is 1 m; holding Alt while
-  dragging places a label off the grid.
+- **Dragging in draw.io (required; D, 2026-12-24).**  D can select and drag any icon, location, gate, window, screen or
+  edge, or its label, with one click, and the two stay connected: each label is a cell of its own, joined to its thing by a thin
+  grey line attached at both ends.  Moving one leaves the other in place, and the line follows.  Icons and labels
+  cannot be resized or connected by hand, and icons lie above walls and beams, so a drag does nothing else.  Any
+  diagram drawn or changed by hand or by a build script must keep to this; `talos_labels.py` does it.
+- D saves the diagram uncompressed: both scripts keep a moved label where it was put, while its object keeps its
+  name and point (D, 2026-12-13).
+- D may also simplify the walls, floors and stairs by editing the diagram.  A keeps his edits: it cleans the
+  coordinates to 0.1 m, copies the walls and edges into the names file, and does not re-run the diagram script
+  over what only the diagram holds (raised floors and stairs).  A wall is one straight line with free
+  ends; a bent or attached line is not read by the scripts (D, 2026-12-21).
 
 **Files.**  One diagram per problem, `<problem-name>-level.drawio`, with the candidate
 locations on it rather than in a separate diagram.  D is shown the `.drawio` file itself: png
@@ -585,6 +663,8 @@ episode, the date opened, a pointer to this advisor, and the fact marks (*file*,
 - *Candidate locations*: the mode, the count, an account by area, and what the rules leave out
   (Section 6);
 - *Sightline review*: A's list and D's answers (Section 7);
+- *Hints for downstream advisors*: rule questions and solving ideas noticed during the mapping, not developed
+  (Section 11);
 - *New objects*: each object with no tech type, with its name, class, what it does (*told* or
   *seen*), the tech type it might join (leap-of-faith: stationary-mine1 might join `threat`), and its
   status, for later discussion and addition to tech/.
@@ -639,11 +719,21 @@ what joins them, every object and where it stands, the wiring, the rules D told,
 The problem advisor reuses them in its agreed problem description rather than asking for them
 again, and asks only about what they leave open.
 
+**Where the mapping stops.**  The mapping records measured facts: heights, reach, how high a stream carries
+the agent, and which beams a body cuts standing at a candidate location.  Two kinds of question that come up
+on the way are passed on, not worked out here (D, 2026-12-22):
+- what the rules allow and what the model must represent (what can ride a stream, whether the agent can jump
+  from it): the problem advisor;
+- how a solution works (which stack of objects reaches a beam, in what order): the solving advisor.
+Each goes into the Briefing's *Hints for downstream advisors* in a line or two, with who raised it, what it
+rests on and whether it is confirmed, and is not developed further.
+
 **Choosing the locations.**  The candidate list is a proposal; the problem advisor decides
 which locations the model keeps, by its own criteria (problem-advisor, *Begin with the
 supplied problem*).  The mapping supports that choice with each candidate's reason in the
 report, the list of what the rules leave out, and any one-off places recorded in the
-*Sightline review*.  When the choice raises a question of geometry, such as whether a new
+*Sightline review*.  The two locations of an edge pair (Section 6) are kept or dropped together: dropping one
+removes reaching across that edge, so the record says why.  When the choice raises a question of geometry, such as whether a new
 place sees a gate, the problem advisor answers it with this advisor's scripts and methods
 without reopening the rest of the mapping.
 

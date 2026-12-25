@@ -1,0 +1,3 @@
+cloud-bouncer (A4: Cloud-Bouncer, World A: Island Stronghold, Enter the Void): unsettled items in game rectangle x 2200..6000, y 100..2900 cm (diagram metres from the origin there).
+
+No unsettled items.

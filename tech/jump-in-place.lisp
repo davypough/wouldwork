@@ -4,9 +4,9 @@
 ;;;
 ;;; An agent at a location a beam crosses, standing on the ground or on a box -- not on
 ;;; another support, not standing clear, not hovering -- can jump straight up
-;;; *JUMP-IN-PLACE-HEIGHT* (0.5 m).  Its body rises, and so do a tray it holds and the
-;;; tray's load.  If the agent's body or something on the tray, so raised, spans the beam's
-;;; elevation at that location, the beam's receiver goes dark for a moment, and a closed
+;;; *JUMP-IN-PLACE-HEIGHT* (-support-elevation, 0.5 m by default).  Its body rises, and so do a tray it holds and the
+;;; tray's load.  If the agent's body or something on the tray passes the beam's elevation at
+;;; that location on the way up, the beam's receiver goes dark for a moment, and a closed
 ;;; gate that the darkness opens -- an inverted gate every energized clause of whose controls
 ;;; names such a receiver -- opens for a moment.  A jump from a box
 ;;; brings the agent down off it to the ground on the way through.
@@ -34,7 +34,6 @@
 ;;;               (support-group); -passability (obstacle-clear, all-clear); -placement
 ;;;               (stream-drop-location)
 ;;; PROVIDES:
-;;;   parameter : *jump-in-place-height*, 1/2 -- how high the jump raises the agent and load
 ;;;   relation  : (jump-in-place-tray-load-only> receiver) -- static, authored
 ;;;   queries   : jump-in-place-receivers, jump-in-place-raises, jump-in-place-gates, jump-in-place-moves,
 ;;;               jump-in-place-route
@@ -57,10 +56,6 @@
   (jump-in-place-tray-load-only> receiver))
 
 
-(defparameter *jump-in-place-height* 1/2
-  "How high an agent jumping in place raises the tray it holds, and the tray's load.")
-
-
 (define-query jump-in-place-raises (?agent agent ?receiver receiver)
   ;; What ?AGENT's jump raises that counts against ?RECEIVER's beam: its body and the load on
   ;; a tray it holds, or only that load, from the ground, under JUMP-IN-PLACE-TRAY-LOAD-ONLY>.
@@ -76,7 +71,8 @@
 
 (define-query jump-in-place-receivers (?agent agent ?location location)
   ;; The lit receivers whose beam across ?LOCATION meets what ?AGENT's jump raises by
-  ;; *JUMP-IN-PLACE-HEIGHT*.
+  ;; *JUMP-IN-PLACE-HEIGHT*, anywhere on the way up: a jump can be higher than its load, and
+  ;; so carry the load right past the beam.
   (do (assign $receivers nil)
       (doall (?transmitter transmitter)
         (doall (?receiver receiver)
@@ -85,8 +81,7 @@
                    (member ?location $locations))
             (do (assign $elevation (fixed-beam-elevation-at ?transmitter ?location ?receiver))
                 (if (ww-loop for $object in (jump-in-place-raises ?agent ?receiver)
-                             thereis (and (<= (+ (base $object) *jump-in-place-height*)
-                                              $elevation)
+                             thereis (and (<= (base $object) $elevation)
                                           (<= $elevation
                                               (+ (top $object) *jump-in-place-height*))))
                   (push ?receiver $receivers))))))

@@ -120,7 +120,8 @@ use (`doc/solving-advisor.md`, *Records and templates*):
 The problem spec itself, when one is written, is `probs/problem-<problem-name>.lisp`.
 
 What does not go in the problem's directory:
-- differences between the game and the Wouldwork engine: entered as needs in
+- (suspended while `tech/` is frozen, D, 2026-12-23; new game facts go in
+  `doc/talos-object-rules.md`) differences between the game and the Wouldwork engine: entered as needs in
   `doc/open-issues.txt` (implementation only with D's approval), and in
   `doc/talos-technology-review.md` with the grid cell or stated rule that should have raised
   each one, or *none* (then propose to D a change to the grid that would have);

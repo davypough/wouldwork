@@ -24,6 +24,7 @@
 ;;; PROVIDES:
 ;;;   query     : pickup-clear  --  true when ?agent, currently at ?a-location, may
 ;;;               pick up ?object, currently at ?object-location
+;;;               pickup-lift  --  extra reach at this moment; 0 unless overridden
 
 (include-tech -vertical)
 (include-tech -support-elevation)
@@ -45,4 +46,11 @@
            (if (and (bind (on ?object $support))
                     (tray $support))
              (assign $upper-limit *vertical-reach-limit*))
-           (within-agent-pickup-reach ?agent (base ?object) $upper-limit))))
+           (within-agent-pickup-reach ?agent (base ?object)
+                                      (+ $upper-limit (pickup-lift ?agent))))))
+
+
+(define-query pickup-lift (?agent agent)
+  ;; An overridable seam: how much higher than from where it stands ?AGENT reaches now.
+  ;; jump-pickup redefines it for a rider whose carrier is jumping.
+  (do ?agent 0))

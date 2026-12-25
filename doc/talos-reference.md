@@ -144,6 +144,10 @@ climb, jump), and within a kind the clauses in canonical order.
   clause in a coordinate-driven spec: derived `jump-via` facts pair the locations near enough,
   at one level with no wall, edge, window or wall stream between, and list the gates and screens
   to pass. An agent on a plate, fan or blower must step off first.
+- A jump **across an edge** is a written `traverse-via` clause naming the edge. With
+  `(defparameter *derive-edge-jumps* t)` after the includes it is derived instead for each pair of
+  locations within 2.5 m that one edge parts, provided the edge spans their two levels. A jump
+  clause the problem writes for a pair stands, and `edge-jump-disallowed>` withholds a pair.
 - **Air streams** are derived, not authored: each wall drive's band runs from the solid
   backstop behind its blower, through its `has-position` swept location, to its `aimed-at`
   destination, 3 units wide unless `stream-width` overrides. A drive is either mountable

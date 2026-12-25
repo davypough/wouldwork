@@ -28,6 +28,9 @@
 ;;;               problem may override it with DEFPARAMETER after including its parent tech.
 ;;;   parameter : *pickup-reach-limit*, default 3/2 -- how far above its own elevation an
 ;;;               agent can pick cargo up, read by -pickup's PICKUP-CLEAR; overridable alike
+;;;   parameter : *jump-in-place-height*, default 1/2 -- how high a jump in place raises the
+;;;               agent and what it carries, read by jump-in-place, jump-pickup and
+;;;               jump-beam-cut; overridable alike (1.25 m measured in cloud-bouncer)
 ;;;   queries   : within-agent-vertical-reach (symmetric, for switches and wall-mounted fans),
 ;;;               within-agent-pickup-reach (for picking cargo up),
 ;;;               within-agent-placement-reach (one-sided, for setting down)
@@ -45,6 +48,10 @@
 
 (defparameter *pickup-reach-limit* 3/2
   "Maximum elevation above an agent's own at which it may pick cargo up.")
+
+
+(defparameter *jump-in-place-height* 1/2
+  "How high an agent jumping in place raises itself, the tray it holds, and the tray's load.")
 
 
 (define-optional-types box fan tray switch)

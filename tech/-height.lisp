@@ -15,23 +15,35 @@
 ;;; PROVIDES:
 ;;;   types    : repeater (either floor-repeater wall-repeater);
 ;;;              heighted-object (either box gate agent screen wall edge jammer connector
-;;;              floor-repeater wall-repeater stationary-mine pedestal) -- what can have a declared height;
+;;;              floor-repeater wall-repeater stationary-mine pedestal floor-blower) -- what
+;;;              can have a declared height;
 ;;;              optional subtypes absent from the problem resolve to nil, a no-op
 ;;;   relation : (has-height heighted-object $rational)
-;;;   query    : none.  Heights are read through -vertical's OBJECT-HEIGHT.
+;;;   query    : raised-floor-blower.  Heights are read through -vertical's OBJECT-HEIGHT.
+;;;
+;;; A floor blower is flush with the floor unless HAS-HEIGHT raises it, as one built into a
+;;; pedestal with no room beside the stream (told by D, 2026-12-22, cloud-bouncer's pedestal1).
+;;; Its location is then the ground around it, and its top is reached by jumping (jump), not by
+;;; stepping (step).  It blocks no beam and no walk.
 
 (in-package :ww)
 
 
-(define-optional-types wall edge floor-repeater wall-repeater)
+(define-optional-types wall edge floor-repeater wall-repeater floor-blower)
 
 
 (define-types
   repeater (either floor-repeater wall-repeater)
   heighted-object
     (either box gate agent screen wall edge jammer connector floor-repeater wall-repeater
-            stationary-mine pedestal))
+            stationary-mine pedestal floor-blower))
 
 
 (define-static-relations
   (has-height heighted-object $rational))
+
+
+(define-query raised-floor-blower (?object)
+  (and (floor-blower ?object)
+       (bind (has-height ?object $height))
+       (> $height 0)))

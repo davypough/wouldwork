@@ -1,0 +1,82 @@
+PROBLEM / REVISION / SOURCES / AUTHORIZED SCOPE
+  Problem: guillotine -- Talos Workshop puzzle "A5: Guillotine" (World A: Island Stronghold, episode Enter the
+  Void, Workshop 3542495881, 1.level).
+  Revision 2, 2026-12-24: consolidated after the console readings.  (Revision 1, the same day: working record.)
+  Sources: Briefing.md, guillotine-level.drawio, guillotine-level-locations.txt, and the settings of the named puzzle
+  objects in the level file.  The level's sign text may hint at the solution and has not been read.
+  Marks: told (D), seen (in game), file (level file), setting (game's console), calculated or deduction (A).
+  Scope: problem definition only.  tech/ is frozen; no spec, search or play is authorized.
+
+AGREED PROBLEM DESCRIPTION (D, 2026-12-24)
+  Goal
+  - agent1 reaches sigil1 (58.3, 14.5), on the bridge, terrace6, 8 m up.
+  Start
+  - agent1 enters the courtyard at screen1, empty-handed.
+  - jammer1 stands on the tower's upper floor, terrace5, holding gate3 open through window3.
+  - tray1 lies in the tray room, behind gate3 and under gun1.
+  - jammer1 and tray1 are the only objects that can be carried: no boxes, no connectors.
+  - recorder1 is in the courtyard, so a ghost can use copies of both.
+  Beam, switch and fences
+  - switch1 is worked from the guillotine's step, terrace2, through window1.  Pressing it closes gate1 and gate2;
+    pressing it again opens them.
+  - gate2 cuts the red beam: receiver1 goes dark and lowering-fence1 sinks, which opens the outer yard.
+  - gate1 also shuts in front of switch1, which then cannot be reached unless gate1 is opened.
+  - receiver1 takes 0.5 s to light again (file).
+  - lowering-fence2, before the sigil, sinks only while pressure-plate1, 2 and 3 are all pressed.
+  Gates and guns
+  - Only a jammer opens gate3, gate4 and gate5.  A jammer jams one target at a time.
+  - The guns are always armed unless jammed.  gun1 covers the tray room, gun2 the corner with pressure-plate1, gun3
+    the upper landing.  Their ranges are in Briefing.md, Limits.
+  - A gun kills the agent when it comes into its sight, within its kill range and turning range.  Beyond the kill range
+    the agent is safe.  A held tray is no shield (told, D, 2026-12-24).
+  Movement
+  - floor-blower1 always runs, and lifts the agent toward terrace5.
+  - The agent passes screen2 empty-handed, up or down, so nothing can be carried through it.
+  - edge1, edge2 and edge3 can be dropped down.
+
+USER OBJECTIVE AND ANSWER IDENTITY
+  One plan.  Any plan will do; the shortest is not required (agreed, D, 2026-12-24).
+
+INTENDED RULES AND EXAMPLES
+  The table of limits is in Briefing.md, Limits, with what in the level lies close to a limit.  Checked against the
+  running game, 2026-12-24.
+  Object rules: doc/talos-object-rules.md.
+
+OPEN ISSUES
+  Both need the agent to get there, so they wait for play.  Neither changes the description.
+  2. The height at which the stream holds the agent's feet.  Way to settle: a readout in game when the agent is in the
+     stream.  It matters more than first thought: terrace5 is at 6.85 m, not 6.6 m, so from an estimated 5.6 m the rise is
+     about 1.25 m, and a jump lands at most about 1.45 m up.
+  5. gun3's kill range on the way from stairs3 across terrace4 to lowering-fence2.  At the mouth of the gatehouse, close
+     to its north wall, about (40.8, 16.1), the agent is 6.0 m from gun3's mount measured flat, and 6.3 to 7.1 m in a
+     straight line, against a kill range of 6 m (calculated).  So how the distance is measured, and from which point of
+     the gun, decides whether that spot is deadly while gun3 is armed.  Way to settle: a short test in game.
+     The console did not settle it.  No setting names the way of measuring.  Two weak signs of a flat measure: the shape
+     the editor draws for a gun's range is a flat sector 2 m up and down, though drawn at one default size for every gun,
+     and each of these guns has a "floor height offset" of -2 m.  Do not rely on them.
+
+SETTLED ISSUES
+  1. How a gun kills (told, D, 2026-12-24): when the agent comes into its sight within the kill range; every spot within
+     its turning range and kill range is deadly at every moment; beyond the kill range the agent is not killed; a tray held
+     by the agent does not shield it.  That a wall hides the agent is A's reading of "in its sight", not told.  The rules
+     are in doc/talos-object-rules.md, Turret and Limits.
+     Added (seen, in the game's log, 2026-12-24): death comes 0.42 s after the first hit, after five hits.  D's "at once"
+     stands as the rule.
+  3. The jammer (setting, 2026-12-24): 1.31 m high, 0.40 m in radius, picked up from at most 3.00 m.  Its jam leaves from
+     its tilting head, below 1.31 m; the console does not give the exact height, and 1 m remains the engine's default.
+     No agreed line rests on it: D confirmed the jam lines themselves, and only A's estimated shares used 1 m.
+  4. The player's limits are the same as in cloud-bouncer (setting, 2026-12-24).  Both puzzles are in one level file.
+
+READINESS
+  Conditionally ready for the exploration advisor (A, 2026-12-24).  Covered: goal, start, objects, rules, wiring, table of
+  limits.  Conditions: issues 2 and 5 are measured when play first reaches them, before any step relies on them.
+  Not covered, because no search is planned: state, reductions, engine mapping.  Not ready for the spec advisor.
+
+AGREEMENT AND HANDOFF
+  Agreed by D, 2026-12-24: the description above.  Not yet confirmed by D: this consolidated record and terrace5's
+  corrected height.
+  Next: the exploration advisor (doc/exploration-advisor.md), with D's authorization.
+
+CORRECTIONS
+  terrace5's height: 6.6 m (file) is superseded by 6.85 m (setting, 2026-12-24).  6.6 m is the middle of the slab.  The
+  rise from the stream was reopened (issue 2).  The goal, the wiring and the confirmed jam lines are not affected.

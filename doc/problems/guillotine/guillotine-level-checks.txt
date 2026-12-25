@@ -1,0 +1,3 @@
+guillotine (A5: Guillotine, World A: Island Stronghold, Enter the Void): unsettled items in frame rectangle x 2100..6900, y 2000..8800 cm (diagram metres from the origin there).
+
+No unsettled items.

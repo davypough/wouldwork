@@ -147,10 +147,10 @@
   (expect-condition
     (lambda ()
       (validate-init-literals
-        '((controls ((receiver1)) wall-gears1 normal))
+        '((controls ((live-agent)) wall-gears1 normal))
         :checks '(recorder-init-check)))
     'init-check-failure
-    :containing "blower controls support only plates and switches"
+    :containing "blower controls support only plates, switches and receivers"
     :check 'recorder-init-check)
 
   (expect-condition

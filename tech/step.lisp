@@ -11,14 +11,15 @@
 ;;; support-weighted), so an agent can hold a gate or gears control active with its own
 ;;; weight;
 ;;; stepping on a fan whose gears are turning launches the agent to the gears' aimed-at
-;;; destination during the ensuing propagation.
+;;; destination during the ensuing propagation.  A raised floor blower (-height) is not flush,
+;;; so it is mounted and left by jumping instead.
 ;;;
 ;;; REQUIRES:
 ;;;   types     : agent, location; plate comes from nested -plate-types; fan,
 ;;;               floor-blower, and angled-blower are declared optional here
 ;;;   nested    : -mobility-action (central MOVE action, configuration representation,
 ;;;               transition registry, support mutation, and propagation);
-;;;               -position ((has-position ...))
+;;;               -position ((has-position ...)); -height (raised-floor-blower)
 ;;;   conditional relations:
 ;;;               mounted-on (fan), guarded by fan  --  owned by -gears-fan.lisp;
 ;;;               translation removes the guarded reference when the fan type is empty
@@ -40,6 +41,7 @@
 
 (include-tech -mobility-action)
 (include-tech -position)
+(include-tech -height)
 
 (in-package :ww)
 
@@ -78,7 +80,8 @@
 
 (define-query step-source-can-dismount (?source-place)
   (and (not (eql ?source-place 'ground))
-       (steppable-object ?source-place)))
+       (steppable-object ?source-place)
+       (not (raised-floor-blower ?source-place))))
 
 
 (define-query steppable-fixture-at
@@ -90,6 +93,7 @@
            (has-position ?fixture ?location))
       (and (or (floor-blower ?fixture)
                (angled-blower ?fixture))
+           (not (raised-floor-blower ?fixture))
            (has-position ?fixture ?location))
       (and (fan ?fixture)
            (bind (mounted-on ?fixture $gears))

@@ -103,6 +103,6 @@
 ;;;; MUTATIONS ;;;;
 
 
-(define-update-mutation hovering-box-not-knocked knock-hovering-boxes! (?drive ?destination)
-  (do ?drive ?destination nil)
+(define-update-mutation hovering-box-not-knocked knock-hovering-boxes! (?drive ?destination ?agent)
+  (do ?drive ?destination ?agent nil)
   "An agent riding up leaves the hovering box in place, so BOX1 never reaches BASE1.")

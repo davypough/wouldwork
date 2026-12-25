@@ -11,10 +11,10 @@
 ;;;   2. Ground occupants exercise both location-elevation fallbacks: an ordinary
 ;;;      default-elevation agent stands at zero, while a loose fan and a
 ;;;      default-height box at elevation four have tops of four and five.
-;;;   3. A grounded tray is inert and zero-thickness, like a resting fan,
-;;;      contributing nothing beyond its own resting level.
+;;;   3. A grounded tray is inert.  Its top is its own thickness, 1/10, above its
+;;;      resting level (told by D, 2026-12-22).
 ;;;   4. A held tray's top rides its holder's own top level -- base
-;;;      plus object-height, zero added for the tray itself -- and an occupant
+;;;      plus object-height, the tray's thickness included -- and an occupant
 ;;;      resting on the held tray chains through the ordinary recursion.
 ;;;   5. The three achievable connector anchor heights, all at one site so they read
 ;;;      as offsets from a single floor: a connector on the ground anchors at the
@@ -24,8 +24,8 @@
 ;;;      recursion.
 ;;;
 ;;; The characterization goal verifies the authored support chain, the absence of
-;;; competing support and height facts, all exact intermediate elevations, fan and
-;;; tray zero-thickness behavior, held-tray elevation, default heights, and the
+;;; competing support and height facts, all exact intermediate elevations, the fan's
+;;; zero and the tray's 1/10 thickness, held-tray elevation, default heights, and the
 ;;; positive and negative reach boundaries.  Initial and final states are identical.
 ;;; Expected minimum path length: zero.
 
@@ -187,16 +187,14 @@
     (= (base ground-box) 4)
     (= (top ground-box) 5)
 
-    ;; A grounded tray is inert, like a resting fan: zero-thickness, contributing
-    ;; nothing beyond its own resting level.
+    ;; A grounded tray is inert; its top is its thickness above its resting level.
     (not (exists (?a agent) (holding ?a ground-tray)))
     (not (exists (?support support)
            (on ground-tray ?support)))
     (= (base ground-tray) 4)
-    (= (top ground-tray) 4)
+    (= (top ground-tray) 41/10)
 
-    ;; A held tray's top is its holder's own top level, zero added for the tray
-    ;; itself; an occupant resting on it chains through the ordinary recursion.
+    ;; A held tray's top is its holder's own top level, its thickness included; an occupant resting on it chains through the ordinary recursion.
     (holding tray-holding-agent held-tray)
     (not (exists (?support support)
            (on held-tray ?support)))

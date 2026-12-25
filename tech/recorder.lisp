@@ -53,8 +53,7 @@
 ;;;
 ;;; The supported behavior includes switches, plates, direct/relay-fed receivers, gates,
 ;;; wall drives, fixed floor blowers, and their jamming have recording views.  Initialization rejects
-;;; beam crossings, floor gears, angled blowers, threats, receiver-controlled blower drives,
-;;; movable wall-fan copies, and any other explicitly unsupported combination rather than
+;;; beam crossings, floor gears, angled blowers, threats, movable wall-fan copies, and any other explicitly unsupported combination rather than
 ;;; approximating it at runtime.
 
 (in-package :ww)

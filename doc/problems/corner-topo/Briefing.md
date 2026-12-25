@@ -335,3 +335,10 @@ State left in game: gate1 open (connector near the starting place paired with tr
 receiver1), one connector put down in the SW room's south-east corner by ladder1, one connector
 untouched at its starting place, the agent in the SW room's north part.
 
+## Result of the exploration route (2026-12-24)
+The whole puzzle is solved: sigil collected in the game (D, 2026-12-24).  Diagram metres.  At the end:
+- connector1 (14.6,11.9), blue: transmitter2, connector3, receiver1, receiver3.
+- connector3 (15,14.9), blue at the end, red on the way in: transmitter1, receiver2, connector1, receiver5.
+- connector2 (18.6,18.3) in the NW room, red: transmitter1, transmitter2, receiver4.
+Before that, connector2 is the switch in the SW room at (12.4,15), paired with transmitter1 only.
+Trials and the solution step by step: exploration-record.md; first half: exploration-test-record.md.

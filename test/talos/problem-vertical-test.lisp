@@ -132,7 +132,7 @@
     (= (object-height anchor-box) 1)
     (= (object-height ground-connector) 1)
     (= (object-height ground-jammer) 1)
-    (= (object-height held-tray) 0)
+    (= (object-height held-tray) 1/10)
     (= (object-height ground-fan) 0)
     (= (object-height site-plate) 0)
     (= (object-height site-toggle-plate) 0)
@@ -201,7 +201,7 @@
     (has-location held-tray raised-site)
     (= (base tray-agent) 2)
     (= (top tray-agent) 7/2)
-    (= (base held-tray) 7/2)
+    (= (base held-tray) 34/10)  ;its thickness is below its top
     (= (top held-tray) 7/2)
 
     ;; ON takes precedence over the occupant's own location fact.

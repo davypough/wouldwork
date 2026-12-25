@@ -17,6 +17,8 @@ Two kinds of entry:
 doc/solving-advisor.md (Subgoal dialogue step 5) and
 doc/simulation/operations.md file new entries here.  Recording an entry is
 not implementation approval; agree new work with D separately.
+FROZEN 2026-12-23 (D): no new technology NEEDs are filed or implemented while
+the exploration advisor is tested (doc/talos-object-rules.md, Freezing tech/).
 
 ENTRY FORM FOR NEW GAPS (NEEDs use Origin, Need, Proposed scope,
 Dependencies, Acceptance, Status)
@@ -240,8 +242,7 @@ Status       Open; deferred.
 NEED -- What a recorder puzzle may not contain (2026-12-11)
 ----------------------------------------------------------
 Origin       Talos technology review, Stage 1, 2026-12-09; Missing 6.
-Need         tech/-recorder-init-checks.lisp refuses crossing beams, blowers
-             run by a receiver, floor gears, angled gears and blowers, guns,
+Need         tech/-recorder-init-checks.lisp refuses crossing beams, floor gears, angled gears and blowers, guns,
              and removable wall fans in a recorder problem.  The game allows
              them: ghost objects work as real ones, the ghost can be killed,
              and fans it turns on move it (ghost text, rules 15, 16, 21).

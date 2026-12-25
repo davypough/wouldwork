@@ -1,0 +1,271 @@
+{
+ "title": "cloud-bouncer (A4: Cloud-Bouncer, World A: Island Stronghold, Enter the Void)",
+ "frame_yaw": 0,
+ "123": "screen1",
+ "158": "gate1",
+ "227": "transmitter1",
+ "160": "receiver1",
+ "223": "transmitter2",
+ "234": "receiver2",
+ "232": "floor-blower1",
+ "197": "recorder1",
+ "198": "tray1",
+ "199": "box1",
+ "233": "box2",
+ "124": "sigil1",
+ "231": "lowering-fence1",
+ "16": "sigil2",
+ "unknown": [],
+ "walls": [
+  [
+   2790,
+   310,
+   5000,
+   310,
+   "",
+   "west building (as simplified by D, 2026-12-21)"
+  ],
+  [
+   5000,
+   310,
+   5000,
+   1100,
+   "",
+   "north-west block (as simplified by D, 2026-12-21)"
+  ],
+  [
+   4940,
+   1100,
+   5500,
+   1100,
+   "",
+   "west side of terrace2: low parapet, top 6 m, then the gatehouse (as simplified by D, 2026-12-21)"
+  ],
+  [
+   5500,
+   1100,
+   5500,
+   1300,
+   "",
+   "gatehouse front beside gate1 (as simplified by D, 2026-12-21)"
+  ],
+  [
+   5500,
+   1300,
+   5860,
+   1300,
+   "",
+   "side of the gatehouse arches, under and over terrace3 (as simplified by D, 2026-12-21)"
+  ],
+  [
+   5860,
+   1300,
+   5860,
+   1700,
+   "",
+   "back wall of terrace2 and terrace3 (as simplified by D, 2026-12-21)"
+  ],
+  [
+   5500,
+   1700,
+   5860,
+   1700,
+   "",
+   "side of the gatehouse arches, under and over terrace3 (as simplified by D, 2026-12-21)"
+  ],
+  [
+   5500,
+   1700,
+   5500,
+   1900,
+   "",
+   "gatehouse front beside gate1 (as simplified by D, 2026-12-21)"
+  ],
+  [
+   4940,
+   1900,
+   5500,
+   1900,
+   "",
+   "east side of terrace2: low parapet, top 6 m, then the gatehouse (as simplified by D, 2026-12-21)"
+  ],
+  [
+   4970,
+   1900,
+   4970,
+   2700,
+   "",
+   "north-east block (as simplified by D, 2026-12-21)"
+  ],
+  [
+   2790,
+   2700,
+   4970,
+   2700,
+   "",
+   "east building (as simplified by D, 2026-12-21)"
+  ],
+  [
+   2790,
+   310,
+   2790,
+   1300,
+   "",
+   "south building (as simplified by D, 2026-12-21)"
+  ],
+  [
+   2790,
+   1700,
+   2790,
+   2700,
+   "",
+   "south building (as simplified by D, 2026-12-21)"
+  ],
+  [
+   2350,
+   1300,
+   2790,
+   1300,
+   "",
+   "side of the entrance passage (as simplified by D, 2026-12-21)"
+  ],
+  [
+   2350,
+   1700,
+   2790,
+   1700,
+   "",
+   "side of the entrance passage (as simplified by D, 2026-12-21)"
+  ]
+ ],
+ "open": [
+  [
+   5400,
+   1100,
+   5400,
+   1900,
+   "terrace2 runs on through this line to gate1: open (A, in game, 2026-12-21)"
+  ],
+  [
+   2792,
+   1300,
+   2792,
+   1700,
+   "mouth of the entrance passage: open, walked through (A, in game, 2026-12-21)"
+  ],
+  [
+   4967,
+   1900,
+   4967,
+   2093,
+   "recess between terrace2 and the north-east block: open, entered over the back of stairs2 (A, in game, 2026-12-21)"
+  ]
+ ],
+ "settled": {
+  "115": "checkpoint: not part of the puzzle (A, file, 2026-12-21)",
+  "296": "checkpoint: not part of the puzzle (A, file, 2026-12-21)",
+  "42": "sign: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "126": "torch: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "125": "torch: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "1247": "torch: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "1393": "torch: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "1394": "torch: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "2039": "sign: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "2040": "sign: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "2142": "torch: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "2143": "torch: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "2144": "torch: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "2145": "torch: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "2141": "light: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "4284": "torch: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "3939": "guided jump area: steers the launch from floor-blower1 to the deck edge; invisible, blocks nothing (A, file, 2026-12-21)",
+  "3940": "guided jump area: steers the launch from floor-blower1 to the deck edge; invisible, blocks nothing (A, file, 2026-12-21)",
+  "199": "box1: an ordinary box, on pedestal2, base 6.85 m up (A, in game, 2026-12-21)",
+  "233": "box2: an ordinary box, on pedestal3, base 4.7 m up (A, in game, 2026-12-21)",
+  "3909": "invisible block filling the tower under box1: solid from the ground to 6.85 m (A, in game, 2026-12-21)",
+  "3927": "invisible block filling the tower under box2: solid from the ground to 4.7 m (A, in game, 2026-12-21)"
+ },
+ "ignore": {
+  "205": "edge of the raised block under floor-blower1 (A, file, 2026-12-21)",
+  "235": "edge of the raised block under floor-blower1 (A, file, 2026-12-21)",
+  "236": "edge of the raised block under floor-blower1 (A, file, 2026-12-21)",
+  "237": "edge of the raised block under floor-blower1 (A, file, 2026-12-21)",
+  "238": "edge of the raised block under floor-blower1 (A, file, 2026-12-21)",
+  "239": "edge of the raised block under floor-blower1 (A, file, 2026-12-21)",
+  "240": "edge of the raised block under floor-blower1 (A, file, 2026-12-21)",
+  "241": "edge of the raised block under floor-blower1 (A, file, 2026-12-21)",
+  "209": "edge of a flower bed on the path: accessory (A, file, 2026-12-21)",
+  "3566": "edge of a flower bed on the path: accessory (A, file, 2026-12-21)",
+  "3567": "edge of a flower bed on the path: accessory (A, file, 2026-12-21)",
+  "3568": "edge of a flower bed on the path: accessory (A, file, 2026-12-21)",
+  "4291": "iron fence standing in the doorway arch behind sigil1, beyond the goal: decoration (A, file, 2026-12-21)",
+  "150": "wall of the level file, replaced by the simplified walls and edges (D, 2026-12-21)",
+  "180": "wall of the level file, replaced by the simplified walls and edges (D, 2026-12-21)",
+  "242": "wall of the level file, replaced by the simplified walls and edges (D, 2026-12-21)",
+  "161": "wall of the level file, replaced by the simplified walls and edges (D, 2026-12-21)",
+  "164": "wall of the level file, replaced by the simplified walls and edges (D, 2026-12-21)",
+  "165": "wall of the level file, replaced by the simplified walls and edges (D, 2026-12-21)",
+  "2798": "wall of the level file, replaced by the simplified walls and edges (D, 2026-12-21)"
+ },
+ "extra": [
+  {
+   "name": "pedestal1",
+   "kind": "platform",
+   "at": [
+    4200,
+    1500
+   ],
+   "note": "holds floor-blower1; top 2 m (told, D, 2026-12-21; height from the file)"
+  },
+  {
+   "name": "pedestal2",
+   "kind": "platform",
+   "at": [
+    2880,
+    775
+   ],
+   "note": "holds box1; top 6.85 m (told, D, 2026-12-21; height from the file)"
+  },
+  {
+   "name": "pedestal3",
+   "kind": "platform",
+   "at": [
+    2880,
+    2225
+   ],
+   "note": "holds box2; top 4.7 m (told, D, 2026-12-21; height from the file)"
+  }
+ ],
+ "edges": [
+  [
+   4590,
+   1100,
+   4590,
+   1900,
+   "edge1",
+   "ground (0) to terrace1 (2.6 m), its top a low parapet at 3 m; the agent drops down it, not up"
+  ],
+  [
+   4940,
+   1100,
+   4940,
+   1900,
+   "edge2",
+   "terrace1 (2.6 m) to terrace2 (5.5 m), its top a low parapet at 5.9 m; down only on foot"
+  ],
+  [
+   5650,
+   1300,
+   5650,
+   1700,
+   "edge3",
+   "terrace2 (5.5 m) to terrace3 (about 11.4 m), battlements along its top.  True place: y 33, straight above gate1, so a drop from terrace3 lands on terrace2 SOUTH of gate1, never beside sigil1"
+  ]
+ ],
+ "hover-height": {
+  "floor-blower1": [
+   4.7,
+   "the agent's feet, from the position readout (Z 5.74 m, less 1.0 m), holding tray1 with two boxes (A, in game, 2026-12-22)"
+  ]
+ }
+}

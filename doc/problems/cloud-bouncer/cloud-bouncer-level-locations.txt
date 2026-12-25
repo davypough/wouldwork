@@ -1,0 +1,118 @@
+cloud-bouncer (A4: Cloud-Bouncer, World A: Island Stronghold, Enter the Void): candidate locations from cloud-bouncer-level.drawio.  Diagram metres, up (north) = the direction of entry.
+
+Walkable areas (every gate closed):
+  outside x 0-28, y 0-38 (south of the entrance, or reaching the frame's edge): ignored
+  area x 2-26, y 2-28, about 504 m2: transmitter2, transmitter1, receiver2, recorder1
+  top of pedestal2: x 5-9, y 6-8
+  area x 10-18, y 27-33, about 41 m2: no apparatus
+  area x 12-16, y 33-34, about 4 m2: sigil1
+  area x 12-16, y 35-37, about 7 m2: receiver1
+  top of pedestal1: x 13-15, y 19-21
+  top of pedestal3: x 19-23, y 6-8
+
+Joins between areas:
+  screen1 (screen): x 2-26, y 2-28 <-> outside
+  edge1 (edge): x 2-26, y 2-28 <-> x 2-26, y 2-28
+  edge2 (edge): x 10-18, y 27-33 <-> x 2-26, y 2-28
+  edge3 (edge): x 12-16, y 35-37 <-> x 12-16, y 33-34
+  gate1 (gate): x 12-16, y 33-34 <-> x 10-18, y 27-33
+
+Gaps of 0.1 to 1 m closed as posts: none
+
+Floor levels (m above the ground; sight 1.5 m above the floor, connectors and jammers 1 m):
+  pedestal1: 2 m, (13.1,19.1)-(14.9,20.9)
+  terrace1: 2.6 m, (11.8,24)-(16.2,27.4)
+  pedestal3: 4.7 m, (19.2,5.9)-(23.3,8)
+  terrace2: 5.5 m, (10,27.4)-(18,33)
+  terrace2 behind gate1: 5.5 m, (12,33)-(16,34.5); true place (12,33)-(16,36.6)
+  pedestal2: 6.85 m, (4.7,5.9)-(8.8,8)
+  terrace3: 11.4 m, (12,34.5)-(16,36.6); true place (12,33)-(16,36.6)
+  stairs1: from the ground at its west end up to 2.6 m
+  stairs2: from the ground at its east end up to 2.6 m
+
+Drops at the edges (on foot the agent jumps up at most 1 m):
+  edge1: 2.6 m, 2.6 m down to 0 m (the ground), landing at about (14, 23.1), area x 2-26, y 2-28; down only on foot
+  edge2: 2.9 m, 5.5 m down to 2.6 m (terrace1), landing at about (14, 26.6), area x 2-26, y 2-28; down only on foot
+  edge3: 5.9 m, 11.4 m down to 5.5 m (terrace2), landing at about (14, 32.2), area x 10-18, y 27-33; down only on foot; parapet height not known, taken as none
+
+Fixed beams (a standing agent is 1.5 m tall in tech/):
+  transmitter1 -> receiver1: 13.8 m above the ground, 11.8 m above pedestal1, 11.2 m above terrace1, 8.3 m above terrace2, 2.4 m above terrace3; cut by a body standing at: no candidate location
+  transmitter2 -> receiver2: 1.2 m above the ground; cut by a body standing at: location8
+
+Edge pairs (lower and upper location, at true places):
+  edge1: location9 and location10, 1.4 m apart, rise 2.6 m   (traverse-via location9 ((edge1)) location10)
+  edge2: location10 and location11, 3.5 m apart, rise 2.9 m   (traverse-via location10 ((edge2)) location11)
+      over the 2.5 m tech/ allows for a derived reach since location10 was moved; the spec must author it
+  edge3: location12 and location13, 1.9 m apart, rise 5.9 m   (traverse-via location12 ((edge3)) location13)
+      drawn 3.0 m apart, so the spec must author the reach: (reach-via location12 () location13)
+
+Candidate locations (* = sightline passes within 0.3 m of a barrier end, to confirm in game):
+  location1 (14, 2.5)  area x 2-26, y 2-28; anchor: side of screen1
+      sees: receiver1
+      sees locations: location4; location5; location6; location10; location11; location12 over edge2; location13
+  location2 (21, 7)  at 4.7 m  area x 19-23, y 6-8; anchor: pedestal3; anchor: starting place of box2
+      sees: receiver1; transmitter1; transmitter2
+      sees locations: location3; location4; location5; location6; location7 via gate1; location9; location10; location11; location12; location13
+  location3 (7, 7)  at 6.85 m  area x 5-9, y 6-8; anchor: pedestal2; anchor: starting place of box1
+      sees: receiver1; transmitter1; transmitter2
+      sees locations: location2; location4; location5; location6; location7 via gate1; location8; location9; location10; location11; location12; location13
+  location4 (14, 20)  at 2 m  area x 13-15, y 19-21; anchor: pedestal1; anchor: floor-blower1
+      sees: receiver1 over edge3; transmitter1; transmitter2
+      sees locations: location1; location2; location3; location5; location6; location8; location9; location10; location11; location13
+  location5 (14, 18.5)  area x 2-26, y 2-28; anchor: recorder1
+      sees: transmitter1
+      sees locations: location1; location2; location3; location4; location6
+  location6 (14, 17)  area x 2-26, y 2-28; anchor: starting place of tray1
+      sees: receiver1 over edge3; transmitter1
+      sees locations: location1; location2; location3; location4; location5; location10; location11; location13
+  location7 (14, 34)  at 5.5 m  area x 12-16, y 33-34; anchor: sigil1
+      true place: (14, 35.4)
+      sees: transmitter1 via gate1
+      sees locations: location2 via gate1; location3 via gate1; location11 via gate1; location12 via gate1
+  location8 (14, 22)  area x 2-26, y 2-28; blocks transmitter2 -> receiver2
+      sees: receiver2; transmitter1; transmitter2
+      sees locations: location3; location4; location9; location11 over edge1; location13 over edge1
+  location9 (13, 23.5)  area x 2-26, y 2-28; pair across edge1, lower side
+      sees: receiver2; transmitter1; transmitter2
+      sees locations: location2; location3; location4; location8
+  location10 (14, 24.5), moved by hand from (14, 25.5) 2026-12-24, sightlines not recomputed  at 2.6 m  area x 2-26, y 2-28; pair across edge1, upper side; pair across edge2, lower side
+      sees: receiver2 over edge1; transmitter1
+      sees locations: location1; location2; location3; location4; location6; location11 over edge2; location13 over edge2
+  location11 (14, 28)  at 5.5 m  area x 10-18, y 27-33; pair across edge2, upper side
+      sees: receiver2; transmitter1
+      sees locations: location1; location2; location3; location4; location6; location7 via gate1; location8 over edge1; location10 over edge2; location12; location13
+  location12 (14, 32)  at 5.5 m  area x 10-18, y 27-33; pair across edge3, lower side
+      sees: transmitter1
+      sees locations: location1 over edge2; location2; location3; location7 via gate1; location11
+  location13 (14, 35)  at 11.4 m  area x 12-16, y 35-37; pair across edge3, upper side
+      true place: (14, 33.9)
+      sees: receiver1; receiver2; transmitter1
+      sees locations: location1; location2; location3; location4; location6; location8 over edge1; location10 over edge2; location11
+  location14 (14, 20) at 4.7 m  above area x 13-15, y 19-21; anchor: hover above floor-blower1 (4.7 m)
+      sightlines: not computed (in the air)
+
+Fixtures not seen from any candidate location: none
+
+Spec lines (diagram metres):
+  (location-coords> location1 14 5/2)
+  (location-coords> location2 21 7)   ;on top of pedestal3
+  (location-coords> location3 7 7)   ;on top of pedestal2
+  (location-coords> location4 14 20)   ;on top of pedestal1
+  (location-coords> location5 14 37/2)
+  (location-coords> location6 14 17)
+  (location-coords> location7 14 34 11/2)
+  (location-coords> location8 14 22)
+  (location-coords> location9 13 47/2)
+  (location-coords> location10 14 49/2 13/5)
+  (location-coords> location11 14 28 11/2)
+  (location-coords> location12 14 32 11/2)
+  (location-coords> location13 14 35 57/5)
+  (location-coords> location14 14 20)
+  (has-elevation location14 47/10)
+  (apparatus-coords> receiver1 14 73/2 69/5)   ;faces south
+  (apparatus-coords> transmitter2 14 237/10 6/5)   ;faces south
+  (apparatus-coords> transmitter1 14 32/5 69/5)   ;faces north
+  (apparatus-coords> receiver2 14 209/10 6/5)   ;faces north
+  (has-height pedestal1 2)
+  (has-height pedestal2 137/20)
+  (has-height pedestal3 47/10)

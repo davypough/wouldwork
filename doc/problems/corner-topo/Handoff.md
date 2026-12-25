@@ -4,6 +4,13 @@ side counted) -- 18 actions, validated 2026-11-16 (next section; Actions.lisp, V
 Not shown minimal.  At cap 3 it was proven UNSOLVABLE 2026-11-07, under the beam-crossing rule
 before eea88ff (proof section below).
 
+## Whole puzzle solved by exploration (2026-12-24)
+Both halves were solved with doc/exploration-advisor.md, without the engine, and agent1 collected
+the sigil in the game (D, 2026-12-24).  Records: exploration-test-record.md (first half: gate2 open)
+and exploration-record.md (second half: gate3 and the sigil, with the whole solution from the
+entrance).  The engine results in the rest of this file cover the first half only; the spec leaves
+out the second half.  Next step: none.
+
 ## Level file and candidate locations (2026-12-05)
 The level file of the game puzzle (*Around the Corner*, Workshop episode Purgatory, World 2) is
 drawn as corner-topo-level.drawio (all four rooms; up = direction of entry), with its check list

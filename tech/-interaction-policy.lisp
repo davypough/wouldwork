@@ -18,6 +18,7 @@
 ;;;             support-occupancy-conflict-p -- two occupants contend for one support top
 ;;;             connector-pairing-allowed    -- actor may pair connector to terminus
 ;;;             connector-location-conflict-p -- another lit connector blocks this placement
+;;;             jump-usable-by-others        -- another agent may profit from this one's jump
 ;;;             passage-ends-recording       -- an agent passing this item ends an open
 ;;;                                             recording (a recording barrier)
 ;;;             barrier-replacing-agent      -- the agent that takes this agent's place
@@ -44,6 +45,10 @@
 
 (define-query connector-location-conflict-p (?connector ?other)
   (do ?connector ?other t))
+
+
+(define-query jump-usable-by-others (?agent)
+  (do ?agent t))
 
 
 (define-query passage-ends-recording (?agent ?item)

@@ -264,6 +264,13 @@
   (same-recording-side ?connector ?other))
 
 
+(define-query jump-usable-by-others (?agent)
+  ;; A live agent may use the ghost's jump during playback; a recorded ghost cannot have used
+  ;; a live agent's.
+  (and (recording-in-progress)
+       (ghost-recording-object ?agent)))
+
+
 (define-query passage-ends-recording (?agent ?item)
   ;; Whether ?AGENT, live or ghost, passing ?ITEM ends the open recording: ?ITEM is a
   ;; recording barrier.  -recorder-session's END-RECORDING-AT-BARRIER! then ends it.

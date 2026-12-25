@@ -18,7 +18,7 @@
 ;;;   4. PICKUP-TRAY's not-already-held guard: unlike other cargo, a held tray keeps its
 ;;;      has-location, so a tray already held by one agent cannot be independently picked
 ;;;      up by another merely because it still resolves a location.  OWNER-AGENT is given
-;;;      height 1 so the tray it holds sits exactly at THIEF-AGENT's reach boundary: the
+;;;      height 11/10 so the tray it holds, 1/10 thick, sits exactly at THIEF-AGENT's reach boundary: the
 ;;;      guard must be what refuses the pickup, not the reach test incidentally failing,
 ;;;      or dropping the guard would go unnoticed.
 ;;;
@@ -118,7 +118,7 @@
   ;; OWNER-AGENT's height puts the held tray at THIEF-AGENT's exact reach boundary, so
   ;; only the not-already-held guard can refuse the pickup.
   (has-location owner-agent theft-site)
-  (has-height owner-agent 1)
+  (has-height owner-agent 11/10)  ;the tray is 1/10 thick, so its base is at 1
   (has-location thief-agent theft-site)
   (holding owner-agent already-held-tray)
   (has-location already-held-tray theft-site))
@@ -244,7 +244,7 @@
     (not (support-occupied cascade-tray))
     (has-location cascade-box cascade-destination)
     (= (base bearer-agent) 3)
-    (= (top cascade-tray) 3)
+    (= (top cascade-tray) 31/10)
     (= (base cascade-box) 3)
 
     ;; Negative: ALREADY-HELD-TRAY resolves a location but is not pickable by

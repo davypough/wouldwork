@@ -194,8 +194,9 @@
           (dolist (clause clauses)
             (dolist (controller clause)
               (unless (or (init-type-member-p controller 'plate)
-                          (init-type-member-p controller 'switch))
-                (fail-init-check nil "~%Recording-side blower controls support only plates and switches.~%~
+                          (init-type-member-p controller 'switch)
+                          (init-type-member-p controller 'receiver))  ;read as RECORDING-ACTIVE (-recorder-controls-shadow)
+                (fail-init-check nil "~%Recording-side blower controls support only plates, switches and receivers.~%~
                         Literal:          ~S~%~
                         Blower drive:      ~S~%~
                         Unsupported item: ~S"

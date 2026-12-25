@@ -1,0 +1,301 @@
+HISTORY of problem-analysis.txt: the working record as it stood before the consolidation of 2026-12-22.
+Superseded claims, readings and settled questions, kept as evidence; problem-analysis.txt is the current account.
+
+PROBLEM / REVISION / SOURCES / AUTHORIZED SCOPE
+  Problem: cloud-bouncer -- Talos Workshop puzzle "A4: Cloud-Bouncer" (World A: Island
+  Stronghold, episode Enter the Void, Workshop 3542495881, 1.level).
+  Revision 30, 2026-12-22: DRAFT.  Description "generally correct, with further updates
+  expected" (D, 2026-12-22).
+  Sources: Handoff.md, Briefing.md, cloud-bouncer-level.drawio,
+  cloud-bouncer-level-locations.txt (14 candidate locations).  The level's sign text is not used.
+  Scope: problem-advisor problem definition (D, 2026-12-22).  No spec writing, tech/ changes,
+  measurements or searches.
+
+PROBLEM DESCRIPTION (consolidated and generally agreed by D, 2026-12-22; updates expected)
+  Goal
+  - agent1 reaches sigil1 (location7, on terrace2 behind gate1), then continues to sigil2
+    (location13, on terrace3); or the puzzle is reset and sigil2 is a new problem.  Any one plan
+    suffices (assumed).  A plan for sigil1 may go by way of terrace3.
+  Start
+  - agent1 empty-handed at location1 (assumed).  Both beams on, gate1 closed, floor-blower1 running.
+  - tray1 on the ground (location6); box1 on pedestal2 (location3, 6.85 m); box2 on pedestal3
+    (location2, 4.7 m); recorder1 at location5.  No connector, no jammer.
+  Beams, gate, blower
+  - Something cutting the red beam (along x 14 at 13.8 m) opens gate1 at once; gate1 stays open
+    about 4 s after the beam returns.
+  - A body at location8 cuts the blue beam and stops floor-blower1 at once; it restarts about 4 s
+    after the beam returns.
+  - The stream holds an agent's feet at 4.74 m and a box's base at 5.74 m, loaded or not.  Stacks
+    ride whole, two boxes with the agent on top included.
+  Heights and moves
+  - A held tray is 2.05 m above its holder's feet.  An agent jumps up at most 1 m.
+  - The stairs lead to terrace1 (2.6 m).  An edge is climbed from boxes or a held tray at most 1 m
+    below the upper floor, parapet or not; it is dropped down freely.
+  - The agent boards the ghost's tray at location8 by jumping down from terrace1.
+  - The ghost, jumping in place with the agent on its tray, lets the agent grab a box up to 2.75 m
+    above the level it stood on before the jump: box2 from the tray; box1 from box2 on the tray,
+    with the ghost on the ghost box.
+  - Recorder-ghost rules as in tech/ (Recorder-ghost operations text); about 4 cycles may be needed
+    (told, D, 2026-12-22).
+
+USER OBJECTIVE AND ANSWER IDENTITY
+  One plan: the sequence of agent1's actions, recording cycles included.  Shortest not required
+  (assumed until corrected).
+
+STRUCTURE (deduction, A, 2026-12-22, from the Briefing)
+  S1. Two separate things are needed at the same time: the agent on terrace2 in front of gate1,
+      and the red beam cut (or receiver1 still dark after a cut).
+  S2. A drop from terrace3 lands south of gate1, so it does not avoid gate1.
+  S3. With no connector or jammer nothing is aimed: only what cuts the two fixed beams matters.
+  S4. The highest load seen, agent1 at the hover with tray1, box1 and box2 above it, tops out at
+      8.7 m, 5.1 m below the beam.
+  S5. The Briefing first said nothing standing on a floor cuts the red beam.  That holds for a bare
+      agent; for a tall stack on terrace2 see J3.  On terrace3 (11.4 m, to about 0.3 m) an agent holding tray1 with a box on it would
+      have the box at 13.45 to 14.45 m, across the 13.8 m beam (tray height from Q11; not tried).
+  S6. A recording cycle comes before box2 is in hand: during it box1 and box2 stay on their
+      pedestals and tray1 is the only cargo the ghost can carry.  (Premise: no other way to box2.)
+
+  S7. By D's method box1 needs at least two recording cycles: the ghost box and the real box are
+      the two copies of box2, so box2 must be off pedestal3 before the second recording starts.
+      Order: box2, then box1.  *max-recorder-cycles* must exceed its default of 1.  (Premise: no
+      other way to either box.)
+
+  S8. terrace2 can be reached without floor-blower1, from terrace1 by Q5.  It may not even need a box:
+      the agent boards the ghost's tray at location8 and the ghost carries it up the stairs to
+      terrace1 (deduction, A; not tried).  So what remains hard for sigil1 is cutting the red beam.
+
+LOCATIONS
+  One location per pedestal: it stands for the area at ground level, with the pedestal inside it.
+  Jumping, reaching and picking up all happen at that one location (told, D, 2026-12-22).  So
+  location2 and location3 serve both the ghost on the ground and the box on the pedestal, as their
+  spec lines already have it (ground level, with has-height on the pedestal).
+
+  An edge keeps two locations, one on each level (recommended, A, 2026-12-22; D to confirm).  A
+  pedestal is one location because its top leads nowhere except by jumping.  A terrace is a floor:
+  terrace1 is walked to by the stairs, and terrace2 is walked along through gate1, and walking joins
+  locations, each with one level.  One location would save no actions, since crossing the edge is
+  one MOVE either way.  Exception: a small raised top with no walk to or from it can be a pedestal.
+
+CURRENT IMPLEMENTATION
+  None.
+
+OPEN ISSUES
+  Q1. Settled (told, D, 2026-12-22): how box2 and box1 are fetched.
+  Q7. Settled (told, D, 2026-12-22): the ghost's tray is boarded from terrace1, so floor-blower1 is
+      not needed before the first box.
+  Q2. Settled for receiver2 (told, D, 2026-12-22): stepping into the blue beam at location8 stops
+      floor-blower1 at once.  receiver1 is taken to behave alike, having the same 4 s Charge
+      Duration (inferred, A), so gate1 opens as soon as the red beam is cut.
+  Q8. Settled for receiver2 (told, D, 2026-12-22): after a quick step into the blue beam and out,
+      floor-blower1 stays off about 4 s.  Taken to hold for receiver1 too (inferred, A): a brief cut
+      of the red beam opens gate1 for about 4 s, enough to walk through from location11, 5 m away.
+      So the cut need not be held, but the agent must already be on terrace2, or arrive in time.
+  Q9. Settled for the agent (seen, 2026-12-22): riding the stream empty-handed, the readout holds at
+      Z 574.06 cm at (4200, 1499.65), the same as with tray1, box1 and box2 on it (5.74 m).  So the
+      agent's feet are at about 4.7 m either way, and location14 needs one height for the agent.
+  Q10. Settled (seen and told, D, 2026-12-22): riding the stream on one box, the agent reads
+      Z 774.05 cm at (4194.21, 1499.89), steady, 2.00 m above its reading without a box.  Its feet
+      are at about 6.7 m, so with a 1 m box the box's base is at about 5.7 m, near the stream's top
+      by the file (5.6 m).  Boxes hover 1 m higher than the agent, by their bases.
+  Q11. Settled (seen, 2026-12-22): a held tray is 2.05 m above its holder's feet.  The agent reads
+      Z 304.55 cm on the ghost's tray (4405.66, 1774.09) and Z 99.78 cm on the ground beside the
+      ghost (4363.82, 2023.32).  The two spots are 2.5 m apart, so uneven ground may add a few cm.
+      Heights above the ground from the same ground reading: the agent's feet in the stream 4.74 m;
+      a box's base in the stream 5.74 m (taking a box as 1 m high).
+  Q3. Goal order settled (told, D, 2026-12-22).  Assumed until corrected: any one plan suffices.
+      A plan for sigil1 may go by way of terrace3 (told, D, 2026-12-22), so location13 is not barred
+      before sigil1.  Taking sigil2 on the way is not a failure (A's reading).
+  Q5. Settled (told, D, 2026-12-22): the agent jumps from terrace1 up onto terrace2 from two stacked
+      boxes (feet at 4.6 m), and from the tray a ghost beside them holds (4.65 m, taking the ghost
+      to stand on terrace1's floor).  An edge's top is taken as the upper floor, a rise of 0.9 and
+      0.85 m, within *vertical-reach-limit* (1 m); the parapet (1.3 and 1.25 m) does not stop it.
+  Q6. Deferred; does not affect sigil1.  Collecting sigil1 works lowering-fence1, hung at 15 m at
+      y 36, just short of receiver1.  In leap-of-faith such a fence sinks when its sigil is taken.
+      If this one comes down through 13.8 m it cuts the red beam and gate1 stays open for the
+      sigil2 leg.  A hypothesis; to be seen in game when sigil1 is first collected.
+  Q12. Settled (seen, 2026-12-22): a jump in place raises the feet 1.25 m.  D jumped at (3667.09,
+      1534.31), ground Z 105.05 cm, while A read the Z many times a second: ... 224.02, 229.10,
+      230.04, 227.82, 226.19 ..., back to 105.05.  tech/ has 0.5 m (*jump-in-place-height*).
+      The box grabs need 2.65 and 2.69 m of jump and reach, so the reach is at least 1.44 m, not
+      1 m: *pickup-reach-limit* (1.5 m) fits, and jump plus reach is 2.75 m.  Assumes the ghost
+      jumps as high while carrying the agent, which the two grabs bear out.
+      The 1 m limit (*vertical-reach-limit*) stays for landing on something higher.
+      Agreed (D, 2026-12-22): 1.25 m for this problem only (DEFPARAMETER in the spec), leaving escort-mission as is.
+  Q13. Settled.  Default heights (*vertical-type-constants*, tech/-vertical.lisp, read 2026-12-22):
+                                  tech/     cloud-bouncer
+        box                       1 m       1.06 m (measured)
+        tray, held                1.5 m     2.05 m above the holder's feet (measured)
+        agent, body               1.5 m     not measured; matters only for cutting a beam
+        tray, thickness           0         under 0.2 m: a box with tray1 on top does not reach the blue
+                                            beam at 1.2 m at location8 (told, D, 2026-12-22)
+        connector, jammer         1 m       none in this level
+        pedestal                  1 m       2, 4.7, 6.85 m, set with has-height
+      Only the held tray is known to be wrong; its height includes the tray's thickness.
+      Readings (seen, 2026-12-22): the agent on one box on the ground, Z 205.39 cm at (4355.16,
+      1757.46); on the ground, Z 99.78 cm at (4363.82, 2023.32) and again at (4450.91, 1887.43), so
+      the ground there is level.  By recorder1 it reads Z 105.05 cm at (3667.09, 1534.31), 5 cm
+      higher; the box's own spot was not read, so its height could be up to 5 cm less.  Box 1.056 m; held tray 2.048 m (Q11); a box's base in the stream 5.69 m.
+      Agreed (D, 2026-12-22): heights of all objects and locations to the nearest 0.1 m; a tray is
+      0.1 m thick for now, like an axe.  tech/ has a tray at 0, and HAS-HEIGHT does not accept a
+      tray, so this is a change to *vertical-type-constants* (not made).
+      A box rounds to 1.1 m, but 1.1 with a 0.1 m tray reaches the blue beam at 1.2 m, which D saw it
+      does not.  At 1.0 m each box in a stack loses 0.06 m, and H1 comes out at 13.7 m against
+      14.0 m by the readings, wrongly missing the 13.8 m beam.
+      Agreed (D, 2026-12-22): an exception for this problem, box 1.05 m (HAS-HEIGHT) and held tray
+      2.05 m; the tech/ box default stays 1 m.
+      Stacked level = floor + 1 per box + the held-tray height per agent holding a tray.
+  Q14. Settled (told, D, 2026-12-22): the agent gets into the stream by jumping from terrace1, 0.6 m down
+      across about 3 m, so the stream is available from the start, with no box.
+  Q4. Rules of the stream.  Known: hover heights (Q9, Q10); the agent holding tray1 with two boxes on
+      it rides at the same height; the ghost holding the tray can ride with the agent or boxes on it
+      (told, D, 2026-12-21).  Settled: two stacked boxes with the agent on top ride and stay together
+      (told, D, 2026-12-22).  The lower box's base is taken to be at 5.74 m as for one box, so the
+      agent's feet at 7.74 m (deduction, not measured).
+
+DESIGN (J1 to J3 agreed by D, 2026-12-22, with the 1.25 m jump)
+  J1. Time is not modelled.  A brief cut of the red beam makes gate1 momentarily open to an agent
+      already on terrace2, as MOMENTARILY-OPEN does in tech/-gate.lisp; objects left there do not
+      hold it.  Reconsider if a plan needs the agent to cross from elsewhere within the 4 s.
+
+  J2. Remembered: where agent1, tray1, box1, box2 and their ghost copies are, what rests on what, who
+      holds what, and the recording phase.  Everything else follows from these: both beams, gate1,
+      floor-blower1.  Nothing in the level is used up or destroyed.
+  J3. REOPENED 2026-12-22: the candidates are now 14, with a pair at each edge (locations report).  As
+      agreed for the earlier 12: keep all 12 locations: each is the start, the place of an object, a cut of the blue beam, a
+      level the agent can stand on, or a goal.  Sightlines are not needed (S3).  lowering-fence1 is
+      left out until Q6 is seen.
+      Agreed (D, 2026-12-22): terrace1 has the one location10, shared by edge1 and edge2.  From it the agent can
+      put a box on the tray a ghost holds at location9 and take it back (2.24 m apart, 0.55 m down; checked in a
+      throwaway model with the recorder; not tried in game).  This needs edge1's top at terrace1's floor, 2.6 m,
+      not the parapet's 3 m.
+      Agreed (D, 2026-12-22): the spec leaves out location1 and location6; agent1 and tray1 start at location5.
+      Both are open ground joined to location5 by a free walk, so whatever is done or left there can be done or
+      left at location5, and the agent and the ghost have two fewer places to walk to.  They are off the
+      diagram (D), and the other locations keep their numbers.  tray1's start moves 1.5 m from its true place.
+      The spec's 12: location2 to location5 and location7 to location14.
+      Agreed (D, 2026-12-22): location4 is the ground around pedestal1, joined to location5 and location8 by a
+      free walk.  pedestal1's top has no room beside the stream (told, D), so pedestal1 and floor-blower1 are
+      one object, floor-blower1, (has-height floor-blower1 2), with no pedestal1 in the spec (T8).  What is put
+      down at the hover, or jumps straight down, lands on that ground; what hovers when the stream stops falls
+      on the 2 m top.  Assumed from escort-mission, not seen here: the stream does not catch again what is put
+      down at the hover.
+      For the spec, from the geometry: location7 lies under terrace3's solid floor, so the red beam's BEAM-VIA
+      leaves it out, and (reach-disallowed> location13 location7) bars reaching through the floor.
+      terrace2's level (seen, D, 2026-12-22): readout Z 650.79 cm, 5.51 m above the ground's 99.78, so the spec
+      keeps 5.5 m.  The H1 stack without the stream, standing on terrace2, tops out at 13.8 m in the model and
+      13.83 m by the readings, against the red beam's 13.8 m; tech/ counts the tie as a cut.  The margin is within
+      the error of the readings, but a jump in place adds 1.25 m, so the cut stands (deduction, A; the stack is
+      not tried).  So location11 and location12 belong in the red beam's BEAM-VIA (corrects S5).
+
+  Search design (agreed by D, 2026-12-22):
+  J4. Graph search with (ww-set *recorder-prefix-pruning* t).  Needed for correctness, not speed: two
+      routes can reach the same situation while a recording is open, only one of them replayable,
+      and merging could keep the wrong one (as leap-of-faith R4; source checked 2026-12-22,
+      -recorder-solution.lisp).
+  J5. (ww-set *max-recorder-cycles* 4) in all.
+  J6. Solve in stages, each continuing from the last: box2 in hand, box1 in hand, sigil1, sigil2.
+      Reason: four cycles in one search look far too deep.  Cost: a stage may end in a position the
+      next cannot use, so a failed stage means trying another ending of the one before, and a failure
+      does not prove the puzzle unsolvable.  Alternative: one search for the whole plan.
+  J7. *threads* 16 for searches.  The automatic removal of swapped agent and ghost orderings works
+      only serially (RECORDER-INTERLEAVING-PRUNING-ENABLED-P), so 16 threads repeat some work;
+      which is faster is a later measurement.  Depth limits are D's, per stage.
+
+TECH/ CHANGES (agreed by D, 2026-12-22; made and tested the same day)
+  T1. The recorder accepts a floor blower run by a receiver (-recorder-init-checks.lisp).
+      Test: recorder-receiver-blower-test.
+  T2. *held-tray-height* (-vertical.lisp), NIL by default, is a held tray's top above its holder's
+      base, thickness included; a tray is 1/10 thick.  Default tops are as before.
+  T3. The ghost's jump is an action of its own, JUMP-FOR-ANOTHER (-jump-for-another.lisp), listed in
+      the plan as part of the recording.  While it is in the air a rider on its tray reaches 1.25 m
+      higher with any ordinary pickup, for any loose cargo (jump-pickup.lisp).  Revised at D's request,
+      2026-12-22, from a box-only action that did not list the jump.  Cost: one more step per use, and
+      one more choice wherever the ghost holds the tray and can jump.
+      Tests: jump-pickup-test, recorder-ghost-jump-test.
+  T4. (BOX-HOVER-ELEVATION> destination level), -floor-blowing.lisp.  Test: floor-blower-box-hover-test.
+  T5. In a stream, arrivals affect only bodies of their own layer; a ghost's held tray still catches a
+      live box.  Test: recorder-receiver-blower-test.
+  T6. jump-beam-cut.lisp: after JUMP-FOR-ANOTHER, action PASS-GATE-DURING-JUMP.  Test: jump-beam-cut-test.
+  T7. *derive-edge-jumps* (-jump-coordinates.lisp), off by default: the jumps across an edge are worked out
+      from coordinates (agreed by D, 2026-12-22).  Test: edge-jump-test; (test-topo) passes.  Here it gives
+      location9 <-> location10 (edge1) and location10 <-> location11 (edge2).  To write by hand: location12 <->
+      location13 (edge3), drawn 3 m apart, and the long jump from terrace1 to pedestal1.  To disallow: location7
+      with location13, drawn 1 m apart across edge3; otherwise a drop from terrace3 would land beside sigil1.
+  T8. A floor blower can be raised by HAS-HEIGHT (-height.lisp, RAISED-FLOOR-BLOWER): its top is reached and left
+      by jumping (jump.lisp), not by stepping (step.lisp), and its hover must be above that top (agreed by D,
+      2026-12-22).  Test: raised-floor-blower-test.  72 related tests and (test-topo) pass;
+      support-elevation-test updated to T2's tray thickness.
+  Spec settings: (defparameter *derive-edge-jumps* t) and (edge-jump-disallowed> location13 location7);
+      (include-tech jump-pickup), (include-tech jump-beam-cut); after the includes,
+      (defparameter *held-tray-height* 41/20) and (defparameter *jump-in-place-height* 5/4);
+      (has-height box1 21/20), box2 and the ghosts alike; (box-hover-elevation> location14 57/10).
+  A's readings, not told by D: the agent's own jump does not reach a box; a ghost passes through a
+      live box in the stream without moving it; the holder can jump on the ground or on a box, a box in
+      the stream included.
+  Checks (Linux VM, 2026-12-22): 93 tests on trays, blowers, jumps, heights, cargo and the recorder
+      were run; all pass but tree-cut, which fails without these changes too.  buzzer-split,
+      buzzer-rider and buzzer-passage cannot be staged, with or without them, so were not run;
+      vertical, tray and recorder-scope tests updated to the new rules; none of the 68 mutations
+      survives; (test-topo) passes; recorded solutions of crelay-topo,
+      rumin-topo, windtunnel-topo and escort-mission 1 and 2 re-validate.  The full (test-talos) not run.
+  Already there: stacking on a box that hovers, a box lifting its stack, boarding the ghost's tray, the
+      ghost carrying the agent by the stairs, climbing an edge from boxes or a held tray, 4 cycles.
+  Superseded: location4 as raised ground at 2 m; see J3 and T8.
+
+CAPABILITY GAPS AS FIRST FOUND (2026-12-22; closed by the TECH/ CHANGES above)
+  G1. The recorder refuses a blower controlled by a receiver, as floor-blower1 is
+      (tech/-recorder-init-checks.lisp, INIT-CHECK-RECORDING-BLOWER-CONTROLS).
+  G2. A stream holds its load at one height; what is put down at a hover falls unless put on
+      something hovering there; a loaded box rising under a hovering occupant, or two hovering
+      occupants, signals an error (tech/-floor-blowing.lisp, BLOW-OCCUPANTS-AWAY!).
+      Two hover heights are needed at location14: 4.7 m for an agent, 5.7 m for a box.
+  G3. A jump in place is not offered from a hover (tech/jump-in-place.lisp).
+  G4. No receiver delay is modelled in tech/.  MOMENTARILY-OPEN is set only by buzzer.lisp, and
+      JUMP-IN-PLACE only lets the jumper itself pass; here one body may cut the beam while another
+      agent waits at the gate.
+  G5. A held tray sits at its holder's top, 1.5 m above the feet in tech/, against 2.05 m measured
+      (Q11).  Proposed: a held-tray height of its own, rather than a taller agent, since the
+      agent's body, which cuts beams, need not reach as high as the tray it holds.
+  G6. Grabbing an object during a jump in place is not modelled: PICKUP-CLEAR measures from where
+      the agent stands, at most 1.5 m up (tech/-pickup.lisp).  JUMP-IN-PLACE in tech/ is a
+      different action, for breaking a beam.
+      Both grabs, measured from the level the agent stands on before the ghost jumps (jump
+      height and reach together), by the measured heights (box 1.056, tray 2.048): box2 2.65 m, box1
+      2.69 m.  tech/ allows 0.5 + 1.5 = 2 m.  One limit of 2.7 m fits both.  How it divides between
+      a higher jump and a longer reach is not known.
+  G7. A ghost's jump in place that lifts a rider on its tray is not modelled as a way to reach
+      something; tech/ has only the beam-and-gate jump.
+  G1 is therefore needed from the first box onward, not only for the finish.
+  Supported: climbing an edge from a box or a tray another agent holds, when the landing is at most
+  1 m above that top (tech/jump.lisp, JUMP-CONFIGURATION-TRANSITIONS); a jump off the hover to named landings (FLOOR-STREAM-JUMPS>); a gate blocking a beam
+  only between its base and top.
+
+HINTS FOR DOWNSTREAM ADVISORS (not developed)
+  H1. Red beam (13.8 m): a stack in the stream of two ghost boxes, the ghost, its tray, a real box,
+      and agent1 holding tray1 with the other real box on it tops out at 14.0 m by the readings
+      (box 1.056, held tray 2.048, box base in the stream 5.69), 0.2 m above the beam's line,
+      before any jump.  Premises: the stack can be built and holds together; not tried.
+
+  H2. terrace3 may be climbable from terrace2 by a stack: two ghost boxes, the ghost, its tray and one
+      real box put the agent at 10.55 m, 0.85 m below terrace3's floor.  Its battlements are not
+      measured.  With S5 this is a second possible way to cut the red beam.  Not tried.
+
+AGREEMENT AND HANDOFF
+  Description, J1 to J7 and the tech/ changes agreed by D, 2026-12-22.  Not yet handed off.
+  Next: D wants to discuss the candidate locations in a new session, which may reopen J3 (keep all
+  12).  Then consolidation, the dated snapshot, and the spec-advisor handoff.  No spec is authorized.
+
+CORRECTIONS
+  2026-12-22: locations renumbered throughout this record after the edge pairs were added (D's rule, diagram
+  advisor, Section 6).  Old -> new: location9 -> location11, location10 -> location13, location12 ->
+  location14; location11 (14, 26) -> location10 (14, 25.5).  New: location9 (13, 23.5) and location12 (14, 32).
+  2026-12-22 (D): "edges are dropped down only" superseded; they can be climbed from boxes or a held
+  tray.  "sigil2 is a separate later problem" superseded; play continues to it, or restarts.
+  2026-12-22 (D): the proposed ground locations (21, 8.5) and (7, 8.5) withdrawn; one location per
+  pedestal suffices.
+  2026-12-22 (A): "the grab rule is sight and distance, not height" withdrawn as unsupported; the
+  second grab fits a plain height limit.
+  2026-12-22 (A): "the stream holds the middle of a body" withdrawn; a box is held by its base at
+  about 5.7 m.
+  2026-12-22 (A): the first height estimates for H1 (12.7 to 14 m) superseded; they missed that a
+  tray held by the topmost agent, with a box on it, is higher than the agent itself.

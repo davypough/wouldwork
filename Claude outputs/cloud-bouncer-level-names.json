@@ -1,0 +1,106 @@
+{
+ "title": "cloud-bouncer (A4: Cloud-Bouncer, World A: Island Stronghold, Enter the Void) - DRAFT",
+ "frame_yaw": 0,
+ "123": "screen1",
+ "158": "gate1",
+ "227": "transmitter1",
+ "160": "receiver1",
+ "223": "transmitter2",
+ "234": "receiver2",
+ "232": "floor-blower1",
+ "197": "recorder1",
+ "198": "pedestal1",
+ "199": "box1",
+ "233": "box2",
+ "124": "sigil1",
+ "231": "lowering-fence1",
+ "16": "star1",
+ "unknown": [
+  [
+   2350,
+   300,
+   2350,
+   1300,
+   "? south enclosure",
+   "castle building meshes, no size in the file"
+  ],
+  [
+   2350,
+   1700,
+   2350,
+   2700,
+   "? south enclosure",
+   "castle building meshes, no size in the file"
+  ],
+  [
+   2350,
+   300,
+   5400,
+   300,
+   "? west enclosure",
+   "castle building at y 200, torches on it at y 300-310"
+  ],
+  [
+   2350,
+   2700,
+   5400,
+   2700,
+   "? east enclosure",
+   "castle buildings behind a row of columns at y 2706"
+  ]
+ ],
+ "walls": [
+  [
+   5400,
+   260,
+   5400,
+   1140,
+   "",
+   "8.8 m wall, top 8 m; mesh DB_WallSegments 74 = Wall 8x8, length scale 1.1 (A, file, 2026-12-21)"
+  ],
+  [
+   5400,
+   1860,
+   5400,
+   2740,
+   "",
+   "8.8 m wall, top 8 m; mesh DB_WallSegments 74 = Wall 8x8, length scale 1.1 (A, file, 2026-12-21)"
+  ]
+ ],
+ "open": [],
+ "settled": {
+  "115": "checkpoint: not part of the puzzle (A, file, 2026-12-21)",
+  "296": "checkpoint: not part of the puzzle (A, file, 2026-12-21)",
+  "42": "sign: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "126": "torch: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "125": "torch: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "1247": "torch: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "1393": "torch: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "1394": "torch: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "2039": "sign: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "2040": "sign: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "2142": "torch: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "2143": "torch: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "2144": "torch: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "2145": "torch: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "2141": "light: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "4284": "torch: accessory (told, escort-mission) (A, file, 2026-12-21)",
+  "3939": "guided jump area: steers the launch from floor-blower1 to the deck edge; invisible, blocks nothing (A, file, 2026-12-21)",
+  "3940": "guided jump area: steers the launch from floor-blower1 to the deck edge; invisible, blocks nothing (A, file, 2026-12-21)"
+ },
+ "ignore": {
+  "205": "edge of the raised block under floor-blower1 (A, file, 2026-12-21)",
+  "235": "edge of the raised block under floor-blower1 (A, file, 2026-12-21)",
+  "236": "edge of the raised block under floor-blower1 (A, file, 2026-12-21)",
+  "237": "edge of the raised block under floor-blower1 (A, file, 2026-12-21)",
+  "238": "edge of the raised block under floor-blower1 (A, file, 2026-12-21)",
+  "239": "edge of the raised block under floor-blower1 (A, file, 2026-12-21)",
+  "240": "edge of the raised block under floor-blower1 (A, file, 2026-12-21)",
+  "241": "edge of the raised block under floor-blower1 (A, file, 2026-12-21)",
+  "209": "edge of a flower bed on the path: accessory (A, file, 2026-12-21)",
+  "3566": "edge of a flower bed on the path: accessory (A, file, 2026-12-21)",
+  "3567": "edge of a flower bed on the path: accessory (A, file, 2026-12-21)",
+  "3568": "edge of a flower bed on the path: accessory (A, file, 2026-12-21)",
+  "4291": "iron fence standing in the doorway arch behind sigil1, beyond the goal: decoration (A, file, 2026-12-21)"
+ }
+}

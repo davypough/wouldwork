@@ -23,8 +23,12 @@
 ;;; The three achievable connector anchor heights fall out of this with no special case,
 ;;; measured from the floor the agent stands on: on the ground, base = floor and
 ;;; top = floor + 1; on a box, the box's top is floor + 1 so the connector's top is
-;;; floor + 2; on a tray held by a standing agent, the agent's top is floor + 3/2, the
-;;; zero-thickness tray's top is the same, and the connector's top is floor + 5/2.
+;;; floor + 2; on a tray held by a standing agent, the tray's top is the agent's, floor + 3/2,
+;;; and the connector's top is floor + 5/2.
+;;;
+;;; A tray is 1/10 thick.  Held, its TOP is *HELD-TRAY-HEIGHT* above its holder's base, or at
+;;; the holder's own top when that is NIL; its thickness is inside that height, not on top of it
+;;; (measured in cloud-bouncer, 2026-12-22: 2.05 m).
 ;;;
 ;;; REQUIRES:
 ;;;   nested   : -height (has-height), -elevation (has-elevation), -location-coordinates
@@ -36,8 +40,10 @@
 ;;;   types     : vertical-object  --  everything with a place in the vertical model
 ;;;   parameter : *vertical-type-constants*  --  per-type height default, axis, and
 ;;;               base default
-;;;   queries   : base, top, fixed-base, object-height, location-elevation,
-;;;               location-level
+;;;   parameter : *held-tray-height*  --  how high a held tray's top is above its holder's
+;;;               base; NIL for the holder's own height
+;;;   queries   : base, top, fixed-base, unsupported-base, held-tray-base, object-height,
+;;;               location-elevation, location-level
 ;;;
 ;;; LOCATION-ELEVATION is memoized, and that is only sound because a location's level
 ;;; is state-independent: a location is never ON anything, never held, and has no
@@ -91,7 +97,7 @@
     (jammer            1   :vertical   0)
     (stationary-mine   1   :vertical   0)   ;rests on the floor; a 1 m stream strikes it
     (pedestal          1   :vertical   0)   ;a fixed support standing on its location's floor
-    (tray              0   :vertical   0)   ;zero-thickness: a top flush with its base
+    (tray              1/10 :vertical  0)   ;0.1 m, as an axe (told, D, 2026-12-22)
     (fan               0   :vertical   0)
     (axe               1/10 :vertical  0)   ;0.1 m, blocks a beam it spans (told, D, 2026-12-18)
     (pressure-plate    0   :vertical   0)   ;flush with the floor it is positioned on
@@ -147,6 +153,11 @@
 (register-init-literal-generator 'derive-vertical-profile-literals)
 
 
+(defparameter *held-tray-height* nil
+  "How high the top of a held tray is above its holder's base, thickness included, or NIL for
+   the holder's own height.  A problem sets it with DEFPARAMETER after its INCLUDE-TECHs.")
+
+
 (defparameter *location-elevation-cache* (make-hash-table :test #'eq)
   "Memoizes LOCATION-ELEVATION by location.  A location's level is state-independent -- see
    the file header -- so each location is resolved once for the whole problem instance rather
@@ -164,12 +175,28 @@
   (if (bind (on ?object $support))
     (top $support)
     (if (bind (holding $holder ?object))
-      (top $holder)
+      (if (tray ?object)
+        (held-tray-base $holder ?object)
+        (top $holder))
       (if (bind (has-location ?object $location))
-        (fixed-base $location)
+        (unsupported-base ?object $location)
         (if (bind (has-position ?object $site))
           (fixed-base $site)
           (fixed-base ?object))))))
+
+
+(define-query held-tray-base (?holder agent ?tray tray)
+  ;; Where the underside of ?TRAY is while ?HOLDER holds it.
+  (- (+ (base ?holder)
+        (or *held-tray-height* (object-height ?holder)))
+     (object-height ?tray)))
+
+
+(define-query unsupported-base (?object vertical-object ?location location)
+  ;; The base of ?OBJECT at ?LOCATION with nothing under it: the location's own level.  An
+  ;; overridable seam: -floor-blowing redefines it for a box held up by a floor stream.
+  (do ?object
+      (fixed-base ?location)))
 
 
 (defun location-elevation-value (state location)

@@ -1,0 +1,11 @@
+cloud-bouncer (A4: Cloud-Bouncer, World A: Island Stronghold, Enter the Void) - DRAFT: unsettled items in game rectangle x 2200..6000, y 100..2900 cm (diagram metres from the origin there).
+
+1. new class: box1 (BP_Cube_C, ActorID 199) at (6.7,6.8) m [game 2880, 775].  How does it look and work, and does it block walking, reach or beams?  Ask D, or check: photo-mode camera.
+2. new class: box2 (BP_Cube_C, ActorID 233) at (21.2,6.8) m [game 2880, 2225].  How does it look and work, and does it block walking, reach or beams?  Ask D, or check: photo-mode camera.
+3. unknown object: Invisible Wall 45 (BP_InvisibleWall_C, ActorID 3909) at (6.8,7.0) m [game 2896, 777].  What is it, and does it block walking, reach or beams?  Check: photo-mode camera.
+4. unknown object: Invisible Wall 44 (BP_InvisibleWall_C, ActorID 3927) at (21.3,7.0) m [game 2896, 2227].  What is it, and does it block walking, reach or beams?  Check: photo-mode camera.
+5. unsettled span: ? south enclosure, (2.0,1.5)-(12.0,1.5) m [game 2350, 300 to 2350, 1300].  Check as noted in names.json.
+6. unsettled span: ? south enclosure, (16.0,1.5)-(26.0,1.5) m [game 2350, 1700 to 2350, 2700].  Check as noted in names.json.
+7. unsettled span: ? west enclosure, (2.0,1.5)-(2.0,32.0) m [game 2350, 300 to 5400, 300].  Check as noted in names.json.
+8. unsettled span: ? east enclosure, (26.0,1.5)-(26.0,32.0) m [game 2350, 2700 to 5400, 2700].  Check as noted in names.json.
+9. gap in a wall line: (10.4,32.0)-(17.6,32.0) m [game 5400, 1140 to 5400, 1860], 7.2 m; meshes in it: none.  Open, or does something there block walking or beams?  Check: photo-mode camera.

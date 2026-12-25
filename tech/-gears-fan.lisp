@@ -297,14 +297,16 @@
     (?drive (either floor-gears wall-gears angled-gears
                     floor-blower wall-blower angled-blower))
   ;; Wall drives use their declared stream elevation, defaulting to 1.  Floor and angled
-  ;; drives are flush and use the floor elevation of their fixed position.
+  ;; drives use the floor elevation of their fixed position, a raised floor blower its top.
   (if (or (wall-gears ?drive)
           (wall-blower ?drive))
     (if (bind (has-elevation ?drive $level))
       $level
       1)
-    (do (bind (has-position ?drive $location))
-        (location-elevation $location))))
+    (if (floor-blower ?drive)
+      (top ?drive)
+      (do (bind (has-position ?drive $location))
+          (location-elevation $location)))))
 
 
 (define-query blower-turning-for-object

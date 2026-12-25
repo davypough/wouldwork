@@ -89,9 +89,10 @@ partly French and unreliable for colour: use the class.
 ## Apparatus
 
 - **Transmitter** (`EnergyEmitter_Red` / `_Blue`): wall-mounted, sends a beam of its colour.
-  Colour from the class.  Facing is not in the file's rotation: it is taken as away from
-  the nearest wall (*file*; intersect's fixtures all sit about 25 cm from their wall).  The
-  check list flags a fixture more than 50 cm from a wall, or with a second wall within 1 m.
+  Colour from the class.  It faces along its rotated local +Z axis (*confirmed*:
+  the six facings of intersect, and every wired beam between separate fixtures in eight level files,
+  2026-12-21).  Mounted ones sit about 25 cm from their wall (*file*, intersect).  The check list flags
+  one that the file has facing a wall within 50 cm, or pointing up or down.
 - **Receiver** (`EnergyReceiver_Red` / `_Blue`): a toothed disc on a wall, glowing its
   colour when lit, with a cable to the device it controls (*confirmed*, receiver1).  Colour and
   facing as for transmitters.
@@ -127,6 +128,8 @@ partly French and unreliable for colour: use the class.
   `Cover Type` set is instead bare **floor gears** (tech `floor-gears`): it blows only with a fan
   mounted on it (*told*, D, 2026-12-13, escort-mission floor-gears1).  Escort-mission's box1 starts
   on floor-blower3.
+  The agent can jump off at various heights in the stream, by stacking boxes in it, and by using the ghost
+  agent holding the tray with the agent or boxes stacked on top (*told*, D, 2026-12-21, cloud-bouncer).
 - **Mine** (`Mine`), named stationary-mine<n>: a dark sphere with a red light on the floor
   (*confirmed*, leap-of-faith stationary-mine1).  Its `EditorPathMarker`s give its patrol path;
   markers standing on the mine mean it does not patrol (*file*).  Told by D (2026-12-07):
@@ -179,6 +182,8 @@ partly French and unreliable for colour: use the class.
   down from it within the same height limits as a box.  Tech type `pedestal`
   (`tech/pedestal.lisp`, 2026-12-07): height 1 unless `has-height` overrides it; objects rest on
   and are picked up from its top; it blocks beams below its top but not walking.
+  In cloud-bouncer the same class, with its base at floor level, is a **tray** lying directly on the
+  ground, with no pedestal (*told*, D, 2026-12-21); name it tray<n>.  Tell them apart by a look.
 - **Fan** (`EditorFanCover`), named fan<n>: a carryable fan, tech type `fan` (*told*, D,
   2026-12-13, escort-mission fan1).  Look and mounting not yet seen.
 - **Buzzer** (`PassiveMine`), named buzzer<n> (*told*, D, 2026-12-13, escort-mission buzzer1):
@@ -192,7 +197,12 @@ partly French and unreliable for colour: use the class.
   tree1).
 - **Axe** (`TalosAxe`), named axe<n>: lies on the floor; cuts down a tree (*told*, escort-mission
   axe1).
-- **Not yet met in a level file**: turrets.  The script draws an unknown class as an orange
+- **Gun** (`EditorAutoTurret`), named gun<n>, tech type `gun`: a gatling gun on a yellow wall bracket, with a red aiming
+  line (*seen*, guillotine gun1..3).  It faces along its rotated local +X (*file*, agrees with the pictures).
+  `Min Yaw` and `Max Yaw` give how far it turns, `Fire Range` and `Max Kill Range` its reach in cm (*file*).
+- **Horizontal screen** (`EditorPlasmaBarrier` rotated to lie flat; guillotine screen2): fills holes in a floor
+  (*seen*).  Scripts cannot draw it as a line.
+- **Unknown class**: the script draws one as an orange
   diamond at its translation; check size and behaviour when first met.
 
 

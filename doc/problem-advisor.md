@@ -40,7 +40,20 @@ Characterize growth from the outset: what becomes more numerous, which choices i
 
 Preserve given objects, geometry, apparatus coordinates, wiring, chromas, elevations, and heights. In relevant spatial problems, candidate standing locations are modeling choices: an additional location may be proposed with a geometric reason. Do not silently add equipment or change the puzzle. Talos technology is a specialization to consult when warranted, not the organizing model for every problem.
 
-For a Talos problem, the diagram advisor supplies the level diagram, transcribed from the level file, with candidate standing locations and a reviewed list of sightlines (its Section 11). For any other spatial problem supplied as a diagram, use the diagram advisor's methods: derive walking connectivity and sightlines by computation from coordinates, not by eye. Choose which candidate locations the model keeps from problem facts: what the goal requires, which effects any solution must produce, and how each added location enlarges the search (a coordinate-driven spec allows at most 999 planning objects). Keep every location that a confirmed sightline depends on, and require the spec's derived sightlines to reproduce the reviewed list. Before concluding that a sightline makes an effect achievable, check whether its beam would cross a beam that already exists.
+For a Talos problem, the diagram advisor supplies the level diagram, transcribed from the level file, with candidate standing locations and a reviewed list of sightlines (its Section 11). For any other spatial problem supplied as a diagram, use the diagram advisor's methods: derive walking connectivity and sightlines by computation from coordinates, not by eye. Choose which candidate locations the model keeps from problem facts: what the goal requires, which effects any solution must produce, and how each added location enlarges the search (a coordinate-driven spec allows at most 999 planning objects). Keep both locations of an edge pair (diagram advisor, Section 6), or record why one is dropped, since reaching across the edge needs both. Keep every location that a confirmed sightline depends on, and require the spec's derived sightlines to reproduce the reviewed list. Before concluding that a sightline makes an effect achievable, check whether its beam would cross a beam that already exists.
+
+### Settle the limits of a Talos problem
+
+Before the description of a Talos problem is agreed, build and check its table of limits: how high and how far the agent jumps and reaches, how fast it moves, and the heights and delays particular to the level. Whoever solves the problem next, by exploration or by search, relies on them (D, 2026-12-24; in cloud-bouncer, guessed limits caused several wrong turns).
+
+1. **Start from the known limits.** Print `Limits` from [talos-object-rules.md](talos-object-rules.md). They belong to the player character, so they should be the same in every puzzle.
+2. **Check them against the game.** When D has the puzzle open, read the settings again from the console with read-only commands, as that section describes, and compare. A difference is a finding: record it, and ask D before changing the general table. Without the game open, mark the table *not checked in this level*.
+3. **Add the level's own limits.** The height of every floor, top, parapet and edge; the height at which each stream holds an agent and a box; each receiver's charging delay; anything that carries or launches. Mark each *file*, *seen* (with its readout), *told* or *calculated*. A height that decides a climb, a reach or a beam needs a readout, not an estimate.
+4. **Cover every kind of object in the level.** Check each kind against the *Objects* part of `Limits`. When a kind has no entry, or only an engine default or *not known* where this level needs a number, ask D for an update of the table before the description is agreed. Name the object, the quantities needed and why, and how to get each: a console reading (A, with D's permission to use the screen), or a short test in the game (D). Record what is found in `Limits`, with D's approval, since it holds for later puzzles too.
+5. **Compare the level with the limits.** List each rise, gap and reach in the level that lies near a limit: within 0.3 m for a height, 1 m for a distance. These are the places where an error would matter.
+6. **Measure only what is close.** For each item on that list whose limit or height is uncertain, propose one short test in the game, chosen so that either result decides the matter. Leave other uncertain limits marked as uncertain.
+
+Record the table under *Limits* in the problem's `Briefing.md`, which the [exploration advisor](exploration-advisor.md) reads, and refer to it from `problem-analysis.txt`. A limit that holds for every puzzle goes into talos-object-rules.md, with D's approval. The engine's own limits in `tech/` may differ; record a difference that matters under capability gaps.
 
 ## Conduct an adaptive dialogue
 
@@ -61,6 +74,15 @@ Distinguish three dispositions for uncertainty:
 - **Blocker:** an unknown legality rule, answer definition, or other premise prevents an affected decision. Leave that decision open; continue only with independent parts.
 - **Deferred measurement:** a performance question can wait while the semantic design proceeds. Record the later question and proposed evidence, without running an experiment.
 - **Irrelevant to this design:** no plausible answer changes the current recommendation. Do not burden the user with it.
+
+### Suggest a continuation session before the context window is full
+
+A consultation can outgrow one session. When the context window is full, earlier exchanges are summarized automatically, and details that were never written down can be lost (D, 2026-12-24).
+
+1. **Check how full it is** at the end of each turn, with the usage tool when there is one. Without one, judge by the length of the consultation and say that it is an estimate.
+2. **Suggest a continuation session** at the next natural stopping point once the window is about 75% full. Suggest it sooner before work that fills the window quickly, such as reading large files or taking many screenshots of a game. Give the percentage. The user decides; if they prefer to go on, do so, and suggest it again only before such work or when automatic summarizing is close.
+3. **Bring the record up to date first.** Save every settled answer in `problem-analysis.txt`, with its mark, and every open issue with the way to settle it. Put the next step in the problem's `Handoff.md` when it has one, otherwise under *Agreement and handoff*. The new session must need nothing from the old conversation.
+4. **Give the user a short opening prompt** for the new session, or start it for them when they agree and a tool allows it. The prompt names this advisor, the record files to read, and the next step, and says not to repeat questions already answered. A permission given in the old session, such as to use the screen, is quoted as the user's words; the new session asks again if in doubt.
 
 ## Develop the design as facts become clear
 
@@ -143,6 +165,7 @@ USER OBJECTIVE AND ANSWER IDENTITY
 INTENDED RULES AND EXAMPLES
   Given objects/data; legal choices; changes; initial and goal conditions.
   Allowed, forbidden, and boundary examples; explicit unknowns.
+  Talos: the table of limits is in Briefing.md; what in the level lies close to a limit.
 CURRENT IMPLEMENTATION (if any)
   Source behavior, references, and discrepancies from intended rules.
   During description-first evaluation, leave unread until comparison is approved.
@@ -202,7 +225,8 @@ Present a compact proposed design, remaining blockers, and deferred measurements
 5. Core decisions have applicable Wouldwork mappings. Blocking gaps are resolved, or the user has approved a concrete resolution path and the handoff is explicitly conditional on that work. Do not label a conditional handoff ready for unconditional implementation. Optional optimizations may remain deferred.
 6. Semantic settings and provisional performance choices are distinguished, with parallel compatibility exceptions explained.
 7. The handoff contains requirement-to-design obligations and allowed/forbidden examples, not only parameter values.
-8. The user confirms the analysis. The record is saved at `doc/problems/<problem-name>/problem-analysis.txt` for a durable handoff, and the next scope is separately authorized before work begins.
+8. For a Talos problem, the table of limits is in the Briefing, checked against the game or marked as not checked; it covers every kind of object in the level; and nothing in the level that lies close to a limit rests on an unmarked guess.
+9. The user confirms the analysis. The record is saved at `doc/problems/<problem-name>/problem-analysis.txt` for a durable handoff, and the next scope is separately authorized before work begins.
 
 A partial handoff must name the independent part it covers and its exclusions. Do not call the whole problem ready while a consequential interpretation is unresolved. If blocked, give the precise question or capability investigation needed and stop the dependent work.
 

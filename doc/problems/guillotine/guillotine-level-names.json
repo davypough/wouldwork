@@ -1,0 +1,886 @@
+{
+ "title": "guillotine (A5: Guillotine, World A: Island Stronghold, Enter the Void)",
+ "frame_yaw": 180,
+ "397": "screen1",
+ "746": "screen2",
+ "2012": "screen3",
+ "345": "gate1",
+ "342": "gate2",
+ "790": "gate3",
+ "1503": "gate4",
+ "1500": "gate5",
+ "536": "transmitter1",
+ "346": "receiver1",
+ "344": "switch1",
+ "505": "lowering-fence1",
+ "1491": "lowering-fence2",
+ "1475": "pressure-plate1",
+ "1474": "pressure-plate2",
+ "1472": "pressure-plate3",
+ "745": "floor-blower1",
+ "747": "jammer1",
+ "183": "recorder1",
+ "793": "tray1",
+ "108": "gun1",
+ "1448": "gun2",
+ "1720": "gun3",
+ "605": "sigil1",
+ "774": "window2",
+ "773": "window3",
+ "785": "window4",
+ "764": "window5",
+ "unknown": [],
+ "walls": [
+  [
+   2300,
+   3010,
+   2570,
+   3010,
+   "",
+   "side of the entrance passage; top about 9 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   2300,
+   3290,
+   2570,
+   3290,
+   "",
+   "side of the entrance passage; top about 9 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   2570,
+   2200,
+   2570,
+   3010,
+   "",
+   "south castle towers; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   2570,
+   3290,
+   2570,
+   3740,
+   "",
+   "south castle towers; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   2450,
+   3740,
+   2570,
+   3740,
+   "",
+   "south castle towers; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   2450,
+   3740,
+   2450,
+   4350,
+   "",
+   "south castle wall; top about 9 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   2300,
+   4350,
+   2450,
+   4350,
+   "",
+   "south castle wall; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   2300,
+   4350,
+   2300,
+   5430,
+   "",
+   "south castle wall; top about 9 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   2300,
+   5430,
+   2720,
+   5850,
+   "",
+   "south-east castle wall; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   2720,
+   5850,
+   3040,
+   5850,
+   "",
+   "foot of the south-east tower; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   2570,
+   2200,
+   3240,
+   2200,
+   "",
+   "west castle wall; top about 8 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3240,
+   2200,
+   3240,
+   2420,
+   "",
+   "recorder building; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3240,
+   2420,
+   4000,
+   2420,
+   "",
+   "recorder building; its arch is barred; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   4000,
+   2200,
+   4000,
+   2420,
+   "",
+   "recorder building; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   4000,
+   2200,
+   5680,
+   2200,
+   "",
+   "west castle wall; top about 8 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   5680,
+   2200,
+   6580,
+   3100,
+   "",
+   "north-west castle wall; top about 8 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   6580,
+   3100,
+   6580,
+   5560,
+   "",
+   "north castle wall; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   6580,
+   5560,
+   6060,
+   6080,
+   "",
+   "north-east castle wall, holding gun2; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3750,
+   6080,
+   6060,
+   6080,
+   "",
+   "east castle wall; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3750,
+   6080,
+   3750,
+   6570,
+   "",
+   "side of the gatehouse passage; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3750,
+   6570,
+   3850,
+   6570,
+   "",
+   "gatehouse; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3850,
+   6570,
+   3850,
+   8400,
+   "",
+   "low side wall of terrace6, a fence on it; top about 9.2 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3260,
+   8400,
+   3850,
+   8400,
+   "",
+   "second gatehouse, barred; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3260,
+   7945,
+   3260,
+   8400,
+   "",
+   "low side wall of terrace6, a fence on it; top about 9.2 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3260,
+   6570,
+   3260,
+   7705,
+   "",
+   "low side wall of terrace6, a fence on it; top about 9.2 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3260,
+   6570,
+   3350,
+   6570,
+   "",
+   "gatehouse; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3350,
+   6080,
+   3350,
+   6570,
+   "",
+   "side of the gatehouse passage; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3220,
+   6080,
+   3350,
+   6080,
+   "",
+   "gatehouse; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3220,
+   5670,
+   3220,
+   6080,
+   "",
+   "foot of the south-east tower, holding gun3; top about 12 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   4800,
+   2200,
+   4800,
+   2958,
+   "",
+   "north wall of the courtyard; top about 5.5 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   4800,
+   3358,
+   4800,
+   3950,
+   "",
+   "north wall of the courtyard; top about 5.5 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   2450,
+   4350,
+   4400,
+   4350,
+   "",
+   "east wall of the courtyard; top about 6 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   4400,
+   3950,
+   4800,
+   3950,
+   "",
+   "jammer tower, ground floor; top about 6.5 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   4400,
+   3950,
+   4400,
+   4350,
+   "",
+   "jammer tower, ground floor; top about 6.5 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   4800,
+   3950,
+   4800,
+   4040,
+   "",
+   "jammer tower, beside its north doorway; top about 6.5 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   4800,
+   4260,
+   4800,
+   4350,
+   "",
+   "jammer tower, beside its north doorway; top about 6.5 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   4400,
+   4350,
+   4490,
+   4350,
+   "",
+   "jammer tower, beside its east doorway; top about 6.5 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   4710,
+   4350,
+   4800,
+   4350,
+   "",
+   "jammer tower, beside its east doorway; top about 6.5 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3705,
+   3050,
+   4100,
+   3050,
+   "",
+   "body of the guillotine; top about 4.1 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3705,
+   3250,
+   4100,
+   3250,
+   "",
+   "body of the guillotine; top about 4.1 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   4100,
+   3050,
+   4100,
+   3250,
+   "",
+   "body of the guillotine; top about 4.1 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3705,
+   3050,
+   3705,
+   3096,
+   "",
+   "body of the guillotine, beside window1; top about 4.1 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3705,
+   3196,
+   3705,
+   3250,
+   "",
+   "body of the guillotine, beside window1; top about 4.1 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3750,
+   3050,
+   3750,
+   3250,
+   "",
+   "back of the niche that holds switch1; top about 4.1 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   5740,
+   4590,
+   6060,
+   4590,
+   "",
+   "cross wall of gate4; top about 8.5 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   6450,
+   4590,
+   6580,
+   4590,
+   "",
+   "cross wall of gate4; top about 8.5 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   4950,
+   5190,
+   4950,
+   5583,
+   "",
+   "cross wall of gate5; top about 8.5 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   4950,
+   5973,
+   4950,
+   6080,
+   "",
+   "cross wall of gate5; top about 8.5 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   5740,
+   4590,
+   5740,
+   5140,
+   "",
+   "retaining wall of terrace3; top about 4.7 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   5740,
+   5140,
+   5580,
+   5300,
+   "",
+   "retaining wall of terrace3; top about 4.7 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3590,
+   5300,
+   5580,
+   5300,
+   "",
+   "retaining wall of terrace3; top about 4.7 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3590,
+   5300,
+   3040,
+   5850,
+   "",
+   "retaining wall of terrace3; top about 4.7 m (A, photo-mode camera with its position readout, 2026-12-24)"
+  ]
+ ],
+ "edges": [
+  [
+   6300,
+   2820,
+   5740,
+   3420,
+   "edge1",
+   "ground (0) to terrace3 (3.5 m): a ledge at 3.4 m, then a parapet at 4.2 m; the agent drops down it, not up"
+  ],
+  [
+   5740,
+   3420,
+   5740,
+   4590,
+   "edge2",
+   "ground (0) to terrace3 (3.5 m), battlements: a parapet at 4.1 m between merlons of about 5.5 m; the agent drops down it, not up"
+  ],
+  [
+   3220,
+   5720,
+   3870,
+   5720,
+   "edge3",
+   "terrace3 (3.5 m) to terrace4 (5.7 m), no parapet; the agent drops down it, not up"
+  ]
+ ],
+ "windows": [
+  [
+   3705,
+   3096,
+   3705,
+   3196,
+   "window1",
+   "open: the agent reaches switch1 through it while gate1, just in front, is open; it does not walk through; 1.7 to 2.7 m up (A, photo-mode camera with its position readout, 2026-12-24)"
+  ]
+ ],
+ "open": [
+  [
+   4800,
+   4040,
+   4800,
+   4260,
+   "north doorway of the jammer tower: open (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   4490,
+   4350,
+   4710,
+   4350,
+   "east doorway of the jammer tower: open (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   2570,
+   3010,
+   2570,
+   3290,
+   "mouth of the entrance passage: open (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3240,
+   2200,
+   4000,
+   2200,
+   "the recorder building stands forward of this line (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3350,
+   6080,
+   3750,
+   6080,
+   "west mouth of the gatehouse passage: open up to lowering-fence2 (A, photo-mode camera with its position readout, 2026-12-24)"
+  ],
+  [
+   3350,
+   6570,
+   3750,
+   6570,
+   "east mouth of the gatehouse passage: open (A, photo-mode camera with its position readout, 2026-12-24)"
+  ]
+ ],
+ "settled": {
+  "108": "gun: turns -40 to 40 degrees, fires within 6 m, kills within 4 m by its settings (A, file, 2026-12-24)",
+  "595": "accessory or marker: not part of the puzzle (A, file, 2026-12-24)",
+  "598": "accessory or marker: not part of the puzzle (A, file, 2026-12-24)",
+  "344": "switch in a niche of the guillotine, reached through window1 (A, photo-mode camera with its position readout, 2026-12-24)",
+  "1448": "gun: turns -75 to 75 degrees, fires within 7.5 m, kills within 6 m by its settings (A, file, 2026-12-24)",
+  "663": "accessory or marker: not part of the puzzle (A, file, 2026-12-24)",
+  "1720": "gun: turns -22.5 to 75 degrees, fires within 10 m, kills within 6 m by its settings (A, file, 2026-12-24)",
+  "2015": "accessory or marker: not part of the puzzle (A, file, 2026-12-24)",
+  "2423": "accessory or marker: not part of the puzzle (A, file, 2026-12-24)",
+  "2382": "accessory or marker: not part of the puzzle (A, file, 2026-12-24)",
+  "2427": "accessory or marker: not part of the puzzle (A, file, 2026-12-24)",
+  "2426": "accessory or marker: not part of the puzzle (A, file, 2026-12-24)",
+  "4162": "accessory or marker: not part of the puzzle (A, file, 2026-12-24)",
+  "1992": "accessory or marker: not part of the puzzle (A, file, 2026-12-24)",
+  "4211": "accessory or marker: not part of the puzzle (A, file, 2026-12-24)",
+  "4212": "accessory or marker: not part of the puzzle (A, file, 2026-12-24)",
+  "4213": "accessory or marker: not part of the puzzle (A, file, 2026-12-24)"
+ },
+ "ignore": {
+  "510": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "106": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "200": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "537": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "336": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "343": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "356": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "358": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "359": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "360": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "361": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "105": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "374": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "376": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "378": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "381": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "382": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "383": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "384": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "385": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "386": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "387": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "367": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "369": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "370": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "372": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "380": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "622": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "616": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "614": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "667": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "634": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "730": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "733": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "737": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "740": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "741": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "742": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "732": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "748": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "750": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "751": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "752": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "754": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "758": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "759": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "763": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "765": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "766": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "767": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "768": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "769": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "753": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "749": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "735": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "770": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "620": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "772": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "786": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "784": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "781": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "787": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "788": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "789": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "760": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "761": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "757": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "762": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "775": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "776": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "778": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "841": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "963": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1419": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1439": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1446": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1542": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1543": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1544": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1546": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1547": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1548": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1549": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1550": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1551": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1552": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1553": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1554": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1555": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1556": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1557": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1558": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1559": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1560": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1561": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1562": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1563": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1564": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1565": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1704": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1705": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1717": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1778": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1970": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1969": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1968": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1971": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1972": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1973": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1974": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1975": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1976": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1977": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1988": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1989": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1990": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "1991": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "2383": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "2384": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "2385": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "2408": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "3433": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "3685": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "3686": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "3688": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "3689": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "3691": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "3692": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "3694": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "3695": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "3697": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "3698": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "3700": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "3701": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "3703": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "3704": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "3706": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "3707": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "4436": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "4437": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "4438": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "4439": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "4440": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "4441": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "4442": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "4443": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "4444": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "4445": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "4446": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)",
+  "4447": "wall or fence piece of the level file, replaced by the simplified walls and fences (A, file, 2026-12-24)"
+ },
+ "floors": [
+  {
+   "name": "terrace1",
+   "box": [
+    19.5,
+    3.5,
+    23.5,
+    8.5
+   ],
+   "level": 0.9,
+   "note": "floor of the tray room"
+  },
+  {
+   "name": "terrace2",
+   "box": [
+    10.55,
+    14.299999999999997,
+    12.399999999999999,
+    16.049999999999997
+   ],
+   "level": 1.1,
+   "note": "step before switch1"
+  },
+  {
+   "name": "terrace3",
+   "box": [
+    14.200000000000003,
+    36.4,
+    40.8,
+    44.8
+   ],
+   "level": 3.5,
+   "note": "the raised walkway"
+  },
+  {
+   "name": "terrace3",
+   "box": [
+    11,
+    39.4,
+    14.200000000000003,
+    44.8
+   ],
+   "level": 3.5,
+   "note": "the raised walkway"
+  },
+  {
+   "name": "terrace3",
+   "box": [
+    8.399999999999999,
+    42,
+    11,
+    44.8
+   ],
+   "level": 3.5,
+   "note": "the raised walkway"
+  },
+  {
+   "name": "terrace3",
+   "box": [
+    33,
+    21.1,
+    40.8,
+    36.4
+   ],
+   "level": 3.5,
+   "note": "the raised walkway"
+  },
+  {
+   "name": "terrace3",
+   "box": [
+    33,
+    15.200000000000003,
+    37.2,
+    21.1
+   ],
+   "level": 3.5,
+   "note": "the raised walkway"
+  },
+  {
+   "name": "terrace3",
+   "box": [
+    35,
+    13.200000000000003,
+    37.2,
+    15.200000000000003
+   ],
+   "level": 3.5,
+   "note": "the raised walkway"
+  },
+  {
+   "name": "terrace4",
+   "box": [
+    37.2,
+    11.200000000000003,
+    40.8,
+    17.700000000000003
+   ],
+   "level": 5.7,
+   "note": "upper landing"
+  },
+  {
+   "name": "terrace4",
+   "box": [
+    40.8,
+    12.5,
+    45.7,
+    16.5
+   ],
+   "level": 5.7,
+   "note": "upper landing, through the gatehouse"
+  },
+  {
+   "name": "terrace5",
+   "box": [
+    19.5,
+    23,
+    23.5,
+    27
+   ],
+   "level": 6.6,
+   "note": "upper floor of the jammer tower"
+  },
+  {
+   "name": "terrace6",
+   "box": [
+    48.400000000000006,
+    11.600000000000001,
+    64,
+    17.5
+   ],
+   "level": 8,
+   "note": "the bridge with sigil1"
+  }
+ ],
+ "stairs": [
+  {
+   "name": "stairs1",
+   "box": [
+    19.2,
+    8.5,
+    23.4,
+    10.1
+   ],
+   "foot": "north",
+   "bottom": 0,
+   "top": 0.9
+  },
+  {
+   "name": "stairs2",
+   "box": [
+    10.55,
+    12.5,
+    12.4,
+    14.3
+   ],
+   "foot": "south",
+   "bottom": 0,
+   "top": 1.1
+  },
+  {
+   "name": "stairs3",
+   "box": [
+    37.2,
+    17.7,
+    40.8,
+    21.1
+   ],
+   "foot": "north",
+   "bottom": 3.5,
+   "top": 5.7
+  },
+  {
+   "name": "stairs4",
+   "box": [
+    45.7,
+    11.6,
+    48.4,
+    17.5
+   ],
+   "foot": "west",
+   "bottom": 5.7,
+   "top": 8.0
+  }
+ ]
+}
