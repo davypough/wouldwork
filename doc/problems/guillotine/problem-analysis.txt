@@ -82,7 +82,7 @@ AGREEMENT AND HANDOFF
 CORRECTIONS
   lowering-fence1 (told, D, 2026-12-25): the description agreed on 2026-12-24 said that the fence bars the archway until
   switch1 is pressed.  It is the other way round: the way is open on foot at the start, and pressing switch1 closes the
-  lower half.  The file agrees: the fence's base is 2.2 m above the ground.  The diagram's locations report still treats the
-  archway as closed at the start.
+  lower half.  The file agrees: the fence's base is 2.2 m above the ground.  The diagram and its locations report
+  were rebuilt to show it, 2026-12-26.
   terrace5's height: 6.6 m (file) is superseded by 6.85 m (setting, 2026-12-24).  6.6 m is the middle of the slab.  The
   rise from the stream was reopened (issue 2).  The goal, the wiring and the confirmed jam lines are not affected.

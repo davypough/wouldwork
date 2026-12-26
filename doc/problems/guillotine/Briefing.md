@@ -33,7 +33,7 @@ y 2000..8800, so diagram (x, y) = (-game Y/100 - 20, -game X/100 - 21).
    0.3 m high in its south-east corner.
 5. **Jammer tower** (19.5..23.5, 23..27).  Its ground floor is open to the outer yard by a north and an east
    doorway, and closed to the courtyard.  floor-blower1 (20.6, 24.1), always on, blows up 6.5 m.  The upper floor,
-   terrace5 (6.85 m; the diagram says 6.6), is two solid quarters, north-west and south-east, which touch at one corner.  The other two
+   terrace5 (6.85 m), is two solid quarters, north-west and south-east, which touch at one corner.  The other two
    quarters are holes filled by screen2, which lies flat: the south-west hole is over floor-blower1, the
    north-east one is over bare ground.  jammer1 stands on the south-east quarter.  Windows, all grated (*told*), as window2 is: window3 south, window4
    north, window5 east; the west opening holds iron bars (fence5).

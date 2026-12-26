@@ -12,6 +12,8 @@ R0,U0,R1,U1=20,21,88,69
 A=json.load(open(full)); OUT=os.path.join(out,'guillotine-level.drawio'); NAMES=os.path.join(out,'guillotine-level-names.json')
 TODAY='2026-12-24'; SEEN=f'(A, photo-mode camera with its position readout, {TODAY})'; FILE=f'(A, file, {TODAY})'
 UP=30   # the tower's upper floor is drawn 30 m east of its true place
+T5,SLAB=6.85,6.6   # terrace5: its surface, and the middle of its slab, 0.49 m thick (A, console setting, 2026-12-24)
+LF1=2.2   # base of lowering-fence1 while up: it hangs, and the agent passes under it (told, D, 2026-12-25; base from the file)
 NAME={397:'screen1',746:'screen2',2012:'screen3',345:'gate1',342:'gate2',790:'gate3',1503:'gate4',1500:'gate5',536:'transmitter1',346:'receiver1',
  344:'switch1',505:'lowering-fence1',1491:'lowering-fence2',1475:'pressure-plate1',1474:'pressure-plate2',1472:'pressure-plate3',745:'floor-blower1',
  747:'jammer1',183:'recorder1',793:'tray1',108:'gun1',1448:'gun2',1720:'gun3',605:'sigil1',774:'window2',773:'window3',785:'window4',764:'window5'}
@@ -42,7 +44,7 @@ FLOORS=[('terrace1',39.5,24.5,43.5,29.5,0.9,'floor of the tray room'),('terrace2
  ('terrace3',34.2,57.4,60.8,65.8,3.5,'the raised walkway'),('terrace3',31,60.4,34.2,65.8,3.5,'the raised walkway'),('terrace3',28.4,63,31,65.8,3.5,'the raised walkway'),('terrace3',53,42.1,60.8,57.4,3.5,'the raised walkway'),
  ('terrace3',53,36.2,57.2,42.1,3.5,'the raised walkway'),('terrace3',55,34.2,57.2,36.2,3.5,'the raised walkway'),
  ('terrace4',57.2,32.2,60.8,38.7,5.7,'upper landing'),('terrace4',60.8,33.5,65.7,37.5,5.7,'upper landing, through the gatehouse'),
- ('terrace5',39.5,44,43.5,48,6.6,'upper floor of the jammer tower'),('terrace6',68.4,32.6,84,38.5,8,'the bridge with sigil1')]
+ ('terrace5',39.5,44,43.5,48,T5,'upper floor of the jammer tower'),('terrace6',68.4,32.6,84,38.5,8,'the bridge with sigil1')]
 STAIRS=[('stairs1',39.2,29.5,43.4,31.1,'north','the ground',0,'terrace1',0.9),('stairs2',30.55,33.5,32.4,35.3,'south','the ground',0,'terrace2',1.1),
  ('stairs3',57.2,38.7,60.8,42.1,'north','terrace3',3.5,'terrace4',5.7),('stairs4',65.7,32.6,68.4,38.5,'west','terrace4',5.7,'terrace6',8.0)]
 # the outline of terrace3, whose boxes only approximate it
@@ -105,7 +107,7 @@ def finish():
     """Add to the diagram what the shared script does not draw."""
     s=open(OUT).read(); under=[]; over=[]; seen=set()
     st='rounded=0;html=1;fillColor=%s;strokeColor=%s;verticalAlign=top;align=left;spacingLeft=3;fontSize=8;fontColor=#887755;'
-    col={0.9:'#F7F1E3',1.1:'#F7F1E3',3.5:'#F3EBD8',5.7:'#E6D6B4',6.6:'#E0CCA4',8:'#D9C294'}
+    col={0.9:'#F7F1E3',1.1:'#F7F1E3',3.5:'#F3EBD8',5.7:'#E6D6B4',T5:'#E0CCA4',8:'#D9C294'}
     for k,(n,r1,u1,r2,u2,l,t) in enumerate(FLOORS):
         d=UP if n=='terrace5' else 0
         tip=f'{n}: {box(r1+d,u1,r2+d,u2)}'+(f', truly {box(r1,u1,r2,u2)}, directly above the ground floor of the jammer tower' if d else '')+f'; floor {l:g} m up; {t}'
@@ -135,6 +137,7 @@ def finish():
         nonlocal s
         c=re.search(rf'<mxCell id="[^"]*" value="{name}" tooltip="([^"]*)"',s); s=s.replace(c[0],c[0].replace(c[1],html.escape(f(html.unescape(c[1])))),1)
     z=lambda b,t:(lambda x:re.sub(r'; base [\d.]+ m, top [\d.]+ m','',x)+f'; base {b:g} m, top {t:g} m')
+    tip('lowering-fence1',lambda x:x+f'; while up it hangs overhead, base {LF1:g} m: the agent and the ghost pass under it; lowered, it closes the lower half of the archway and leaves the upper half open')
     tip('gate3',lambda x:z(0.9,3.5)(x)+'; opens only while jammed; jammer1 jams it at the start (JammableActor in the file; seen open)')
     for n in('gate4','gate5'): tip(n,lambda x:z(3.5,7.5)(x)+'; opens only while jammed')
     tip('gate1',lambda x:z(1.7,2.7)(x)+'; a small field in front of window1: it covers switch1; no way through for walking')
@@ -151,7 +154,7 @@ def finish():
         c=re.search(rf'<mxCell id="[^"]*" value="{n}".*?</mxCell>',s)[0]; g=re.search(r'x="[-\d.]+" y="[-\d.]+" width="(\d+)" height="(\d+)"',c); a,b=P(r,u); w,h=int(g[1]),int(g[2])
         s=s.replace(c,c.replace(g[0],f'x="{a-w/2:.1f}" y="{b-h/2:.1f}" width="{w}" height="{h}"'),1)
     for n,f in face.items(): tip(n,lambda x:x.replace('(autoturret)','(gun)')+f', height {rng[n][0]:g} m, faces {f}; drawn just inside its wall, its mount at the point given; fires within {rng[n][1]:g} m, kills within {rng[n][2]:g} m (settings in the file); no controller; a jammer disarms it')
-    s=s.replace('Wiring and apparatus',"Wiring and apparatus&lt;br&gt;gate3, gate4, gate5: opened only by a jammer&lt;br&gt;gun1, gun2, gun3: always armed, disarmed by a jammer&lt;br&gt;screen2: lies flat in the two holes of terrace5&lt;br&gt;terrace5 (6.6 m) is drawn 30 m east of its true place,&lt;br&gt;above the ground floor of the jammer tower&lt;br&gt;",1)
+    s=s.replace('Wiring and apparatus',"Wiring and apparatus&lt;br&gt;gate3, gate4, gate5: opened only by a jammer&lt;br&gt;gun1, gun2, gun3: always armed, disarmed by a jammer&lt;br&gt;screen2: lies flat in the two holes of terrace5&lt;br&gt;lowering-fence1: hangs until lowered; the way under it is open&lt;br&gt;terrace5 (6.85 m) is drawn 30 m east of its true place,&lt;br&gt;above the ground floor of the jammer tower&lt;br&gt;",1)
     open(OUT,'w').write(s)
 
 
@@ -166,7 +169,7 @@ def locations():
         if n=='fence': iron.append((p,q,z0,z1))
         else: wins.append((n,p,q))
     w2=((X(39.5),Y(24.5)),(X(39.5),Y(29.5))); solid+=[(*w2,0,1.3),(*w2,2.6,3.4)]; wins.append(('window2',*w2))
-    low=[((X(29.58),Y(48)),(X(33.58),Y(48)),0,8.3),((X(63),Y(33.5)),(X(63),Y(37.5)),0,12)]   # the raised lowering fences, with the wall over each
+    low=[((X(29.58),Y(48)),(X(33.58),Y(48)),LF1,8.3),((X(63),Y(33.5)),(X(63),Y(37.5)),0,12)]   # the raised lowering fences, with the wall over each
     span={'gate4':((X(45.9),Y(60.6)),(X(45.9),Y(64.5))),'gate5':((X(55.83),Y(49.5)),(X(59.73),Y(49.5)))}   # up to their cross walls: the locations script reads a gate to 5 cm, which leaves a crack beside it
     dz=[(X(a),Y(b),X(c),Y(d)) for a,b,c,d in HOLES]; off=X(39.5+UP)-0.1
     def sight(self,p,q,opaque,clear,hz,faces,up):
@@ -184,9 +187,9 @@ def locations():
         for f in self.floors:
             c=L.clip(a,b,f['true'])
             if not c or (c[1]-c[0])*d<=0.05: continue
-            if f['level']==6.6:   # a slab with two holes
-                if (za-6.55)*(zb-6.55)<0:
-                    t=(6.55-za)/(zb-za); x=(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)
+            if f['level']==T5:   # a slab with two holes
+                if (za-SLAB)*(zb-SLAB)<0:
+                    t=(SLAB-za)/(zb-za); x=(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)
                     if L.inbox(x,f['true']) and not any(L.inbox(x,h) for h in dz): return None
                 continue
             z0=min(za+(zb-za)*c[0],za+(zb-za)*c[1])

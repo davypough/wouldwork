@@ -10,7 +10,7 @@ is left is under *Open items*, most of it waiting for D's approval.
 - Trial 2, no: tray1 cannot be fetched from the top of stairs1 with gun1 armed.  The route now takes two recordings.
 - Trial 3: D first said no, then put A's reading right.  **lowering-fence1 hangs above the way through at the start; pressing
   switch1 brings it down over the lower half of the archway.**  An agent on the ghost's tray can then jump over it.  The
-  Briefing and `problem-analysis.txt` are corrected; the diagram's tooltips and the locations report are not.
+  Briefing, `problem-analysis.txt`, the diagram and the locations report are corrected.
 - Trial 4 is withdrawn.  The route is reworked, and switch1 stays unpressed until the second playback.
 - Trial 5, yes: a ghost always follows its recorded path, whatever the environment is in playback.
 - Trial 6, yes: a tray held overhead fits under lowering-fence1 while the fence hangs.  Whether D has played the first
@@ -26,8 +26,9 @@ Two measurements were never made, and the solution did not need them (`problem-a
 
 ## State
 - Console readings: done 2026-12-24, read-only.  Results in Briefing, *Limits*.
-- **terrace5 is at 6.85 m, not 6.6 m.**  Corrected in the Briefing and in `problem-analysis.txt`.  The diagram, the names
-  file, the locations file and `guillotine-level-build.py` still say 6.6 m, and the locations were computed with it.
+- **terrace5 is at 6.85 m, not 6.6 m.**  Corrected everywhere, 2026-12-26: the build script, the diagram, the names
+  file and the locations file were rebuilt with it, and with lowering-fence1 hanging.  No location moved or was renumbered.
+  The courtyard and the outer yard are now one walking area in the report.
 - Diagram: D reviewed and saved it (2026-12-24) with nothing moved; rebuilt since, without location18 and location19
   (Briefing, *Sightline review*, item 10).  If D edits it again, carry his changes over before running the build script,
   which overwrites the diagram.
@@ -49,7 +50,7 @@ Two measurements were never made, and the solution did not need them (`problem-a
 ## Open items
 - floor-blower1's hover height, and gun3's kill range: see *How it went*.
 - The exact height at which a jammer's jam leaves: below 1.31 m, default 1 m.
-- With D's approval: the 6.85 m, and lowering-fence1 the right way round, in the build script and diagram; in
+- With D's approval, in
   `doc/simulation/talos-objects.md`, that a lowering fence can also hang above a passage and come down into it; the jammer's size, the 0.42 s and the console notes in the
   general documents.
 - Done with D's approval, 2026-12-26: `doc/talos-object-rules.md` (Recorder, Window and fence) and `doc/talos-knowledge.md`
