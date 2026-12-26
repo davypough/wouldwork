@@ -74,6 +74,10 @@ partly French and unreliable for colour: use the class.
   when its controller is active (`Activators`).  4 m, centred, column to column
   (*confirmed*, intersect: seen lowered between the columns at -2002 and -1602).  Raised,
   it acts as an iron fence.
+  It can also hang above a passage and come down into it.  While it is up, the agent passes under it;
+  lowered, it closes the lower half of the passage and leaves the upper half free (*told*, D, 2026-12-25,
+  guillotine lowering-fence1).  The height of its base in the level file tells the two kinds apart: there
+  2.2 m above the ground, but at floor level for lowering-fence2, which stands on it and sinks (*file*).
 - **Gate with no controller** (`EditorPlasmaDoor` with no `Activators`): opens only with a
   jammer (*told*, leap-of-faith gate3 and gate4).
 - **Screen inside a puzzle** (`EditorPlasmaBarrier` without a Puzzle Name; tech type `screen`):

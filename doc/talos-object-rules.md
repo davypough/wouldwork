@@ -44,7 +44,9 @@ Objects.  *default*: the engine's value in `tech/`, not measured in the game.  C
 |---|---|---|
 | Agent's eye above its feet | 1.65 m | setting; `tech/` sees from 1.5 m |
 | Connector: where its beam leaves and arrives | 1.00 m above its base | setting |
-| Connector, jammer: height of the object; where a jam leaves | 1 m | default |
+| Connector: height of the object | 1 m | default |
+| Jammer: height; radius | 1.31 m; 0.40 m | setting (guillotine) |
+| Jammer: where its jam leaves | on its tilting head, below 1.31 m; exact height not known, use 1 m | setting (guillotine); default |
 | Transmitter, receiver: where the beam leaves or arrives | 0.70 m, 0.20 m along its own axis from its point in the level file | setting |
 | Axe; tray: thickness | 0.1 m | told |
 | Transmitter, receiver: height | read each from the level file | file |
@@ -58,6 +60,7 @@ Objects.  *default*: the engine's value in `tech/`, not measured in the game.  C
 | Receiver's charging delay | read each from the level file or the console; from 0.5 to 4 s in this one | setting, per receiver |
 | Mine: notices at, kills at | 10 m, 5 m | setting |
 | Turret (gun): fires at, kills at, turns | read each from the level file; in guillotine 6 to 10 m, 4 to 6 m, up to 75 degrees to a side.  Whether the distance is measured flat or straight from the gun is not known | file, per gun |
+| Turret (gun): from first hit to death | 0.42 s: five hits of 20, 0.1 s apart, against a health of 100 | seen in the game's log, two deaths in guillotine; which gun is not recorded |
 | Mine, buzzer: patrol speed | 3.0 m/s | setting; a mine's movement allows 6.0 m/s, perhaps when chasing |
 | Mine, buzzer: radius of the body | 0.45 m, 0.48 m | setting |
 | Sigil: radius to touch | 0.22 m | setting |
@@ -77,6 +80,8 @@ then `getall <class> <setting>`, or `listprops <class> *` for the names.  Classe
 (`RelativeConnectionPoint`), `ChargeableEnergyNodeComponent` (`ChargeDuration`), `FanStreamComponent` (`PushSpeed`),
 `BP_EditorFan_C` (`StreamSize`), `BP_Mine_C` and `BP_PassiveMine_C`, the buzzer (`MineSpeed`, `KillDistance`).  Add
 `showdefaults` to read a kind of object that the level does not contain.  Never use `set`.
+Everything `getall` and `listprops` print is also saved in `%LOCALAPPDATA%\Talos1\Saved\Logs\Talos1.log`.  Read it
+there, not from the screen.  (found 2026-12-24)
 
 
 ## Agent

@@ -3,7 +3,7 @@ Updated 2026-12-26.  Status: **solved.  D reached sigil1 in play** (*told*, 2026
 
 ## Next step
 None for the puzzle.  The solution as played and the advisor's measurements are at the end of `exploration-record.md`.  What
-is left is under *Open items*, most of it waiting for D's approval.
+is left is under *Open items*: readings in the game, all optional.
 
 ## How it went
 - Trial 1, yes: agent1 gets from the stream onto terrace5.
@@ -48,13 +48,15 @@ Two measurements were never made, and the solution did not need them (`problem-a
   from the screen.
 
 ## Open items
+Readings only D can take in the game.  The solution needed none of them.
 - floor-blower1's hover height, and gun3's kill range: see *How it went*.
 - The exact height at which a jammer's jam leaves: below 1.31 m, default 1 m.
-- With D's approval, in
-  `doc/simulation/talos-objects.md`, that a lowering fence can also hang above a passage and come down into it; the jammer's size, the 0.42 s and the console notes in the
-  general documents.
-- Done with D's approval, 2026-12-26: `doc/talos-object-rules.md` (Recorder, Window and fence) and `doc/talos-knowledge.md`
-  (T8, T18, T19), and `doc/exploration-advisor.md` (Sections 5, 6 and 12: the shortest recording).
 - The recess under gun3.
-- Two flagged jam lines not yet put to D: location18 to gun1, and location12 to gun2 through gate4 (Briefing,
-  *Sightline review*).
+- Two flagged jam lines (Briefing, *Sightline review*): location18 to gun1 through window3; and location12 to gun2 through
+  gate4, which can only be looked at, since no jammer can leave terrace5 (*inferred*, `exploration-record.md`).
+
+Done with D's approval, 2026-12-26:
+- `doc/talos-object-rules.md` (Recorder, Window and fence), `doc/talos-knowledge.md` (T8, T18, T19), and
+  `doc/exploration-advisor.md` (Sections 5, 6 and 12: the shortest recording).
+- `doc/simulation/talos-objects.md` (a lowering fence can hang above a passage), `doc/talos-object-rules.md` (*Limits*: the
+  jammer's size, a gun's 0.42 s, the console's log file), and `doc/diagram-advisor.md` (typed text reaches the console).
