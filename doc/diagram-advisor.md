@@ -274,8 +274,8 @@ Developer Console), and the game runs in borderless windowed mode so A can take 
 A clicks the game once to give it focus before pressing keys.
 
 **Position readout.**  The grave key (`` ` ``) opens a one-line console at the bottom left.
-A's typed text does not reach it, but single key presses do, so A types a command one letter
-at a time; the console lists matching commands as letters are typed.  `ShowDebug` and Return
+Typed text reaches it, so A sends a whole command at once (found 2026-12-24; before that only
+single key presses did); the console lists matching commands as letters are typed.  `ShowDebug` and Return
 turn on a readout at the top left that stays on during play.  The line under the
 `BP_LevelEditorPawn` instigator gives `Location: V(X=..., Y=..., Z=...)` in game centimetres
 (Z is probably the body's centre, not the feet) and `Rotation: R(Y=...)`, the facing in
