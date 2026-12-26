@@ -1,6 +1,6 @@
 ;;; Filename: problem-tree-cut-test.lisp
 
-;;; An axe on a plate presses it and does not stop a buzzer; held, it cuts down a tree for
+;;; An axe on a plate neither presses it nor stops a buzzer; held, it cuts down a tree for
 ;;; good, which then neither blocks a beam nor stops the buzzer (tech/axe.lisp, tree.lisp).
 ;;;
 ;;; BUZZER1's path runs WEST (0,0), PLATE-SPOT (4,0), TREE-SPOT (8,0), EAST (12,0).  AXE1
@@ -89,9 +89,10 @@
 
 
 (define-test-claim tree-cut-start
-  ;; The axe presses PLATE1 but does not stop the buzzer; TREE1 stops it and blocks the beam.
+  ;; The axe neither presses PLATE1 (too light) nor stops the buzzer; TREE1 stops it and
+  ;; blocks the beam.
   (let ((facts (list-database (problem-state.idb *start-state*))))
-    (and (member '(depressed plate1) facts :test #'equal)
+    (and (not (member '(depressed plate1) facts :test #'equal))
          (member '(buzzer-stretch> buzzer1 path-start tree-spot) facts :test #'equal)
          (not (member '(active receiver1) facts :test #'equal)))))
 
