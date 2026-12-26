@@ -2,6 +2,7 @@
 
 **Puzzle:** A5: Guillotine, World A: Island Stronghold, episode Enter the Void (Workshop).
 Opened 2026-12-24.  Mapping follows `doc/diagram-advisor.md`.
+**Solved in play by D, 2026-12-26.**  The solution is at the end of `exploration-record.md`.
 
 Fact marks: *file* (level file), *seen* (photo-mode camera with its position readout), *told* (D), *assumed*.
 The object names are confirmed (*told*, D, 2026-12-24).  Positions are diagram metres
@@ -28,7 +29,7 @@ y 2000..8800, so diagram (x, y) = (-game Y/100 - 20, -game X/100 - 21).
 3. **Tray room** (19.5..23.5, 3.5..8.5), terrace1, 0.9 m, up stairs1 from the courtyard, behind gate3.  Holds
    tray1 (21.5, 5).  gun1 on its south wall faces north, 4.5 m up.  window2 is in its west wall.  No roof.
 4. **Outer yard**, ground level: north of the courtyard (y 27..36.4) and on round its east side (x 23.5..33) to
-   y 2.  Entered through lowering-fence1.  pressure-plate2 (36.6, 9) and pressure-plate3 (36.6, 6) are on a block
+   y 2.  Entered under lowering-fence1, which hangs in the upper part of the archway until switch1 is pressed.  pressure-plate2 (36.6, 9) and pressure-plate3 (36.6, 6) are on a block
    0.3 m high in its south-east corner.
 5. **Jammer tower** (19.5..23.5, 23..27).  Its ground floor is open to the outer yard by a north and an east
    doorway, and closed to the courtyard.  floor-blower1 (20.6, 24.1), always on, blows up 6.5 m.  The upper floor,
@@ -52,6 +53,10 @@ tower.  The tooltips give the true places.
 - switch1 closes gate1 and gate2 together; both are open at the start (*seen*).  So pressing switch1 drops the
   blade across the beam, and also shuts gate1 in front of the switch.
 - receiver1, red, holds lowering-fence1 up while lit.  The fence lowers while receiver1 is dark.  `Charge Duration` 0.5 s.
+  **Corrected (*told*, D, 2026-12-25):** while up, it hangs in the upper part of the archway, and the agent and the ghost
+  pass under it.  Lowered, it blocks the lower half and leaves the upper half free.  So pressing switch1 closes the way on
+  foot; it does not open it.  The file agrees: this fence's base is 2.2 m above the ground, and lowering-fence2's is at
+  its floor's level (5.75 m on 5.7 m), so that one does bar the way until it sinks.
 - lowering-fence2 lowers while all three pressure plates are pressed.
 - gate3, gate4 and gate5 have no controller: only a jammer opens them (*told*, D, 2026-12-24).
 - At the start jammer1 is jamming gate3 through window3 (`JammableActor`); gate3 is seen open.
@@ -70,7 +75,8 @@ out from their pixels.  Objects of known place came out within about 4 pixels (s
 3. Heights: guillotine step 1.1 m; ledge along edge1 3.4 m, parapet behind it 4.2 m; edge2 parapet 4.1 m, merlons
    about 5.5 m; walls under the walkway's fences 4.7 m, fences to 6.7 m.
 4. The recorder building is solid; its arch is barred.
-5. gate1, gate2 and gate3 are open; gate4, gate5, lowering-fence1 and lowering-fence2 are closed.
+5. gate1, gate2 and gate3 are open; gate4, gate5 and lowering-fence2 are closed.  lowering-fence1 was read as closed too;
+   it was hanging above the way through (*Wiring*, corrected).
 A pressed nothing and moved nothing.
 
 Simplified: corner buttresses under 1.5 m are left out.  Not measured on foot: terrace3's floor (3.5 m), terrace4

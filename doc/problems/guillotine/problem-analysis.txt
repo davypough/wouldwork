@@ -19,7 +19,9 @@ AGREED PROBLEM DESCRIPTION (D, 2026-12-24)
   Beam, switch and fences
   - switch1 is worked from the guillotine's step, terrace2, through window1.  Pressing it closes gate1 and gate2;
     pressing it again opens them.
-  - gate2 cuts the red beam: receiver1 goes dark and lowering-fence1 sinks, which opens the outer yard.
+  - At the start lowering-fence1 hangs in the upper part of the archway, and the agent and the ghost pass under it into the
+    outer yard.  gate2 cuts the red beam: receiver1 goes dark, and the fence comes down and blocks the lower half.  The
+    upper half is then free.  (Corrected, told, D, 2026-12-25; see CORRECTIONS)
   - gate1 also shuts in front of switch1, which then cannot be reached unless gate1 is opened.
   - receiver1 takes 0.5 s to light again (file).
   - lowering-fence2, before the sigil, sinks only while pressure-plate1, 2 and 3 are all pressed.
@@ -75,8 +77,12 @@ READINESS
 AGREEMENT AND HANDOFF
   Agreed by D, 2026-12-24: the description above.  Not yet confirmed by D: this consolidated record and terrace5's
   corrected height.
-  Next: the exploration advisor (doc/exploration-advisor.md), with D's authorization.
+  Next: the exploration advisor (doc/exploration-advisor.md).  Authorized by D, 2026-12-24 ("Start exploration").
 
 CORRECTIONS
+  lowering-fence1 (told, D, 2026-12-25): the description agreed on 2026-12-24 said that the fence bars the archway until
+  switch1 is pressed.  It is the other way round: the way is open on foot at the start, and pressing switch1 closes the
+  lower half.  The file agrees: the fence's base is 2.2 m above the ground.  The diagram's locations report still treats the
+  archway as closed at the start.
   terrace5's height: 6.6 m (file) is superseded by 6.85 m (setting, 2026-12-24).  6.6 m is the middle of the slab.  The
   rise from the stream was reopened (issue 2).  The goal, the wiring and the confirmed jam lines are not affected.

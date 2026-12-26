@@ -6,7 +6,7 @@ game decides.
 
 Status: first version, 2026-12-23, drafted by A from the problem records.  **Approved by D,
 2026-12-23: G12, T12, T13, and the cloud-bouncer evidence in T4 and T8; 2026-12-24: T15 to T17, and the
-corner-topo evidence in G3 and G4.  Every other entry is still proposed.**
+corner-topo evidence in G3 and G4; 2026-12-26: T18, T19, and the guillotine evidence in T8.  Every other entry is still proposed.**
 
 
 ## 1. How to read this file
@@ -36,23 +36,23 @@ Always print `Limits` and `Agent` too.  How objects look, and how the level file
 
 | Section in talos-object-rules.md | Entry in talos-objects.md | Also read |
 |---|---|---|
-| Window and fence | Wall, Iron fence, Window | T7 |
-| Gate | Gate | T3, T4, T6, T17 |
+| Window and fence | Wall, Iron fence, Window | T7, T8 |
+| Gate | Gate | T3, T4, T6, T17, T18 |
 | Screen | Entrance screen, Screen inside a puzzle | |
 | Transmitter and receiver | Transmitter, Receiver | rules G1, G2; T1 to T4, T13 |
 | Connector | Connector | rules G3 to G5; T1, T2, T15, T16 |
-| Jammer | Jammer | T6 |
+| Jammer | Jammer | T6, T18, T19 |
 | Pressure plate | Pressure plate | T6, T10 |
 | Box | Box | rules G6 to G8; T5 |
 | Tray, Pedestal | Platform | rules G7, G9, G11, G12; T4, T8, T12 |
 | Floor blower | Floor blower | rule G10; T11 to T13 |
 | Wall blower | Wall blower | T10 |
-| Recorder | Time recorder | `tech/Recorder-ghost operations in the Talos Principle.txt`; T8, T9 |
+| Recorder | Time recorder | `tech/Recorder-ghost operations in the Talos Principle.txt`; T8, T9, T18, T19 |
 | Mine | Mine | T10 |
 | Buzzer | Buzzer | T5 |
 | Sigil | | |
 | Fan | Fan | T11 |
-| Angled blower, Repeater, Switch, Ladder, Axe, Tree, Turret | the same name, where there is one | |
+| Angled blower, Repeater, Switch, Ladder, Axe, Tree, Turret | the same name, where there is one | Turret: T18 |
 
 
 ## 3. Index by obstacle
@@ -67,7 +67,10 @@ Always print `Limits` and `Agent` too.  How objects look, and how the level file
 | An object is needed where I cannot carry it | T5, T7, T10 |
 | Objects must go on a tray I am holding | T12 |
 | A blower must be off, or a gate open, for a few seconds | T13 |
-| An object is needed for two jobs at once | T6, T9 |
+| An object is needed for two jobs at once | T6, T9, T19 |
+| There are too few jammers for the gates and guns | T18, T19 |
+| A gate or fence closes the way for the agent, but was open during the recording | T8 |
+| A recording is long or hard to carry out | T19 |
 | A place or an object is too high | T5, T8, T11, T14 |
 | One moment needs more bodies than there are | T9 |
 
@@ -150,6 +153,9 @@ the ghost holds, and is carried with it.  Game: leap-of-faith; cloud-bouncer, wh
 the agent, its tray and two boxes up a stairway and up a stream.
 The ghost can also jump in place, which raises the agent on its tray another 1.25 m for a moment: enough to
 take an object, with its usual reach.  Told: cloud-bouncer's two boxes.
+It can take the agent past a barrier as well.  Record the ghost while the barrier is open; in playback it walks through
+the closed one, and the agent jumps over it from the tray.  A pause right at the barrier may make the landing easier.
+Game: guillotine, a fence across the lower half of an archway.
 
 **T9. Count each object twice.**
 When there are too few objects and there is a recorder.  In playback, every object has a ghost copy
@@ -198,6 +204,20 @@ connector3 was red for gate2 and then blue for gate3.
 When everything seems needed at once.  Ask which conditions must still hold after the agent has passed, and
 use what held the others for the next obstacle.  First check that the way back is not needed.  Game:
 corner-topo, where gate2 closed as gate3 opened.
+
+**T18. One jammer, several jobs in turn.**
+When there are more gates and guns on the way than jammers, and one place sees them all.  Each needs to be jammed only
+while the agent passes it.  The ghost stays at the jammer and turns it from one to the next, with a pause after each;
+the agent resumes the ghost when it stands at the next one, clear of what is about to come back on.  Game: guillotine,
+gate4, gun2, gate5 and gun3 with one ghost jammer.
+
+**T19. Record as little as possible.**
+For every recording.  A long recording is hard to carry out accurately, while playback under a pause has no hurry.  So
+begin with the shortest recording there is: start, pause, stop.  It already gives a second copy of every object, each
+still doing its job, and frees the real ones.  Then add to the recording only what the ghost itself must do, such as
+lifting the agent, standing on a plate, or acting while the agent is out of reach; the agent does the rest during
+a pause.  Told: guillotine's first cycle, where the ghost's jammer would hold gate3 while the agent turned the real one on
+gun1.
 
 
 ## 6. Reasoning errors

@@ -191,6 +191,8 @@ then `getall <class> <setting>`, or `listprops <class> *` for the names.  Classe
 - A beam passes a window only if it stays inside the opening through the wall's whole thickness.  A steep beam may not.
   (corner-topo)
 - An iron fence acts as a wall, except that a connector can select through it.
+- A lowering fence need not rise from the floor.  It can hang above a passage, which is then open on foot, and come down
+  into it.  Compare the height of its base in the level file with the floor.  (told, guillotine)
 
 
 ## Transmitter and receiver
@@ -255,6 +257,11 @@ then `getall <class> <setting>`, or `listprops <class> *` for the names.  Classe
 - The ghost can jump in place for the live agent's benefit, from the ground or from a ghost box.  Record several jumps,
   to give several tries.  (told, cloud-bouncer; the advice on several jumps is A's)
 - A pause cannot be set during a jump.  (told, cloud-bouncer)
+- A ghost always follows its recorded path, whatever has changed since.  It walks through a gate or fence that was open
+  when it was recorded and is closed in playback, with what it carries.  (told, guillotine)
+- A ghost object keeps doing what the real one was doing when the recording started, even if the ghost never touches it.
+  The real one is then free: a jammer's ghost copy goes on holding its gate while the agent takes the real jammer
+  elsewhere.  (told, guillotine)
 
 
 ## Mine

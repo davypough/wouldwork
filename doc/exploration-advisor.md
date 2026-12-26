@@ -95,6 +95,7 @@ for its object, propose the whole route as one trial.  First name the source of 
 own trial.
 
 When one recording serves several questions, combine them: a recording costs more than a playback.
+But do not make the recording longer or harder to carry out for it.
 
 
 ## 6. Checking a trial
@@ -114,6 +115,9 @@ A goes through this list before showing a trial:
 - **Time,** when something lasts only a few seconds.
 - **The recording:** who does each action, agent1 or the ghost; where the pause points are; what is live and what is
   a ghost; the agent empty-handed at the recorder at the start and the end.
+- **The shortest recording:** begin with start, pause, stop, and add only what the ghost itself must do.  For each
+  recorded step, ask whether the agent could do it during a pause instead.  If so, take it out of the recording
+  (`doc/talos-knowledge.md`, T19).
 - **One action doing two jobs.**  Say whether it could be split in two if it fails.
 - **The problem as it stands now,** not as it was at the start.
 
@@ -233,3 +237,7 @@ sigil collected in the game.
   help to open gate3.  This was the main idea.
 - *A look from the spot first:* trial 1 built four steps on a sightline with 0.15 m of margin by calculation.  It was not
   there, nor was one with 0.27 m in trial 2.  The places used at the end had 0.6 m or more, and all worked.
+
+From guillotine, 2026-12-26 (`doc/problems/guillotine/exploration-record.md`).  Nine trials; sigil1 collected in the game.
+- *The shortest recording:* A had the ghost walk to the tower and jam gun1 in cycle 1.  D pointed out that an empty
+  recording was enough: the ghost's jammer holds gate3 while the agent turns the real one on gun1.
