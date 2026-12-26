@@ -193,6 +193,7 @@
 (include-tech -support-elevation)
 (include-tech -interaction-policy)
 (include-tech -reachability)
+(include-tech -visibility)
 
 (in-package :ww)
 
