@@ -1,0 +1,549 @@
+{
+ "title": "garden-paradox (B4: Garden Paradox, World B: Coastal Villa, Enter the Void)",
+ "frame_yaw": 180,
+ "1842": "screen1",
+ "2724": "screen2",
+ "980": "transmitter1",
+ "1540": "receiver1",
+ "1613": "receiver2",
+ "1446": "gate1",
+ "1662": "gate2",
+ "1663": "gate3",
+ "1193": "gate4",
+ "1612": "gate5",
+ "1592": "gate6",
+ "1545": "locked-gate1",
+ "1546": "key1",
+ "1448": "connector1",
+ "1670": "jammer1",
+ "1150": "recorder1",
+ "1615": "mine1",
+ "990": "mine2",
+ "1529": "gun1",
+ "2419": "ladder1",
+ "1518": "sigil1",
+ "settled": {
+  "1654": "accessory or marker: not part of the puzzle (A, file, 2026-12-27)",
+  "1655": "accessory or marker: not part of the puzzle (A, file, 2026-12-27)",
+  "2387": "accessory or marker: not part of the puzzle (A, file, 2026-12-27)",
+  "5537": "accessory or marker: not part of the puzzle (A, file, 2026-12-27)",
+  "1843": "accessory or marker: not part of the puzzle (A, file, 2026-12-27)",
+  "8220": "paint bucket: decoration (told, D, 2026-12-27)",
+  "1530": "south end of mine1's patrol path (A, file, 2026-12-27)",
+  "1538": "north end of mine1's patrol path (A, file, 2026-12-27)",
+  "1617": "east end of mine2's patrol path (A, file, 2026-12-27)",
+  "1658": "west end of mine2's patrol path (A, file, 2026-12-27)",
+  "1545": "locked gate of iron bars, opened by key1 (file: Gate Key 1546) (told, D, 2026-12-27)",
+  "1546": "key1: carried like any object, used up when it opens locked-gate1 (told, D, 2026-12-27)",
+  "1529": "gun on the wall over the arch, facing south; turns 30 degrees each way, fires within 12 m (A, file, 2026-12-27)"
+ },
+ "ignore": {
+  "1597": "slab laid flat inside the stone block, not a standing wall (A, photo-mode camera with its position readout, 2026-12-27)",
+  "1598": "slab laid flat inside the stone block, not a standing wall (A, photo-mode camera with its position readout, 2026-12-27)",
+  "1593": "slab laid flat inside the stone block, not a standing wall (A, photo-mode camera with its position readout, 2026-12-27)",
+  "3070": "wall outside the puzzle, or inside the solid stone block (A, photo-mode camera with its position readout, 2026-12-27)",
+  "1594": "wall outside the puzzle, or inside the solid stone block (A, photo-mode camera with its position readout, 2026-12-27)",
+  "1601": "wall outside the puzzle, or inside the solid stone block (A, photo-mode camera with its position readout, 2026-12-27)",
+  "3038": "wall outside the puzzle, or inside the solid stone block (A, photo-mode camera with its position readout, 2026-12-27)",
+  "1508": "iron fence on top of the wall over transmitter1: accessory (A, photo-mode camera with its position readout, 2026-12-27)",
+  "1509": "iron fence on top of the wall over transmitter1: accessory (A, photo-mode camera with its position readout, 2026-12-27)",
+  "989": "part of the wall at y 8.2, which stops beams (told, D, 2026-12-27)",
+  "982": "part of the wall at y 8.2, which stops beams (told, D, 2026-12-27)"
+ },
+ "walls": [
+  [
+   3140,
+   3530,
+   3050,
+   3750,
+   "",
+   "iron fence of the jammer enclosure, top 2 m (A, file, 2026-12-27)"
+  ],
+  [
+   3050,
+   3750,
+   3150,
+   3940,
+   "",
+   "iron fence of the jammer enclosure, top 2 m (A, file, 2026-12-27)"
+  ],
+  [
+   3560,
+   3530,
+   3650,
+   3750,
+   "",
+   "iron fence of the jammer enclosure, top 2 m (A, file, 2026-12-27)"
+  ],
+  [
+   3650,
+   3750,
+   3550,
+   3940,
+   "",
+   "iron fence of the jammer enclosure, top 2 m (A, file, 2026-12-27)"
+  ],
+  [
+   3690,
+   2150,
+   4500,
+   2150,
+   "",
+   "west side of the garden, two arched recesses with statues (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   4500,
+   2150,
+   6290,
+   2150,
+   "",
+   "west side of the strip, closed throughout; niches only (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   3670,
+   2150,
+   3670,
+   2250,
+   "",
+   "wall between transmitter1 and receiver1, top 2.4 m (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   3670,
+   2550,
+   3670,
+   2730,
+   "",
+   "wall between transmitter1 and receiver1, top 2.4 m (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   3670,
+   2250,
+   3670,
+   2550,
+   "",
+   "iron bars in the wall between transmitter1 and receiver1, 0.95 to 1.95 m (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   3670,
+   2730,
+   3615,
+   2730,
+   "",
+   "thick east end of the wall between transmitter1 and receiver1; its west side is approximate (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   3615,
+   2730,
+   3615,
+   2880,
+   "",
+   "thick east end of the wall between transmitter1 and receiver1; its west side is approximate (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   3615,
+   2880,
+   3735,
+   2880,
+   "",
+   "thick east end of the wall between transmitter1 and receiver1; its west side is approximate (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   3735,
+   2880,
+   3735,
+   2730,
+   "",
+   "thick east end of the wall between transmitter1 and receiver1; its west side is approximate (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   3735,
+   2730,
+   3670,
+   2730,
+   "",
+   "thick east end of the wall between transmitter1 and receiver1; its west side is approximate (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   5710,
+   2700,
+   4380,
+   2700,
+   "",
+   "stone block, solid, walls about 3 m (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   4380,
+   2700,
+   4380,
+   3190,
+   "",
+   "stone block, solid, walls about 3 m (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   4380,
+   3190,
+   4530,
+   3190,
+   "",
+   "stone block, solid, walls about 3 m (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   4530,
+   3190,
+   4530,
+   3770,
+   "",
+   "stone block, solid, walls about 3 m (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   4530,
+   3770,
+   4400,
+   3770,
+   "",
+   "stone block, solid, walls about 3 m (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   4400,
+   3770,
+   4400,
+   4150,
+   "",
+   "stone block, solid, walls about 3 m (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   4400,
+   4150,
+   4260,
+   4150,
+   "",
+   "stone block, solid, walls about 3 m (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   5710,
+   2700,
+   5710,
+   4420,
+   "",
+   "stone block, solid: south side of the north court (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   6290,
+   2740,
+   6210,
+   2740,
+   "",
+   "north side of the north court, solid (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   6210,
+   2740,
+   6210,
+   4420,
+   "",
+   "north side of the north court, solid (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   5710,
+   4420,
+   5780,
+   4420,
+   "",
+   "arch that holds gate5 and gate6 (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   5780,
+   4420,
+   5780,
+   4860,
+   "",
+   "arch that holds gate5 and gate6 (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   5780,
+   4860,
+   5570,
+   4860,
+   "",
+   "arch that holds gate5 and gate6 (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   6210,
+   4420,
+   6120,
+   4420,
+   "",
+   "arch that holds gate5 and gate6 (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   6120,
+   4420,
+   6120,
+   4860,
+   "",
+   "arch that holds gate5 and gate6 (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   6120,
+   4860,
+   6320,
+   4860,
+   "",
+   "arch that holds gate5 and gate6 (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   5570,
+   4860,
+   5570,
+   5750,
+   "",
+   "wall of the sigil garden (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   5570,
+   5750,
+   6320,
+   5750,
+   "",
+   "wall of the sigil garden (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   6320,
+   5750,
+   6320,
+   4860,
+   "",
+   "wall of the sigil garden (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   6700,
+   4950,
+   6900,
+   4950,
+   "",
+   "side of the way out (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   6700,
+   5300,
+   6900,
+   5300,
+   "",
+   "side of the way out (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   6290,
+   2150,
+   6290,
+   2300,
+   "",
+   "arch at the north end of the strip, 4 m high (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   6290,
+   2300,
+   6660,
+   2300,
+   "",
+   "arch at the north end of the strip, 4 m high (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   6660,
+   2300,
+   6660,
+   2190,
+   "",
+   "arch at the north end of the strip, 4 m high (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   6660,
+   2190,
+   7160,
+   2190,
+   "",
+   "arch at the north end of the strip, 4 m high (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   7160,
+   2190,
+   7160,
+   2710,
+   "",
+   "arch at the north end of the strip, 4 m high (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   7160,
+   2710,
+   6660,
+   2710,
+   "",
+   "arch at the north end of the strip, 4 m high (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   6660,
+   2710,
+   6660,
+   2620,
+   "",
+   "arch at the north end of the strip, 4 m high (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   6660,
+   2620,
+   6290,
+   2620,
+   "",
+   "arch at the north end of the strip, 4 m high (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   6290,
+   2620,
+   6290,
+   2740,
+   "",
+   "arch at the north end of the strip, 4 m high (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   3140,
+   3530,
+   3240,
+   3530,
+   "",
+   "gatehouse of locked-gate1 (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   3440,
+   3530,
+   3560,
+   3530,
+   "",
+   "gatehouse of locked-gate1 (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   2850,
+   4150,
+   3130,
+   4150,
+   "",
+   "solid stone block east of jammer1 (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   3130,
+   4150,
+   3130,
+   3920,
+   "",
+   "solid stone block east of jammer1 (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   3130,
+   3920,
+   3590,
+   3920,
+   "",
+   "solid stone block east of jammer1 (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   3590,
+   3920,
+   3590,
+   4150,
+   "",
+   "solid stone block east of jammer1 (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   2850,
+   4030,
+   2850,
+   4150,
+   "",
+   "south wall under the tower (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   3680,
+   4150,
+   3680,
+   3980,
+   "",
+   "stone pier against the east wall (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   3680,
+   3980,
+   3850,
+   3980,
+   "",
+   "stone pier against the east wall (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   3850,
+   3980,
+   3850,
+   4150,
+   "",
+   "stone pier against the east wall (A, photo-mode camera with its position readout, 2026-12-27)"
+  ]
+ ],
+ "open": [
+  [
+   6290,
+   2300,
+   6290,
+   2620,
+   "arch at the north end of the strip: open (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   5780,
+   4420,
+   6120,
+   4420,
+   "arch before gate5: open (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   6660,
+   2300,
+   6660,
+   2620,
+   "north mouth of the arch: open (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   5780,
+   4860,
+   6120,
+   4860,
+   "arch behind gate6: open (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   4380,
+   3190,
+   4380,
+   3770,
+   "recess in the front of the stone block, open to the garden (A, photo-mode camera with its position readout, 2026-12-27)"
+  ],
+  [
+   3240,
+   3530,
+   3440,
+   3530,
+   "locked-gate1, drawn below"
+  ],
+  [
+   3130,
+   4150,
+   3540,
+   4150,
+   "inside the solid stone block (A, photo-mode camera with its position readout, 2026-12-27)"
+  ]
+ ],
+ "extra": [
+  {
+   "name": "key1",
+   "kind": "key",
+   "at": [
+    6926,
+    2450
+   ],
+   "note": "opens locked-gate1, and is used up (told, D, 2026-12-27)"
+  }
+ ]
+}

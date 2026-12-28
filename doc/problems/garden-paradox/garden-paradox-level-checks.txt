@@ -1,0 +1,3 @@
+garden-paradox (B4: Garden Paradox, World B: Coastal Villa, Enter the Void): unsettled items in frame rectangle x 2850..7250, y 2100..5850 cm (diagram metres from the origin there).
+
+No unsettled items.
