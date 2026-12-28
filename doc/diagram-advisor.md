@@ -414,8 +414,8 @@ The tooltips must hold these phrases: "floor 2.6 m up"; "footprint of pedestal1,
 ground at its west end up to terrace1, 2.6 m"; "parapet at 3 m"; "base 5.5 m, top 10.5 m" for a gate; "truly
 (x1,y1)-(x2,y2) m"; "True place: y 33"; and "overhead" for a lowering fence that hangs clear of the floor.
 
-**Anchors.**  Some places must be locations whatever the coverage rules say, because an
-object starts or acts there.  The anchors are the entrance's inside, the side of a screen where a
+**Anchors.**  Every object must always have a location (D, 2026-12-28), so some places must be locations whatever the
+coverage rules say, because an object starts, stops or acts there.  The anchors are the entrance's inside, the side of a screen where a
 wall blower's stream stops an object (the agent passes a screen only empty-handed, as tech/ has
 it, so it puts anything down elsewhere first; D, 2026-12-13), each plate, each ladder's foot and landing, the starting place of each movable
 object (connectors, jammers, mines, boxes, fans, axes, trays), each floor blower and floor gears
@@ -423,7 +423,10 @@ object (connectors, jammers, mines, boxes, fans, axes, trays), each floor blower
 before the first wall), each switch (1 m out from its wall, on the side it faces), each tree (the agent cuts it down there), each side of a
 window the agent reaches through (1 m out from its middle, unless another anchor lies within
 1 m), each time recorder (the agent starts and
-stops a recording standing there), the sigil and platforms (pedestals) (D, 2026-12-13, for the
+stops a recording standing there), the point where a mine's patrol path comes within about 2 m of a gun,
+which destroys both (D, 2026-12-28; the script does not know this one, so A adds it by hand: garden-paradox
+location14), each end of a patrol path (a mine or buzzer can be stopped or trapped there), the place between two gates
+that only a jammer opens (both also by hand: garden-paradox location15, location16 and location13), the sigil and platforms (pedestals) (D, 2026-12-13, for the
 boxes through the windows).
 
 **Hover locations.**  Each floor blower and floor gears also gets a location in the air above its
@@ -768,7 +771,8 @@ Briefing records as confirmed: its areas, its confirmed sightlines, and the loca
 solution used.  The docstring is then updated for the details and this advisor for the policy,
 so each fact lives in one place.
 
-**A lesson.**  A lesson about how to map goes into the section of this advisor it concerns.  The
+**A lesson.**  Whenever a puzzle teaches something that could apply to others, A records it at once, without
+being asked, and tells D (D, 2026-12-28).  A lesson about how to map goes into the section of this advisor it concerns.  The
 reason behind a choice, or a question still open, goes into `mapping-design.md`.  A fact about
 a kind of object goes into `talos-objects.md`.  When the advisor has been followed on a new
 puzzle, its Status block says so.

@@ -56,7 +56,8 @@ Repeat until the goal is reached.
 - *Opportunity first:* go through each object, place and ability, alone and in pairs, and each recent gain.  What
   does it make possible?  What has not been used, and why might the designer have put it there?  Take each thing an
   agent can do (walk, jump in place, jump horizontally or vertically, hover, cut a beam) and ask what it does for the
-  *other* agent: one that stands on its tray, or waits nearby.
+  *other* agent: one that stands on its tray, or waits nearby.  Ask the same of each danger: what could it do to another
+  danger?  For each patrol path, ask why the designer ended it where it does.
 - *Belief first:* list what the promising routes depend on, the unstated beliefs included.  Which one is least
   certain?
 
@@ -73,7 +74,8 @@ knows the result.  An answer from D counts as a result, marked *told*, and saves
 
 **7. Record** the result at once: the fact learned, what it does not cover, and which belief it changed.  Write the
 result no wider than the answer.  Before dropping a route, name exactly what the answer rules out.  When a trial fails
-in play, ask how it failed before proposing the next.
+in play, ask how it failed before proposing the next.  Then ask at once whether the fact could matter in another puzzle
+(Section 10).
 
 **8. Start again from step 1.**  Every answer can change the order.  Do not go on to the next trial on an old list
 without choosing again.
@@ -101,7 +103,8 @@ But do not make the recording longer or harder to carry out for it.
 ## 6. Checking a trial
 
 A goes through this list before showing a trial:
-- **Each action against the rules for its object.**  An action no rule covers is a belief.  Say so, and ask.
+- **Each action against the rules for its object.**  An action no rule covers is a belief.  Say so, and ask.  Do not propose
+  a trial that a *told* rule already answers.
 - **Heights, distances and times,** by calculation from the record and the table of limits (gravity in the game is
   30 m/s2), with the margin compared to the measuring error.  A
   measured speed, reach or height holds only for the way it was measured: standing or running, with a direction pressed
@@ -110,21 +113,35 @@ A goes through this list before showing a trial:
 - **The path of a beam or a sightline:** check it through the wall's full thickness, at both faces.  A steep line can
   enter beside a window and leave beside a gate.  A line that rests on the level file and clears a wall end by less
   than about 0.3 m gets a look from the spot first, as its own trial.
-- **Live beams on the agent's way:** list those it must cross on foot, and what goes dark while it does.
+- **Live beams on the agent's way:** list those it must cross on foot, and what goes dark while it does.  A jam is not
+  blocked by an agent or an object.
 - **The way back:** when a step closes it, look for an order that keeps it open before accepting a detour.
 - **Time,** when something lasts only a few seconds.
 - **The recording:** who does each action, agent1 or the ghost; where the pause points are; what is live and what is
   a ghost; the agent empty-handed at the recorder at the start and the end.
+- **Each step complete in itself.**  Every time a connector is set down, name its pairings, also when it returns to an earlier
+  place; every time a jammer is set down, name its target.  Every object always has a location (D, 2026-12-28): what
+  is set down or picked up, the agent, and also what moves by itself, such as a mine where it is stopped or destroyed.  When no
+  location fits, add one to the diagram; but first check the ones there.  A location is a region about 1.2 m across, not a
+  point, so do not reject one for a few tenths of a metre.  Say which gates open or close.
+- **The whole route once more, object by object.**  Before showing it, follow each object from its start through every step,
+  with its location, pairings or target, and what the agent's walk cuts on the way.  A mistake D finds here is one that A
+  should have found.
+- **The pause is written out.**  An empty recording is start, pause, stop, never "start and stop": playback runs to the pause
+  and holds there, and the ghost's copies last only until it is resumed or ended.
 - **The shortest recording:** begin with start, pause, stop, and add only what the ghost itself must do.  For each
   recorded step, ask whether the agent could do it during a pause instead.  If so, take it out of the recording
-  (`doc/talos-knowledge.md`, T19).
+  (`doc/talos-knowledge.md`, T19).  The recording is the phase that D finds hard to reproduce, so more cycles with shorter
+  recordings are better than fewer cycles with longer ones (D, 2026-12-28).
 - **One action doing two jobs.**  Say whether it could be split in two if it fails.
 - **The problem as it stands now,** not as it was at the start.
 
 
 ## 7. Form of a trial
 
-Keep it short, in the puzzle's own terms, with places named as in the record.
+Keep it short, in the puzzle's own terms, with places named as in the record.  In discussion, name a place by its location
+alone: "set connector1 at location8", not its coordinates (D, 2026-12-28).  Give coordinates only where no location exists or
+the exact point matters.  The record's files give name and point, since a rebuild can renumber the locations.
 
     Trial n: <a short name>
     Purpose          the question it answers, and why it matters now
@@ -133,6 +150,10 @@ Keep it short, in the puzzle's own terms, with places named as in the record.
     Each result      what we learn, and what it leads to
     Least certain    the step most likely to fail
     One question     answerable by yes or no
+
+When the level has a recorder, group the steps by recorder cycle, and number them through from the first cycle to the last.
+Give each numbered step its result right there: what you do, then what happens (D, 2026-12-28).  Within a cycle, set the three
+phases apart, *before recording*, *recording* and *playback*, so that D sees at once how much must be recorded.
 
 After D's answer, begin the reply with what was learned and how it changes the other trials.
 
@@ -166,7 +187,9 @@ without playing count.  Then, in order:
 
 ## 10. Learning
 
-At the end of a session A sorts what was learned and proposes entries.  D approves each.
+Whenever something new is learned, A asks at once, without being told, whether it could apply to other puzzles or be
+stated more generally.  If so, A adds it to the right file in the same turn and tells D, who corrects it (D, 2026-12-28;
+`doc/talos-knowledge.md`, Section 7).  At the end of a session A looks once more for anything missed.
 - A fact about this level stays in its record.
 - How a kind of object behaves goes in `doc/talos-object-rules.md`.
 - A technique, general rule or reasoning error goes in `doc/talos-knowledge.md`, by its Section 7, and only if it could
@@ -241,3 +264,13 @@ sigil collected in the game.
 From guillotine, 2026-12-26 (`doc/problems/guillotine/exploration-record.md`).  Nine trials; sigil1 collected in the game.
 - *The shortest recording:* A had the ghost walk to the tower and jam gun1 in cycle 1.  D pointed out that an empty
   recording was enough: the ghost's jammer holds gate3 while the agent turns the real one on gun1.
+
+From garden-paradox, 2026-12-28 (`doc/problems/garden-paradox/exploration-record.md`), while still being solved.
+- *What a danger does to another danger:* A saw a circle of needs behind gun1 and looked for a way past it.  D's hint was that
+  mine1 destroys the gun; its patrol path ends right in front of it.
+- *A told rule already answers:* trial 1 tried to outrun a gun, against D's rule that a gun leaves no gap.
+- *The pause is written out:* A wrote "start and stop the recorder" in trial 2, and D asked about it.
+- *Each step complete in itself:* trial 2 put connector1 back at location8 without its pairings, and jammer1 "just in front of gate5"
+  and the frozen mine2 without a location.  D had to ask each time.
+- *First check the ones there:* A then added a location in front of gate5, though location1 did the job.
+- *Places by location, and general lessons at once:* D asked for both.

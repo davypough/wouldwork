@@ -99,18 +99,21 @@ jump from the ground (1.45 m).
 mine1 in receiver1's beam (*calculated*): from a connector at (12,8) the beam crosses mine1's path at about (3.5,11), roughly
 1 to 1.4 m up.  Each pass keeps it dark for about 0.3 s, and receiver1 then needs 0.8 s, so gate1 and gate2 close for about 1.1 s.
 
-When the settings were read, mine1 was at (3.5,33), in the strip, so gate1 and gate2 had been open; the game may not have been
-in its starting state.
+When the settings were read, mine1 was at (3.5,33), in the strip, so the game was not in its starting state.  Two readings 79 s
+apart gave mine1 the same position while mine2 moved, so gun1 had most likely shot it, which destroys both (2026-12-28; rule
+*told*, D; `doc/talos-object-rules.md`, *Turret*).
 
 
 ## Candidate locations
 
-2026-12-27.  13 locations, approved by D (*told*); numbers, reasons and sightlines are in `garden-paradox-level-locations.txt`.
+2026-12-27.  16 locations: 13 approved by D (*told*), and three added on 2026-12-28, since every object must always have a location (*told*, D): location14, where gun1 and mine1 are destroyed; location15, where mine2 is stopped; location16, where mine1 starts; numbers, reasons and sightlines are in `garden-paradox-level-locations.txt`.
 Reduced from 17 the same day, and renumbered.
 Connector mode.  The script has no jammer coverage in a level that also has a connector, and does not know the key, the gun
-or the patrols, so 8 of the locations and the jam lines are added by `garden-paradox-level-build.py`.
+or the patrols, so 11 of the locations and the jam lines are added by `garden-paradox-level-build.py`.
 - Garden: (15.5,15), (17,11.5), and added (13,5), (12,8), (3,14).  Jammer enclosure: (17,5).
-- Strip and key yard: added (4.5,30), (2,20), (3.5,41).
+- Strip and key yard: added (4.5,30), (2,20), (3.5,41), and (3.5,33), where mine1 stops in front of gun1 and both are
+  destroyed.  Its place is from the game's log.  Added too (3,31), the west end of mine2's path.
+- Garden, added again on 2026-12-28: (3.5,9.5), where mine1 starts.
 - North court: (22.5,31), and added (8,31).  Between gate5 and gate6: added (25,31), in a space 1 m wide.
 - Sigil garden: (32,31).
 
@@ -118,7 +121,10 @@ Removed on review (D, 2026-12-27):
 - (30,33.5) and (30,35.5), the foot and landing of ladder1: used only after the goal.
 - (10.5,1), beside screen1, where the agent enters: (13,5) does the same work.  Its one extra, selecting receiver1 through
   fence5, is not needed, since (12,8) sees receiver1 directly.
-- (3.5,9.5), where mine1 starts: (3,14) sees and jams all that it does, and more.
+- (3.5,9.5), where mine1 starts: (3,14) sees and jams all that it does, and more.  Put back on 2026-12-28 (above).
+Proposed by A, 2026-12-28, not yet decided by D: remove (4.5,30).  (3.5,33) sees receiver2 and jams all that it does; its one
+extra, seeing receiver1 (hidden from (3.5,33) by gate1's west post, *calculated*), is had from (3,14) too.
+(2,20) stays: it is the only location in the strip out of mine2's reach, 11 m from the west end of its path.
 (22.5,31) and (8,31) see and jam the same things.  Both are kept, because mine2 patrols between them.
 
 Left out of the script's own list: (19.5,9), inside the solid stone pier; and (16,7) in the jammer enclosure, which sees

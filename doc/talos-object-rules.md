@@ -93,6 +93,9 @@ there, not from the screen.  (found 2026-12-24)
   wall from there.
 - It can lower or drop an object any distance below itself.
 - How high it jumps, how far it reaches and how fast it moves are in *Limits*.
+- To pick up an object, it always walks to the object's place first, by itself.  So it cannot stay where it is and take
+  something from a distance: an object behind an open gate brings the agent back through that gate.  (told,
+  garden-paradox)
 - It cannot pick up anything during its own jump (told).  It sets an object down at most about 1 m above its feet
   (*engine*).
 - Its body blocks a beam where it stands.  On a plate that a beam passes over, it can stand either in the beam
@@ -251,6 +254,8 @@ there, not from the screen.  (found 2026-12-24)
   jammer's own sight matters.
 - The jam holds only while the jammer sees its target.  It stops when a carried jammer loses sight, and starts
   again when sight returns.
+- Neither an agent nor any cargo object blocks a jam.  (told, garden-paradox)
+- Picking the jammer up ends the jam.  (told)
 - Some targets are shielded and cannot be jammed.
 
 
@@ -298,6 +303,8 @@ there, not from the screen.  (found 2026-12-24)
 - A box can ride it.  No other object can.  A screen stops the box and lets the mine go on.
 - A jammed mine that a stream carries out of the jammer's sight is deadly there.
 - Its weight presses a plate.  Its body blocks a beam.
+- One that comes within about 2 m of a gun, measured flat, is shot by it, and both are destroyed: see *Turret*.  (told,
+  garden-paradox)
 
 
 ## Buzzer
@@ -335,6 +342,8 @@ there, not from the screen.  (found 2026-12-24)
 - A tray held by the agent does not shield it.  (told, guillotine)
 - A gun with no controller is always armed.  A jammer that sees it disarms it.  (told, guillotine)
 - Its ranges and how far it turns are set gun by gun in the level file.  (file, guillotine)
+- It shoots a mine that comes close to it, within about 2 m measured flat, and the explosion destroys both the mine and
+  the gun.  (told; played in garden-paradox, 2026-12-28)  There mine1 came to rest 1.40 m from gun1.  (seen in the game's log)
 
 
 ## Sigil

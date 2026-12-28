@@ -6,7 +6,7 @@ game decides.
 
 Status: first version, 2026-12-23, drafted by A from the problem records.  **Approved by D,
 2026-12-23: G12, T12, T13, and the cloud-bouncer evidence in T4 and T8; 2026-12-24: T15 to T17, and the
-corner-topo evidence in G3 and G4; 2026-12-26: T18, T19, and the guillotine evidence in T8.  Every other entry is still proposed.**
+corner-topo evidence in G3 and G4; 2026-12-26: T18, T19, and the guillotine evidence in T8; 2026-12-28: T20.  Every other entry is still proposed.**
 
 
 ## 1. How to read this file
@@ -37,23 +37,23 @@ Always print `Limits` and `Agent` too.  How objects look, and how the level file
 | Section in talos-object-rules.md | Entry in talos-objects.md | Also read |
 |---|---|---|
 | Window and fence | Wall, Iron fence, Window | T7, T8 |
-| Gate | Gate | T3, T4, T6, T17, T18 |
+| Gate | Gate | T3, T4, T6, T17, T18, T21 |
 | Locked gate and key | Locked gate, Key | |
 | Screen | Entrance screen, Screen inside a puzzle | |
 | Transmitter and receiver | Transmitter, Receiver | rules G1, G2; T1 to T4, T13 |
 | Connector | Connector | rules G3 to G5; T1, T2, T15, T16 |
-| Jammer | Jammer | T6, T18, T19 |
+| Jammer | Jammer | T6, T18, T19, T21, T22 |
 | Pressure plate | Pressure plate | T6, T10 |
 | Box | Box | rules G6 to G8; T5 |
 | Tray, Pedestal | Platform | rules G7, G9, G11, G12; T4, T8, T12 |
 | Floor blower | Floor blower | rule G10; T11 to T13 |
 | Wall blower | Wall blower | T10 |
 | Recorder | Time recorder | `tech/Recorder-ghost operations in the Talos Principle.txt`; T8, T9, T18, T19 |
-| Mine | Mine | T10 |
+| Mine | Mine | T10, T20, T22 |
 | Buzzer | Buzzer | T5 |
 | Sigil | | |
 | Fan | Fan | T11 |
-| Angled blower, Repeater, Switch, Ladder, Axe, Tree, Turret | the same name, where there is one | Turret: T18 |
+| Angled blower, Repeater, Switch, Ladder, Axe, Tree, Turret | the same name, where there is one | Turret: T18, T20 |
 
 
 ## 3. Index by obstacle
@@ -69,7 +69,9 @@ Always print `Limits` and `Agent` too.  How objects look, and how the level file
 | Objects must go on a tray I am holding | T12 |
 | A blower must be off, or a gate open, for a few seconds | T13 |
 | An object is needed for two jobs at once | T6, T9, T19 |
-| There are too few jammers for the gates and guns | T18, T19 |
+| There are too few jammers for the gates, guns and mines | T18, T19, T21, T22 |
+| A gun guards the way and no jammer can reach it | T20 |
+| The needs form a circle: each thing needs another first | E6, T20 |
 | A gate or fence closes the way for the agent, but was open during the recording | T8 |
 | A recording is long or hard to carry out | T19 |
 | A place or an object is too high | T5, T8, T11, T14 |
@@ -221,6 +223,25 @@ a pause.  Told: guillotine's first cycle, where the ghost's jammer would hold ga
 gun1.
 
 
+**T20. Let a mine destroy the gun.**
+When a gun guards the way.  A mine that comes within about 2 m of a gun, measured flat, is shot by it, and the explosion
+destroys both.  So look for a mine that can be brought there: one whose patrol path ends near the gun once a gate on the
+path is opened, or one that a blower can push.  Two dangers go at once.  Game: garden-paradox, where opening
+gate1 and gate2 was enough: mine1 rolled to gun1 by itself, on its first pass.
+
+
+**T21. Two gates in a row need two jammers.**
+When two gates that only a jammer opens stand one behind the other.  One jammer cannot do it from in between: to fetch it,
+the agent walks back through the first gate, which closes (told, garden-paradox).  Jam the first gate, make an empty recording
+(T19), and let the ghost's jammer hold it.  Then aim the real one through the open first gate at the second.  On paper:
+garden-paradox gate5 and gate6.
+
+**T22. Freeze a patrol with a ghost jammer.**
+When a patrolling mine or buzzer must stay stopped while the only jammer is needed elsewhere.  Jam it where it is harmless,
+from out of its reach, then make an empty recording (T19): the ghost's jammer keeps it stopped, and the real one is free.
+On paper: garden-paradox mine2.
+
+
 ## 6. Reasoning errors
 
 - E1. **"Only from here."**  Intersect was stuck on a belief that a beam had only one route.  Nobody
@@ -233,11 +254,17 @@ gun1.
   failed.  Check each height that decides a climb, a reach or a beam.
 - E5. **"One object short."**  A shortage usually means a job has been missed that one object can do
   twice, or that need not be done at that moment.  Example: crelay-topo, escort-mission.
+- E6. **"Only a jammer stops a gun."**  In garden-paradox the needs formed a circle, because A saw only one way to deal with a
+  gun.  When needs form a circle, take each obstacle in it and ask what else in the level could remove it, the other
+  dangers included: a mine can destroy a gun (T20).
 
 
 ## 7. Adding to this file
 
-At the end of a session, A sorts what was learned and proposes entries; D approves each.
+Whenever something new is learned about a puzzle, from D, from play or from a file, A asks at once, without being told:
+could this matter in another puzzle, or is it a case of something more general?  If so, A adds it to the right file in the
+same turn and tells D, who corrects it (D, 2026-12-28).  Every entry carries its mark (*told*, *game*, *engine*, or *on
+paper* when it is not yet tried), and an entry that D has not reviewed counts as proposed.
 
 1. A fact true of one level only stays in that problem's record.  How a kind of object behaves goes in
    `doc/talos-object-rules.md`; a general rule, technique or reasoning error goes here.

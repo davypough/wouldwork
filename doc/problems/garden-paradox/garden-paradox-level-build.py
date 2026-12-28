@@ -93,7 +93,7 @@ open(df,'w',encoding='utf-8').write(s)
 # know the key, the gun or the patrols, so the locations D approved are added to its own, and the jam lines to its report.
 DROP=[(19.5,9),(16,7),(3,30),   # inside the solid stone pier; in the jammer enclosure, for selecting receiver1 only (left out by D); moved to (4.5,30)
  (30,33.5),(30,35.5),   # foot and landing of ladder1: used only after the goal (D, 2026-12-27)
- (10.5,1),(3.5,9.5)]    # beside screen1, and mine1's start: (13,5) and (3,14) do the same work (approved by D, 2026-12-27)
+ (10.5,1),(3.5,9.5)]    # beside screen1: (13,5) does the same work (approved by D, 2026-12-27); mine1's start: put back last in ADD, so that the other numbers stay
 ADD=[((3.5,41),"starting place of key1; out of range of mine1 and mine2, and behind gun1"),
  ((13,5),"outside locked-gate1, where key1 is used"),
  ((12,8),"sees transmitter1 and receiver1; a connector there passed the beam on (seen, A, 2026-12-27)"),
@@ -101,8 +101,11 @@ ADD=[((3.5,41),"starting place of key1; out of range of mine1 and mine2, and beh
  ((3,14),"in front of gate1; receiver2 and gate3 through gate1 and gate2"),
  ((2,20),"south of the strip, beyond gun1's 12 m; receiver2 and gate3"),
  ((8,31),"west end of the north court; gate4 and gate5"),
- ((25,31),"between gate5 and gate6, 1 m apart; gate6 while gate5 is closed")]
-HIDDEN=[((2,20),'receiver1'),((3.5,41),'receiver1')]   # behind gate1's west post, which is thicker than in the file (seen from (2,20), calculated from (3.5,41), A, 2026-12-27)
+ ((25,31),"between gate5 and gate6, 1 m apart; gate6 while gate5 is closed"),
+ ((3.5,33),"where mine1 stops, 1.4 m in front of gun1: gun1 shoots it there and both are destroyed (rule told, D, 2026-12-28; place from the game's log)"),
+ ((3,31),"west end of mine2's patrol path: where jammer1 at (2,20) stops it, clear of gate3 (D, 2026-12-28: every object has a location)"),
+ ((3.5,9.5),"starting place of mine1 (D, 2026-12-28: every object has a location)")]
+HIDDEN=[((2,20),'receiver1'),((3.5,41),'receiver1'),((3.5,33),'receiver1'),((3,31),'receiver1')]   # behind gate1's west post, which is thicker than in the file (seen from (2,20), calculated from (3.5,41), A, 2026-12-27, and from (3.5,33) and (3,31), 2026-12-28)
 sys.path.insert(0,sim)
 spec=importlib.util.spec_from_file_location('locations',os.path.join(sim,'talos-level-locations.py'))
 loc=importlib.util.module_from_spec(spec); spec.loader.exec_module(loc)

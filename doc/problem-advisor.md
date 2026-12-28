@@ -150,6 +150,11 @@ After the representation and answer semantics are understood, propose `(ww-set *
 
 Account for startup, serial task generation, repeated prefix work, worker memory, synchronization, and workload balance. Sixteen workers do not imply a sixteenfold speedup. Leave actual performance to an independently approved, bounded measurement plan.
 
+## Generalize what is learned
+
+Whenever something new is learned about a problem, ask at once, without being told, whether it could apply to other problems. If so, add it to the right general file in the same turn and tell D (D, 2026-12-28). For Talos problems, [talos-knowledge.md](talos-knowledge.md), Section 7, says where each kind of fact goes. In discussion, name a place by its location rather than its coordinates.
+
+
 ## Accept corrections throughout
 
 When a premise changes, preserve the prior claim and its evidence as superseded. Record the correction, identify dependent design decisions and Wouldwork mappings, and reopen only those affected. Remove their ready or agreed status until reconsidered; retain independent conclusions.
