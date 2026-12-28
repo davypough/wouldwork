@@ -34,7 +34,7 @@
   "1617": "east end of mine2's patrol path (A, file, 2026-12-27)",
   "1658": "west end of mine2's patrol path (A, file, 2026-12-27)",
   "1545": "locked gate of iron bars, opened by key1 (file: Gate Key 1546) (told, D, 2026-12-27)",
-  "1546": "key1: carried like any object, used up when it opens locked-gate1 (told, D, 2026-12-27)",
+  "1546": "key1: leaves the hands free, used up when it opens locked-gate1 (told, D, 2026-12-27)",
   "1529": "gun on the wall over the arch, facing south; turns 30 degrees each way, fires within 12 m (A, file, 2026-12-27)"
  },
  "ignore": {

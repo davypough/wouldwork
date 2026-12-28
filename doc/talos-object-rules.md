@@ -18,7 +18,7 @@ To print chosen sections, run from the project root:
 ## Limits
 
 *setting*: read from the running game's console, 2026-12-24 (cloud-bouncer).  These belong to the player character, not
-to the level, so they should hold in every puzzle; not yet checked in a second one.  *calculated*: from the settings.
+to the level, so they should hold in every puzzle.  Those read in a second level file agree (garden-paradox, 2026-12-27).  *calculated*: from the settings.
 
 | limit | value | basis |
 |---|---|---|
@@ -31,7 +31,7 @@ to the level, so they should hold in every puzzle; not yet checked in a second o
 | Horizontal jump on the level | 1.8 m walking slow, 7.4 m at a full run | calculated |
 | The same from a standstill, as from a hover | about 5 m | calculated; 4 m works, 5 m does not |
 | Speed of a moving support | added to a jump off it | setting; but see *Tray*, the jump straight up |
-| Pick up, farthest | box, tray, fan 4.25 m; jammer 3.00 m | setting; probably from the eye, 1.65 m above the feet.  Connector not read |
+| Pick up, farthest | box, tray, fan 4.25 m; connector 4.25 m; jammer 3.00 m | setting; probably from the eye, 1.65 m above the feet |
 | Reach up | 1.75 m | setting; probably from the body's middle, 0.98 m above the feet.  1.54 m above the feet works |
 | Reach down | 3.00 m | setting; probably from the body's middle, so about 2.0 m below the feet.  A box's base 1.88 m below the feet works, 2.63 m does not |
 | Set down, farthest | 2.00 m | setting |
@@ -58,11 +58,13 @@ Objects.  *default*: the engine's value in `tech/`, not measured in the game.  C
 | Leaving a stream: sideways push | 5 m/s | setting; when it applies is not known |
 | Fan: highest mounting | 3.00 m | setting; measured from what is not known |
 | Receiver's charging delay | read each from the level file or the console; from 0.5 to 4 s in this one | setting, per receiver |
-| Mine: notices at, kills at | 10 m, 5 m | setting |
-| Turret (gun): fires at, kills at, turns | read each from the level file; in guillotine 6 to 10 m, 4 to 6 m, up to 75 degrees to a side.  Whether the distance is measured flat or straight from the gun is not known | file, per gun |
+| Mine: notices at, kills at | 10 m, 5 m; the kill distance is set mine by mine (`TurretDetonationRange`; 5.5 m for garden-paradox's mine2) | setting |
+| Turret (gun): fires at, kills at, turns | read each from the level file; in guillotine 6 to 10 m, 4 to 6 m, up to 75 degrees to a side.  Whether the distance is measured flat or straight from the gun is not known.  A kill range of 0, the default, means no separate limit: it kills as far as it fires | file, per gun; the 0 told (garden-paradox) |
 | Turret (gun): from first hit to death | 0.42 s: five hits of 20, 0.1 s apart, against a health of 100 | seen in the game's log, two deaths in guillotine; which gun is not recorded |
 | Mine, buzzer: patrol speed | 3.0 m/s | setting; a mine's movement allows 6.0 m/s, perhaps when chasing |
 | Mine, buzzer: radius of the body | 0.45 m, 0.48 m | setting |
+| Mine: height of the body | 1.44 m | setting (garden-paradox) |
+| Key: zone in which it is picked up | radius 0.76 m | setting (garden-paradox) |
 | Sigil: radius to touch | 0.22 m | setting |
 | Recording, longest | 5 minutes | recorder rules |
 
@@ -183,6 +185,21 @@ there, not from the screen.  (found 2026-12-24)
   carrying a live agent or object on its tray then goes through without it.
 
 
+## Locked gate and key
+
+- A key opens its own locked gate, and is used up.  (told, garden-paradox)
+- The key leaves the hands free: the agent can also carry an object, and can start the recorder, while it has the
+  key.  (told, garden-paradox)
+- It seems to be picked up by walking into it: it has a contact zone and no carrying setting.  (inferred from the
+  settings, garden-paradox)
+- A recording that starts while the agent has the key gives the ghost a copy.  The ghost's copy opens the gate for the
+  live agent too, and the gate stays open after playback.  (told, garden-paradox; that the ghost has the copy from the
+  start, and that the real key is then still unused, are deduced from the recorder rules)
+- Closed, the gate's iron bars stop beams, and neither a jammer nor a connector can be aimed through them.  (told,
+  garden-paradox)
+- Not known: whether a jammer opens a locked gate; whether the agent can pass a screen or climb a ladder with the key.
+
+
 ## Screen
 
 - An agent passes empty-handed.  Objects do not pass, except mines and buzzers.
@@ -271,7 +288,11 @@ there, not from the screen.  (found 2026-12-24)
 
 ## Mine
 
-- It is anchored to one place.  It moves only when a blower carries it, and returns when the stream stops.
+- Two kinds, told apart by the path in the level file.  A *stationary* mine is anchored to one place: it moves only when a
+  blower carries it, and returns when the stream stops.  A *patrolling* mine rolls back and forth along its path.
+- A closed gate turns a patrolling mine back, and a jammer stops it where it is.  (told, garden-paradox)
+- A patrolling mine cuts a beam as it rolls through it.  The receiver goes dark, and a gate it holds closes until the
+  receiver has charged again.  (told, garden-paradox)
 - Active, it kills an agent, live or ghost, at its own level, within range and in clear sight.  An agent
   standing higher, as on a box, is safe.
 - A box can ride it.  No other object can.  A screen stops the box and lets the mine go on.
@@ -309,7 +330,8 @@ there, not from the screen.  (found 2026-12-24)
 - Also called a gun.  Armed, it kills the agent at once when the agent is in its sight, within its kill range and its
   turning range.  (told, guillotine)
 - All of that area is deadly at every moment.  There is no gap to slip through.  (told, guillotine)
-- Beyond the kill range the agent is safe, even within the range at which the gun fires.  (told, guillotine)
+- Beyond the kill range the agent is safe, even within the range at which the gun fires.  (told, guillotine)  When the
+  kill range is set to 0 there is no such safe part: the gun kills as far as it fires.  (told, garden-paradox)
 - A tray held by the agent does not shield it.  (told, guillotine)
 - A gun with no controller is always armed.  A jammer that sees it disarms it.  (told, guillotine)
 - Its ranges and how far it turns are set gun by gun in the level file.  (file, guillotine)

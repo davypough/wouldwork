@@ -38,6 +38,7 @@ Always print `Limits` and `Agent` too.  How objects look, and how the level file
 |---|---|---|
 | Window and fence | Wall, Iron fence, Window | T7, T8 |
 | Gate | Gate | T3, T4, T6, T17, T18 |
+| Locked gate and key | Locked gate, Key | |
 | Screen | Entrance screen, Screen inside a puzzle | |
 | Transmitter and receiver | Transmitter, Receiver | rules G1, G2; T1 to T4, T13 |
 | Connector | Connector | rules G3 to G5; T1, T2, T15, T16 |

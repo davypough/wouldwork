@@ -38,14 +38,19 @@ The block between the garden and the north court is solid; the buildings on top 
 **Wiring** (*file*).
 - receiver1 opens gate1 and gate2.  `Charge Duration` 0.8 s.
 - receiver2 opens gate3 and gate4.  `Charge Duration` 1.6 s.
-- key1 opens locked-gate1.  It is carried like any other object, and is used up (*told*, D, 2026-12-27).
+- key1 opens locked-gate1, and is used up (*told*, D, 2026-12-27).  It leaves the hands free: the agent can also carry
+  connector1, and can start the recorder, while it has the key (*told*, D, 2026-12-27; this corrects "carried like any
+  other object").  The ghost's copy opens locked-gate1 for the live agent too, and the gate then stays open after playback
+  (*told*, D, 2026-12-27).
 - gate5 and gate6 have no controller: only a jammer opens them (*assumed*, from the general rule).
-- gun1 has no controller.  It turns 30 degrees each way and fires within 12 m.
+- gun1 has no controller.  It turns 30 degrees each way, fires within 12 m, and kills at any distance within that
+  (*told*, D, 2026-12-27).
 
 **Patrolling mines.**  Paths are drawn as dotted black lines.
 - mine1 goes between (3.5, 9.3) and (3.5, 33.5), and detonates within 5 m.
 - mine2 goes between (22.5, 31.0) and (3.0, 31.0), and detonates within 5.5 m.
 - A closed gate turns a mine back, and a jammer stops a mine (*told*, D, 2026-12-27).
+- mine1 cuts the beam to receiver1 as it rolls through it (*told*, D, 2026-12-27).
 
 **Accessories:** paint bucket (*told*), statues, trees, bushes, the iron fence over transmitter1.
 The file also has a window high in the south-east tower; there is no window in the puzzle (*told*, D, 2026-12-27).
@@ -66,15 +71,55 @@ Simplified: buttresses, niches and statue recesses under about 1.5 m are left ou
 receiver1 and receiver2 are drawn against their walls, like transmitter1 (*told*, D, 2026-12-27).
 
 
+## Limits
+
+Opened 2026-12-27 by the problem advisor.  The player's own limits are in `doc/talos-object-rules.md`, *Limits*.
+**Checked here 2026-12-27**: A read them from the game's console with `getall`.  This is a second level file (`2.level`), and
+all that were read agree with the general table: jump speed 8.66 m/s, step 0.60 m, slow walk 3.19 m/s, reach up 1.75 m and
+down 3.00 m, set down 2.00 m, body 0.40 m by 1.95 m.  Not read: gravity, running speed.
+
+*setting*: read from the console.
+
+| limit of this level | value | basis |
+|---|---|---|
+| receiver1's, receiver2's charging delay | 0.8 s, 1.6 s | file, setting |
+| mine1, mine2: speed | 3.0 m/s | setting |
+| mine1, mine2: detonates within | 5 m, 5.5 m | file, setting |
+| mine1, mine2: one way along the whole path, gates open | about 8 s, 6.5 s | calculated |
+| Mine: body | 1.44 m high, radius 0.45 m | setting |
+| gun1: height, turn, fires and kills within | 5 m, 30 degrees each way, 12 m | setting; kill told |
+| Picked up from at most: connector1; jammer1 | 4.25 m; 3.00 m | setting |
+| key1: zone in which it is picked up | radius 0.76 m | setting; that walking into it is enough is inferred, not seen |
+| transmitter1, receiver1; receiver2: height | 1.2 m; 1.4 m | file |
+| Walls: garden wall (y 8.2); iron fences of the enclosure; locked-gate1 | 2.4 m; 2 m; 3.2 m | seen; file; told |
+
+Close to a limit: none of the walls or fences.  The lowest, the 2 m fences, is 0.55 m above the highest landing of a vertical
+jump from the ground (1.45 m).
+
+mine1 in receiver1's beam (*calculated*): from a connector at (12,8) the beam crosses mine1's path at about (3.5,11), roughly
+1 to 1.4 m up.  Each pass keeps it dark for about 0.3 s, and receiver1 then needs 0.8 s, so gate1 and gate2 close for about 1.1 s.
+
+When the settings were read, mine1 was at (3.5,33), in the strip, so gate1 and gate2 had been open; the game may not have been
+in its starting state.
+
+
 ## Candidate locations
 
-2026-12-27.  17 locations, approved by D (*told*); numbers, reasons and sightlines are in `garden-paradox-level-locations.txt`.
+2026-12-27.  13 locations, approved by D (*told*); numbers, reasons and sightlines are in `garden-paradox-level-locations.txt`.
+Reduced from 17 the same day, and renumbered.
 Connector mode.  The script has no jammer coverage in a level that also has a connector, and does not know the key, the gun
-or the patrols, so 8 locations and the jam lines are added by `garden-paradox-level-build.py`.
-- Garden: (10.5,1), (15.5,15), (17,11.5), (3.5,9.5), and added (13,5), (12,8), (3,14).  Jammer enclosure: (17,5).
+or the patrols, so 8 of the locations and the jam lines are added by `garden-paradox-level-build.py`.
+- Garden: (15.5,15), (17,11.5), and added (13,5), (12,8), (3,14).  Jammer enclosure: (17,5).
 - Strip and key yard: added (4.5,30), (2,20), (3.5,41).
 - North court: (22.5,31), and added (8,31).  Between gate5 and gate6: added (25,31), in a space 1 m wide.
-- Sigil garden: (32,31), (30,33.5).  Way out: (30,35.5).
+- Sigil garden: (32,31).
+
+Removed on review (D, 2026-12-27):
+- (30,33.5) and (30,35.5), the foot and landing of ladder1: used only after the goal.
+- (10.5,1), beside screen1, where the agent enters: (13,5) does the same work.  Its one extra, selecting receiver1 through
+  fence5, is not needed, since (12,8) sees receiver1 directly.
+- (3.5,9.5), where mine1 starts: (3,14) sees and jams all that it does, and more.
+(22.5,31) and (8,31) see and jam the same things.  Both are kept, because mine2 patrols between them.
 
 Left out of the script's own list: (19.5,9), inside the solid stone pier; and (16,7) in the jammer enclosure, which sees
 receiver1 through fence3 (selection only); left out with D's approval.  After the sightline review (9,8) was moved to (12,8), and the

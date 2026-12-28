@@ -51,14 +51,14 @@ keeps (Section 11).  The later advisors build the spec, search it, and solve by 
 **Stages.**  A Workshop puzzle goes through five stages, each ending at something D can
 check: the level file read (Section 3), the frame and diagram (Section 4), the check list
 settled in game (Section 5), candidate locations proposed (Section 6), and their sightlines
-reviewed with D (Section 7).  A campaign puzzle has no level file, so a visual survey
+checked in game by A and approved by D (Section 7).  A campaign puzzle has no level file, so a visual survey
 replaces the first three stages (Section 8).
 
 **Roles.**  A reads the level file, runs the scripts, and drives the photo-mode camera and
-the agent for the in-game checks; it says so before taking control and releases control at
-the end of every turn.  D confirms or renames A's proposed names, tells the game rules A
-cannot see (what a jammer passes, what a gate needs), and checks the sightlines against the
-game.  Each fact is marked *file* (level file), *seen* (screenshot), *told* (D) or
+the agent for the in-game checks, the sightlines included.  A asks D before first taking control in a
+session, says so each time after that, and releases control at the end of every turn.  D confirms or
+renames A's proposed names, tells the game rules A cannot see (what a jammer passes, what a gate needs),
+and approves the results.  Each fact is marked *file* (level file), *seen* (screenshot), *told* (D) or
 *assumed*.  A asks D only about what the file and the screen cannot settle.
 
 
@@ -486,9 +486,9 @@ themselves, with their numbers, are in the report.
 **Purpose.**  The candidate rules work from the diagram, so a sightline that the game has and
 the diagram lacks, or the reverse, shows up as a missing or useless location.  A miss found
 here costs a re-run; found later, it costs a spec revision or a search that looks impossible.
-This stage checks the sightlines that matter against the game, with D.
+In this stage A checks the sightlines that matter against the game, and D approves the result.
 
-**A's list.**  A gives D a numbered list, naming each location by its name and point
+**A's list.**  A makes a numbered list, naming each location by its name and point
 (location19 (16,28)), since numbers can change on a re-run:
 - in connector mode, the relays (a transmitter seen from a location that sees a receiver of
   the same colour, directly or through other locations), the lines through windows, and the
@@ -500,9 +500,16 @@ This stage checks the sightlines that matter against the game, with D.
   do not matter there);
 - any rule the review depends on that is only assumed, such as what stops a jamming signal.
 
-**D's answers.**  D checks each item against the game, from his own list of in-game
-sightlines or by looking, and confirms or corrects it.  His answers are *told*.  A correction
-is settled in one of three ways:
+**A's checks.**  A settles each item in the game before asking D (D, 2026-12-27; first done on garden-paradox).
+A looks from the location with the photo-mode camera, or stands the agent there.  Where a selection or a beam must be
+tested, A uses a connector or jammer that is within reach.  Each item is marked *seen*, or *calculated* where a
+measured point decides it.  A notes in the Handoff what it moved.
+
+**D's part.**  A gives D the results to approve, and asks only about what is still doubtful: an item the camera cannot
+settle, one that needs real play or would risk the puzzle's state, and any rule that cannot be seen.  D's answers
+are *told*.  Without the game open, A asks D to open it, or gives D the whole list to check.
+
+**Corrections.**  A correction is settled in one of three ways:
 1. A geometry error (a span read wrongly, an opening missed) goes into the names file, and
    both scripts are run again.
 2. A kind of location the rules miss becomes a new rule in the locations script, with D's
@@ -518,8 +525,8 @@ also goes into `talos-objects.md`.
 resolved.  The confirmed list then serves the later advisors as the acceptance check for the
 spec's derived sightlines: the spec's coordinates must reproduce it.
 
-**Record.**  The Briefing's *Sightline review* section holds A's list and D's answer to each
-item, numbered, with any rule or location added as a result.
+**Record.**  The Briefing's *Sightline review* section holds A's list, numbered, with the result and mark of each
+item and D's approval, with any rule or location added as a result.
 
 
 ## 8. Campaign puzzles
@@ -662,7 +669,7 @@ episode, the date opened, a pointer to this advisor, and the fact marks (*file*,
 - *Survey*, for a campaign puzzle, in place of the two above (Section 8);
 - *Candidate locations*: the mode, the count, an account by area, and what the rules leave out
   (Section 6);
-- *Sightline review*: A's list and D's answers (Section 7);
+- *Sightline review*: A's list, the results and D's approval (Section 7);
 - *Hints for downstream advisors*: rule questions and solving ideas noticed during the mapping, not developed
   (Section 11);
 - *New objects*: each object with no tech type, with its name, class, what it does (*told* or

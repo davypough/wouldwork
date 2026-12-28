@@ -80,6 +80,11 @@ partly French and unreliable for colour: use the class.
   2.2 m above the ground, but at floor level for lowering-fence2, which stands on it and sinks (*file*).
 - **Gate with no controller** (`EditorPlasmaDoor` with no `Activators`): opens only with a
   jammer (*told*, leap-of-faith gate3 and gate4).
+- **Locked gate** (`EditorLockedGate`), named locked-gate<n>: a gate of iron bars, 3.2 m high in garden-paradox (*seen*).
+  `Gate Key` gives the ActorID of its key (*file*).  Closed, its bars stop beams, jamming and selection (*told*, D,
+  2026-12-27).  The drawing script does not draw it.  No tech type.
+- **Key** (`EditorGateKey`), named key<n>: place from the file (*file*).  How it behaves: `doc/talos-object-rules.md`,
+  *Locked gate and key*.  No tech type.
 - **Screen inside a puzzle** (`EditorPlasmaBarrier` without a Puzzle Name; tech type `screen`):
   the same rule as the entrance screen, agent passes, objects do not (*told*, leap-of-faith
   screen1-4).  Exceptions: mines and buzzers pass too (*told*, D, 2026-12-07).  An object a
@@ -134,9 +139,11 @@ partly French and unreliable for colour: use the class.
   on floor-blower3.
   The agent can jump off at various heights in the stream, by stacking boxes in it, and by using the ghost
   agent holding the tray with the agent or boxes stacked on top (*told*, D, 2026-12-21, cloud-bouncer).
-- **Mine** (`Mine`), named stationary-mine<n>: a dark sphere with a red light on the floor
+- **Mine** (`Mine`), named stationary-mine<n>, or mine<n> when it patrols: a dark sphere with a red light on the floor
   (*confirmed*, leap-of-faith stationary-mine1).  Its `EditorPathMarker`s give its patrol path;
-  markers standing on the mine mean it does not patrol (*file*).  Told by D (2026-12-07):
+  markers standing on the mine mean it does not patrol (*file*).  One that patrols (garden-paradox mine1 and mine2) rolls
+  along its path at 3 m/s, turns back at a closed gate, and stops while jammed (*told*, D, 2026-12-27; speed read from the
+  console); tech/ has no type for it.  The rest was told of the stationary kind, by D (2026-12-07):
   - It is a movable object anchored to one location, and returns there whenever it has been moved
     from it.  It moves only when a blower blows it, never on its own.
   - While active it explodes when the agent comes within `Turret Detonation Range` cm (500) of its
@@ -204,6 +211,7 @@ partly French and unreliable for colour: use the class.
 - **Gun** (`EditorAutoTurret`), named gun<n>, tech type `gun`: a gatling gun on a yellow wall bracket, with a red aiming
   line (*seen*, guillotine gun1..3).  It faces along its rotated local +X (*file*, agrees with the pictures).
   `Min Yaw` and `Max Yaw` give how far it turns, `Fire Range` and `Max Kill Range` its reach in cm (*file*).
+  A `Max Kill Range` of 0 means that it kills as far as it fires (*told*, D, 2026-12-27, garden-paradox gun1).
 - **Horizontal screen** (`EditorPlasmaBarrier` rotated to lie flat; guillotine screen2): fills holes in a floor
   (*seen*).  Scripts cannot draw it as a line.
 - **Unknown class**: the script draws one as an orange

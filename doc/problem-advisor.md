@@ -59,7 +59,7 @@ Record the table under *Limits* in the problem's `Briefing.md`, which the [explo
 
 Maintain a short working list of open issues. For each, identify the decision it could change, what is already known, and what evidence or answer would settle it. Prioritize consequences for correctness, answer identity, representation, and growth. Keep this list in the analysis record when it matters to the continuing discussion.
 
-Ask one focused question at a time, briefly explaining its consequence when needed. Phrase each question so that a simple yes or no answers it, one proposition per question; avoid either/or questions. For a Talos problem, check each open rule against tech/ first and ask only about what tech/ leaves open (new objects, level facts, behaviour tech/ does not model). Use a concrete example if terminology is ambiguous. After the preliminary description is agreed, design decisions and further questions may alternate. There is no fixed question count or mandatory feature questionnaire.
+Ask one focused question at a time, briefly explaining its consequence when needed. Phrase each question so that a simple yes or no answers it, one proposition per question; avoid either/or questions. For a Talos problem, check each open rule against tech/ first and ask only about what tech/ leaves open (new objects, level facts, behaviour tech/ does not model). Before asking about anything that can be seen or read, follow *Look before asking* below. Use a concrete example if terminology is ambiguous. After the preliminary description is agreed, design decisions and further questions may alternate. There is no fixed question count or mandatory feature questionnaire.
 
 Useful questions arise from the description, for example:
 
@@ -74,6 +74,16 @@ Distinguish three dispositions for uncertainty:
 - **Blocker:** an unknown legality rule, answer definition, or other premise prevents an affected decision. Leave that decision open; continue only with independent parts.
 - **Deferred measurement:** a performance question can wait while the semantic design proceeds. Record the later question and proposed evidence, without running an experiment.
 - **Irrelevant to this design:** no plausible answer changes the current recommendation. Do not burden the user with it.
+
+### Look before asking
+
+For a Talos problem, A settles a question about layout, a sightline, or anything else that can be seen or read before putting it to D (D, 2026-12-27; in garden-paradox, A asked D whether a mine cuts a beam, which a look in the game could have shown). Use these sources in order, and stop at the first that settles it:
+
+1. **The records and general rules:** the problem's Briefing and locations report, [talos-object-rules.md](talos-object-rules.md), [talos-knowledge.md](talos-knowledge.md) and tech/.
+2. **The level file,** by the scripts of the [diagram advisor](diagram-advisor.md). Never read the sign text.
+3. **The running game:** the photo-mode camera, the position readout and read-only console commands (diagram advisor, Section 5).
+
+Ask D about rules and intentions that cannot be seen, and when a look would need real play or would risk the puzzle's state. Ask too when the game is not open and D prefers to answer. Ask D's permission before first taking control of the screen in a session, release it when the look is done, and record in the Handoff anything moved in the game. Mark each result *seen*, *file*, *setting* or *calculated*, and tell D what was found.
 
 ### Suggest a continuation session before the context window is full
 

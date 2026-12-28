@@ -20,7 +20,7 @@ acc='accessory or marker: not part of the puzzle '
 names['settled']={**{k:acc+FILE for k in ('1654','1655','2387','5537','1843')},'8220':'paint bucket: decoration '+TOLD,
  '1530':"south end of mine1's patrol path "+FILE,'1538':"north end of mine1's patrol path "+FILE,
  '1617':"east end of mine2's patrol path "+FILE,'1658':"west end of mine2's patrol path "+FILE,
- '1545':'locked gate of iron bars, opened by key1 (file: Gate Key 1546) '+TOLD,'1546':'key1: carried like any object, used up when it opens locked-gate1 '+TOLD,
+ '1545':'locked gate of iron bars, opened by key1 (file: Gate Key 1546) '+TOLD,'1546':'key1: leaves the hands free, used up when it opens locked-gate1 '+TOLD,
  '1529':'gun on the wall over the arch, facing south; turns 30 degrees each way, fires within 12 m '+FILE}
 slab='slab laid flat inside the stone block, not a standing wall '+SEEN
 outside='wall outside the puzzle, or inside the solid stone block '+SEEN
@@ -91,7 +91,9 @@ open(df,'w',encoding='utf-8').write(s)
 
 # Candidate locations.  talos-level-locations.py has no jammer coverage in a level that also has a connector, and does not
 # know the key, the gun or the patrols, so the locations D approved are added to its own, and the jam lines to its report.
-DROP=[(19.5,9),(16,7),(3,30)]   # inside the solid stone pier; in the jammer enclosure, for selecting receiver1 only (left out by D); moved to (4.5,30)
+DROP=[(19.5,9),(16,7),(3,30),   # inside the solid stone pier; in the jammer enclosure, for selecting receiver1 only (left out by D); moved to (4.5,30)
+ (30,33.5),(30,35.5),   # foot and landing of ladder1: used only after the goal (D, 2026-12-27)
+ (10.5,1),(3.5,9.5)]    # beside screen1, and mine1's start: (13,5) and (3,14) do the same work (approved by D, 2026-12-27)
 ADD=[((3.5,41),"starting place of key1; out of range of mine1 and mine2, and behind gun1"),
  ((13,5),"outside locked-gate1, where key1 is used"),
  ((12,8),"sees transmitter1 and receiver1; a connector there passed the beam on (seen, A, 2026-12-27)"),
