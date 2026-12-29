@@ -1,6 +1,6 @@
 # Exploration Advisor
 
-Status: revised 2026-12-24 after both halves of corner-topo (its first test on connectors and beams); before that 2026-12-23, after
+Status: revised 2026-12-28 after garden-paradox, and 2026-12-24 after both halves of corner-topo (its first test on connectors and beams); before that 2026-12-23, after
 cloud-bouncer's two boxes (its first test) and sigil2.  First drafted 2026-12-23 from cloud-bouncer, sigil1.  To be revised after each test.
 
 The exploration advisor helps D solve a Talos puzzle by playing it.  **Its product is the next trial, not a
@@ -22,7 +22,7 @@ decides.
 - **Obstacle:** the first condition the goal needs that we cannot yet produce.
 - **Opportunity:** something the level, or a recent gain, makes possible.
 - **Belief:** something we take as true, marked *seen*, *told* (D), *file* (level file) or *inferred* (A).
-- **Trial:** a short piece of play, three to eight actions, whose result we can see.
+- **Trial:** the shortest piece of play that settles one question, usually three to eight actions, whose result we can see.
 - **Route:** a chain of steps from where we are to the goal, some of them not yet known to work.
 - **Gain:** something we can now do, or hold, that we could not before.
 - **Jumps:** a *jump in place* goes straight up and down; a *horizontal jump* covers distance; a *vertical jump* lands
@@ -96,8 +96,9 @@ needs; if not, the idea stays open.  When every remaining step of a route has be
 for its object, propose the whole route as one trial.  First name the source of each step; a step without one gets its
 own trial.
 
-When one recording serves several questions, combine them: a recording costs more than a playback.
-But do not make the recording longer or harder to carry out for it.
+**One trial, one question** (D, 2026-12-28).  Never join two open questions in one trial, not even to save a recording.  Start from the
+question and ask what is the least that shows the answer; do not cut a trial out of the route.  What only a later step needs, such as a
+connector's targets, a moment to be hit, or the side on which a mine ends up, stays out until that step is the question.
 
 
 ## 6. Checking a trial
@@ -114,9 +115,13 @@ A goes through this list before showing a trial:
   enter beside a window and leave beside a gate.  A line that rests on the level file and clears a wall end by less
   than about 0.3 m gets a look from the spot first, as its own trial.
 - **Live beams on the agent's way:** list those it must cross on foot, and what goes dark while it does.  A jam is not
-  blocked by an agent or an object.
+  blocked by an agent or an object.  Check the ghost's body too, at each pause: it stands there as long as the playback holds.
+- **A signal to act on** ("resume when the mine turns") must be visible from the place where the agent waits for it.
 - **The way back:** when a step closes it, look for an order that keeps it open before accepting a detour.
 - **Time,** when something lasts only a few seconds.
+- **The actions against *What must hold*** (Section 7).  Each row is true already or is made true by a numbered action, and is still true when
+  the decisive action needs it.  No object stands in two rows that need it at two places.  An action that serves no row, and does not make
+  another action possible, comes out.
 - **The recording:** who does each action, agent1 or the ghost; where the pause points are; what is live and what is
   a ghost; the agent empty-handed at the recorder at the start and the end.
 - **Each step complete in itself.**  Every time a connector is set down, name its pairings, also when it returns to an earlier
@@ -133,6 +138,14 @@ A goes through this list before showing a trial:
   recorded step, ask whether the agent could do it during a pause instead.  If so, take it out of the recording
   (`doc/talos-knowledge.md`, T19).  The recording is the phase that D finds hard to reproduce, so more cycles with shorter
   recordings are better than fewer cycles with longer ones (D, 2026-12-28).
+- **Say why the recording cannot be shorter.**  Under each recording write, for every recorded action, why the ghost must do it.  What has
+  no reason goes before the recording or into playback (D, 2026-12-28).  But add a phase before the recording only when it takes an action
+  out of the recording; a few metres less to walk are not worth it (D, 2026-12-28).
+- **No extraneous actions.**  In every proposed trial, go through the actions one by one, in all phases, and ask what would go wrong for
+  this trial's question without this one.  Ask the same of every target, pause, waiting time and place to stand.  If nothing would go
+  wrong, take it out (D, 2026-12-28).  A pause is needed only when the agent has something to do while it holds, not to watch.
+- **No race with the ghost.**  When the agent must be in place before the ghost acts, put a pause before that act, right after the start if
+  need be.  A pause costs no recorded action (D, 2026-12-28).
 - **One action doing two jobs.**  Say whether it could be split in two if it fails.
 - **The problem as it stands now,** not as it was at the start.
 
@@ -146,14 +159,28 @@ the exact point matters.  The record's files give name and point, since a rebuil
     Trial n: <a short name>
     Purpose          the question it answers, and why it matters now
     Relevant issues  a summary of what the actions below set out to discover; the final question in other words
+    What must hold   the decisive action, and a table of what must be true for it and what makes each item true
     What you do      numbered actions; agent1's and the ghost's kept apart
     Each result      what we learn, and what it leads to
     Least certain    the step most likely to fail
     One question     answerable by yes or no
 
+**What must hold** (D, 2026-12-28) shows the reason for the actions before the actions themselves.  A works it out first, and the order of
+the actions follows from it.
+- *The decisive action* is the one whose result answers the trial's question.  With several recorder cycles, each cycle has its own
+  decisive action and its own table, placed above that cycle's steps.
+- *The table* has one row for each thing that must be true at that moment, also what must stay closed, dark or stopped.  Beside it
+  stands what makes it true, with its location: a real object, a ghost object, agent1 or the ghost itself, or a lasting change.  Real
+  and ghost are always said.  An example is in `doc/talos-knowledge.md`, T26, with the method for planning a cycle.
+- Keep it short.  When only one thing must be true, a sentence takes the place of the table.
+
 When the level has a recorder, group the steps by recorder cycle, and number them through from the first cycle to the last.
-Give each numbered step its result right there: what you do, then what happens (D, 2026-12-28).  Within a cycle, set the three
-phases apart, *before recording*, *recording* and *playback*, so that D sees at once how much must be recorded.
+**One number, one action** (D, 2026-12-28).  Each number holds:
+- the location where the action is done, always, also for waiting, watching, starting and stopping the recorder, and resuming;
+- the single action, with its pairings or target.  Picking up at one place and setting down at another are two actions.  A pause has no
+  number of its own: it is written with the action it comes before or after;
+- the expected result, also when it is "nothing changes yet".
+Within a cycle, set the three phases apart, *before recording*, *recording* and *playback*, so that D sees at once how much must be recorded.
 
 After D's answer, begin the reply with what was learned and how it changes the other trials.
 
@@ -265,7 +292,8 @@ From guillotine, 2026-12-26 (`doc/problems/guillotine/exploration-record.md`).  
 - *The shortest recording:* A had the ghost walk to the tower and jam gun1 in cycle 1.  D pointed out that an empty
   recording was enough: the ghost's jammer holds gate3 while the agent turns the real one on gun1.
 
-From garden-paradox, 2026-12-28 (`doc/problems/garden-paradox/exploration-record.md`), while still being solved.
+From garden-paradox, 2026-12-28 (`doc/problems/garden-paradox/exploration-record.md`).  Nine trials, two of them answered without
+playing; sigil1 collected in the game.  The last four trials, each cut down to one question, all worked.
 - *What a danger does to another danger:* A saw a circle of needs behind gun1 and looked for a way past it.  D's hint was that
   mine1 destroys the gun; its patrol path ends right in front of it.
 - *A told rule already answers:* trial 1 tried to outrun a gun, against D's rule that a gun leaves no gap.
@@ -274,3 +302,15 @@ From garden-paradox, 2026-12-28 (`doc/problems/garden-paradox/exploration-record
   and the frozen mine2 without a location.  D had to ask each time.
 - *First check the ones there:* A then added a location in front of gate5, though location1 did the job.
 - *Places by location, and general lessons at once:* D asked for both.
+- *One number, one action:* trial 5's six steps held some fifteen actions, several without a location or a result.
+- *The ghost's body at a pause, a signal in sight:* trial 5 left the ghost beside its connector, in the beam to it, and gave a signal that a
+  wall hid.  A found both on a review before play.
+- *Say why the recording cannot be shorter:* D asked whether it was as short as agreed.  A then fetched connector1 before it,
+  which took no action out of the recording, and D called it an extraneous complication.
+- *No race with the ghost:* the agent had to reach transmitter1's beam ahead of the ghost.  D asked for a pause at the start.
+- *One trial, one question:* trial 5 was the first sixteen steps of the route and asked two things.  For the first alone, whether a ghost's
+  connector turns a mine back, ten steps do, with no target for that connector and no moment to hit.  D asked for it.
+- *Ask the same of every pause:* those ten steps still held a needless pause.  A had justified it by "while the agent watches", but the
+  mine showed the answer on its first pass, and no action followed.
+- *What must hold*, in the form of a trial: D found it unintuitive how the ghost and agent1 worked together.  The trials gave only the
+  sequence of actions, not what each object was holding, and in cycles 2 and 3 the ghost did not act at all.

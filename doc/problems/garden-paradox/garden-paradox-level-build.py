@@ -72,7 +72,7 @@ def locked_gate():   # in the colour of a gate, so talos-level-locations.py read
             f'<mxGeometry relative="1" as="geometry"><mxPoint {q(3.9)} as="sourcePoint"/><mxPoint {q(5.9)} as="targetPoint"/></mxGeometry></mxCell>'
             f'<mxCell id="lbl-locked-gate-1" value="locked-gate1" tooltip="label of locked-gate1" style="text;html=1;fontSize=9;fontColor=#000000;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;spacing=0;resizable=0;rotatable=0;" vertex="1" parent="1" connectable="0">'
             f'<mxGeometry x="260" y="{40+((X1-X0)/100-4.9)*20-6.6:.1f}" width="60" height="13.2" as="geometry"/></mxCell>')
-s=s[:k]+locked_gate()+patrol('patrol-1',3.5,9.3,3.5,33.5,'patrol path of mine1; it detonates within 5 m, and turns back at a closed gate')+patrol('patrol-2',22.5,31,3,31,'patrol path of mine2; it detonates within 5.5 m, and turns back at a closed gate')+s[k:]
+s=s[:k]+locked_gate()+patrol('patrol-1',3.5,9.3,3.5,33.5,'patrol path of mine1; it kills within 5 m, and gun1 shoots it within 5 m; it turns back at a closed gate')+patrol('patrol-2',22.5,31,3,31,'patrol path of mine2; it kills within 5 m, and gun1 shoots it within 5.5 m; it turns back at a closed gate')+s[k:]
 s=move_icon(move_icon(s,'receiver1',0.6),'receiver2',5.9)
 def fences(s):   # the drawing script draws every settled span as a wall: give the jammer enclosure's four, and the bars in the garden wall, the style of a fence
     n=iter(range(1,6))
@@ -104,8 +104,13 @@ ADD=[((3.5,41),"starting place of key1; out of range of mine1 and mine2, and beh
  ((25,31),"between gate5 and gate6, 1 m apart; gate6 while gate5 is closed"),
  ((3.5,33),"where mine1 stops, 1.4 m in front of gun1: gun1 shoots it there and both are destroyed (rule told, D, 2026-12-28; place from the game's log)"),
  ((3,31),"west end of mine2's patrol path: where jammer1 at (2,20) stops it, clear of gate3 (D, 2026-12-28: every object has a location)"),
- ((3.5,9.5),"starting place of mine1 (D, 2026-12-28: every object has a location)")]
-HIDDEN=[((2,20),'receiver1'),((3.5,41),'receiver1'),((3.5,33),'receiver1'),((3,31),'receiver1')]   # behind gate1's west post, which is thicker than in the file (seen from (2,20), calculated from (3.5,41), A, 2026-12-27, and from (3.5,33) and (3,31), 2026-12-28)
+ ((3.5,9.5),"starting place of mine1 (D, 2026-12-28: every object has a location)"),
+ ((2,26.5),"proposed by A, 2026-12-28: across the strip from receiver2: where the ghost stood in trial 3, 4.6 m from the west end of mine2's path"),
+ ((3.5,12),"proposed by A, 2026-12-28: on mine1's path, straight in front of receiver1: a connector there turns mine1 back and feeds receiver1 and receiver2"),
+ ((5,14),"proposed by A, 2026-12-28: in front of gate1, 1.5 m beside mine1's path: a connector there feeds receiver1 and receiver2 and leaves mine1 free"),
+ ((9,14.5),"proposed by A, 2026-12-28: at the stone block's wall east of gate1, 5.5 m from mine1's path: where the agent waits to pass gate1")]
+REMOVED=[(4.5,30),(2,26.5),(3.5,12)]   # location9, location17, location18: not needed in the solution (D, 2026-12-28); dropped after numbering, so that the other numbers stay
+HIDDEN=[((2,20),'receiver1'),((3.5,41),'receiver1'),((3.5,33),'receiver1'),((3,31),'receiver1'),((2,26.5),'receiver1')]   # behind gate1's west post, which is thicker than in the file (seen from (2,20), calculated from (3.5,41), A, 2026-12-27, and from (3.5,33), (3,31) and (2,26.5), 2026-12-28)
 sys.path.insert(0,sim)
 spec=importlib.util.spec_from_file_location('locations',os.path.join(sim,'talos-level-locations.py'))
 loc=importlib.util.module_from_spec(spec); spec.loader.exec_module(loc)
@@ -116,7 +121,7 @@ def approved(lv,pts,area,excl,locs,*rest):
     locs[:]=[L for L in locs if L['key'] not in drop]
     for p,why in ADD:
         k=loc.snap(p,pts); assert (k[0]/2,k[1]/2)==p and not any(L['key']==k for L in locs)
-        locs.append({'key':k,'area':area[k],'why':['approved by D: '+why]})
+        locs.append({'key':k,'area':area[k],'why':[why if why.startswith('proposed') else 'approved by D: '+why]})
 def jamming(lv):   # as in the script's jammer mode; locked-gate1 is not a target, since key1 opens it
     walk=lv['segs']+loc.bridges(lv['segs']); opaque=[g for g in walk if g[0] in loc.OPAQUE]; clear=[g for g in walk if g[0] not in loc.OPAQUE]
     targets=[t for t in loc.jam_targets(lv,clear) if t['name']!='locked-gate1']; hz=loc.hazards(walk)
@@ -124,7 +129,7 @@ def jamming(lv):   # as in the script's jammer mode; locked-gate1 is not a targe
 def hide(vis):
     for p,name in HIDDEN: vis[(round(p[0]*2),round(p[1]*2))].pop(name,None)
 def report_with_jams(path,names,lv,*rest):
-    hide(rest[5])
+    hide(rest[5]); rest[6][:]=[L for L in rest[6] if (L['key'][0]/2,L['key'][1]/2) not in REMOVED]
     report(path,names,lv,*rest[:-2],jamming(lv),rest[-1])
     f=re.sub(r'\.drawio$','',path)+'-locations.txt'; t=open(f).read(); a=t.index('Jammer mode'); b=t.index('\n',a)
     open(f,'w').write(t[:a]+'Connector mode, with the jam lines added and D\'s approved locations.  A mine is read at its starting place only, not along its patrol.'+t[b:])

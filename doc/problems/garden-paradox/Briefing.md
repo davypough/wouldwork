@@ -2,6 +2,7 @@
 
 **Puzzle:** B4: Garden Paradox, World B: Coastal Villa, episode Enter the Void (Workshop).
 Opened 2026-12-27.  Mapping follows `doc/diagram-advisor.md`.
+**Solved in play by D, 2026-12-28.**  The solution is in `exploration-record.md`, *Solution as played*.
 
 Fact marks: *file* (level file), *seen* (photo-mode camera with its position readout), *told* (D), *assumed*.
 The object names are confirmed (*told*, D, 2026-12-27).  Positions are diagram metres (x east, y north).
@@ -42,13 +43,15 @@ The block between the garden and the north court is solid; the buildings on top 
   connector1, and can start the recorder, while it has the key (*told*, D, 2026-12-27; this corrects "carried like any
   other object").  The ghost's copy opens locked-gate1 for the live agent too, and the gate then stays open after playback
   (*told*, D, 2026-12-27).
-- gate5 and gate6 have no controller: only a jammer opens them (*assumed*, from the general rule).
+- gate5 and gate6 have no controller.  A jammer opens each of them (*played*, D, 2026-12-28).
 - gun1 has no controller.  It turns 30 degrees each way, fires within 12 m, and kills at any distance within that
   (*told*, D, 2026-12-27).
 
 **Patrolling mines.**  Paths are drawn as dotted black lines.
-- mine1 goes between (3.5, 9.3) and (3.5, 33.5), and detonates within 5 m.
-- mine2 goes between (22.5, 31.0) and (3.0, 31.0), and detonates within 5.5 m.
+- mine1 goes between (3.5, 9.3) and (3.5, 33.5).
+- mine2 goes between (22.5, 31.0) and (3.0, 31.0).
+- Both kill an agent within 5 m (setting `KillDistance`).  gun1 shoots mine1 within 5 m and mine2 within 5.5 m, measured straight
+  (`TurretDetonationRange`; the meaning is inferred).  Corrected 2026-12-28: these were given as the distances at which they kill.
 - A closed gate turns a mine back, and a jammer stops a mine (*told*, D, 2026-12-27).
 - mine1 cuts the beam to receiver1 as it rolls through it (*told*, D, 2026-12-27).
 
@@ -84,7 +87,8 @@ down 3.00 m, set down 2.00 m, body 0.40 m by 1.95 m.  Not read: gravity, running
 |---|---|---|
 | receiver1's, receiver2's charging delay | 0.8 s, 1.6 s | file, setting |
 | mine1, mine2: speed | 3.0 m/s | setting |
-| mine1, mine2: detonates within | 5 m, 5.5 m | file, setting |
+| mine1, mine2: kills an agent within | 5 m | setting |
+| mine1, mine2: shot by gun1 within, measured straight | 5 m, 5.5 m | file, setting; meaning inferred |
 | mine1, mine2: one way along the whole path, gates open | about 8 s, 6.5 s | calculated |
 | Mine: body | 1.44 m high, radius 0.45 m | setting |
 | gun1: height, turn, fires and kills within | 5 m, 30 degrees each way, 12 m | setting; kill told |
@@ -106,14 +110,17 @@ apart gave mine1 the same position while mine2 moved, so gun1 had most likely sh
 
 ## Candidate locations
 
-2026-12-27.  16 locations: 13 approved by D (*told*), and three added on 2026-12-28, since every object must always have a location (*told*, D): location14, where gun1 and mine1 are destroyed; location15, where mine2 is stopped; location16, where mine1 starts; numbers, reasons and sightlines are in `garden-paradox-level-locations.txt`.
+2026-12-27.  17 locations: 12 approved by D (*told*); location19 and location20, proposed by A on 2026-12-28 and used in the solution D played; and three added on 2026-12-28, since every object must always have a location (*told*, D): location14, where gun1 and mine1 are destroyed; location15, where mine2 is stopped; location16, where mine1 starts; numbers, reasons and sightlines are in `garden-paradox-level-locations.txt`.
+location9, location17 and location18 were removed on 2026-12-28 (D), and the others keep their numbers, so those three are missing.
 Reduced from 17 the same day, and renumbered.
 Connector mode.  The script has no jammer coverage in a level that also has a connector, and does not know the key, the gun
-or the patrols, so 11 of the locations and the jam lines are added by `garden-paradox-level-build.py`.
+or the patrols, so most of the locations and the jam lines are added by `garden-paradox-level-build.py`.
 - Garden: (15.5,15), (17,11.5), and added (13,5), (12,8), (3,14).  Jammer enclosure: (17,5).
-- Strip and key yard: added (4.5,30), (2,20), (3.5,41), and (3.5,33), where mine1 stops in front of gun1 and both are
+- Strip and key yard: added (2,20), (3.5,41), and (3.5,33), where mine1 stops in front of gun1 and both are
   destroyed.  Its place is from the game's log.  Added too (3,31), the west end of mine2's path.
 - Garden, added again on 2026-12-28: (3.5,9.5), where mine1 starts.
+- Garden, proposed by A, 2026-12-28, and used in the solution: (5,14), beside mine1's path in front of gate1; and (9,14.5), at the stone
+  block's wall east of gate1, out of mine1's reach, where the agent waits to pass gate1.
 - North court: (22.5,31), and added (8,31).  Between gate5 and gate6: added (25,31), in a space 1 m wide.
 - Sigil garden: (32,31).
 
@@ -122,8 +129,11 @@ Removed on review (D, 2026-12-27):
 - (10.5,1), beside screen1, where the agent enters: (13,5) does the same work.  Its one extra, selecting receiver1 through
   fence5, is not needed, since (12,8) sees receiver1 directly.
 - (3.5,9.5), where mine1 starts: (3,14) sees and jams all that it does, and more.  Put back on 2026-12-28 (above).
-Proposed by A, 2026-12-28, not yet decided by D: remove (4.5,30).  (3.5,33) sees receiver2 and jams all that it does; its one
-extra, seeing receiver1 (hidden from (3.5,33) by gate1's west post, *calculated*), is had from (3,14) too.
+Removed after the solution (D, 2026-12-28):
+- location17 (2,26.5), across from receiver2, where the ghost stood in trial 3; and location18 (3.5,12), on mine1's path in front of
+  receiver1, where the ghost's connector stood in trial 5.
+- location9 (4.5,30).  (3.5,33) sees receiver2 and jams all that it does; its one extra, seeing receiver1 (hidden from (3.5,33) by gate1's west post, *calculated*), is had from (3,14) too.
+
 (2,20) stays: it is the only location in the strip out of mine2's reach, 11 m from the west end of its path.
 (22.5,31) and (8,31) see and jam the same things.  Both are kept, because mine2 patrols between them.
 
@@ -132,7 +142,7 @@ receiver1 through fence3 (selection only); left out with D's approval.  After th
 script's own (3,30) to (4.5,30) (approved by D, 2026-12-27).
 
 What the rules leave out:
-- Every standing place in the strip is within mine1's 5 m, and every one in the north court within mine2's 5.5 m, unless
+- Every standing place in the strip is within mine1's 5 m, and every one in the north court within mine2's 5 m, unless
   the mine is jammed or kept away by a closed gate.  The report reads each mine at its starting place only.
 - gun1 reaches the strip north of about y 22.4.
 

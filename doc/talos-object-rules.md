@@ -58,7 +58,8 @@ Objects.  *default*: the engine's value in `tech/`, not measured in the game.  C
 | Leaving a stream: sideways push | 5 m/s | setting; when it applies is not known |
 | Fan: highest mounting | 3.00 m | setting; measured from what is not known |
 | Receiver's charging delay | read each from the level file or the console; from 0.5 to 4 s in this one | setting, per receiver |
-| Mine: notices at, kills at | 10 m, 5 m; the kill distance is set mine by mine (`TurretDetonationRange`; 5.5 m for garden-paradox's mine2) | setting |
+| Mine: notices an agent at, kills it at | 10 m, 5 m (`DetectDistance`, `KillDistance`) | setting |
+| Mine: a gun shoots it within | 5 m by default, set mine by mine (`TurretDetonationRange`; 5.5 m for garden-paradox's mine2), measured straight from gun to mine, height included | setting; the meaning is inferred: see *Turret* |
 | Turret (gun): fires at, kills at, turns | read each from the level file; in guillotine 6 to 10 m, 4 to 6 m, up to 75 degrees to a side.  Whether the distance is measured flat or straight from the gun is not known.  A kill range of 0, the default, means no separate limit: it kills as far as it fires | file, per gun; the 0 told (garden-paradox) |
 | Turret (gun): from first hit to death | 0.42 s: five hits of 20, 0.1 s apart, against a health of 100 | seen in the game's log, two deaths in guillotine; which gun is not recorded |
 | Mine, buzzer: patrol speed | 3.0 m/s | setting; a mine's movement allows 6.0 m/s, perhaps when chasing |
@@ -198,6 +199,8 @@ there, not from the screen.  (found 2026-12-24)
 - A recording that starts while the agent has the key gives the ghost a copy.  The ghost's copy opens the gate for the
   live agent too, and the gate stays open after playback.  (told, garden-paradox; that the ghost has the copy from the
   start, and that the real key is then still unused, are deduced from the recorder rules)
+- The ghost can also fetch the key during the recording.  In playback it takes its own copy and opens the gate, which stays open when the
+  playback ends.  The real key is not used.  (played by D, garden-paradox trial 6, 2026-12-28; that the real key is still there is deduced)
 - Closed, the gate's iron bars stop beams, and neither a jammer nor a connector can be aimed through them.  (told,
   garden-paradox)
 - Not known: whether a jammer opens a locked gate; whether the agent can pass a screen or climb a ladder with the key.
@@ -225,6 +228,8 @@ there, not from the screen.  (found 2026-12-24)
 - A receiver goes dark as soon as its beam is cut.  How long it takes to light again is set in the level file
   (rule G1).
 - A blower or gate responds as soon as its receiver lights or goes dark.
+- A beam that meets the receiver's wall at a very flat angle still lights it: about 4 degrees was enough.  (played by D, garden-paradox trial 8,
+  2026-12-28; the angle is calculated)
 - An agent jumping in place can cut a beam for a moment.  If the receiver has a charging delay, a gate that opens when
   it goes dark stays open long enough for another agent waiting near it.  (agreed, cloud-bouncer)
 
@@ -284,11 +289,18 @@ there, not from the screen.  (found 2026-12-24)
 - The ghost can jump in place for the live agent's benefit, from the ground or from a ghost box.  Record several jumps,
   to give several tries.  (told, cloud-bouncer; the advice on several jumps is A's)
 - A pause cannot be set during a jump.  (told, cloud-bouncer)
+- A pause can never be set between selecting a connector's targets and setting the connector down.  Set it before the first target is
+  selected.  After a resume the ghost then needs as long to select and set down as the recording took.  (told, garden-paradox)
 - A ghost always follows its recorded path, whatever has changed since.  It walks through a gate or fence that was open
   when it was recorded and is closed in playback, with what it carries.  (told, guillotine)
 - A ghost object keeps doing what the real one was doing when the recording started, even if the ghost never touches it.
   The real one is then free: a jammer's ghost copy goes on holding its gate while the agent takes the real jammer
   elsewhere.  (told, guillotine)
+- The game can break off a playback by itself, when it runs out of memory.  Its log then says `LogRewind: Error: OUT OF MEMORY`.
+  So a playback that ends for no visible reason may be this.  (seen in the log, garden-paradox, twice on 2026-12-28; after how
+  long is not known)
+- Rule 16, that hazards kill the ghost, does not hold for a mine or a gun: in playback both ignore it, since its actions are a script.
+  (played by D, garden-paradox trials 3 and 6, 2026-12-28)
 
 
 ## Mine
@@ -298,11 +310,17 @@ there, not from the screen.  (found 2026-12-24)
 - A closed gate turns a patrolling mine back, and a jammer stops it where it is.  (told, garden-paradox)
 - A patrolling mine cuts a beam as it rolls through it.  The receiver goes dark, and a gate it holds closes until the
   receiver has charged again.  (told, garden-paradox)
-- Active, it kills an agent, live or ghost, at its own level, within range and in clear sight.  An agent
-  standing higher, as on a box, is safe.
+- Active, it kills an agent at its own level, within range and in clear sight.  An agent standing higher, as on a box, is
+  safe.
+- During playback it does not notice the ghost, since the ghost only follows its script.  (told and played, garden-paradox,
+  2026-12-28)  This replaces the older rule that a mine kills a ghost just as it kills an agent (leap-of-faith), which
+  `tech/stationary-mine.lisp` still uses.  During the recording the agent is live, and is killed as always.
+- An object standing on its path turns a patrolling mine back.  (told, garden-paradox)  Only a real object does: a mine ignores a
+  ghost's object completely, and rolls on through it.  (played by D, garden-paradox trial 5, 2026-12-28)
 - A box can ride it.  No other object can.  A screen stops the box and lets the mine go on.
 - A jammed mine that a stream carries out of the jammer's sight is deadly there.
 - Its weight presses a plate.  Its body blocks a beam.
+- A closed gate, a wall or a fence always shields the agent from it.  (told, garden-paradox)
 - One that comes within about 2 m of a gun, measured flat, is shot by it, and both are destroyed: see *Turret*.  (told,
   garden-paradox)
 
@@ -311,6 +329,7 @@ there, not from the screen.  (found 2026-12-24)
 
 - It rolls back and forth and turns back at a closed gate, a standing tree, or a box, jammer, connector or mine
   on its path.  An agent, a tray and a fan do not stop it.  It passes screens.
+  A ghost's object does not stop it.  (told, D, by extension from the mine, garden-paradox, 2026-12-28)
 - It presses each plate it rolls over, for a moment.  A gate opened that way can be passed by waiting for it.
 - It takes a box hovering in a floor blower's stream as it passes beneath.  A box can also be set on it.
 - An agent can ride the box, get off anywhere on the path, and jump from it to a pedestal or over a gate that is
@@ -341,9 +360,16 @@ there, not from the screen.  (found 2026-12-24)
   kill range is set to 0 there is no such safe part: the gun kills as far as it fires.  (told, garden-paradox)
 - A tray held by the agent does not shield it.  (told, guillotine)
 - A gun with no controller is always armed.  A jammer that sees it disarms it.  (told, guillotine)
+- During playback it ignores the ghost.  During the recording the agent is live, and is killed as always.  (played by D, garden-paradox
+  trial 6, 2026-12-28)
 - Its ranges and how far it turns are set gun by gun in the level file.  (file, guillotine)
 - It shoots a mine that comes close to it, within about 2 m measured flat, and the explosion destroys both the mine and
   the gun.  (told; played in garden-paradox, 2026-12-28)  There mine1 came to rest 1.40 m from gun1.  (seen in the game's log)
+- The distance is probably the mine's `TurretDetonationRange`, straight from gun to mine.  With gun1 4.3 m above the mine, 5 m
+  straight is 2.6 m flat; mine1 then rolled on 1.2 m, which takes 0.41 s, just the time the gun needs to kill (0.42 s).  So a
+  mine with a larger range set can be shot from farther off.  (*calculated*, garden-paradox)  Borne out there in play: gun1 destroyed
+  mine2, whose range is set to 5.5 m, at the end of its path, 3.4 m away measured flat, or 5.5 m straight; with the usual 5 m it would
+  have been out of range.  (played by D, trial 7, 2026-12-28)
 
 
 ## Sigil

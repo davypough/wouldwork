@@ -6,7 +6,7 @@ game decides.
 
 Status: first version, 2026-12-23, drafted by A from the problem records.  **Approved by D,
 2026-12-23: G12, T12, T13, and the cloud-bouncer evidence in T4 and T8; 2026-12-24: T15 to T17, and the
-corner-topo evidence in G3 and G4; 2026-12-26: T18, T19, and the guillotine evidence in T8; 2026-12-28: T20.  Every other entry is still proposed.**
+corner-topo evidence in G3 and G4; 2026-12-26: T18, T19, and the guillotine evidence in T8; 2026-12-28: T20, T26.  Every other entry is still proposed.**
 
 
 ## 1. How to read this file
@@ -48,12 +48,12 @@ Always print `Limits` and `Agent` too.  How objects look, and how the level file
 | Tray, Pedestal | Platform | rules G7, G9, G11, G12; T4, T8, T12 |
 | Floor blower | Floor blower | rule G10; T11 to T13 |
 | Wall blower | Wall blower | T10 |
-| Recorder | Time recorder | `tech/Recorder-ghost operations in the Talos Principle.txt`; T8, T9, T18, T19 |
-| Mine | Mine | T10, T20, T22 |
-| Buzzer | Buzzer | T5 |
+| Recorder | Time recorder | `tech/Recorder-ghost operations in the Talos Principle.txt`; T8, T9, T18, T19, T24, T26 |
+| Mine | Mine | T10, T20, T22 to T25 |
+| Buzzer | Buzzer | T5, T23, T25 |
 | Sigil | | |
 | Fan | Fan | T11 |
-| Angled blower, Repeater, Switch, Ladder, Axe, Tree, Turret | the same name, where there is one | Turret: T18, T20 |
+| Angled blower, Repeater, Switch, Ladder, Axe, Tree, Turret | the same name, where there is one | Turret: T18, T20, T24 |
 
 
 ## 3. Index by obstacle
@@ -70,10 +70,12 @@ Always print `Limits` and `Agent` too.  How objects look, and how the level file
 | A blower must be off, or a gate open, for a few seconds | T13 |
 | An object is needed for two jobs at once | T6, T9, T19 |
 | There are too few jammers for the gates, guns and mines | T18, T19, T21, T22 |
-| A gun guards the way and no jammer can reach it | T20 |
+| A gun guards the way and no jammer can reach it | T20, T24 |
+| A patrolling mine or buzzer is in the way and no jammer is free | T20, T23, T25 |
 | The needs form a circle: each thing needs another first | E6, T20 |
 | A gate or fence closes the way for the agent, but was open during the recording | T8 |
 | A recording is long or hard to carry out | T19 |
+| It is unclear what the ghost should do, and what the agent | T26 |
 | A place or an object is too high | T5, T8, T11, T14 |
 | One moment needs more bodies than there are | T9 |
 
@@ -228,18 +230,68 @@ When a gun guards the way.  A mine that comes within about 2 m of a gun, measure
 destroys both.  So look for a mine that can be brought there: one whose patrol path ends near the gun once a gate on the
 path is opened, or one that a blower can push.  Two dangers go at once.  Game: garden-paradox, where opening
 gate1 and gate2 was enough: mine1 rolled to gun1 by itself, on its first pass.
+With two mines and one gun, ask first which mine the gun should take: the gun can remove one danger only.  Read each mine's
+`TurretDetonationRange` in the level file; one that the designer has changed is a hint.  Game: garden-paradox, where a jammer held mine1 while gun1
+destroyed mine2.
 
 
 **T21. Two gates in a row need two jammers.**
 When two gates that only a jammer opens stand one behind the other.  One jammer cannot do it from in between: to fetch it,
 the agent walks back through the first gate, which closes (told, garden-paradox).  Jam the first gate, make an empty recording
-(T19), and let the ghost's jammer hold it.  Then aim the real one through the open first gate at the second.  On paper:
+(T19), and let the ghost's jammer hold it.  Then aim the real one through the open first gate at the second.  Game:
 garden-paradox gate5 and gate6.
 
 **T22. Freeze a patrol with a ghost jammer.**
 When a patrolling mine or buzzer must stay stopped while the only jammer is needed elsewhere.  Jam it where it is harmless,
 from out of its reach, then make an empty recording (T19): the ghost's jammer keeps it stopped, and the real one is free.
-On paper: garden-paradox mine2.
+Game: garden-paradox, mine2 and later mine1.
+
+**T23. Shut a patrol in with an object.**
+When a patrolling mine or buzzer must stay out of part of its path.  A real object standing on the path turns it back, so one object can
+keep it in a harmless stretch for good.  It must be a real one: a mine ignores a ghost's object (played, garden-paradox trial 5).  So
+the live agent has to set it down, while the mine is out of reach or jammed.  Told: garden-paradox.
+
+**T24. Let only the recording remove a danger.**
+When a danger must be out of the way for one errand but is needed afterwards, such as a gun that is to destroy another mine.  Destroy it
+during the recording and do the errand there.  When the recording stops, the danger is back, but the ghost still does the errand in
+playback, through closed gates too.  The agent must keep the ghost from destroying the danger again, for example by standing in the beam
+that would let the mine out.  Ask what the errand leaves behind: a locked gate opened by the ghost's key stays open.  Mines and guns
+ignore the ghost in playback, so no danger stops it.  Game: garden-paradox gun1.
+
+**T25. Run behind a patrol, with the beams out of its way.**
+When a mine or buzzer patrols the very way the agent must take, and nothing is left to stop it.  Set the connector beside its path, where
+none of the beams that matter crosses the path, while the patrol is at the far end.  Feed a receiver whose beam it must cut from two connectors,
+so that it never cuts both at once.  Then wait out of its reach until it has come back past the way in and is still rolling away, and run
+ahead of it.  Give the start by a landmark the agent can see.  Game: garden-paradox, mine1.
+
+**T26. Plan a recording cycle from what must hold, not from who acts next.**
+For every cycle.  The ghost can contribute in three ways, and only the third is taking turns:
+- *Its objects hold something.*  Each ghost object keeps doing what the real one was doing when the recording started.  The ghost
+  itself need not act, and the real object is free for another job (T9, T19).
+- *It runs an errand.*  It repeats its script whatever has changed since, past dangers and through closed gates (T8, T24).
+- *It takes turns with the agent.*  An action of one needs something the other does first (T18).
+
+So plan in this order:
+1. Name the decisive action, the one the cycle is made for, and list what must be true for it.
+2. For each item, name what makes it true: a real object, a ghost object, the ghost or the agent itself, or a lasting change such as an
+   opened locked gate.
+3. Set up before the recording what the ghost's objects are to hold.  This is also what the cycle before must leave behind.
+4. Record only the errands, and the turns, that the agent cannot do itself in playback.
+5. Work out the order last.  Put a pause only where an action of the ghost must wait for the agent.
+6. Check what remains when the playback ends: real objects and lasting changes stay, ghost objects vanish.
+
+Example, garden-paradox cycle 3, with the walk to sigil1 as the decisive action.  The gates are four jobs, for two real
+objects and their two ghost copies; the recording is empty.
+
+| Must be true | Made true by |
+|---|---|
+| gate1 and gate2 open | the ghost's connector at location8, and the real connector1 at location19 while mine1 cuts the ghost's beam |
+| gate3 and gate4 open | the real connector1 at location19 |
+| mine1 out of reach | the agent's timing (T25) |
+| gate5 open | the ghost's jammer at location1 |
+| gate6 open | the real jammer1 at location1 |
+
+Drawn from garden-paradox after it was solved; not yet used to find a plan.
 
 
 ## 6. Reasoning errors
@@ -257,6 +309,10 @@ On paper: garden-paradox mine2.
 - E6. **"Only a jammer stops a gun."**  In garden-paradox the needs formed a circle, because A saw only one way to deal with a
   gun.  When needs form a circle, take each obstacle in it and ask what else in the level could remove it, the other
   dangers included: a mine can destroy a gun (T20).
+- E7. **The first way that works.**  In garden-paradox gun1 was destroyed with mine1, and the gun was then no longer there for
+  mine2, the harder danger.  When something can be used once, ask what else needs it before using it.
+- E8. **A setting read by its name only.**  A took `TurretDetonationRange` for the distance at which a mine kills an agent.  That is
+  `KillDistance`, a setting of its own.  List all settings of an object before giving one a meaning.
 
 
 ## 7. Adding to this file

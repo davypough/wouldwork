@@ -32,67 +32,71 @@ Candidate locations (* = sightline passes within 0.3 m of a barrier end, to conf
   location1 (22.5, 31)  area x 7-24, y 29-34; anchor: starting place of mine2
       sees: no fixture
       jams: gate3 via gate4; gate4; gate5; gate6 via gate5; mine2
-      sees locations: location5 via gate6 via gate5; location9 via gate4 via gate3; location12; location13 via gate5; location14 via gate4 via gate3; location15 via gate4 via gate3
+      sees locations: location5 via gate6 via gate5; location12; location13 via gate5; location14 via gate4 via gate3; location15 via gate4 via gate3
   location2 (15.5, 15)  area x 1-20, y 0-17; anchor: recorder1
       sees: receiver1
       jams: mine1
-      sees locations: location3; location4 through fence4 *near (16.5,8); location7; location8; location10; location16
+      sees locations: location3; location4 through fence4 *near (16.5,8); location7; location8; location10; location16; location19; location20
   location3 (17, 11.5)  area x 1-20, y 0-17; anchor: starting place of connector1
       sees: receiver1
       jams: gate1; gate2 via gate1; mine1
-      sees locations: location2; location4 through fence4; location7 *near (14.3,7.1); location8; location10; location16
+      sees locations: location2; location4 through fence4; location7 *near (14.3,7.1); location8; location10; location16; location19; location20
   location4 (17, 5)  area x 14-18, y 2-8; anchor: starting place of jammer1
       sees: transmitter1 via locked-gate1
       jams: nothing
-      sees locations: location2 through fence4 *near (16.5,8); location3 through fence4; location7 via locked-gate1
+      sees locations: location2 through fence4 *near (16.5,8); location3 through fence4; location7 via locked-gate1; location20 through fence3
   location5 (32, 31)  area x 26-36, y 27-35; anchor: sigil1
       sees: no fixture
       jams: gate3 via gate4 via gate6 via gate5; gate4 via gate6 via gate5; gate5 via gate6; gate6; mine2 via gate6 via gate5
-      sees locations: location1 via gate6 via gate5; location9 via gate4 via gate6 via gate5 via gate3; location12 via gate6 via gate5; location13 via gate6; location14 via gate4 via gate6 via gate5 via gate3; location15 via gate4 via gate6 via gate5 via gate3
+      sees locations: location1 via gate6 via gate5; location12 via gate6 via gate5; location13 via gate6; location14 via gate4 via gate6 via gate5 via gate3; location15 via gate4 via gate6 via gate5 via gate3
   location6 (3.5, 41)  area x 1-6, y 16-43; approved by D: starting place of key1; out of range of mine1 and mine2, and behind gun1
       sees: receiver2
       jams: gate1 via gate2; gate2; gate3 *near (5.2,34.4); gate4 via gate3 *near (5.2,34.4); mine1 via gate1 via gate2
-      sees locations: location9; location10 via gate1 via gate2; location11; location14; location15; location16 via gate1 via gate2
+      sees locations: location10 via gate1 via gate2; location11; location14; location15; location16 via gate1 via gate2; location19 via gate1 via gate2
   location7 (13, 5)  area x 1-20, y 0-17; approved by D: outside locked-gate1, where key1 is used
       sees: transmitter1
       jams: gate1; gate2 via gate1
-      sees locations: location2; location3 *near (14.3,7.1); location4 via locked-gate1; location8; location10; location11 via gate1 via gate2
+      sees locations: location2; location3 *near (14.3,7.1); location4 via locked-gate1; location8; location10; location11 via gate1 via gate2; location19; location20
   location8 (12, 8)  area x 1-20, y 0-17; approved by D: sees transmitter1 and receiver1; a connector there passed the beam on (seen, A, 2026-12-27)
       sees: receiver1; transmitter1
       jams: gate1; gate2 via gate1
-      sees locations: location2; location3; location7; location10; location11 via gate1 via gate2 *near (5.8,15.9), (6,15.3)
-  location9 (4.5, 30)  area x 1-6, y 16-43; approved by D: sees receiver2, and receiver1 through gate1 and gate2; gate3
-      sees: receiver1 via gate1 via gate2; receiver2
-      jams: gate1 via gate2; gate2; gate3; gate4 via gate3; gate5 via gate4 via gate3; gate6 via gate4 via gate5 via gate3; mine1 via gate1 via gate2; mine2 via gate4 via gate3
-      sees locations: location1 via gate4 via gate3; location5 via gate4 via gate6 via gate5 via gate3; location6; location10 via gate1 via gate2; location11; location12 via gate4 via gate3; location13 via gate4 via gate5 via gate3; location14; location15; location16 via gate1 via gate2
+      sees locations: location2; location3; location7; location10; location11 via gate1 via gate2 *near (5.8,15.9), (6,15.3); location19; location20
   location10 (3, 14)  area x 1-20, y 0-17; approved by D: in front of gate1; receiver2 and gate3 through gate1 and gate2
       sees: receiver1; receiver2 via gate1 via gate2; transmitter1 through fence5
       jams: gate1; gate2 via gate1; gate3 via gate1 via gate2; gate4 via gate1 via gate2 via gate3; mine1
-      sees locations: location2; location3; location6 via gate1 via gate2; location7; location8; location9 via gate1 via gate2; location11 via gate1 via gate2; location14 via gate1 via gate2; location15 via gate1 via gate2; location16
+      sees locations: location2; location3; location6 via gate1 via gate2; location7; location8; location11 via gate1 via gate2; location14 via gate1 via gate2; location15 via gate1 via gate2; location16; location19; location20
   location11 (2, 20)  area x 1-6, y 16-43; approved by D: south of the strip, beyond gun1's 12 m; receiver2 and gate3
       sees: receiver2
       jams: gate1 via gate2; gate2; gate3; gate4 via gate3; mine1 via gate1 via gate2
-      sees locations: location6; location7 via gate1 via gate2; location8 via gate1 via gate2 *near (5.8,15.9), (6,15.3); location9; location10 via gate1 via gate2; location14; location15; location16 via gate1 via gate2
+      sees locations: location6; location7 via gate1 via gate2; location8 via gate1 via gate2 *near (5.8,15.9), (6,15.3); location10 via gate1 via gate2; location14; location15; location16 via gate1 via gate2; location19 via gate1 via gate2
   location12 (8, 31)  area x 7-24, y 29-34; approved by D: west end of the north court; gate4 and gate5
       sees: no fixture
       jams: gate3 via gate4; gate4; gate5; gate6 via gate5; mine2
-      sees locations: location1; location5 via gate6 via gate5; location9 via gate4 via gate3; location13 via gate5; location14 via gate4 via gate3; location15 via gate4 via gate3
+      sees locations: location1; location5 via gate6 via gate5; location13 via gate5; location14 via gate4 via gate3; location15 via gate4 via gate3
   location13 (25, 31)  area x 25-25, y 29-33; approved by D: between gate5 and gate6, 1 m apart; gate6 while gate5 is closed
       sees: no fixture
       jams: gate3 via gate4 via gate5; gate4 via gate5; gate5; gate6; mine2 via gate5
-      sees locations: location1 via gate5; location5 via gate6; location9 via gate4 via gate5 via gate3; location12 via gate5; location14 via gate4 via gate5 via gate3; location15 via gate4 via gate5 via gate3
+      sees locations: location1 via gate5; location5 via gate6; location12 via gate5; location14 via gate4 via gate5 via gate3; location15 via gate4 via gate5 via gate3
   location14 (3.5, 33)  area x 1-6, y 16-43; approved by D: where mine1 stops, 1.4 m in front of gun1: gun1 shoots it there and both are destroyed (rule told, D, 2026-12-28; place from the game's log)
       sees: receiver2
       jams: gate1 via gate2; gate2; gate3; gate4 via gate3; gate5 via gate4 via gate3; gate6 via gate4 via gate5 via gate3; mine1 via gate1 via gate2; mine2 via gate4 via gate3
-      sees locations: location1 via gate4 via gate3; location5 via gate4 via gate6 via gate5 via gate3; location6; location9; location10 via gate1 via gate2; location11; location12 via gate4 via gate3; location13 via gate4 via gate5 via gate3; location15; location16 via gate1 via gate2
+      sees locations: location1 via gate4 via gate3; location5 via gate4 via gate6 via gate5 via gate3; location6; location10 via gate1 via gate2; location11; location12 via gate4 via gate3; location13 via gate4 via gate5 via gate3; location15; location16 via gate1 via gate2; location19 via gate1 via gate2
   location15 (3, 31)  area x 1-6, y 16-43; approved by D: west end of mine2's patrol path: where jammer1 at (2,20) stops it, clear of gate3 (D, 2026-12-28: every object has a location)
       sees: receiver2
       jams: gate1 via gate2; gate2; gate3; gate4 via gate3; gate5 via gate4 via gate3; gate6 via gate4 via gate5 via gate3; mine1 via gate1 via gate2; mine2 via gate4 via gate3
-      sees locations: location1 via gate4 via gate3; location5 via gate4 via gate6 via gate5 via gate3; location6; location9; location10 via gate1 via gate2; location11; location12 via gate4 via gate3; location13 via gate4 via gate5 via gate3; location14; location16 via gate1 via gate2
+      sees locations: location1 via gate4 via gate3; location5 via gate4 via gate6 via gate5 via gate3; location6; location10 via gate1 via gate2; location11; location12 via gate4 via gate3; location13 via gate4 via gate5 via gate3; location14; location16 via gate1 via gate2; location19 via gate1 via gate2
   location16 (3.5, 9.5)  area x 1-20, y 0-17; approved by D: starting place of mine1 (D, 2026-12-28: every object has a location)
       sees: receiver1; receiver2 via gate1 via gate2; transmitter1 through fence5
       jams: gate1; gate2 via gate1; gate3 via gate1 via gate2 *near (6,28.6); gate4 via gate1 via gate2 via gate3 *near (6.2,28.8), (6,28.6); mine1
-      sees locations: location2; location3; location6 via gate1 via gate2; location9 via gate1 via gate2; location10; location11 via gate1 via gate2; location14 via gate1 via gate2; location15 via gate1 via gate2
+      sees locations: location2; location3; location6 via gate1 via gate2; location10; location11 via gate1 via gate2; location14 via gate1 via gate2; location15 via gate1 via gate2; location19; location20
+  location19 (5, 14)  area x 1-20, y 0-17; proposed by A, 2026-12-28: in front of gate1, 1.5 m beside mine1's path: a connector there feeds receiver1 and receiver2 and leaves mine1 free
+      sees: receiver1; receiver2 via gate1 via gate2; transmitter1 through fence5
+      jams: gate1; gate2 via gate1; gate3 via gate1 via gate2 *near (6.2,28.8), (6,28.6); mine1
+      sees locations: location2; location3; location6 via gate1 via gate2; location7; location8; location10; location11 via gate1 via gate2; location14 via gate1 via gate2; location15 via gate1 via gate2; location16; location20
+  location20 (9, 14.5)  area x 1-20, y 0-17; proposed by A, 2026-12-28: at the stone block's wall east of gate1, 5.5 m from mine1's path: where the agent waits to pass gate1
+      sees: receiver1; transmitter1 through fence5
+      jams: gate1 *near (6,15.3); gate2 via gate1 *near (6,15.3); mine1
+      sees locations: location2; location3; location4 through fence3; location7; location8; location10; location16; location19
 
 Fixtures not seen from any candidate location: none
 Gates and mines not jammed from any candidate location: none
@@ -106,7 +110,6 @@ Spec lines (diagram metres):
   (location-coords> location6 7/2 41)
   (location-coords> location7 13 5)
   (location-coords> location8 12 8)
-  (location-coords> location9 9/2 30)
   (location-coords> location10 3 14)
   (location-coords> location11 2 20)
   (location-coords> location12 8 31)
@@ -114,6 +117,8 @@ Spec lines (diagram metres):
   (location-coords> location14 7/2 33)
   (location-coords> location15 3 31)
   (location-coords> location16 7/2 19/2)
+  (location-coords> location19 5 14)
+  (location-coords> location20 9 29/2)
   (apparatus-coords> transmitter1 11/10 57/10)   ;faces east
   (apparatus-coords> receiver1 11/10 59/5)   ;faces east
   (apparatus-coords> receiver2 59/10 53/2)   ;faces west

@@ -25,7 +25,7 @@ AGREED PROBLEM DESCRIPTION (D, 2026-12-27)
   - The ghost's copy opens locked-gate1 for the live agent too, and the gate stays open after playback (told).
     The real key1 is then still unused (deduction, recorder rule 12).
   Dangers
-  - mine1 detonates within 5 m, mine2 within 5.5 m.  Both move at 3 m/s.  A closed gate turns them back, a jammer stops
+  - mine1 and mine2 kill within 5 m (corrected 2026-12-28, see CORRECTIONS).  Both move at 3 m/s.  A closed gate turns them back, a jammer stops
     them (told).
   - mine1 cuts the beam to receiver1 when it crosses it (told).  gate1 and gate2 then close for about 1.1 s (calculated).
   - gun1 is always armed unless jammed.  It kills anywhere within 12 m and 30 degrees to each side (told).  The key yard is
@@ -53,6 +53,8 @@ AGREEMENT AND HANDOFF
   Next: the exploration advisor (doc/exploration-advisor.md), not yet authorized.
 
 CORRECTIONS
+  mine2 (setting, 2026-12-28): "detonates within 5.5 m" was a misreading by A.  It kills an agent within 5 m, like mine1; the 5.5 m
+  is the distance within which gun1 shoots it (meaning inferred).
   key1 (told, D, 2026-12-27): "carried like any other object" is superseded; it leaves the hands free.
   mine1 and receiver1's beam: A first estimated that the beam passes 0.25 m above the mine, from an assumed height of 0.9 m.
   The mine is 1.44 m high (setting), and it cuts the beam (told).
