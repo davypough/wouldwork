@@ -381,9 +381,10 @@ there, not from the screen.  (found 2026-12-24)
 
 - Some levels hold a second body, a clone.  The player can change control from one agent to the other at any time while the two are in
   line of sight of each other.  (told, attic-twins, 2026-12-30)
-- That sight passes barred windows, fences, screens and closed gates.  (told, attic-twins; D thinks so, to be confirmed in play)
-- The agent left behind keeps its current state.  (told, attic-twins)  So it should go on holding its object, pressing its plate and
-  blocking a beam.  (inferred)
+- That sight passes barred windows, fences, screens and closed gates.  (told, attic-twins; the windows confirmed in play, for the
+  rest D thinks so)
+- The agent left behind keeps its current state.  (told, attic-twins)  It goes on pressing its plate.  (played by D,
+  attic-twins)  So it should also go on holding its object and blocking a beam.  (inferred)
 
 
 ## Freezing tech/

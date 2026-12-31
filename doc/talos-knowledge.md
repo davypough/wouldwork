@@ -6,7 +6,8 @@ game decides.
 
 Status: first version, 2026-12-23, drafted by A from the problem records.  **Approved by D,
 2026-12-23: G12, T12, T13, and the cloud-bouncer evidence in T4 and T8; 2026-12-24: T15 to T17, and the
-corner-topo evidence in G3 and G4; 2026-12-26: T18, T19, and the guillotine evidence in T8; 2026-12-28: T20, T26.  Every other entry is still proposed.**
+corner-topo evidence in G3 and G4; 2026-12-26: T18, T19, and the guillotine evidence in T8; 2026-12-28: T20, T26;
+2026-12-31: T29, T30, E9, and the attic-twins evidence in T16.  Every other entry is still proposed.**
 
 
 ## 1. How to read this file
@@ -41,7 +42,7 @@ Always print `Limits` and `Agent` too.  How objects look, and how the level file
 | Locked gate and key | Locked gate, Key | |
 | Screen | Entrance screen, Screen inside a puzzle | |
 | Transmitter and receiver | Transmitter, Receiver | rules G1, G2; T1 to T4, T13 |
-| Connector | Connector | rules G3 to G5; T1, T2, T15, T16 |
+| Connector | Connector | rules G3 to G5; T1, T2, T15, T16, T29 |
 | Jammer | Jammer | T6, T18, T19, T21, T22 |
 | Pressure plate | Pressure plate | T6, T10 |
 | Box | Box | rules G6 to G8; T5 |
@@ -52,9 +53,9 @@ Always print `Limits` and `Agent` too.  How objects look, and how the level file
 | Mine | Mine | T10, T20, T22 to T25 |
 | Buzzer | Buzzer | T5, T23, T25 |
 | Sigil | | |
-| Second agent | Second agent | |
+| Second agent | Second agent | T30 |
 | Fan | Fan | T11 |
-| Angled blower, Repeater, Switch, Ladder, Axe, Tree, Turret | the same name, where there is one | Turret: T18, T20, T24 |
+| Angled blower, Repeater, Switch, Ladder, Axe, Tree, Turret | the same name, where there is one | Turret: T18, T20, T24; Ladder: T30 |
 
 
 ## 3. Index by obstacle
@@ -62,6 +63,8 @@ Always print `Limits` and `Agent` too.  How objects look, and how the level file
 | Obstacle | Technique |
 |---|---|
 | Two beams cross and only one survives | T1, T2 |
+| No spot is clear to both the transmitter and the receiver | T29 |
+| The way ahead is one-way, and other goals remain | T30 |
 | The way in needs an arrangement that the goal must undo | T15, T17 |
 | There are too few connectors for the receivers | T16, T17 |
 | A gate is open only while I stand somewhere else | T3, T4, T13 |
@@ -206,7 +209,8 @@ corner-topo, second half.
 **T16. One connector, two jobs in turn.**
 When there are too few connectors.  Pair one with receivers of both colors.  It lights the first while it has
 one color; once that job is done, change its color (T15) and it lights the second.  Game: corner-topo, where
-connector3 was red for gate2 and then blue for gate3.
+connector3 was red for gate2 and then blue for gate3.  Also attic-twins, where connector3 stood at one spot, blue for gate5 and then red
+for gate6.
 
 **T17. Let the way in close behind you.**
 When everything seems needed at once.  Ask which conditions must still hold after the agent has passed, and
@@ -349,6 +353,16 @@ When a check fails in case 1, do not swap the two, since the dependency remains.
 From a discussion with D, 2026-12-29.  Derived from the recorder rules, and checked afterwards against garden-paradox and guillotine;
 not yet used to find a plan.
 
+**T29. Feed a connector from another connector.**
+When no spot is clear to both the transmitter and the receiver.  Let a second connector take the color and pass it on.  The first then has
+to clear only its receiver and the second connector, and can stand where the transmitter is hidden.  Check that the second connector,
+which may have to stay behind, does not send a beam across one needed later.  Game: attic-twins, gate3.
+
+**T30. Do what can be done here before a one-way passage.**
+When a ladder or a closing gate lies ahead and another goal remains.  Before going on, ask what that goal needs from this side, above all
+what this agent can open for the other one.  Game: attic-twins, where agent1 stayed above ladder2, though the first goal was already open
+below, and let agent2 through gate5 and gate6 from there.
+
 
 ## 6. Reasoning errors
 
@@ -369,6 +383,9 @@ not yet used to find a plan.
   mine2, the harder danger.  When something can be used once, ask what else needs it before using it.
 - E8. **A setting read by its name only.**  A took `TurretDetonationRange` for the distance at which a mine kills an agent.  That is
   `KillDistance`, a setting of its own.  List all settings of an object before giving one a meaning.
+- E9. **"This object must be used before I leave it."**  In attic-twins A listed three places for connector1 before the one-way ladder,
+  and not the choice of leaving it alone.  D pointed that out, and by calculation it was the better choice: the connector beyond the
+  ladder can do the same job, and can still be moved.  When listing moves, include leaving each object as it is.
 
 
 ## 7. Adding to this file

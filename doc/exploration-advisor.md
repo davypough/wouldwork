@@ -1,12 +1,14 @@
 # Exploration Advisor
 
-Status: revised 2026-12-28 after garden-paradox, and 2026-12-24 after both halves of corner-topo (its first test on connectors and beams); before that 2026-12-23, after
-cloud-bouncer's two boxes (its first test) and sigil2.  First drafted 2026-12-23 from cloud-bouncer, sigil1.  To be revised after each test.
+Status: revised 2026-12-31 during attic-twins, from separate trials to subgoals and moves; 2026-12-28 after garden-paradox, and
+2026-12-24 after both halves of corner-topo (its first test on connectors and beams); before that 2026-12-23, after
+cloud-bouncer's two boxes (its first test) and sigil2.  First drafted 2026-12-23 from cloud-bouncer, sigil1.  To be revised after
+each test.
 
-The exploration advisor helps D solve a Talos puzzle by playing it.  **Its product is the next trial, not a
-complete plan.**  At any point it proposes a short piece of play worth making, says what each result would tell
-us, and revises its understanding from what happened.  It uses neither the Wouldwork engine nor `tech/`.  The game
-decides.
+The exploration advisor helps D solve a Talos puzzle by playing it.  **Its product is the next subgoal and the move that reaches
+it, not a complete plan.**  D and A go on together from one position to the next, revising their understanding from what
+happened.  When they are stuck they can go back to the start, so a move need not be undoable (D, 2026-12-30).  It uses neither the
+Wouldwork engine nor `tech/`.  The game decides.
 
 
 ## 1. Roles
@@ -21,10 +23,14 @@ decides.
 - **Goal:** what finishes the puzzle.
 - **Subgoal:** a condition on the way to the goal.  Some are *achieved once* and stay done; others must be *held* by an object that
   keeps doing its job (`doc/talos-knowledge.md`, T27).
-- **Obstacle:** the first subgoal that we cannot yet produce.
+- **Next subgoal:** the first link, going back from the goal, that we can reach from where things stand (Section 4).
+- **Obstacle:** what keeps us from a subgoal: a closed gate, a dark receiver, an object out of reach.
 - **Opportunity:** something the level, or a recent gain, makes possible.
 - **Belief:** something we take as true, marked *seen*, *told* (D), *file* (level file) or *inferred* (A).
-- **Trial:** the shortest piece of play that settles one question, usually three to eight actions, whose result we can see.
+- **Option:** a way to reach the next subgoal.  Two options differ only if they leave us in different situations.
+- **Move:** the option chosen, as numbered actions.
+- **Trial:** a move made to settle a question, not to gain ground: the shortest piece of play that settles one question, usually three to
+  eight actions, whose result we can see.
 - **Route:** a chain of steps from where we are to the goal, some of them not yet known to work.
 - **Gain:** something we can now do, or hold, that we could not before.
 - **Jumps:** a *jump in place* goes straight up and down; a *horizontal jump* covers distance; a *vertical jump* lands
@@ -33,69 +39,115 @@ decides.
 
 ## 3. Before starting
 
-The diagram advisor has mapped the level, and the problem advisor has agreed the description with D: the goal,
-the start, the objects, the known rules and the table of limits (`doc/problem-advisor.md`, *Settle the limits of a Talos
-problem*).  Then the exploration advisor takes charge.  If the Briefing has no table of limits, settle it first.
+This advisor follows the diagram advisor directly, once the level is mapped.  The problem advisor is needed only when the
+engine is to search (D, 2026-12-30).  If it has already agreed the description or settled the limits, use its results.
 
 A reads:
 1. this file;
-2. the problem's record in `doc/problems/<problem-name>/`: `Briefing.md`, and `exploration-record.md` if there is one;
+2. the problem's record in `doc/problems/<problem-name>/`: `Handoff.md`, `Briefing.md`, and `exploration-record.md` if there is one;
 3. `doc/talos-knowledge.md`, as its Section 1 says: the indexes, T27 on working backward and forward, then only what this level's
    objects need.
 
-A then opens `exploration-record.md` if there is none (Section 8), and states the goal, where things stand, and the
-first obstacle, in a few sentences.  D corrects them.
+A then agrees the description with D and opens `exploration-record.md` if there is none (Section 8).
+
+### Agree the description
+
+A states briefly, in the puzzle's own terms:
+- the goal, and the order when there is more than one;
+- the start: where the agents and the objects are, and what is open, closed, lit or running;
+- the rules that matter here, each with its mark, and any that is still uncertain;
+- where things stand, and the first obstacle.
+
+D corrects it.  Reuse the facts in the Briefing, and ask only about what it leaves open.  Before asking D about anything that can be
+seen or read, look first (`doc/problem-advisor.md`, *Look before asking*).  Do not call the description agreed while an unclear point
+could change what is tried.
+
+### Settle the limits that matter
+
+The limits are how high and how far the agent jumps and reaches, how fast it moves, and the heights and delays particular to the
+level.  They need not all be settled before play begins: some never matter in a level, and others are easily settled while playing (D,
+2026-12-30).  Settle a limit when a move under discussion depends on it, and before that move is made (in cloud-bouncer, guessed limits
+caused several wrong turns).  So the table grows with the exploration, and only the parts below that the move needs are done.
+
+1. **Start from the known limits.**  Print `Limits` from `doc/talos-object-rules.md`.  They belong to the player character, so they
+   should be the same in every puzzle.
+2. **Check them against the game.**  When D has the puzzle open, read the settings again from the console with read-only commands, as
+   that section describes, and compare.  A difference is a finding: record it, and ask D before changing the general table.  Without
+   the game open, mark the table *not checked in this level*.
+3. **Add the level's own limits.**  The height of every floor, top, parapet and edge; the height at which each stream holds an agent
+   and a box; each receiver's charging delay; anything that carries or launches: whichever of these the move needs.  Mark each *file*,
+   *seen* (with its readout), *told* or *calculated*.  A height that decides a climb, a reach or a beam needs a readout, not an estimate.
+4. **Cover every kind of object the move uses.**  Check each kind against the *Objects* part of `Limits`.  When a kind has no entry,
+   or only an engine default or *not known* where this level needs a number, ask D for an update of the table.  Name the object, the
+   quantities needed and why, and how to get each: a console reading (A, with D's permission to use the screen), or a short test in the
+   game (D).  Record what is found in `Limits`, with D's approval, since it holds for later
+   puzzles too.
+5. **Compare the move with the limits.**  List each rise, gap and reach in it that lies near a limit: within 0.3 m for a
+   height, 1 m for a distance.  These are the places where an error would matter.
+6. **Measure only what is close.**  For each item on that list whose limit or height is uncertain, propose one short test in the game,
+   chosen so that either result decides the matter.  Leave other uncertain limits marked as uncertain.
+
+Record the table under *Limits* in the problem's `Briefing.md`.  A limit that holds for every puzzle goes into
+`doc/talos-object-rules.md`, with D's approval.
 
 
 ## 4. The cycle
 
-Repeat until the goal is reached.
+Agreed with D, 2026-12-30.  Repeat until the goal is reached.
 
-**1. Find possible trials,** from all three starting points.  Obstacle first works backward and shows what to aim for; opportunity first
-works forward and shows what is possible (`doc/talos-knowledge.md`, T27):
-- *Obstacle first:* work back from the goal, one subgoal at a time, to the first one we cannot produce.  What
-  would produce it?  Ask of each subgoal whether it is achieved once or must be held.  For those held at the same time, count the
-  objects.  Note what must not be used up early.  When this leads to a circle, go to *opportunity first*.
-  Ask too what the agent can still change from the last place it must stand: whatever has to change at the end must be
-  within its reach there.  And ask what may stop holding once the agent has passed: what held it is then free for
-  another job.
-- *Opportunity first:* go through each object, place and ability, alone and in pairs, and each recent gain.  What
+**1. Work backward from the goal to the next subgoal.**
+- Ask what blocks the goal.  Usually an agent has to get into some area.
+- Ask what removes that block, then what blocks that, one link at a time, leaving none out.
+- Stop at the first link that can be done from where things stand.  That is the next subgoal, usually "get this agent into the next area".
+- Name an object only where a link needs it: "connector4 in agent2's hands" means nothing to D until lighting receiver1 is on the table.
+- On the way, ask of each subgoal whether it is achieved once or must be held.  For those held at the same time, count the objects, and
+  note what must not be used up early.  Ask what the agent can still change from the last place it must stand, and what may stop holding
+  once it has passed: what held it is then free for another job.
+
+**2. List the options for that subgoal only.**  Two spots for the same connector with the same result are one option; the spot is a
+detail of the move.  Include leaving an object as it is (E9), and going back to the start when that opens a different way.  When there is
+only one option, say so.
+
+**3. Recommend one,** with the reason (Section 5), and check it before showing it (Section 6).
+
+**4. D approves,** or discusses the subgoal or the options.  When the move rests on something uncertain that D may know, ask that first.
+An answer from D counts as a result, marked *told*, and saves playing.
+
+**5. D plays it** and says what happened.
+
+**6. Record** the result at once: the new position, the fact learned, what it does not cover, and which belief it changed.  Write the
+result no wider than the answer.  Before dropping a route, name exactly what the answer rules out.  When a move fails, ask how it failed
+before proposing the next.  Then ask at once whether the fact could matter in another puzzle (Section 10).
+
+**7. Start again from step 1,** from the new position.  Do not go on to the next link of an old chain without going through it again.
+
+### Going forward instead
+
+When the backward chain falters, try something promising in the forward direction (D, 2026-12-30).  It falters when it leads to a circle,
+when no link can be reached from where things stand, or when nobody can say what would remove a block (`doc/talos-knowledge.md`, T27).
+Say that you are switching, and why.  Then look from two sides:
+- *What is possible:* go through each object, place and ability, alone and in pairs, and each recent gain.  What
   does it make possible?  What has not been used, and why might the designer have put it there?  Take each thing an
   agent can do (walk, jump in place, jump horizontally or vertically, hover, cut a beam) and ask what it does for the
   *other* agent: one that stands on its tray, or waits nearby.  Ask the same of each danger: what could it do to another
   danger?  For each patrol path, ask why the designer ended it where it does.
-- *Belief first:* list what the promising routes depend on, the unstated beliefs included.  Which one is least
-  certain?
+- *What we believe:* list what the promising routes depend on, the unstated beliefs included.  Which one is least certain?  A trial of
+  it may be the most useful move.
 
-**2. Consolidate.**  Group the trials by the question they answer.  Keep the simplest trial for each question.
-
-**3. Choose one** (Section 5).
-
-**4. Check it before showing it** (Section 6).
-
-**5. Ask D first.**  Present the trial and ask one question that a yes or no answers: usually whether D already
-knows the result.  An answer from D counts as a result, marked *told*, and saves playing.
-
-**6. Play it,** if D does not know.  D plays and says what happened.
-
-**7. Record** the result at once: the fact learned, what it does not cover, and which belief it changed.  Write the
-result no wider than the answer.  Before dropping a route, name exactly what the answer rules out.  When a trial fails
-in play, ask how it failed before proposing the next.  Then ask at once whether the fact could matter in another puzzle
-(Section 10).
-
-**8. Start again from step 1.**  Every answer can change the order.  Do not go on to the next trial on an old list
-without choosing again.
+The options are then the promising things to try, each with what it might open up.  After any gain, go back to working backward.
 
 
 ## 5. Choosing
 
-In this order:
-1. **While a route works on paper, test its least certain step next.**  Fallbacks wait until that route fails.
+The next subgoal comes from Section 4.  Between options for it, and between trials, in this order:
+1. **While a route works on paper, test its least certain step next.**  Fallbacks wait until that route fails.  In a chain of moves this
+   means: prefer the option that shows early whether the uncertain step works.
 2. **Test an untested belief before building on it.**  When a trial rests on a number nobody has measured, ask about
    that number first.
 3. **After each gain, go back over the old obstacles.**  One of them may now give way.
 4. **When the final arrangement can be set up without solving the way in, test it alone first.**
-5. Otherwise prefer the trial that is cheap, can be undone, and teaches something whichever way it turns out.
+5. **Prefer what keeps more possible afterwards:** objects within reach, ways open.
+6. Otherwise prefer what is cheap, can be undone, and teaches something whichever way it turns out.
 
 Drop an idea when the belief it rests on fails, and say so.  First check that the trial tested the very move the idea
 needs; if not, the idea stays open.  When every remaining step of a route has been told or seen, or follows from a rule
@@ -107,9 +159,9 @@ question and ask what is the least that shows the answer; do not cut a trial out
 connector's targets, a moment to be hit, or the side on which a mine ends up, stays out until that step is the question.
 
 
-## 6. Checking a trial
+## 6. Checking a move
 
-A goes through this list before showing a trial:
+A goes through this list before showing a move or a trial.  "Trial" below means either.
 - **Each action against the rules for its object.**  An action no rule covers is a belief.  Say so, and ask.  Do not propose
   a trial that a *told* rule already answers.
 - **Heights, distances and times,** by calculation from the record and the table of limits (gravity in the game is
@@ -123,6 +175,8 @@ A goes through this list before showing a trial:
 - **Live beams on the agent's way:** list those it must cross on foot, and what goes dark while it does.  A jam is not
   blocked by an agent or an object.  Check the ghost's body too, at each pause: it stands there as long as the playback holds.
 - **A signal to act on** ("resume when the mine turns") must be visible from the place where the agent waits for it.
+- **What is left behind:** a connector the agent can no longer reach keeps sending its beam.  Check that this beam does not cross one
+  that a later subgoal needs (attic-twins, by calculation: connector2 left red behind gate2 would stop all blue to the west corridor).
 - **The way back:** when a step closes it, look for an order that keeps it open before accepting a detour.
 - **Time,** when something lasts only a few seconds.
 - **The actions against *What must hold*** (Section 7).  Each row is true already or is made true by a numbered action, and is still true when
@@ -157,7 +211,21 @@ A goes through this list before showing a trial:
 - **The problem as it stands now,** not as it was at the start.
 
 
-## 7. Form of a trial
+## 7. Form of a move
+
+Every turn follows this outline (D, 2026-12-31):
+
+    Where we are         the position, in a few lines
+    Next subgoal         and the chain from the goal down to it, as a short table: what we want, what blocks it, what removes the block
+    Relevant discussion  what bears on the choice: findings, risks, what D raised
+    Options              only for that subgoal, with the recommended one and the reason
+    Steps                numbered actions for the recommended option, each with its place and expected result
+    Followup             what comes after, also if a step fails; then one question: whether D agrees
+
+### Form of a trial
+
+When a question has to be settled before a move can be chosen, propose a trial instead.  The rules on places, numbers and single actions
+hold for moves too.
 
 Keep it short, in the puzzle's own terms, with places named as in the record.  In discussion, name a place by its location
 alone: "set connector1 at location8", not its coordinates (D, 2026-12-28).  Give coordinates only where no location exists or
@@ -198,6 +266,8 @@ After D's answer, begin the reply with what was learned and how it changes the o
 - the goal, the places, and the objects with their wiring;
 - known behavior, as numbered facts, each with its mark and date;
 - what is not known;
+- where things stand, and the chain from the goal to the next subgoal;
+- the moves: the subgoal, the option chosen, the result, and the options set aside;
 - the trials: the question, whether played or told, the result, and what it did not cover;
 - the solution as played, step by step.
 
@@ -207,9 +277,9 @@ a pointer to this record.
 
 ## 9. When stuck
 
-Stuck means that no trial worth making is left, or that three trials in a row have brought no gain.  Trials answered
-without playing count.  Then, in order:
-1. Go back over the routes dropped or set aside, and check what each answer really ruled out.
+Stuck means that neither the backward chain nor going forward (Section 4) gives a move worth making, or that three moves or trials in a
+row have brought no gain.  Trials answered without playing count.  Then, in order:
+1. Go back over the routes and options dropped or set aside, also those that mean starting again, and check what each answer really ruled out.
 2. Read the reasoning errors in `doc/talos-knowledge.md`, Section 6.
 3. List every belief the dead end rests on, weakest first, and test the weakest.  A solution exists, so one of them
    is wrong.
@@ -242,7 +312,7 @@ end A adds to the problem's record:
 |---|---|
 | Goal reached | yes or no |
 | Questions D answered without playing | number |
-| Trials played | number, and how many failed |
+| Moves and trials played | number of each, and how many failed |
 | Key ideas | each one, and whether D or A had it |
 | Errors by A | each one, and the check that should have caught it |
 | Knowledge used | entries from other puzzles that led to a good trial |
@@ -325,3 +395,19 @@ playing; sigil1 collected in the game.  The last four trials, each cut down to o
   showed that gun1 was needed for mine2.  But backward alone had stopped at the circle behind gun1.  D and A worked out from this when to
   use each direction (2026-12-29).
 - *Why each has the job it has:* D asked for a reliable way to tell whether gate5 or gate6 is the ghost's.
+
+From attic-twins, 2026-12-31 (`doc/problems/attic-twins/exploration-record.md`).  Eleven moves, one of which failed; sigil1 and star1 both
+collected in the game.  The first puzzle solved by subgoals and moves, and without candidate locations.
+- *Subgoals and moves in place of separate trials:* D asked for them, so that the puzzle is solved together and the strategy is clear.
+- *One link at a time, none left out:* A named "connector4 in agent2's hands" as the next subgoal.  D found it unmotivated: the next
+  subgoal was agent2 past gate4, on the way to agent1 past gate1.
+- *Options that differ:* A offered two spots for the same connector as two options.
+- *Going forward when backward falters:* D's addition when agreeing to the process.
+- *A small margin is uncertain, not impossible:* a beam with 0.24 m by calculation worked, while one with 0.2 to 0.3 m was blocked, as two
+  had been in corner-topo.  Both were worth trying because a miss cost nothing.
+- *Two tight beams at one spot:* when one connector cannot clear both its source and its target, let another connector feed it, so that it
+  only has to clear the target.  This opened gate3.
+- *What can still be done here, before a one-way passage:* from the bay above ladder2 agent1 opened both gates that agent2 needed for
+  star1.  The first plan was to go down for sigil1 first, which would have cost the whole way round again.
+- *What is left behind,* the other way round: A had agent1 carry connector2 past gate2, and it had to be brought back.  Before carrying an
+  object on, ask whether the next subgoals need it here.

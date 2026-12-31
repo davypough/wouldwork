@@ -3,6 +3,8 @@
 **Puzzle:** B5: The Attic Twins, World B: Coastal Villa, episode Enter the Void (Workshop).
 Opened 2026-12-30.  Mapping follows `doc/diagram-advisor.md`.
 
+**Solved in play by D, 2026-12-31,** both goals.  The solution is in `exploration-record.md`, *Solution as played*.
+
 Fact marks: *file* (level file), *seen* (in the game, photo-mode camera with its position readout), *told* (D), *inferred* (A),
 *assumed*.  The object names are A's proposals.  Positions are diagram metres (x east, y north), heights are above the attic floor.
 
@@ -59,7 +61,7 @@ look the same, *seen*).
 - switch1 works gate7 and gate8 (transmitter2's cage) and gate9 and gate10 (transmitter1's cage), all together.
 - lowering-fence1 lowers once pressure-plate1 has been pressed, and stays down.  lowering-fence2 lowers once both plates have been
   pressed at the same moment, and stays down.  *Inferred* from hidden devices far below the puzzle: pressing opens a trapdoor, and a box falls
-  onto a button and stays there.  Not yet seen working.
+  onto a button and stays there.  Both confirmed in play (*told*, D, 2026-12-31).
 
 
 ## In-game checks

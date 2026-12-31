@@ -35,9 +35,10 @@ step.  Do not precede the greeting with a summary of this document.
 
 **Place among the advisors.**  This advisor comes first, and only for Talos puzzles.  It
 establishes the facts of a level: where every wall, opening and object stands, what controls
-each gate, and from where each fixture can be seen.  The problem advisor then turns those
-facts into an agreed problem description, and chooses which candidate locations the model
-keeps (Section 11).  The later advisors build the spec, search it, and solve by subgoals.
+each gate, and from where each fixture can be seen.  To solve the puzzle by playing it, the
+[exploration advisor](exploration-advisor.md) follows directly.  To solve it with the engine, the
+problem advisor turns those facts into an agreed problem description, and chooses which candidate
+locations the model keeps (Section 11).  The later advisors build the spec, search it, and solve by subgoals.
 
 **What it produces.**  All in `doc/problems/<problem-name>/` (Section 10):
 - `<problem-name>-level.drawio`: the one diagram of the level, with the candidate locations
@@ -722,7 +723,9 @@ was left changed in the game), and open items.
 **Closing.**  The final message states one of **Diagram complete and ready for the problem
 advisor**, **Conditionally ready** (with the conditions), or **Blocked** (with the precise
 question or check needed).  It names the diagram, the Briefing and the report, and gives the
-next step: the problem advisor's problem definition, which needs its own authorization.
+next step: the problem advisor's problem definition, which needs its own authorization.  When the puzzle is
+to be solved by playing, the next step is the exploration advisor instead (its Section 3), and this section
+applies to it in the same way, except for choosing the locations a model keeps.
 
 **What the problem advisor receives.**  The Briefing and the diagram are the supplied problem.
 The Briefing's facts, marked *file*, *seen* or *told*, describe what is given: the areas and
