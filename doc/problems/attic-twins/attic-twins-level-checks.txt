@@ -1,0 +1,3 @@
+attic-twins (B5: The Attic Twins, World B: Coastal Villa, Enter the Void): unsettled items in game rectangle x -600..3000, y -7000..-4600 cm (diagram metres from the origin there).
+
+No unsettled items.

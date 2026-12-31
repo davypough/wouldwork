@@ -18,5 +18,5 @@ None.  location9, location17 and location18 were removed on 2026-12-28 (D); the 
   a pixel; one tap of an arrow key turns it 4.5.
 - The patrolling mine, locked gate, key and gun are now in the general documents (`doc/talos-object-rules.md`,
   `doc/simulation/talos-objects.md`).
-- What the solution taught about planning with the ghost is in `doc/talos-knowledge.md`, T26.  The solution in `exploration-record.md` has a
+- What the solution taught about planning with the ghost is in `doc/talos-knowledge.md`, T26 to T28.  The solution in `exploration-record.md` has a
   table *What must hold* for each cycle.

@@ -377,6 +377,15 @@ there, not from the screen.  (found 2026-12-24)
 - The agent collects it only by walking or running over it, not from a distance.  (told)
 
 
+## Second agent
+
+- Some levels hold a second body, a clone.  The player can change control from one agent to the other at any time while the two are in
+  line of sight of each other.  (told, attic-twins, 2026-12-30)
+- That sight passes barred windows, fences, screens and closed gates.  (told, attic-twins; D thinks so, to be confirmed in play)
+- The agent left behind keeps its current state.  (told, attic-twins)  So it should go on holding its object, pressing its plate and
+  blocking a beam.  (inferred)
+
+
 ## Freezing tech/
 
 D decided on 2026-12-23 to freeze `tech/` while the exploration advisor is tested on two or three new puzzles.

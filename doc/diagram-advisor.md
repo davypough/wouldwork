@@ -220,7 +220,7 @@ re-run keeps it:
   blower and a note; each is drawn in that blower's hover location (escort-mission: box1, sigil2).
 
 A span is `[x1, y1, x2, y2, "note"]` in frame centimetres.  Every note says what was settled,
-by whom (A or D), how, and when, for example
+by whom (A or D), how, and when, without double quotes, which break the diagram file, for example
 `"plate corridor mouth: open, plate1 lies in it (A, photo mode, 2026-12-06)"`.
 
 **Floor levels.**  Where a puzzle has floors at several heights (cloud-bouncer: the ground and
@@ -274,7 +274,8 @@ Developer Console), and the game runs in borderless windowed mode so A can take 
 A clicks the game once to give it focus before pressing keys.
 
 **Position readout.**  The grave key (`` ` ``) opens a one-line console at the bottom left.
-Typed text reaches it, so A sends a whole command at once (found 2026-12-24; before that only
+If typed text does not appear in it, press the letters as single keys (attic-twins, 2026-12-30).  Typed text
+usually reaches it, so A sends a whole command at once (found 2026-12-24; before that only
 single key presses did); the console lists matching commands as letters are typed.  `ShowDebug` and Return
 turn on a readout at the top left that stays on during play.  The line under the
 `BP_LevelEditorPawn` instigator gives `Location: V(X=..., Y=..., Z=...)` in game centimetres

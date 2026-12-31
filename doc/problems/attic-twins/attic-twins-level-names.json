@@ -1,0 +1,239 @@
+{
+ "title": "attic-twins (B5: The Attic Twins, World B: Coastal Villa, Enter the Void)",
+ "frame_yaw": 0,
+ "975": "screen1",
+ "955": "screen2",
+ "1114": "screen3",
+ "222": "transmitter1",
+ "255": "transmitter2",
+ "540": "receiver1",
+ "327": "receiver2",
+ "544": "receiver3",
+ "542": "receiver4",
+ "541": "receiver5",
+ "543": "receiver6",
+ "389": "gate1",
+ "188": "gate2",
+ "391": "gate3",
+ "545": "gate4",
+ "546": "gate5",
+ "221": "gate6",
+ "3086": "gate7",
+ "3087": "gate8",
+ "3089": "gate9",
+ "3088": "gate10",
+ "1202": "switch1",
+ "172": "connector1",
+ "392": "connector2",
+ "318": "connector3",
+ "1129": "connector4",
+ "3090": "pressure-plate1",
+ "1205": "pressure-plate2",
+ "1139": "lowering-fence1",
+ "959": "lowering-fence2",
+ "8203": "pressure-plate1 has been pressed once",
+ "8204": "both plates have been pressed together once",
+ "256": "ladder1",
+ "949": "ladder2",
+ "161": "sigil1",
+ "1140": "star1",
+ "settled": {
+  "1202": "wall switch at the south-east corner: works gate7 to gate10 (A, file, 2026-12-30)"
+ },
+ "windows": [
+  [
+   -350,
+   -5300,
+   150,
+   -5300,
+   "window1",
+   "barred: passes beams and sight, not the agent, reach or objects (told, D, 2026-12-30)"
+  ],
+  [
+   450,
+   -5300,
+   950,
+   -5300,
+   "window2",
+   "barred: passes beams and sight, not the agent, reach or objects (told, D, 2026-12-30)"
+  ],
+  [
+   1250,
+   -5300,
+   1750,
+   -5300,
+   "window3",
+   "barred: passes beams and sight, not the agent, reach or objects (told, D, 2026-12-30)"
+  ],
+  [
+   -350,
+   -6300,
+   150,
+   -6300,
+   "window4",
+   "barred: passes beams and sight, not the agent, reach or objects (told, D, 2026-12-30)"
+  ],
+  [
+   450,
+   -6300,
+   950,
+   -6300,
+   "window5",
+   "barred: passes beams and sight, not the agent, reach or objects (told, D, 2026-12-30)"
+  ],
+  [
+   1250,
+   -6300,
+   1750,
+   -6300,
+   "window6",
+   "barred: passes beams and sight, not the agent, reach or objects (told, D, 2026-12-30)"
+  ],
+  [
+   1900,
+   -5600,
+   1900,
+   -5320,
+   "window7",
+   "barred: passes beams and sight, not the agent, reach or objects (told, D, 2026-12-30)"
+  ],
+  [
+   1900,
+   -6300,
+   1900,
+   -6000,
+   "window8",
+   "barred: passes beams and sight, not the agent, reach or objects (told, D, 2026-12-30)"
+  ],
+  [
+   1900,
+   -5600,
+   2200,
+   -5600,
+   "window9",
+   "barred: passes beams and sight, not the agent, reach or objects (told, D, 2026-12-30)"
+  ],
+  [
+   1900,
+   -6000,
+   2200,
+   -6000,
+   "window10",
+   "barred: passes beams and sight, not the agent, reach or objects (told, D, 2026-12-30)"
+  ],
+  [
+   2200,
+   -5600,
+   2200,
+   -5400,
+   "window11",
+   "barred: passes beams and sight, not the agent, reach or objects (told, D, 2026-12-30)"
+  ],
+  [
+   2200,
+   -6200,
+   2200,
+   -6000,
+   "window12",
+   "barred: passes beams and sight, not the agent, reach or objects (told, D, 2026-12-30)"
+  ],
+  [
+   2250,
+   -5600,
+   2550,
+   -5600,
+   "window13",
+   "barred: passes beams and sight, not the agent, reach or objects (told, D, 2026-12-30)"
+  ],
+  [
+   2250,
+   -6000,
+   2550,
+   -6000,
+   "window14",
+   "barred: passes beams and sight, not the agent, reach or objects (told, D, 2026-12-30)"
+  ]
+ ],
+ "walls": [
+  [
+   -500,
+   -4890,
+   -310,
+   -4700,
+   "",
+   "back of the south-east corner niche: switch1 stands in the niche, reached from the north-west (told, D, 2026-12-30) (A, file, 2026-12-30)"
+  ],
+  [
+   -220,
+   -6900,
+   -500,
+   -6630,
+   "",
+   "south-west corner niche (A, file, 2026-12-30)"
+  ],
+  [
+   2700,
+   -4980,
+   2430,
+   -4700,
+   "",
+   "north-east corner niche (A, file, 2026-12-30)"
+  ],
+  [
+   2430,
+   -6900,
+   2700,
+   -6630,
+   "",
+   "north-west corner niche (A, file, 2026-12-30)"
+  ]
+ ],
+ "open": [
+  [
+   1900,
+   -5970,
+   1900,
+   -5630,
+   "north mouth of the hall: open (A, photo-mode camera with its position readout, 2026-12-30)"
+  ],
+  [
+   -300,
+   -5980,
+   -300,
+   -5620,
+   "the hall, between the two cages: open (A, photo-mode camera with its position readout, 2026-12-30)"
+  ],
+  [
+   2700,
+   -6000,
+   2700,
+   -5600,
+   "mouth of the alcove of star1, under a lintel; lowering-fence2 closes it (A, photo-mode camera with its position readout, 2026-12-30)"
+  ],
+  [
+   780,
+   -6750,
+   1420,
+   -6750,
+   "open floor between two receiver blocks (A, photo-mode camera with its position readout, 2026-12-30)"
+  ],
+  [
+   780,
+   -4850,
+   1420,
+   -4850,
+   "open floor between two receiver blocks (A, photo-mode camera with its position readout, 2026-12-30)"
+  ]
+ ],
+ "extra": [
+  {
+   "name": "agent2",
+   "kind": "agent",
+   "at": [
+    -50,
+    -6380
+   ],
+   "note": "the second body, called Attic Clone in the file; control passes between agent1 and agent2 whenever they see each other (told, D, 2026-12-30)"
+  }
+ ]
+}

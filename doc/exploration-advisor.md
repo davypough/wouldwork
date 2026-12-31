@@ -19,7 +19,9 @@ decides.
 ## 2. Terms
 
 - **Goal:** what finishes the puzzle.
-- **Obstacle:** the first condition the goal needs that we cannot yet produce.
+- **Subgoal:** a condition on the way to the goal.  Some are *achieved once* and stay done; others must be *held* by an object that
+  keeps doing its job (`doc/talos-knowledge.md`, T27).
+- **Obstacle:** the first subgoal that we cannot yet produce.
 - **Opportunity:** something the level, or a recent gain, makes possible.
 - **Belief:** something we take as true, marked *seen*, *told* (D), *file* (level file) or *inferred* (A).
 - **Trial:** the shortest piece of play that settles one question, usually three to eight actions, whose result we can see.
@@ -38,7 +40,8 @@ problem*).  Then the exploration advisor takes charge.  If the Briefing has no t
 A reads:
 1. this file;
 2. the problem's record in `doc/problems/<problem-name>/`: `Briefing.md`, and `exploration-record.md` if there is one;
-3. `doc/talos-knowledge.md`, as its Section 1 says: the indexes, then only what this level's objects need.
+3. `doc/talos-knowledge.md`, as its Section 1 says: the indexes, T27 on working backward and forward, then only what this level's
+   objects need.
 
 A then opens `exploration-record.md` if there is none (Section 8), and states the goal, where things stand, and the
 first obstacle, in a few sentences.  D corrects them.
@@ -48,11 +51,14 @@ first obstacle, in a few sentences.  D corrects them.
 
 Repeat until the goal is reached.
 
-**1. Find possible trials,** from all three starting points:
-- *Obstacle first:* work back from the goal, one condition at a time, to the first one we cannot produce.  What
-  would produce it?  Ask too what the agent can still change from the last place it must stand: whatever has to change at
-  the end must be within its reach there.  And ask what may stop holding once the agent has passed: what held it is
-  then free for another job.
+**1. Find possible trials,** from all three starting points.  Obstacle first works backward and shows what to aim for; opportunity first
+works forward and shows what is possible (`doc/talos-knowledge.md`, T27):
+- *Obstacle first:* work back from the goal, one subgoal at a time, to the first one we cannot produce.  What
+  would produce it?  Ask of each subgoal whether it is achieved once or must be held.  For those held at the same time, count the
+  objects.  Note what must not be used up early.  When this leads to a circle, go to *opportunity first*.
+  Ask too what the agent can still change from the last place it must stand: whatever has to change at the end must be
+  within its reach there.  And ask what may stop holding once the agent has passed: what held it is then free for
+  another job.
 - *Opportunity first:* go through each object, place and ability, alone and in pairs, and each recent gain.  What
   does it make possible?  What has not been used, and why might the designer have put it there?  Take each thing an
   agent can do (walk, jump in place, jump horizontally or vertically, hover, cut a beam) and ask what it does for the
@@ -123,7 +129,8 @@ A goes through this list before showing a trial:
   the decisive action needs it.  No object stands in two rows that need it at two places.  An action that serves no row, and does not make
   another action possible, comes out.
 - **The recording:** who does each action, agent1 or the ghost; where the pause points are; what is live and what is
-  a ghost; the agent empty-handed at the recorder at the start and the end.
+  a ghost; the agent empty-handed at the recorder at the start and the end.  Where a real object and its ghost copy hold two things
+  at once, say why each has the job it has (`doc/talos-knowledge.md`, T28).
 - **Each step complete in itself.**  Every time a connector is set down, name its pairings, also when it returns to an earlier
   place; every time a jammer is set down, name its target.  Every object always has a location (D, 2026-12-28): what
   is set down or picked up, the agent, and also what moves by itself, such as a mine where it is stopped or destroyed.  When no
@@ -314,3 +321,7 @@ playing; sigil1 collected in the game.  The last four trials, each cut down to o
   mine showed the answer on its first pass, and no action followed.
 - *What must hold*, in the form of a trial: D found it unintuitive how the ghost and agent1 worked together.  The trials gave only the
   sequence of actions, not what each object was holding, and in cycles 2 and 3 the ghost did not act at all.
+- *Backward for what to aim for, forward for what is possible:* A's first route used gun1 up on mine1, and going back from the goal then
+  showed that gun1 was needed for mine2.  But backward alone had stopped at the circle behind gun1.  D and A worked out from this when to
+  use each direction (2026-12-29).
+- *Why each has the job it has:* D asked for a reliable way to tell whether gate5 or gate6 is the ghost's.

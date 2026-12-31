@@ -214,6 +214,11 @@ partly French and unreliable for colour: use the class.
   A `Max Kill Range` of 0 means that it kills as far as it fires (*told*, D, 2026-12-27, garden-paradox gun1).
 - **Horizontal screen** (`EditorPlasmaBarrier` rotated to lie flat; guillotine screen2): fills holes in a floor
   (*seen*).  Scripts cannot draw it as a line.
+- **Second agent** (`TalosCharacter`), named agent2: a white robot body (*file*, *seen*, attic-twins).  The diagram script does not draw
+  it; a build script adds it as an `extra` of kind agent.  How it behaves: `doc/talos-object-rules.md`, *Second agent*.
+- **Latch built from hidden devices**: a plate wired to a trapdoor far outside the puzzle, with a box on it above a second plate.  One
+  press drops the box, and the second plate then stays pressed.  So follow an `Activators` entry that leads outside the puzzle: it tells
+  a press that must be held from one that is enough once (*file*, inferred, attic-twins).
 - **Unknown class**: the script draws one as an orange
   diamond at its translation; check size and behaviour when first met.
 

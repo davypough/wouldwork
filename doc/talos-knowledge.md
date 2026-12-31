@@ -16,7 +16,7 @@ Never read the whole collection.  Read in this order:
 1. This section and the two indexes (Sections 2 and 3).
 2. The rules for the kinds of object the present level contains, and no others: from
    `doc/talos-object-rules.md`, and the G rules the index names.
-3. A technique, only when its obstacle is the one now met.
+3. T27, for every level, before choosing what to try; any other technique only when its obstacle is the one now met.
 4. Section 6 (reasoning errors), before calling anything impossible.
 
 So what is read depends on the level, not on how large the collection has become.
@@ -48,10 +48,11 @@ Always print `Limits` and `Agent` too.  How objects look, and how the level file
 | Tray, Pedestal | Platform | rules G7, G9, G11, G12; T4, T8, T12 |
 | Floor blower | Floor blower | rule G10; T11 to T13 |
 | Wall blower | Wall blower | T10 |
-| Recorder | Time recorder | `tech/Recorder-ghost operations in the Talos Principle.txt`; T8, T9, T18, T19, T24, T26 |
+| Recorder | Time recorder | `tech/Recorder-ghost operations in the Talos Principle.txt`; T8, T9, T18, T19, T24, T26, T28 |
 | Mine | Mine | T10, T20, T22 to T25 |
 | Buzzer | Buzzer | T5, T23, T25 |
 | Sigil | | |
+| Second agent | Second agent | |
 | Fan | Fan | T11 |
 | Angled blower, Repeater, Switch, Ladder, Axe, Tree, Turret | the same name, where there is one | Turret: T18, T20, T24 |
 
@@ -72,10 +73,12 @@ Always print `Limits` and `Agent` too.  How objects look, and how the level file
 | There are too few jammers for the gates, guns and mines | T18, T19, T21, T22 |
 | A gun guards the way and no jammer can reach it | T20, T24 |
 | A patrolling mine or buzzer is in the way and no jammer is free | T20, T23, T25 |
-| The needs form a circle: each thing needs another first | E6, T20 |
+| The needs form a circle: each thing needs another first | E6, T20, T27 |
 | A gate or fence closes the way for the agent, but was open during the recording | T8 |
 | A recording is long or hard to carry out | T19 |
 | It is unclear what the ghost should do, and what the agent | T26 |
+| Two things must hold at once, and it is unclear which one the ghost should hold | T28 |
+| It is unclear which subgoal to work on, or how to break one down | T27 |
 | A place or an object is too high | T5, T8, T11, T14 |
 | One moment needs more bodies than there are | T9 |
 
@@ -272,9 +275,9 @@ For every cycle.  The ghost can contribute in three ways, and only the third is 
 - *It takes turns with the agent.*  An action of one needs something the other does first (T18).
 
 So plan in this order:
-1. Name the decisive action, the one the cycle is made for, and list what must be true for it.
+1. Name the decisive action, the one the cycle is made for, and list what must be true for it (T27).
 2. For each item, name what makes it true: a real object, a ghost object, the ghost or the agent itself, or a lasting change such as an
-   opened locked gate.
+   opened locked gate.  Where one real object and its ghost copy share two jobs, T28 says which does which.
 3. Set up before the recording what the ghost's objects are to hold.  This is also what the cycle before must leave behind.
 4. Record only the errands, and the turns, that the agent cannot do itself in playback.
 5. Work out the order last.  Put a pause only where an action of the ghost must wait for the agent.
@@ -292,6 +295,59 @@ objects and their two ghost copies; the recording is empty.
 | gate6 open | the real jammer1 at location1 |
 
 Drawn from garden-paradox after it was solved; not yet used to find a plan.
+
+**T27. Work backward to choose subgoals, forward to reach them.**
+For every puzzle.  A subgoal is a condition on the way to the goal: only what matters, not the whole situation.  Break the goal down
+into subgoals, and ask of each one:
+- *Is it enough to achieve it once?*  Then it stays done, such as a locked gate opened with its key.  Such subgoals can be taken one after
+  another.  But what is achieved during a recording is undone when the recording stops, unless the ghost does it again in playback.
+- *Or must it be held?*  Then it lasts only while some object keeps doing its job, such as a gate that a jammer opens.  Subgoals that
+  must be held at the same time compete for the objects, so count the objects.  A shortage is where a ghost copy is needed (T9).
+
+Then use both directions, each for what it does best:
+1. *Backward first, briefly.*  Near the goal only a few things must be true, while at the start many things can be done and most lead
+   nowhere.  List what the last steps need, count the objects, and note what must not be used up early (E7).  With a recorder, what one
+   cycle needs at its start is the subgoal of the cycle before it.
+2. *Then forward.*  Work out the actual steps from where things stand.  This shows whether a subgoal can be reached at all.  When the
+   objects run out, start a new recording from there.
+3. *When backward leads to a circle or a dead end, stop.*  It uses only the ways already known to achieve a subgoal.  Ask what each object
+   and danger in the level can do (E6), and test it in play.
+
+Forward alone is often enough when the obstacles stand in a row and nothing can be used up for good.  Backward is the harder of the two:
+it means imagining a situation not yet reached and keeping several subgoals in mind at once, and a subgoal can look reasonable and still
+be out of reach.
+Example, garden-paradox.  Backward first gave a circle: gate5 and gate6 need jammer1, which needs key1, which is behind gun1, which only
+a jammer disarms.  D's idea of what mine1 can do to gun1 ended it.  Forward then used gun1 up on mine1.  Backward again showed that
+gate5 and gate6 take both the real jammer and its ghost copy, so that none is left for mine2, and gun1 must be saved for it.
+From a discussion with D, 2026-12-29.  A's judgment, mainly from this one puzzle: a guideline, not a tested rule.
+
+**T28. Which of two jobs the ghost's object holds.**
+When one real object and its ghost copy must hold two things at once.  Ask of each job whether it can be set up while the other is not
+yet done:
+1. *One depends on the other.*  The ghost's object holds the one that can be set up first, and the real object the one that depends on
+   it.  Until playback there is only the one object, so the ghost's job must be possible with that one alone.  Game: garden-paradox.
+   gate5 can be jammed from location1 with gate6 closed, but gate6 only through the open gate5: gate5 is the ghost's.  The connector at
+   location19 gets its beam from the one at location8: location8 is the ghost's.
+2. *Neither depends on the other.*  If the agent must be elsewhere when a job is needed, that job is the ghost's, and is recorded.
+   Game: guillotine, where the ghost stayed in the tower and jammed for the agent below (T18).  If the agent can do either, the ghost's
+   object holds what the real one is already doing, since that needs only an empty recording (T19).  Told: guillotine's first cycle,
+   where the ghost's jammer would hold gate3 and the real one go on gun1.  As played it was the other way round; that worked too, but
+   the recording was longer.
+3. *Each depends on the other.*  Neither can be set up first with that object.  Look for another place to stand, another object, or
+   something the ghost can do during the recording.
+
+Working forward gives the same answer to case 1: the last job done before the objects ran out is the ghost's, and the next one the
+real object's.
+
+Then check:
+- Can the agent get to the real object in playback?  It starts where its ghost copy starts.  In garden-paradox cycle 3 jammer1 was at
+  location1, so gate1 to gate4 had to be opened first.
+- Must the job still be done after the playback ends?  Then it needs the real object, since the ghost's vanish.
+- Must the object stop a mine or buzzer with its body?  Then it must be real (T23).
+
+When a check fails in case 1, do not swap the two, since the dependency remains.  Change the plan, for example by adding a cycle.
+From a discussion with D, 2026-12-29.  Derived from the recorder rules, and checked afterwards against garden-paradox and guillotine;
+not yet used to find a plan.
 
 
 ## 6. Reasoning errors
