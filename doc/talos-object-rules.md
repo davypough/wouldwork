@@ -219,6 +219,8 @@ there, not from the screen.  (found 2026-12-24)
 - A beam passes a window only if it stays inside the opening through the wall's whole thickness.  A steep beam may not.
   (corner-topo)
 - An iron fence acts as a wall, except that a connector can select through it.
+- An opening in a wall filled with iron fence bars, and fence bars lying flat overhead, also stop beams: each is a fence, not
+  a grated window.  (told, to-the-fortress, 2027-01-01)
 - A lowering fence need not rise from the floor.  It can hang above a passage, which is then open on foot, and come down
   into it.  Compare the height of its base in the level file with the floor.  (told, guillotine)
 

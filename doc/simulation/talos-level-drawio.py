@@ -211,7 +211,7 @@ for n1,a1,c1,lo1,hi1,h1,b1 in fences:   # a fence meeting a wall on its line: on
         p,q=((c1,s0),(c1,s1)) if a1==0 else ((s0,c1),(s1,c1))
         checks.append(f"fence and wall: {n1} (top {h1:g} m) {'overlaps' if s1>s0 else 'meets'} {n2} (top {h2:g} m) at {at(p,q) if s1>s0 else at(p)}.  A fence on top of the wall, or beside it?  Selection sees through a fence's height, not the wall's.  Check: photo-mode camera.")
 # ---- devices
-wallsegs=[(g[1],g[2]) for g in segs]
+wallsegs=[(g[1],g[2]) for g in segs]+[((u[0],u[1]),(u[2],u[3])) for u in names.get('edges',[])]   # a fixture can hang on an edge's face too (to-the-fortress wall-gears1)
 def facing(t):  # -> (unit vector away from the nearest wall, its distance, distance of the nearest wall in another direction)
     ds=[]
     for p,q in wallsegs:

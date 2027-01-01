@@ -35,6 +35,10 @@ partly French and unreliable for colour: use the class.
   wall run and a fence run whose base is the wall's top; the check list asks which it is where
   a fence meets a wall.  A spec declares a fence as a wall and marks it `(fence <wall>)`.
   Sizeless `Fence` meshes (no `LxH`) are trim and are not drawn.
+- **Barred opening** (a `Fence_2x1` or longer set in an opening of a wall, with no gap): an iron fence, not a grated
+  window.  Its bars stop beams (*told*, D, 2027-01-01, to-the-fortress fence1 and fence5).  The same holds for fence
+  pieces lying flat overhead (flat-fence1).  List it as a fence with its base height, not under `windows`, since the
+  scripts let beams through every window.
 - **Open window built from fences** (a low `Fence_2x1`, top 1.1 m, with a second `Fence_2x1` hung
   upside down above it, 2.1-3.1 m): the gap between them is an open window.  Beams and jamming
   signals pass (*told*, leap-of-faith plate corridor); the agent cannot pass but can reach through
@@ -196,7 +200,13 @@ partly French and unreliable for colour: use the class.
   In cloud-bouncer the same class, with its base at floor level, is a **tray** lying directly on the
   ground, with no pedestal (*told*, D, 2026-12-21); name it tray<n>.  Tell them apart by a look.
 - **Fan** (`EditorFanCover`), named fan<n>: a carryable fan, tech type `fan` (*told*, D,
-  2026-12-13, escort-mission fan1).  Look and mounting not yet seen.
+  2026-12-13, escort-mission fan1).  Mounted, it is a round orange cage over blades, with a latch at each
+  corner (*seen*, to-the-fortress, 2027-01-01).  A blower with `Cover Type` `Attached` holds a fan that can be taken
+  off: aimed at it, the game offers "Detach Fan" (*seen*, same).  Name such a blower as gears (wall-gears<n>).
+- **Angled gears** (`EditorFan` with a `Stream Angle`), named angled-gears<n>, or angled-blower<n> when its cover is
+  fixed: a flat orange plate beside a tilted gear housing.  With no `Cover Type` it is bare gears that need a fan
+  (*seen*, to-the-fortress).  It points along its rotated local +X, tilted up by `Stream Angle` (*file*, agrees with the
+  pictures).
 - **Buzzer** (`PassiveMine`), named buzzer<n> (*told*, D, 2026-12-13, escort-mission buzzer1):
   patrols its path markers back and forth, and rebounds from a closed gate (or a standing pine);
   passes screens (*told*, 2026-12-07).  A box can be placed on top of it, and is then a support for

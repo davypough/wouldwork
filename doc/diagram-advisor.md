@@ -314,6 +314,8 @@ when low.  Slow vertical drags with the mouse button held tilt it (roughly 300 p
 degrees), but horizontal drags rarely turn it, so A first turns the agent to face the target
 and then opens the camera.  Typical route: face the target, F3, H, E to rise above the walls,
 A or D to slide, W to come down and in.
+Walls stop the camera, so go over them.  To get a level view again, close the camera and reopen it (Esc, F3): it returns to the
+agent, looking level, with a field of view of 100 degrees (to-the-fortress, 2027-01-01).
 
 **Measuring from a picture.**  `ShowDebug CAMERA`, typed after `ShowDebug`, adds the camera's own position, angles
 and field of view (`CamLoc`, `CamRot`, `FOV`) to the readout, in photo mode too.  With them any pixel is a line in

@@ -1,0 +1,101 @@
+{
+ "title": "to-the-fortress (C0: To the Fortress, World C: Mountain Fortress, Enter the Void)",
+ "frame_yaw": -45,
+ "3497": "screen1",
+ "735": "screen2",
+ "2853": "transmitter1",
+ "2862": "receiver1",
+ "2860": "receiver2",
+ "3222": "gate1",
+ "2861": "gate2",
+ "3218": "connector1",
+ "3219": "connector2",
+ "3220": "pressure-plate1",
+ "2854": "wall-gears1",
+ "2858": "angled-gears1",
+ "2855": "buzzer1",
+ "3221": "lowering-fence1",
+ "3491": "sigil1",
+ "3605": "window3",
+ "3610": "window4",
+ "settled": {
+  "2855": "buzzer: patrols between its two path markers (A, file, 2027-01-01); seen held at the east one by the stream (A, file, and seen in the game, 2027-01-01)"
+ },
+ "edges": [
+  [
+   413,
+   7999,
+   1813,
+   7999,
+   "edge1",
+   "ground (0) to terrace3 (2.3 m), its top a low parapet at 2.5 m; the agent drops down it, not up (an edge: told, D, 2027-01-01; heights: A, file and seen)"
+  ],
+  [
+   1813,
+   7999,
+   1813,
+   8599,
+   "edge2",
+   "ground (0) to terrace3 (2.3 m), its top a low parapet at 2.5 m; the agent drops down it, not up (an edge: told, D, 2027-01-01; heights: A, file and seen)"
+  ],
+  [
+   1813,
+   8599,
+   2213,
+   8599,
+   "edge3",
+   "ground (0) to terrace3 (2.3 m), its top a low parapet at 2.5 m; the agent drops down it, not up (an edge: told, D, 2027-01-01; heights: A, file and seen)"
+  ]
+ ],
+ "open": [
+  [
+   413,
+   8399,
+   413,
+   8799,
+   "arch from the entrance hall into the courtyard: open (A, file, and seen in the game, 2027-01-01)"
+  ],
+  [
+   813,
+   8799,
+   813,
+   9199,
+   "east end of the fence at y 10: open (A, file, and seen in the game, 2027-01-01)"
+  ],
+  [
+   1413,
+   7999,
+   1413,
+   8399,
+   "west end of the fence at y 16: open (A, file, and seen in the game, 2027-01-01)"
+  ],
+  [
+   413,
+   7599,
+   813,
+   7599,
+   "from terrace3 down stairs1 into the anteroom: open (A, file, and seen in the game, 2027-01-01)"
+  ],
+  [
+   -87,
+   7999,
+   413,
+   7999,
+   "from the entrance hall up stairs2: open (A, file, and seen in the game, 2027-01-01)"
+  ],
+  [
+   1813,
+   8599,
+   1813,
+   9199,
+   "from the north strip into the north yard: open (A, file, and seen in the game, 2027-01-01)"
+  ],
+  [
+   813,
+   7599,
+   813,
+   7999,
+   "terrace3 goes on: open (A, file, and seen in the game, 2027-01-01)"
+  ]
+ ]
+}

@@ -1,0 +1,3 @@
+to-the-fortress (C0: To the Fortress, World C: Mountain Fortress, Enter the Void): unsettled items in frame rectangle x -187..2313, y 6699..9699 cm (diagram metres from the origin there).
+
+No unsettled items.
